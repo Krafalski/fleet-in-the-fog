@@ -6,6 +6,10 @@
 export const COMPASS_READ_MS = 10000;
 // How long the "You found a compass!" note shows before it fades.
 export const COMPASS_NOTE_MS = 4500;
+// For testing: once you have a compass, it rolls in every time its card opens (after a short beat, so the start
+// of the roll is easy to catch). Set to false later and it simply sits there.
+export const COMPASS_ROLL_EVERY_OPEN = true;
+export const COMPASS_ROLL_DELAY_MS = 750;
 
 const METALS = {
   gold: { ring: '#C48F2E', top: '#D9A441', case: '#C48F2E', edge: '#8A5A1C', shine: '#F1D48A', face: '#E3B98F' },
@@ -50,7 +54,7 @@ export function Compass({ size = 1, locked = false, label, metal = 'gold', close
       {/* small rose behind the needle */}
       <path d="M20 17 L21.4 22 L20 27 L18.6 22 Z M15 22 L20 20.6 L25 22 L20 23.4 Z" fill="#E3D3AE" />
       {/* the needle: red to the north, slate to the south, tipped a little */}
-      <g transform="rotate(18 20 22)">
+      <g className="compass__needle" transform="rotate(18 20 22)">
         <path d="M20 13.6 L22.2 22 L17.8 22 Z" fill="#C84B3A" />
         <path d="M20 30.4 L22.2 22 L17.8 22 Z" fill="#3E4A47" />
       </g>

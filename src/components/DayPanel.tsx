@@ -271,7 +271,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
               <p>
                 {!nextStep ? `Every ${TRACK_NAME[track]} look, both years`
                   : toGo && (toGo.wins > 0 || toGo.days > 0)
-                    ? [toGo.wins > 0 && plural(toGo.wins, `${TRACK_NAME[track]} win`, `${TRACK_NAME[track]} wins`), toGo.days > 0 && plural(toGo.days, 'day at sea', 'days at sea')].filter(Boolean).join(' · ')
+                    ? [toGo.wins > 0 && plural(toGo.wins, `${TRACK_NAME[track]} win`, `${TRACK_NAME[track]} wins`), toGo.days > 0 && plural(toGo.days, 'day in a row', 'days in a row')].filter(Boolean).join(' · ')
                     : 'Almost there'}
               </p>
             </div>

@@ -187,7 +187,7 @@ h1, h2, p { margin: 0; }
 .sighting { padding: 4px 0 6px; border: 2px solid transparent; border-radius: 14px; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .sighting.is-on { background: var(--picked); border-color: var(--lantern-deep); }
 .sighting__counts { display: flex; gap: 4px; }
-.sighting__counts i { min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: var(--paper); font-style: normal; font-size: 11px; font-weight: 600; line-height: 20px; text-align: center; }
+.sighting__counts i { min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: var(--paper); font-style: normal; font-size: 11px; font-weight: 600; line-height: 20px; text-align: center; }
 .sighting__counts i + i { background: var(--ink); color: var(--on-ink); }
 .harbor { position: relative; width: 362px; max-width: 100%; height: 515px; margin: 0 auto; overflow: hidden; border-radius: 18px; background: var(--water); }
 .harbor__boat { position: absolute; width: 72px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 14px; background: transparent; display: flex; align-items: center; justify-content: center; }
@@ -594,8 +594,8 @@ h1, h2, p { margin: 0; }
 
 /* Two things earned on one day: flip between them on the win card */
 .earned__flip { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 14px; color: var(--ink-muted); }
-.earned__flip button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1.5px solid var(--outline); border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--outline); cursor: pointer; }
-.earned__flip button:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--outline); }
+.earned__flip button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid var(--button-edge); border-radius: 50%; background: var(--button); color: var(--ink); box-shadow: var(--button-shadow); cursor: pointer; }
+.earned__flip button:active { transform: translateY(1px); box-shadow: var(--button-shadow-pressed); }
 
 /* How to play: the keyboard line only shows on devices with a mouse or trackpad */
 .intro__keys { display: none; }
@@ -657,9 +657,6 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid
 .nautilus-card .is-locked, .compass-card .is-locked { filter: grayscale(1); opacity: 0.35; }
 
 /* The silver compass's spot beside "How to play" (same idea as the gold one in How to build your fleet). */
-.intro__rules-head { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; }
-.intro__rules-head .rules-card__compass { position: absolute; right: 0; top: 50%; margin-top: -22px; }
-.intro__card .rules-card__found { position: sticky; bottom: 64px; left: auto; right: auto; text-align: left; }
 /* Both compasses in the fleet: the gold one on top, the silver one shut and tucked behind it. */
 .compass-stack { position: relative; width: 60px; height: 52px; flex: 0 0 60px; }
 .compass-stack > svg { position: absolute; }
@@ -679,12 +676,13 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid
 @keyframes sightingOut { from { opacity: 1; filter: none; transform: none; } to { opacity: 0; filter: blur(6px); transform: translateX(14px); } }
 @media (prefers-reduced-motion: reduce) { .fog-sighting, .fog-card.is-leaving .fog-sighting { animation-duration: 1ms; } .fog-card__fleet { transition: none; } }
 
-/* Tappable things look tappable: buttons get a solid bottom edge and a soft shadow, and sink a little when pressed. */
-.outline-btn, .size-side, .feedback-toggle button { background: var(--paper); border: 1.5px solid var(--outline); box-shadow: 0 3px 0 var(--outline), 0 6px 14px var(--shadow); transition: transform 80ms ease, box-shadow 80ms ease; }
-.outline-btn:active:not(:disabled), .size-side:active, .feedback-toggle button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--outline), 0 2px 6px var(--shadow); }
-.size-side.is-on, .feedback-toggle button.is-on { background: var(--ink); border-color: var(--ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 65%, black), 0 6px 14px var(--shadow); }
-.primary-btn:not(:disabled) { box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 65%, black), 0 8px 18px var(--shadow); }
-.primary-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 65%, black), 0 4px 10px var(--shadow); }
+/* Tappable things look tappable: white buttons with a thin soft-blue edge and a soft, even drop shadow
+   (Karo's pick, Nov 27: no thick bottom edge), sinking a little when pressed. Dark buttons get the same shadow. */
+.outline-btn, .size-side, .feedback-toggle button { background: var(--button); border: 1px solid var(--button-edge); box-shadow: var(--button-shadow); transition: transform 80ms ease, box-shadow 80ms ease; }
+.outline-btn:active:not(:disabled), .size-side:active, .feedback-toggle button:active { transform: translateY(1px); box-shadow: var(--button-shadow-pressed); }
+.size-side.is-on, .feedback-toggle button.is-on { background: var(--ink); border-color: var(--ink); }
+.primary-btn:not(:disabled) { box-shadow: 0 1px 2px rgba(41, 50, 65, 0.15), 0 6px 14px rgba(41, 50, 65, 0.18); }
+.primary-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 3px rgba(41, 50, 65, 0.18); }
 /* Text links: their own color and a solid underline, so they don't read as plain text. */
 .link-btn, .fleet__rules-link, .legend__notes { color: var(--link); text-decoration: underline solid; text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 600; }
 
@@ -695,7 +693,8 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid
 .sight-cols--head span:nth-child(n+3), .sight-cols__n { text-align: center; justify-self: center; }
 .sighting__counts i.is-sea { background: var(--ink); color: var(--on-ink); }
 /* Big enough to read without glasses. */
-.sight-cols__n i, .creature-note__count i { min-width: 38px; height: 34px; padding: 0 8px; line-height: 34px; font-size: 17px; border-radius: 17px; }
+/* One rule for every count: a circle for one digit (min-width = height), a pill of the same height for more. */
+.sight-cols__n i, .creature-note__count i { min-width: 34px; height: 34px; padding: 0 9px; line-height: 34px; font-size: 17px; border-radius: 17px; }
 .sight-cols__n i:not(.is-sea), .creature-note__count i:not(.is-sea) { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--outline); }
 .creature-note { display: grid; grid-template-columns: auto 1fr 64px 64px; align-items: center; gap: 10px; }
 .creature-note__count { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -710,8 +709,8 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid
 .options__panel h2 { margin: 0 0 2px; text-align: center; font-size: 20px; }
 .options__resume { width: 100%; }
 /* Every choice here ends this game, so the names are red. */
-.options__item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--outline); background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 3px 0 var(--outline); }
-.options__item:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--outline); }
+.options__item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--button-edge); background: var(--button); color: var(--ink); text-align: left; box-shadow: var(--button-shadow); }
+.options__item:active { transform: translateY(1px); box-shadow: var(--button-shadow-pressed); }
 .options__item strong { font-size: 15px; color: var(--danger, #A2412E); }
 .options__item span { font-size: 13px; color: var(--ink-muted); }
 
@@ -741,11 +740,48 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid
 @media (max-width: 390px) { .legend--top { gap: 10px; font-size: 12px; } .legend__keys { column-gap: 16px; } .legend__score { padding: 0 10px; gap: 6px; } }
 
 /* The row's ✕ in the current row's gold: pale gold, a darker gold edge, a burnt-peach ✕. */
-.row__clear { background: var(--lantern-pale); border-color: var(--lantern-deep); color: var(--peach); box-shadow: 0 2px 0 var(--lantern-deep); }
+.row__clear { background: var(--lantern-pale); border-color: var(--lantern-deep); border-width: 1px; color: var(--peach); box-shadow: 0 1px 3px rgba(41, 50, 65, 0.18); }
 .row__clear svg path { stroke-width: 2.4; }
 
 /* Tap the score: a little note under it with what it's made of. */
 .legend__score-wrap { position: relative; margin-left: auto; display: flex; }
-.legend__score-wrap .legend__score { margin-left: 0; font: inherit; color: inherit; cursor: pointer; box-shadow: 0 2px 0 var(--outline-soft); }
-.legend__score-wrap .legend__score:active { transform: translateY(1px); box-shadow: none; }
+.legend__score-wrap .legend__score { margin-left: 0; font: inherit; color: inherit; cursor: pointer; background: var(--button); border-color: var(--button-edge); box-shadow: var(--button-shadow); }
+.legend__score-wrap .legend__score:active { transform: translateY(1px); box-shadow: var(--button-shadow-pressed); }
 .legend__breakdown { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; margin: 0; width: max-content; max-width: 240px; padding: 8px 12px; border-radius: 12px; background: var(--paper); border: 1.5px solid var(--outline); box-shadow: 0 6px 16px var(--shadow); font-size: 13px; color: var(--ink); text-align: left; }
+
+/* Welcome-page How to play: Back and Play side by side at the bottom. */
+.rules-card__buttons { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; }
+.rules-card__buttons .primary-btn { flex: 1; }
+.rules-card .intro__rules { font-size: 14.5px; }
+
+/* The compass's spot is a fixed circle (never stretched). */
+.rules-card__compass { width: 44px; height: 44px; min-width: 44px; box-sizing: border-box; }
+/* The compass rolls in: a spin with a small bounce as it lands, then the needle wobbles and settles. */
+.compass-roll { display: inline-flex; animation: compassRoll 900ms cubic-bezier(.3,.7,.4,1.2) both; }
+.compass-roll .compass__needle { transform-box: view-box; transform-origin: 20px 22px; animation: needleSettle 900ms ease-out 650ms both; }
+@keyframes compassRoll {
+  0% { opacity: 0; transform: translateX(-34px) rotate(-300deg) scale(.5); }
+  65% { opacity: 1; transform: translateX(3px) rotate(12deg) scale(1.08); }
+  82% { transform: translateX(-1px) rotate(-5deg) scale(.97); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes needleSettle { 0% { rotate: -40deg; } 35% { rotate: 28deg; } 60% { rotate: -14deg; } 80% { rotate: 6deg; } 100% { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .compass-roll { animation: compassFade 400ms ease both; }
+  .compass-roll .compass__needle { animation: none; }
+}
+@keyframes compassFade { from { opacity: 0; } }
+
+/* Boat detail card: the requirement and the description wrap inside the card. */
+.fleet__detail-top > div:last-child { flex: 1; min-width: 0; }
+.fleet__detail .fleet__how, .fleet__detail .fleet__note { white-space: normal; overflow-wrap: anywhere; }
+/* Results card: more room between the Copy result key and the big next-game button. */
+.share-key { margin: -4px 0 14px; }
+
+/* Practice win popup: the creature on the left of "Fleet found!" */
+.end-card__head { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; }
+.end-card__head h2 { margin: 0; }
+.end-card__head p { margin: 2px 0 0; }
+
+.nowrap { white-space: nowrap; }
+.need-line { display: block; }

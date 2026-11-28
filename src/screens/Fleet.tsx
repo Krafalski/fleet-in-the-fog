@@ -22,7 +22,8 @@ import type { Badge } from '../game/badges';
 import { formatDate } from '../game/dates';
 import { GOLDEN_PER_BOAT, MODES, MODE_LIST, SPYGLASS_COST } from '../game/game';
 import { Spyglass } from '../Spyglass';
-import { COMPASS_READ_MS, Compass } from '../Compass';
+import { Compass } from '../Compass';
+import { RulesCard } from '../components/RulesCard';
 import type { RepairStock } from '../game/repairs';
 
 const NO_STATS: Stats = {
@@ -39,7 +40,7 @@ const GHOST_LOOKS: { look: BoatLook; label: string; key: string }[] = [
 // A streak boat's four looks, in the order they're shown: year 1 Bay, year 1 Open Sea, year 2 Bay (gold), year 2 Open Sea (jewels).
 const FOUR_LOOKS: BoatLook[] = ['color', 'sea', 'gold', 'jewel'];
 const LOOK_LABEL = (kind: string, look: BoatLook) =>
-  look === 'color' ? 'Bay' : look === 'sea' ? 'Open Sea' : look === 'gold' ? 'Bay · gold' : `Open Sea · ${GEM_NAME[GEM_OF[kind]] ?? 'jewels'}`;
+  look === 'color' ? 'Bay' : look === 'sea' ? 'Open Sea' : look === 'gold' ? 'Bay · Gold' : `Open Sea · ${GEM_NAME[GEM_OF[kind]] ?? 'jewels'}`;
 // Older saves called the inverse colors 'year2'.
 const savedLook = (look: BoatLook | undefined): BoatLook | undefined => (look === 'year2' ? 'sea' : look);
 // Two taps on the same boat closer together than this count as a double tap.
@@ -111,19 +112,6 @@ export function Fleet({ today, onClose, focus }: Props) {
   const [extras, setExtras] = useState<Progress['extras'] | null>(null);
   const [compass, setCompass] = useState<string | null>(null);
   const [silverCompass, setSilverCompass] = useState<string | null>(null);
-  const [compassJustFound, setCompassJustFound] = useState(false);
-  // Reading pays off: keep "How to build your fleet" open for a few seconds and the compass is yours (once).
-  useEffect(() => {
-    if (!rulesOpen || compass) return;
-    const timer = window.setTimeout(() => {
-      api.findCompass(today).then((found) => {
-        if (!found) return;
-        setCompass(today);
-        setCompassJustFound(true);
-      });
-    }, COMPASS_READ_MS);
-    return () => window.clearTimeout(timer);
-  }, [rulesOpen, compass, today]);
   // The boat the detail card shows.
   const focusIsBoat = !!focus && BADGES.some((b) => b.kind === focus);
   const [picked, setPicked] = useState<string>(focusIsBoat ? focus! : BADGES[0].kind);
@@ -191,7 +179,8 @@ export function Fleet({ today, onClose, focus }: Props) {
     const winWord = (n: number) => `${TRACK_NAME[st.track]} ${n === 1 ? 'win' : 'wins'}`;
     const winsPart = toGo.wins > 0 ? `${wins[st.track]} of ${st.need} ${winWord(st.need)}` : `${st.need} ${winWord(st.need)} ✓`;
     const days = streakNeed(st);
-    const streakPart = toGo.days > 0 ? `${days}-day streak (now ${streak})` : `${days}-day streak ✓`;
+    // "in a row" says streak in plain words; the no-break spaces keep "30 days" and "now 11" from splitting.
+    const streakPart = toGo.days > 0 ? `${days} days in a row (now ${streak})` : `${days} days in a row ✓`;
     return `${winsPart} · ${streakPart}`;
   };
   function chooseLook(kind: string, look: BoatLook) {
@@ -222,7 +211,7 @@ export function Fleet({ today, onClose, focus }: Props) {
     // Streak boats: what each look asks for. In the first month the streak matches the wins; after that it's 30 days.
     const how = badge.days === null ? badge.how
       : badge.days === 1 ? '1 win in one game (Bay or Open Sea)'
-      : `${badge.days} wins in one game (Bay or Open Sea) and ${/^(8|11|18)$/.test(String(Math.min(badge.days, 30))) ? 'an' : 'a'} ${Math.min(badge.days, 30)}-day streak`;
+      : `${badge.days} wins in one game (Bay or Open Sea) and ${Math.min(badge.days, 30)} days in a row`;
     return {
       got,
       name: secret ? 'Mystery boat' : badge.name,
@@ -286,17 +275,15 @@ export function Fleet({ today, onClose, focus }: Props) {
 
       {/* How to build your fleet: the rules for creatures, boats, repairs and spyglasses, in one place. */}
       {rulesOpen && (
-        <div className="notes-modal" role="dialog" aria-modal="true" aria-label="How to build your fleet" onClick={() => { setRulesOpen(false); setCompassJustFound(false); }}>
-          <div className="notes-modal__card rules-card" onClick={(e) => e.stopPropagation()}>
-            {/* The compass has its own spot by the title, so finding it never moves anything:
-                blank until found, gold and glowing the moment it's found, then in its regular colors. */}
-            <div className="rules-card__head">
-              <h2>How to build your fleet</h2>
-              <span className={`rules-card__compass${compassJustFound ? ' is-new' : ''}`} aria-hidden={!compass}>
-                {compass && <Compass size={1} label="Your compass" />}
-              </span>
-            </div>
-            <div className="rules-card__body">
+        <RulesCard
+          title="How to build your fleet"
+          metal="gold"
+          today={today}
+          onClose={() => setRulesOpen(false)}
+          onFound={() => setCompass(today)}
+          foundText="Thanks for reading. Now you know your bearings."
+          footer={<button type="button" className="primary-btn primary-btn--small" onClick={() => setRulesOpen(false)}>Got it</button>}
+        >
               <section>
                 <span className="rules-card__icon"><Creature kind="whale" size={0.9} /></span>
                 <div>
@@ -327,13 +314,7 @@ export function Fleet({ today, onClose, focus }: Props) {
                   <p>In Open Sea, a Spyglass finds and locks in one correctly placed ship. Each new boat brings two golden Spyglasses, which are free to use. Without one, using a Spyglass adds 2 points to your score.</p>
                 </div>
               </section>
-            </div>
-            {compassJustFound && (
-              <p className="rules-card__found" role="status"><strong>You found a compass!</strong> Thanks for reading. Now you know your bearings.</p>
-            )}
-            <button type="button" className="primary-btn primary-btn--small" onClick={() => { setRulesOpen(false); setCompassJustFound(false); }}>Got it</button>
-          </div>
-        </div>
+        </RulesCard>
       )}
 
       <table className="averages">
@@ -479,7 +460,8 @@ export function Fleet({ today, onClose, focus }: Props) {
                       className={`${c.look === lookOf(current.kind) && c.earned ? 'is-on' : ''}${c.earned ? '' : ' is-waiting'}`}
                       aria-pressed={c.look === lookOf(current.kind)} onClick={() => chooseLook(current.kind, c.look)}>
                       <Boat kind={current.kind as BadgeKind} look={c.earned ? c.look : 'locked'} /><span>{c.label}</span>
-                      {c.need && <small>{c.need}</small>}
+                      {/* Wins on one line, the streak on the next, so neither splits in the middle. */}
+                      {c.need && <small>{c.need.split(' · ').map((part, i) => <span key={i} className="need-line">{part}</span>)}</small>}
                     </button>
                   ))}
                 </div>

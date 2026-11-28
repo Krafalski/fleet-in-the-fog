@@ -12,7 +12,7 @@ import { Spyglass } from '../Spyglass';
 import { AnchorMark, Board, MiniAnchor as MiniAnchorIcon } from '../components/Board';
 import { DayPanel } from '../components/DayPanel';
 import { FogCard } from '../components/FogCard';
-import { Creature } from '../Creature';
+import { Creature, CREATURE_LADDER } from '../Creature';
 import { Scenery } from '../Scenery';
 import { ShipPicker } from '../components/ShipPicker';
 import { SHIP_KINDS, SHIP_NAMES } from '../Boat';
@@ -325,8 +325,21 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
     <div className="notes-modal" role="dialog" aria-modal="true" aria-label="Result" onClick={closePopup}>
       <div className={`notes-modal__card end-card end-card--${state.status}`} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="end-card__x" aria-label="Close" onClick={closePopup}>✕</button>
-        <h2>{state.status === 'won' ? (replaying ? 'Replay solved!' : 'Fleet found!') : 'The fleet slipped away'}</h2>
-        <p>{state.status === 'won' ? scoreLine(practice ? state.guesses.length : shown) : state.revealed ? 'Out of guesses. This one got away.' : 'Out of guesses. The fleet is still hidden in the fog. Keep trying adds 10 more rows.'}</p>
+        {/* Practice wins show the creature this score would sight: just the picture, nothing counted. */}
+        {practice && state.status === 'won' ? (
+          <div className="end-card__head">
+            <Creature kind={(CREATURE_LADDER.find((c) => c.score === Math.min(gameScore(totalGuesses(state), state.hintsUsed, state.spyglassPoints ?? 0), 8)) ?? CREATURE_LADDER[0]).kind} size={1.6} />
+            <div>
+              <h2>Fleet found!</h2>
+              <p>{scoreLine(state.guesses.length)}</p>
+            </div>
+          </div>
+        ) : (
+          <>
+            <h2>{state.status === 'won' ? (replaying ? 'Replay solved!' : 'Fleet found!') : 'The fleet slipped away'}</h2>
+            <p>{state.status === 'won' ? scoreLine(practice ? state.guesses.length : shown) : state.revealed ? 'Out of guesses. This one got away.' : 'Out of guesses. The fleet is still hidden in the fog. Keep trying adds 10 more rows.'}</p>
+          </>
+        )}
         <div className="end-card__buttons">
           {state.status === 'lost' && !state.revealed ? (
             <>
