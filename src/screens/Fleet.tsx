@@ -12,7 +12,8 @@ import { Boat, GEM_NAME, GEM_OF } from '../Boat';
 import type { BadgeKind, BoatLook } from '../Boat';
 import { Creature, CREATURE_LADDER, CREATURE_NAMES } from '../Creature';
 import type { CreatureKind } from '../Creature';
-import { ARCHIVE_WINS_NEEDED, MOST_GUESSES_TRACKED, api } from '../api';
+import { ARCHIVE_WINS_NEEDED, MOST_GUESSES_TRACKED, api, planeIsOn, setPlaneChoice } from '../api';
+import { PlaneIcon } from '../components/BannerPlane';
 import type { ExtraKind, Progress, RepairOffer, Stats } from '../api';
 import { RepairCard } from '../components/RepairCard';
 import { CloseButton } from '../components/TopBar';
@@ -87,6 +88,9 @@ const EXTRA_CARDS: { kind: ExtraKind; once: boolean; got: string; todo: string }
   { kind: 'sanddollar', once: true, got: 'Five Open Sea wins from Past games.', todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Open Sea wins in Past games.` },
 ];
 
+// The creature kinds that have a card under Rare sightings.
+const RARE_KINDS = ['albatross', 'nautilus', 'crab', 'hermit', ...EXTRA_CARDS.map((c) => c.kind as string)];
+
 export function Fleet({ today, onClose, focus }: Props) {
   const [earned, setEarned] = useState<Record<string, string>>({});
   const [showAll, setShowAll] = useState(false);
@@ -112,18 +116,29 @@ export function Fleet({ today, onClose, focus }: Props) {
   const [extras, setExtras] = useState<Progress['extras'] | null>(null);
   const [compass, setCompass] = useState<string | null>(null);
   const [silverCompass, setSilverCompass] = useState<string | null>(null);
+  const [planeOn, setPlaneOn] = useState(() => planeIsOn()); // the No match plane card at the very bottom
   // The boat the detail card shows.
   const focusIsBoat = !!focus && BADGES.some((b) => b.kind === focus);
+  // Rare sightings have their own cards under "Rare sightings"; a tap on the results opens the fleet right at one.
+  const focusIsRare = !!focus && RARE_KINDS.includes(focus);
   const [picked, setPicked] = useState<string>(focusIsBoat ? focus! : BADGES[0].kind);
   // The creature whose note shows under the sightings grid; tap it again to close.
-  const [pickedKind, setPickedKind] = useState<string | null>(focus && !focusIsBoat ? focus : null);
+  const [pickedKind, setPickedKind] = useState<string | null>(focus && !focusIsBoat && !focusIsRare ? focus : null);
   // Opened from a win-screen card: jump (no sliding) so that section's heading sits at the top of the screen,
   // with the creature or boat already picked. Nothing overshoots: the harbor and its card show just below.
   useEffect(() => {
     if (!focus) return;
-    const t = window.setTimeout(() => document.querySelector(focusIsBoat ? '#fleet-boats' : '#fleet-creatures')?.scrollIntoView({ block: 'start' }), 50);
+    const t = window.setTimeout(() => {
+      if (focusIsRare) {
+        const card = document.getElementById(`fleet-rare-${focus}`);
+        card?.scrollIntoView({ block: 'center' });
+        card?.classList.add('is-focus');
+        return;
+      }
+      document.querySelector(focusIsBoat ? '#fleet-boats' : '#fleet-creatures')?.scrollIntoView({ block: 'start' });
+    }, 80);
     return () => window.clearTimeout(t);
-  }, [focus, focusIsBoat]);
+  }, [focus, focusIsBoat, focusIsRare, extras]);
 
   useEffect(() => {
     let cancelled = false;
@@ -374,8 +389,8 @@ export function Fleet({ today, onClose, focus }: Props) {
           {trophy && trophyCard}
 
           <header id="fleet-creatures" className="fleet__section-head">
-            <h2>Wins by score</h2>
-            <p>Each creature is a win with that score: guesses plus hints. Tap one to see it.</p>
+            <h2>Animal sightings</h2>
+            <p>Every win brings an animal, based on your score: guesses plus hints. Tap one to see it.</p>
             <div className="fleet__key" aria-label="Counts: left is Bay, right is Open Sea">
               <span><i />Bay</span>
               <span><i className="is-hard" />Open Sea</span>
@@ -471,10 +486,35 @@ export function Fleet({ today, onClose, focus }: Props) {
         </>
       )}
 
+      {/* Ship's stores: the helpers you carry (streak repairs, golden Spyglasses). Then the rare sightings. */}
+      <header id="fleet-stores" className="fleet__section-head">
+        <h2>Ship's stores</h2>
+        <p>Helpers you carry with you: repairs for a missed day, and Spyglasses for the Open Sea.</p>
+      </header>
       <RepairCard repairs={repairs} offer={offer} nextRepairIn={nextRepairIn} wide onUse={useRepair} />
+      {/* Spyglasses: gold box while golden (free) ones are left, grey once they're used up. The drawing stays in color. */}
+      {!showAll && (
+        <div className={`trophy-card spyglass-card${golden > 0 ? ' is-lit' : ''}`}>
+          <Spyglass size={1.3} />
+          <div>
+            <strong>{golden > 0 ? `Golden Spyglass · ${golden} left` : 'Spyglass'}</strong>
+            <p>
+              {golden > 0
+                ? `Free to use on the Open Sea: spots a ship in the right place and adds nothing to your score. You earn ${GOLDEN_PER_BOAT} with every new boat.`
+                : `No golden ones left, so each Spyglass adds ${SPYGLASS_COST} to your score. You earn ${GOLDEN_PER_BOAT} golden ones with every new boat.`}
+            </p>
+          </div>
+        </div>
+      )}
+      {!showAll && (
+        <header id="fleet-rare" className="fleet__section-head">
+          <h2>Rare sightings</h2>
+          <p>Special moments in a game. Grey ones say how to find them.</p>
+        </header>
+      )}
       {/* An extra little badge: every ship right, every spot wrong. */}
       {!showAll && (
-        <div className={`trophy-card albatross-card${albatross ? ' is-lit' : ''}`}>
+        <div id="fleet-rare-albatross" className={`trophy-card albatross-card${albatross ? ' is-lit' : ''}`}>
           <span className={albatross ? undefined : 'is-locked'}><Scenery kind="albatross" size={1.1} /></span>
           <div>
             <strong>Albatross</strong>
@@ -486,7 +526,7 @@ export function Fleet({ today, onClose, focus }: Props) {
       )}
       {/* The nautilus: the Bay and the Open Sea won with the same score on the same day. */}
       {!showAll && (
-        <div className={`trophy-card nautilus-card${nautilus ? ' is-lit' : ''}`}>
+        <div id="fleet-rare-nautilus" className={`trophy-card nautilus-card${nautilus ? ' is-lit' : ''}`}>
           <span className={nautilus ? undefined : 'is-locked'}><Creature kind="nautilus" size={1.1} /></span>
           <div>
             <strong>Nautilus</strong>
@@ -498,7 +538,7 @@ export function Fleet({ today, onClose, focus }: Props) {
       )}
       {/* The crab: the Bay took more guesses than the Open Sea on one day. */}
       {!showAll && (
-        <div className={`trophy-card nautilus-card${crab.first ? ' is-lit' : ''}`}>
+        <div id="fleet-rare-crab" className={`trophy-card nautilus-card${crab.first ? ' is-lit' : ''}`}>
           <span className={crab.first ? undefined : 'is-locked'}><Creature kind="crab" size={1.1} /></span>
           <div>
             <strong>Crab</strong>
@@ -510,7 +550,7 @@ export function Fleet({ today, onClose, focus }: Props) {
       )}
       {/* The hermit crab: a win after Keep trying. */}
       {!showAll && (
-        <div className={`trophy-card nautilus-card${hermit.first ? ' is-lit' : ''}`}>
+        <div id="fleet-rare-hermit" className={`trophy-card nautilus-card${hermit.first ? ' is-lit' : ''}`}>
           <span className={hermit.first ? undefined : 'is-locked'}><Creature kind="hermit" size={1.1} /></span>
           <div>
             <strong>Hermit crab</strong>
@@ -524,7 +564,7 @@ export function Fleet({ today, onClose, focus }: Props) {
       {!showAll && extras && EXTRA_CARDS.map((c) => {
         const got = extras[c.kind];
         return (
-          <div key={c.kind} className={`trophy-card nautilus-card${got.first ? ' is-lit' : ''}`}>
+          <div key={c.kind} id={`fleet-rare-${c.kind}`} className={`trophy-card nautilus-card${got.first ? ' is-lit' : ''}`}>
             <span className={got.first ? undefined : 'is-locked'}><Creature kind={c.kind} size={1.1} /></span>
             <div>
               <strong>{CREATURE_NAMES[c.kind]}</strong>
@@ -554,21 +594,22 @@ export function Fleet({ today, onClose, focus }: Props) {
           </div>
         </div>
       )}
-      {/* Spyglasses: gold box while golden (free) ones are left, grey once they're used up. The drawing stays in color. */}
-      {!showAll && (
-        <div className={`trophy-card spyglass-card${golden > 0 ? ' is-lit' : ''}`}>
-          <Spyglass size={1.3} />
-          <div>
-            <strong>{golden > 0 ? `Golden Spyglass · ${golden} left` : 'Spyglass'}</strong>
-            <p>
-              {golden > 0
-                ? `Free to use on the Open Sea: spots a ship in the right place and adds nothing to your score. You earn ${GOLDEN_PER_BOAT} with every new boat.`
-                : `No golden ones left, so each Spyglass adds ${SPYGLASS_COST} to your score. You earn ${GOLDEN_PER_BOAT} golden ones with every new boat.`}
-            </p>
-          </div>
-        </div>
-      )}
       {!showAll && !trophy && trophyCard}
+      {/* The No match plane: gold = on (it flies when a first guess finds no ships), plain = off. Tap to switch.
+          It starts on and turns itself off after its first flights; a tap here is the player's own choice from then on. */}
+      {!showAll && (
+        <button type="button" role="switch" aria-checked={planeOn}
+          className={`trophy-card plane-card${planeOn ? ' is-lit' : ''}`}
+          onClick={() => { const next = !planeOn; setPlaneChoice(next ? 'on' : 'off'); setPlaneOn(next); }}>
+          <PlaneIcon size={0.95} />
+          <div>
+            <strong>No match plane · {planeOn ? 'On' : 'Off'}</strong>
+            <p>{planeOn
+              ? 'Flies a banner across row 1 when your first guess finds no ships. Tap to turn it off.'
+              : 'Tap to turn it on: it flies a banner across row 1 when your first guess finds no ships.'}</p>
+          </div>
+        </button>
+      )}
     </main>
   );
 }

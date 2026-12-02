@@ -33,6 +33,10 @@ export const devTools = typeof window !== 'undefined'
 // What the rest of the app reads: true when the address has ?test (in a test place only).
 export const testGame = urlParams.has('test');
 
+// ?plane (or ?plane=true) while testing: the "No match" banner plane flies on every no-match first guess,
+// ignoring the 3-flight limit, and those flights aren't counted.
+export const alwaysPlane = urlParams.has('plane');
+
 // Fleet screen, the "First year / Second year / Third year" strip under a boat.
 // true = always show all three colorways. false = show only the ones the player has unlocked.
 export const showAllColorways = false;

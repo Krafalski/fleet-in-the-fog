@@ -145,7 +145,7 @@ h1, h2, p { margin: 0; }
 .repair p { font-size: 12px; line-height: 1.3; }
 .repair button { margin-top: 5px; }
 .repair--wide { flex-direction: row; gap: 14px; padding: 14px 16px; border-radius: 16px; border: 0; background: var(--paper); text-align: left; }
-.repair--wide.is-lit { border: 0; box-shadow: 0 0 0 2px var(--lantern), 0 0 14px var(--lantern-glow); }
+.repair--wide.is-lit { border: 0; background: var(--lantern-pale); box-shadow: 0 0 0 2px var(--lantern), 0 0 14px var(--lantern-glow); }
 .repair--wide .repair__text { align-items: flex-start; }
 .repair--wide svg { flex-shrink: 0; }
 
@@ -297,7 +297,9 @@ h1, h2, p { margin: 0; }
 .mini-anchor { display: flex; width: 13px; height: 13px; font-style: normal; }
 .mini-anchor svg { stroke-width: 3; }
 .mini-anchor--exact svg { stroke: var(--soot); }
-.mini-anchor--near svg { stroke: #FFFFFF; filter: drop-shadow(0 0 0.6px var(--soot)) drop-shadow(0 0 0.6px var(--soot)); }
+.mini-anchor__edge { display: none; }
+.mini-anchor--near svg { stroke: #FFFFFF; }
+.mini-anchor--near .mini-anchor__edge { display: inline; stroke: var(--soot); stroke-width: 6; }
 .legend .mini-anchor { flex: none; }
 
 /* ---------- fleet section headers ---------- */
@@ -461,7 +463,8 @@ h1, h2, p { margin: 0; }
 .spyglass-btn--golden { border: 2px solid var(--lantern); background: var(--lantern-pale); }
 .spyglass-btn--golden small { color: var(--gold-text); }
 .spyglass-note { margin: -4px 0 0; text-align: center; font-size: 12px; color: var(--ink-muted); }
-.spyglass-card { background: var(--panel); border: 2px dashed var(--line-dashed); }
+/* Ship's stores: plain white card when there's nothing on hand, gold when there is (same as the repairs card). */
+.spyglass-card { background: var(--paper); border: 2px solid transparent; }
 .spyglass-card.is-lit { background: var(--lantern-pale); border: 2px solid var(--lantern); box-shadow: 0 0 16px var(--lantern-glow); }
 .spyglass-btn { position: relative; }
 .spyglass-btn__count { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: var(--lantern); color: var(--soot); font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px var(--fog); }
@@ -531,6 +534,7 @@ h1, h2, p { margin: 0; }
 /* Win-screen cards open Your fleet at that creature or boat */
 .earned__slot--tap { cursor: pointer; }
 .earned__slot--tap > div::after { content: 'See in fleet →'; display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+.earned__slot--animal > div::after { content: 'See your sightings →'; }
 .earned__slot--tap:active { transform: scale(0.98); }
 
 /* After a win: the next unplayed past day */
@@ -540,13 +544,14 @@ h1, h2, p { margin: 0; }
 .day-panel__past { margin: -6px 0 0; text-align: center; font-size: 13px; color: var(--ink-muted); }
 
 /* ---------- end of game: the fleet sails home (win) or shrinks into the fog (loss) ---------- */
-.board--sail .row .slot__bob { animation: sail-home 2.05s ease-in forwards; animation-delay: calc(var(--row, 0) * 70ms); }
-.board--sink .row .slot__bob { animation: sink-away 0.9s ease-in forwards; animation-delay: calc(var(--row, 0) * 60ms); }
+.board--sail .row .slot__bob { animation: sail-home 2.05s ease-in forwards; animation-delay: calc(var(--end-hold, 0ms) + var(--row, 0) * 70ms); }
+.board--sink .row .slot__bob { animation: sink-away 0.9s ease-in forwards; animation-delay: calc(var(--end-hold, 0ms) + var(--row, 0) * 60ms); }
 .row .spot-marks, .row .pegs, .note-flag { transition: opacity 0.3s; }
 /* Anchors, pegs and note flags step aside while the ships leave, and come back once the popup opens. */
 .board--sail .note-flag, .board--sink .note-flag,
 .board--sail .spot-marks, .board--sink .spot-marks,
-.board--sail .pegs, .board--sink .pegs { opacity: 0; transition: opacity 0.2s; }
+.board--sail .pegs, .board--sink .pegs { animation: marksOut 0.2s ease var(--end-hold, 0ms) forwards; }
+@keyframes marksOut { to { opacity: 0; } }
 @keyframes sail-home {
   0% { transform: none; }
   12% { transform: scaleX(-1); }             /* turn to face the harbor (~0.25s), then a slow 1.8s sail */
@@ -559,7 +564,7 @@ h1, h2, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .board--sail .row .slot__bob, .board--sink .row .slot__bob { animation: none; } }
 .end-card { position: relative; text-align: center; align-items: center; }
 .end-card--won { box-shadow: 0 0 0 3px var(--lantern), 0 12px 40px var(--shadow); }
-.end-card__x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: 0; background: none; font-size: 16px; color: var(--ink-muted); cursor: pointer; }
+.end-card__x { position: static; align-self: flex-end; margin: -12px -12px -4px 0; flex: none; width: 40px; height: 40px; border: 0; background: none; font-size: 16px; color: var(--ink-muted); cursor: pointer; }
 .end-card__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
 
 /* ---------- Practice: sizes beside the fog card ---------- */
@@ -757,15 +762,16 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid
 /* The compass's spot is a fixed circle (never stretched). */
 .rules-card__compass { width: 44px; height: 44px; min-width: 44px; box-sizing: border-box; }
 /* The compass rolls in: a spin with a small bounce as it lands, then the needle wobbles and settles. */
-.compass-roll { display: inline-flex; animation: compassRoll 900ms cubic-bezier(.3,.7,.4,1.2) both; }
-.compass-roll .compass__needle { transform-box: view-box; transform-origin: 20px 22px; animation: needleSettle 900ms ease-out 650ms both; }
+.compass-roll { display: grid; place-items: center; width: 100%; height: 100%; transform-origin: 50% 50%; animation: compassRoll 900ms cubic-bezier(.3,.7,.4,1.2) both; }
+.compass-roll svg { display: block; }
+.compass-roll .compass__needle { transform-origin: 0 0; animation: needleSettle 900ms ease-out 650ms both; }
 @keyframes compassRoll {
-  0% { opacity: 0; transform: translateX(-34px) rotate(-300deg) scale(.5); }
-  65% { opacity: 1; transform: translateX(3px) rotate(12deg) scale(1.08); }
-  82% { transform: translateX(-1px) rotate(-5deg) scale(.97); }
+  0% { opacity: 0; transform: translateX(-24px) rotate(-270deg) scale(.5); }
+  65% { opacity: 1; transform: translateX(2px) rotate(10deg) scale(1.06); }
+  82% { transform: translateX(-1px) rotate(-4deg) scale(.98); }
   100% { opacity: 1; transform: none; }
 }
-@keyframes needleSettle { 0% { rotate: -40deg; } 35% { rotate: 28deg; } 60% { rotate: -14deg; } 80% { rotate: 6deg; } 100% { rotate: 0deg; } }
+@keyframes needleSettle { 0% { transform: rotate(-40deg); } 35% { transform: rotate(28deg); } 60% { transform: rotate(-14deg); } 80% { transform: rotate(6deg); } 100% { transform: rotate(0deg); } }
 @media (prefers-reduced-motion: reduce) {
   .compass-roll { animation: compassFade 400ms ease both; }
   .compass-roll .compass__needle { animation: none; }
@@ -779,9 +785,43 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid
 .share-key { margin: -4px 0 14px; }
 
 /* Practice win popup: the creature on the left of "Fleet found!" */
-.end-card__head { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; }
+.end-card__head { display: flex; align-items: center; justify-content: space-around; align-self: stretch; gap: 12px; text-align: left; }
 .end-card__head h2 { margin: 0; }
 .end-card__head p { margin: 2px 0 0; }
 
 .nowrap { white-space: nowrap; }
 .need-line { display: block; }
+
+/* ---------- No match on the first guess: the banner plane ---------- */
+/* Flies across row 1 only, over the ships, off-left to off-right. Never catches taps. */
+.row { position: relative; }
+.flyover { position: absolute; inset: -4px 0; overflow: hidden; pointer-events: none; z-index: 6; border-radius: 14px; }
+.flyover__craft { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; transform: translateX(-100%); animation-name: planeAcross; animation-timing-function: linear; animation-fill-mode: both; }
+.flyover__craft svg { height: 84%; width: auto; display: block; filter: drop-shadow(0 2px 2px rgba(60, 40, 20, 0.25)); }
+.flyover__plane { animation: planeBob 900ms ease-in-out infinite; transform-box: fill-box; }
+.flyover__banner { animation: bannerWave 700ms ease-in-out infinite; transform-box: fill-box; transform-origin: right center; }
+.flyover__prop { animation: propSpin 120ms linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes planeAcross { from { left: 0; transform: translateX(-100%); } to { left: 100%; transform: translateX(0); } }
+@keyframes planeBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes bannerWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+@keyframes propSpin { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .flyover__craft { animation-name: planeFade; left: 50%; transform: translateX(-50%); }
+  .flyover__plane, .flyover__banner, .flyover__prop { animation: none; }
+  @keyframes planeFade { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
+}
+.legend__dot { display: inline-flex; width: 16px; justify-content: center; flex: none; font-style: normal; }
+.intro__key .mini-anchor { width: 18px; height: 18px; }
+/* Three keys stacked on the left, Notes beside them, so the score tile keeps its room on narrow phones. */
+.legend__keys { grid-template-rows: auto auto auto; row-gap: 6px; }
+.legend__notes { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+
+/* Rare-sighting cards on the results open the fleet at that card. */
+.trophy-card--tap { cursor: pointer; }
+.trophy-card--tap > div::after { content: 'See your rare sightings →'; display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+/* The card you came to see glows for a moment. */
+.trophy-card.is-focus { animation: rareFocus 2.2s ease-out; }
+@keyframes rareFocus { 0%, 40% { box-shadow: 0 0 0 3px var(--lantern-deep), 0 0 18px var(--lantern-pale); } 100% { box-shadow: none; } }
+/* The No match plane switch at the bottom of the fleet: plain white when off, gold when on. */
+.plane-card { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; background: var(--paper); border: 2px solid transparent; }
+.plane-card svg { flex: none; }

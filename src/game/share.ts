@@ -4,7 +4,7 @@
 // Squares are all the same width, so the rows line up as a neat grid on every phone.
 // Easy (and Practice "under each ship") shows a mark for each spot, in order.
 // Hard shows totals for each row, anchors first, so the order gives nothing away.
-import { MODES, gameScore } from './game';
+import { MODES, SPYGLASS_COST, gameScore } from './game';
 import type { Feedback, Mode } from './game';
 import { formatDate } from './dates';
 
@@ -31,16 +31,26 @@ type ShareInput = {
   perSpot: boolean;
 };
 
+// "Solved in 7 + 1 lookout + 1 Spyglass · Score 10". Golden Spyglasses are free, so they're listed apart:
+// "Solved in 7 · 2 golden Spyglasses (free) · Score 7". With no extras, it's just "Solved in 7".
+export function solvedLine(guesses: string | number, hints: number, spyglasses = 0, spyPoints = 0, score?: number): string {
+  const paidSpy = Math.round(spyPoints / SPYGLASS_COST);
+  const goldenSpy = Math.max(0, spyglasses - paidSpy);
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const added = [
+    hints ? plural(hints, 'lookout', 'lookouts') : '',
+    paidSpy ? plural(paidSpy, 'Spyglass', 'Spyglasses') : '',
+  ].filter(Boolean);
+  const free = goldenSpy ? ` · ${plural(goldenSpy, 'golden Spyglass', 'golden Spyglasses')} (free)` : '';
+  if (!added.length && !free) return `Solved in ${guesses}`;
+  return `Solved in ${guesses}${added.length ? ` + ${added.join(' + ')}` : ''}${free} · Score ${score ?? gameScore(Number(String(guesses).split('/')[0]), hints, spyPoints)}`;
+}
+
 export function shareText({ dateKey, mode, won, guesses, hints, spyglasses = 0, spyPoints = 0, creature, streak, rows, perSpot }: ShareInput): string {
   const { slots, maxGuesses, label } = MODES[mode];
-  const extras = [
-    hints ? `${hints} ${hints === 1 ? 'lookout' : 'lookouts'}` : '',
-    spyglasses ? `${spyglasses} ${spyglasses === 1 ? 'Spyglass' : 'Spyglasses'}` : '',
-  ].filter(Boolean);
   const lines = [`Fleet in the Fog · ${formatDate(dateKey, false)} · ${label}`];
   lines.push(won
-    // With extras: "Solved in 4/6 + 1 hint + 1 spyglass · Score 7". Without, the score is just the guesses.
-    ? `Solved in ${guesses}/${maxGuesses}${extras.length ? ` + ${extras.join(' + ')} · Score ${gameScore(guesses, hints, spyPoints)}` : ''}${creature ? ` · ${creature} sighted` : ''}`
+    ? `${solvedLine(`${guesses}/${maxGuesses}`, hints, spyglasses, spyPoints, gameScore(guesses, hints, spyPoints))}${creature ? ` · ${creature} sighted` : ''}`
     : `The fleet slipped away (${guesses}/${maxGuesses})`);
   if (rows) lines.push(...rows.map((f) => shareRow(f, slots, perSpot)));
   if (streak) lines.push(`Streak: ${streak} ${streak === 1 ? 'day' : 'days'}`);

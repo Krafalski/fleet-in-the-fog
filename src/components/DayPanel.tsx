@@ -40,6 +40,12 @@ type Props = {
 };
 
 export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet, onReveal, onKeepTrying, onPlayDay, still }: Props) {
+  // A rare-sighting card on the results: tap it (or Enter) to open the fleet at that sighting.
+  const rareTap = (kind: string) => ({
+    role: 'button', tabIndex: 0,
+    onClick: () => onOpenFleet(kind),
+    onKeyDown: (e: { key: string }) => { if (e.key === 'Enter') onOpenFleet(kind); },
+  });
   // After a win: offer the oldest past day not played yet in this mode (the Harbor log already opens on the newest).
   // This mode first; if it's all done, the other mode; if both are all done, a one-line celebration.
   const [next, setNext] = useState<{ day: string; mode: DailyMode } | 'all' | null>(null);
@@ -224,7 +230,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
 
 
       <div className="earned">
-        <div className={`earned__slot earned__slot--tap${won ? ' is-lit' : ''}`} role="button" tabIndex={0} onClick={() => onOpenFleet(creature.kind)} onKeyDown={(e) => { if (e.key === 'Enter') onOpenFleet(creature.kind); }}>
+        <div className={`earned__slot earned__slot--tap earned__slot--animal${won ? ' is-lit' : ''}`} role="button" tabIndex={0} onClick={() => onOpenFleet(creature.kind)} onKeyDown={(e) => { if (e.key === 'Enter') onOpenFleet(creature.kind); }}>
           <Creature kind={creature.kind} look={won ? 'color' : 'locked'} size={1.4} />
           <div>
             <strong>{won ? CREATURE_NAMES[creature.kind] : 'No sighting'}</strong>
@@ -282,7 +288,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
 
       {/* The walrus: won on the very last row (grey in the Bay, pink in the Open Sea). */}
       {outcome?.walrus !== undefined && (
-        <div className="trophy-card is-lit nautilus-card">
+        <div className="trophy-card is-lit nautilus-card trophy-card--tap" {...rareTap(state.mode === 'hard' ? 'pinkwalrus' : 'walrus')}>
           <Creature kind={state.mode === 'hard' ? 'pinkwalrus' : 'walrus'} size={1.1} />
           <div>
             <strong>{outcome.walrus > 1 ? 'Another' : 'A'} {state.mode === 'hard' ? 'pink walrus' : 'walrus'}!</strong>
@@ -292,7 +298,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
       )}
       {/* The barnacle: lost the first Keep trying too. Once ever. */}
       {outcome?.barnacle && (
-        <div className="trophy-card is-lit nautilus-card">
+        <div className="trophy-card is-lit nautilus-card trophy-card--tap" {...rareTap('barnacle')}>
           <Creature kind="barnacle" size={1.1} />
           <div>
             <strong>A barnacle!</strong>
@@ -302,7 +308,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
       )}
       {/* The starfish and the sand dollar: the fifth Past games win in the Bay or the Open Sea. Once ever. */}
       {(outcome?.starfish || outcome?.sanddollar) && (
-        <div className="trophy-card is-lit nautilus-card">
+        <div className="trophy-card is-lit nautilus-card trophy-card--tap" {...rareTap(outcome.starfish ? 'starfish' : 'sanddollar')}>
           <Creature kind={outcome.starfish ? 'starfish' : 'sanddollar'} size={1.1} />
           <div>
             <strong>{outcome.starfish ? 'A starfish!' : 'A sand dollar!'}</strong>
@@ -312,7 +318,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
       )}
       {/* The hermit crab: a win after Keep trying. */}
       {outcome?.hermit !== undefined && (
-        <div className="trophy-card is-lit nautilus-card">
+        <div className="trophy-card is-lit nautilus-card trophy-card--tap" {...rareTap('hermit')}>
           <Creature kind="hermit" size={1.1} />
           <div>
             <strong>{outcome.hermit > 1 ? 'Another hermit crab!' : 'A hermit crab!'}</strong>
@@ -322,7 +328,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
       )}
       {/* The crab: the Bay took more guesses than the Open Sea today. */}
       {outcome?.crab !== undefined && (
-        <div className="trophy-card is-lit nautilus-card">
+        <div className="trophy-card is-lit nautilus-card trophy-card--tap" {...rareTap('crab')}>
           <Creature kind="crab" size={1.1} />
           <div>
             <strong>{outcome.crab > 1 ? 'Another crab!' : 'A crab!'}</strong>
@@ -332,7 +338,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
       )}
       {/* The nautilus: this win matched the other game's score on the same puzzle day. */}
       {outcome?.nautilus !== undefined && (
-        <div className="trophy-card is-lit nautilus-card">
+        <div className="trophy-card is-lit nautilus-card trophy-card--tap" {...rareTap('nautilus')}>
           <Creature kind="nautilus" size={1.1} />
           <div>
             <strong>{outcome.nautilus > 1 ? 'Another nautilus!' : 'A nautilus!'}</strong>

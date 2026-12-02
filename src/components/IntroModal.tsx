@@ -7,7 +7,7 @@ import { NoteFlag } from './NoteFlag';
 import { Boat, SHIP_DISPLAY_ORDER } from '../Boat';
 import { MODES } from '../game/game';
 import { formatDate } from '../game/dates';
-import { AnchorMark, MiniAnchor } from './Board';
+import { LegendKeys } from './LegendKeys';
 
 // A fixed, made-up fleet for the ghost ships, so the picture never hints at the real answer.
 const GHOSTS = ['schooner', 'tug', 'junk', 'yacht'] as const;
@@ -47,15 +47,14 @@ export function IntroModal({ today, onPlay, startOn = 'front' }: { today: string
               <li>Tap a ship to put it in the row. Tap a placed ship to take it back, or drag it to another spot. When every spot is filled, press <b>Log guess</b>.</li>
               <li>
                 In the <b>Bay</b>, anchors mark each ship:
-                <span className="intro__key"><AnchorMark kind="exact" size={20} /> right ship, right spot</span>
-                <span className="intro__key"><AnchorMark kind="near" size={20} /> in the fleet, wrong spot</span>
-                <span className="intro__key">no anchor: not in the fleet</span>
+                <LegendKeys perSpot size={20} keyClass="intro__key" />
               </li>
               <li>
-                On the <b>Open Sea</b>, the same anchors (<i className="mini-anchor mini-anchor--exact"><MiniAnchor /></i><i className="mini-anchor mini-anchor--near"><MiniAnchor /></i>), come only as totals at the end of the row. They tell you <i>how many</i> ships are right, not <i>which</i> ones.
+                On the <b>Open Sea</b>, the same marks come only as totals at the end of the row. They tell you <i>how many</i> ships are right, not <i>which</i> ones:
+                <LegendKeys perSpot={false} keyClass="intro__key" />
               </li>
               <li>Each row is another try at the same fleet.</li>
-              <li><b>Hints</b> cost points (lower scores are better): the <b>Lookout</b> rules out a ship that isn't in the fleet (+1), and on the Open Sea the <b>Spyglass</b> finds a ship in the right spot (+2, or free with a golden one).</li>
+              <li><b>Hints</b> cost points (lower scores are better): the <b>Lookout</b> rules out a ship that isn't in the fleet (+1). It names ships in a set order, the same for everyone that day, and doesn't check the ones you've greyed out, so it may name one you already ruled out. On the Open Sea the <b>Spyglass</b> finds a ship in the right spot (+2, or free with a golden one).</li>
               <li><b>Notes</b> (optional): tap a ship in a finished row to raise your own flag: <span className="intro__flag"><NoteFlag kind="exact" size={0.7} /></span> right here, <span className="intro__flag"><NoteFlag kind="near" size={0.7} /></span> somewhere else, <span className="intro__flag"><NoteFlag kind="no" size={0.7} /></span> not in the fleet. They're just for you. You can also <b>press and hold</b> a ship in the tray to grey it out when you think it isn't in the fleet (it stays pickable).</li>
               <li>Solve it in {MODES.easy.maxGuesses} guesses ({MODES.hard.maxGuesses} on the Open Sea). A new fleet comes in every day.</li>
               <li>Out of guesses? <b>Keep trying</b> adds 10 more rows under your old ones. Your first result is the one that counts, so it's a safe way to learn.</li>

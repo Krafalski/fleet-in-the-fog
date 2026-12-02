@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { shareRow, shareText } from './share';
+import { shareRow, shareText, solvedLine } from './share';
 
 describe('share', () => {
   test('per-spot rows keep the order of the spots', () => {
@@ -30,5 +30,13 @@ describe('share', () => {
   test('a replayed day shares the outcome without a grid', () => {
     const text = shareText({ dateKey: '2026-11-17', mode: 'hard', won: false, guesses: 10, hints: 0, creature: null, streak: null, rows: null, perSpot: false });
     expect(text).toBe('Fleet in the Fog · Nov 17 · Open Sea\nThe fleet slipped away (10/10)');
+  });
+
+  test('golden Spyglasses are listed as free, apart from the points', () => {
+    expect(solvedLine(7, 0, 2, 0)).toBe('Solved in 7 · 2 golden Spyglasses (free) · Score 7');
+    expect(solvedLine(7, 0, 1, 0)).toBe('Solved in 7 · 1 golden Spyglass (free) · Score 7');
+    expect(solvedLine(7, 1, 2, 2)).toBe('Solved in 7 + 1 lookout + 1 Spyglass · 1 golden Spyglass (free) · Score 10');
+    expect(solvedLine(7, 0, 2, 4)).toBe('Solved in 7 + 2 Spyglasses · Score 11');
+    expect(solvedLine(4, 0, 0, 0)).toBe('Solved in 4');
   });
 });

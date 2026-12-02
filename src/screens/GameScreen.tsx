@@ -9,7 +9,9 @@ import { loadPrefs, savePrefs } from '../prefs';
 import { NoteFlag } from '../components/NoteFlag';
 import type { Outcome, SpyglassCheck } from '../api';
 import { Spyglass } from '../Spyglass';
-import { AnchorMark, Board, MiniAnchor as MiniAnchorIcon } from '../components/Board';
+import { Board, END_HOLD_MS } from '../components/Board';
+import { LegendKeys } from '../components/LegendKeys';
+import { solvedLine } from '../game/share';
 import { DayPanel } from '../components/DayPanel';
 import { FogCard } from '../components/FogCard';
 import { Creature, CREATURE_LADDER } from '../Creature';
@@ -30,7 +32,7 @@ const BOAT_SIZE: Record<Mode, number> = { easy: 1.25, hard: 0.95, 'practice-easy
 // The moment a game ends: pegs light up, the fog lifts, a banner shows, then the day's results take over.
 // The end animation, then the result popup. A win turns quickly (0.25s) and sails slowly home (1.8s);
 // a loss shrinks into the fog faster.
-const ENDING_MS = { won: 2700, lost: 1900 } as const;
+const ENDING_MS = { won: 2700, lost: 1900 } as const; // after the board has held still for END_HOLD_MS
 // How long the albatross note floats over the fog card before it fades away.
 const ALBATROSS_MS = 6000;
 // Keyboard letters, in ship order: Yellow fisher, Purple junk, Red mailboat, Green schooner, Blue tug, Coral yacht.
@@ -128,7 +130,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
     dispatch(action);
     if (result.status !== 'playing') {
       setEnding(true);
-      endTimer.current = window.setTimeout(() => { setEnding(false); setEndPopup(true); }, ENDING_MS[result.status === 'won' ? 'won' : 'lost']);
+      endTimer.current = window.setTimeout(() => { setEnding(false); setEndPopup(true); }, END_HOLD_MS + ENDING_MS[result.status === 'won' ? 'won' : 'lost']);
       if (!practice) setOutcome(await api.recordResult(reducer(state, action), today));
     }
   }
@@ -223,6 +225,14 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
     </>
   );
 
+  // While the finished board holds and the ships leave, any tap or key skips straight to the results.
+  useEffect(() => {
+    if (!ending) return;
+    const skip = () => { window.clearTimeout(endTimer.current); setEnding(false); setEndPopup(true); };
+    const t = window.setTimeout(() => { window.addEventListener('pointerdown', skip); window.addEventListener('keydown', skip); }, 300);
+    return () => { window.clearTimeout(t); window.removeEventListener('pointerdown', skip); window.removeEventListener('keydown', skip); };
+  }, [ending]);
+
   function replay() {
     setEndPopup(false);
     setAskReplay(false);
@@ -307,20 +317,13 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   // During a replay, count only this round's guesses.
   const shown = replaying ? state.guesses.length : totalGuesses(state);
   // Score = guesses + hints. Shown with the hints, so it's clear where the extra points came from.
-  const scoreLine = (guesses: number) => {
-    const extras = [
-      state.hintsUsed ? `${state.hintsUsed} ${state.hintsUsed === 1 ? 'lookout' : 'lookouts'}` : '',
-      state.spyglasses ? `${state.spyglasses} ${state.spyglasses === 1 ? 'Spyglass' : 'Spyglasses'}` : '',
-    ].filter(Boolean);
-    return extras.length
-      ? `Solved in ${guesses} + ${extras.join(' + ')} · Score ${gameScore(guesses, state.hintsUsed, state.spyglassPoints ?? 0)}`
-      : `Solved in ${guesses}`;
-  };
+  const scoreLine = (guesses: number) =>
+    solvedLine(guesses, state.hintsUsed, state.spyglasses ?? 0, state.spyglassPoints ?? 0, gameScore(guesses, state.hintsUsed, state.spyglassPoints ?? 0));
 
 
   // The result popup, after the fleet sails home (win) or shrinks away (loss). Close it to look at the board.
   const closePopup = () => setEndPopup(false);
-  const lookAtBoard = () => { setEndPopup(false); if (!practice) setShowGuesses(true); };
+  // No "Look at the board" button: the ✕ shows the board (Practice), or the results, where "Show my guesses" is one tap away.
   const endModal = endPopup && over && (
     <div className="notes-modal" role="dialog" aria-modal="true" aria-label="Result" onClick={closePopup}>
       <div className={`notes-modal__card end-card end-card--${state.status}`} onClick={(e) => e.stopPropagation()}>
@@ -352,7 +355,6 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
           ) : (
             <button type="button" className="primary-btn primary-btn--small" onClick={closePopup}>See the day's results</button>
           )}
-          <button type="button" className="outline-btn" onClick={lookAtBoard}>Look at the board</button>
         </div>
       </div>
     </div>
@@ -415,19 +417,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   const legend = (
     <div className="legend legend--top">
       <div className="legend__keys">
-        {state.perSpot ? (
-          <>
-            <span><AnchorMark kind="exact" size={18} />Right spot</span>
-            <span><AnchorMark kind="near" size={18} />Wrong spot</span>
-            <span className="legend__none">No anchor: no match</span>
-          </>
-        ) : (
-          <>
-            <span><i className="mini-anchor mini-anchor--exact"><MiniAnchorIcon /></i>Right ship, right spot</span>
-            <span><i className="mini-anchor mini-anchor--near"><MiniAnchorIcon /></i>Wrong spot</span>
-            <span />
-          </>
-        )}
+        <LegendKeys perSpot={!!state.perSpot} />
         <button type="button" className="legend__notes" onClick={() => setNotesOpen(true)}>Notes ⓘ</button>
       </div>
       {/* Kept (hidden) once the game ends, so the page doesn't get shorter and jump */}
@@ -540,7 +530,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
           {/* Phones: the ships sit pinned to the bottom of the screen. Wide screens: a column beside the board. */}
           <div className="play-area play-area--practice">
             <div className="play-area__board">
-              <Board state={state} boatSize={BOAT_SIZE[mode]} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={(row, spot) => dispatch({ type: 'NOTE', row, spot })} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} />
+              <Board state={state} boatSize={BOAT_SIZE[mode]} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={(row, spot) => dispatch({ type: 'NOTE', row, spot })} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} practice={practice} />
               {notesTip}
               {notesModal}
               {spyNote && <p className="spyglass-note" role="status">{spyNote}</p>}
@@ -625,7 +615,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
           {/* Phones: the ships sit pinned to the bottom of the screen. Wide screens: a column beside the board. */}
           <div className="play-area">
             <div className="play-area__board">
-              <Board state={state} boatSize={BOAT_SIZE[mode]} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={(row, spot) => dispatch({ type: 'NOTE', row, spot })} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} />
+              <Board state={state} boatSize={BOAT_SIZE[mode]} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={(row, spot) => dispatch({ type: 'NOTE', row, spot })} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} practice={practice} />
               {notesTip}
               {notesModal}
               {spyNote && <p className="spyglass-note" role="status">{spyNote}</p>}

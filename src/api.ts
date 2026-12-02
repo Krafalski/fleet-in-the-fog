@@ -13,7 +13,7 @@ import { addDays } from './game/dates';
 import { BADGES, STEPS, computeStreak, ghostFor, stepKey, stepsReady, trackFor } from './game/badges';
 import type { Wins } from './game/badges';
 import type { BoatLook } from './Boat';
-import { testGame } from './config';
+import { alwaysPlane, testGame } from './config';
 import { GOLDEN_PER_BOAT, LAUNCH_DATE, MODES, MODE_LIST, SPYGLASS_COST, dateKeyFor, gameScore, isPractice, isWin, nextHint, puzzleForDate, score, scoreSpots, spyglassSpot } from './game/game';
 import type { DailyMode, Feedback, Mode, Ship } from './game/game';
 import { boardRows, newGame, totalGuesses } from './game/reducer';
@@ -214,6 +214,37 @@ const NAUTILUS_KEY = `${STORE}:nautilus`; // ['2026-11-26', ...] puzzle days
 const COMPASS_KEY = `${STORE}:compass`;   // the day the gold compass was found
 const SILVER_COMPASS_KEY = `${STORE}:compassSilver`; // the day the silver compass was found
 const readNautilus = () => read<string[]>(NAUTILUS_KEY, []);
+// The "No match" banner plane flies for the first few no-match first guesses only, so it never gets old.
+// Counted per device and per board: daily Bay, daily Open Sea, Practice with anchors under ships, Practice with totals.
+// ?fresh clears it with everything else.
+export type PlaneBoard = 'bay' | 'sea' | 'practice-bay' | 'practice-sea';
+export const PLANE_FLIGHTS = 3;
+const PLANE_KEY = `${STORE}:planeFlights`; // { bay: 2, sea: 3, ... } how many times the plane has flown on each board
+const readPlane = () => { const v = read<unknown>(PLANE_KEY, {}); return (v && typeof v === 'object' ? v : {}) as Partial<Record<PlaneBoard, number>>; };
+// The player's own choice from the plane card on the fleet screen: 'on' always flies, 'off' never does.
+// No choice yet: it flies the first PLANE_FLIGHTS times on each board, then stops by itself.
+export type PlaneChoice = 'on' | 'off';
+const PLANE_CHOICE_KEY = `${STORE}:planeChoice`;
+const planeChoice = () => { const v = read<unknown>(PLANE_CHOICE_KEY, null); return v === 'on' || v === 'off' ? v : null; };
+// Whether the plane card shows On: the player's choice, or, with no choice, while any board still has flights left.
+export function planeIsOn(): boolean {
+  const choice = planeChoice();
+  if (choice) return choice === 'on';
+  const flown = readPlane();
+  return (['bay', 'sea', 'practice-bay', 'practice-sea'] as PlaneBoard[]).some((b) => (flown[b] ?? 0) < PLANE_FLIGHTS);
+}
+export function setPlaneChoice(choice: PlaneChoice): void { write(PLANE_CHOICE_KEY, choice); }
+export function planeMayFly(board: PlaneBoard): boolean {
+  if (alwaysPlane) return true;
+  const choice = planeChoice();
+  if (choice) return choice === 'on';
+  return (readPlane()[board] ?? 0) < PLANE_FLIGHTS;
+}
+export function notePlaneFlight(board: PlaneBoard): void {
+  if (alwaysPlane) return;
+  const all = readPlane();
+  write(PLANE_KEY, { ...all, [board]: (all[board] ?? 0) + 1 });
+}
 // The crab: both games won on one puzzle day, and the Bay took more guesses than the Open Sea. Guesses only, not score,
 // so a hint can't buy one. The hermit crab: a daily win after Keep trying (it carries its old rows like a shell).
 const CRAB_KEY = `${STORE}:crab`;     // ['2026-11-26', ...] puzzle days

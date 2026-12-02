@@ -618,3 +618,26 @@ describe('no shortcuts', () => {
     expect(again).toEqual(first);
   });
 });
+
+describe('the No match plane', () => {
+  test('flies the first 3 times on each board, then stops; the card turns off once every board is done', async () => {
+    const { planeMayFly, notePlaneFlight, planeIsOn } = await import('./api');
+    expect(planeIsOn()).toBe(true);
+    for (let i = 0; i < 3; i++) { expect(planeMayFly('bay')).toBe(true); notePlaneFlight('bay'); }
+    expect(planeMayFly('bay')).toBe(false);
+    expect(planeMayFly('sea')).toBe(true); // its own 3
+    expect(planeIsOn()).toBe(true);
+    for (const b of ['sea', 'practice-bay', 'practice-sea'] as const) for (let i = 0; i < 3; i++) notePlaneFlight(b);
+    expect(planeIsOn()).toBe(false);
+  });
+  test("the player's choice wins: on always flies, off never does", async () => {
+    const { planeMayFly, notePlaneFlight, planeIsOn, setPlaneChoice } = await import('./api');
+    setPlaneChoice('off');
+    expect(planeMayFly('bay')).toBe(false);
+    expect(planeIsOn()).toBe(false);
+    for (let i = 0; i < 5; i++) notePlaneFlight('bay');
+    setPlaneChoice('on');
+    expect(planeMayFly('bay')).toBe(true);
+    expect(planeIsOn()).toBe(true);
+  });
+});

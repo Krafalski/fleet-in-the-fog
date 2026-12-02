@@ -26,7 +26,8 @@ type Props = {
 
 export function RepairCard({ repairs, offer, nextRepairIn, wide = false, onUse }: Props) {
   return (
-    <div className={`repair${wide ? ' repair--wide' : ''}${offer ? ' is-lit' : ''}`}>
+    // On the fleet screen the card glows gold whenever you have a repair on hand, like the golden Spyglass.
+    <div className={`repair${wide ? ' repair--wide' : ''}${offer || (wide && repairs.ones + repairs.threes > 0) ? ' is-lit' : ''}`}>
       <Creature kind="medic" size={wide ? 1.6 : 1.4} label="Rescue dolphin" />
       <div className="repair__text">
         <strong>{offer ? 'Use streak repair?' : 'Streak repairs'}</strong>

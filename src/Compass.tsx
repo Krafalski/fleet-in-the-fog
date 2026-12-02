@@ -54,9 +54,15 @@ export function Compass({ size = 1, locked = false, label, metal = 'gold', close
       {/* small rose behind the needle */}
       <path d="M20 17 L21.4 22 L20 27 L18.6 22 Z M15 22 L20 20.6 L25 22 L20 23.4 Z" fill="#E3D3AE" />
       {/* the needle: red to the north, slate to the south, tipped a little */}
-      <g className="compass__needle" transform="rotate(18 20 22)">
-        <path d="M20 13.6 L22.2 22 L17.8 22 Z" fill="#C84B3A" />
-        <path d="M20 30.4 L22.2 22 L17.8 22 Z" fill="#3E4A47" />
+      {/* The wobble spins the middle group around the needle's pivot (moved to 0,0), so it works the same in
+          every browser and never fights the needle's own tilt. */}
+      <g transform="translate(20 22)">
+        <g className="compass__needle">
+          <g transform="translate(-20 -22) rotate(18 20 22)">
+            <path d="M20 13.6 L22.2 22 L17.8 22 Z" fill="#C84B3A" />
+            <path d="M20 30.4 L22.2 22 L17.8 22 Z" fill="#3E4A47" />
+          </g>
+        </g>
       </g>
       <circle cx="20" cy="22" r="1.4" fill={m.top} stroke={m.edge} strokeWidth="0.4" />
       </>)}

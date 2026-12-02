@@ -9,17 +9,25 @@ import type { Feedback, Spot } from '../game/game';
 import { boardRows, tryOfRow } from '../game/reducer';
 import type { GameState } from '../game/reducer';
 import { WaveSlot } from './WaveSlot';
+import { BannerPlane } from './BannerPlane';
+import { notePlaneFlight, planeMayFly } from '../api';
+import type { PlaneBoard } from '../api';
+
+// When the game ends, the finished board holds still this long so you can see it, then the ships leave.
+export const END_HOLD_MS = 2500;
 
 type Props = {
   state: GameState; boatSize: number; onTapSlot: (slot: number) => void;
   onMoveShip?: (from: number, to: number) => void; // drag a ship to another spot in the current row
   onNote?: (row: number, spot: number) => void;    // tap a ship in a finished row: next note flag
+  practice?: boolean; // for counting the No match plane per board
   lastRow?: 'won' | 'lost' | 'playing'; // set for a moment when the game ends, to light up the final row
   onClearRow?: () => void; // the little ✕ on the row you're building: take its ships off
 };
 
-export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow, onClearRow }: Props) {
+export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow, onClearRow, practice }: Props) {
   const { slots } = MODES[state.mode];
+  const planeBoard: PlaneBoard = `${practice ? 'practice-' : ''}${state.perSpot ? 'bay' : 'sea'}`;
   const maxGuesses = boardRows(state);
   const tries = state.tries ?? [];
   const latestTry = tries.length;
@@ -34,6 +42,18 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
     const timer = window.setTimeout(() => setShownRows(maxGuesses), 300);
     return () => window.clearTimeout(timer);
   }, [maxGuesses]);
+
+  // No match on the very first guess: a little plane tows a "No match" banner across row 1 (the first 3 times only, see PLANE_FLIGHTS in api.ts).
+  // Only when the guess is logged right now (not when an old game is reopened).
+  const [plane, setPlane] = useState(false);
+  const prevGuesses = useRef(state.guesses.length);
+  useEffect(() => {
+    const before = prevGuesses.current;
+    prevGuesses.current = state.guesses.length;
+    const first = state.feedback[0];
+    if (before === 0 && state.guesses.length === 1 && first && first.exact + first.near === 0 && planeMayFly(planeBoard)) { notePlaneFlight(planeBoard); setPlane(true); }
+    if (state.guesses.length === 0) setPlane(false);
+  }, [state.guesses.length]);
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -144,12 +164,13 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
         {state.perSpot && !(isPast && !state.feedback[r]?.spots)
           ? <div className="pegs pegs--none" aria-hidden="true" />
           : <Pegs feedback={isPast ? state.feedback[r] : null} slots={slots} reveal={r === newestRow} />}
+        {r === 0 && plane && <BannerPlane onDone={() => setPlane(false)} />}
       </div>,
     );
   }
   // The end of the game: on a win the fleet turns and sails home (left, toward the harbor); on a loss it shrinks into the fog.
   const ending = lastRow ? (lastRow === 'won' ? ' board--sail' : ' board--sink') : '';
-  return <div className={`board${ending}`}>{rows}</div>;
+  return <div className={`board${ending}`} style={{ ['--end-hold' as string]: `${END_HOLD_MS}ms` } as CSSProperties}>{rows}</div>;
 }
 
 // One layer of water running the whole width of a row. The back layer sits behind the ships,
@@ -204,11 +225,15 @@ export function AnchorMark({ kind, size = 16 }: { kind: 'exact' | 'near'; size?:
   );
 }
 
-// The anchor shape alone, small, for the totals grid (no outline; the white one gets a hairline edge in CSS).
+// The anchor shape alone, small, for the totals grid. The white one gets a dark outline underneath (CSS) so it reads on light water.
 export function MiniAnchor() {
+  const shape = (
+    <><circle cx="12" cy="5.3" r="2" /><line x1="12" y1="7.3" x2="12" y2="20" /><line x1="8.5" y1="10.8" x2="15.5" y2="10.8" /><path d="M5 13.5 Q5.5 20 12 20 Q18.5 20 19 13.5" /></>
+  );
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="5.3" r="2" /><line x1="12" y1="7.3" x2="12" y2="20" /><line x1="8.5" y1="10.8" x2="15.5" y2="10.8" /><path d="M5 13.5 Q5.5 20 12 20 Q18.5 20 19 13.5" />
+      <g className="mini-anchor__edge">{shape}</g>
+      <g className="mini-anchor__body">{shape}</g>
     </svg>
   );
 }

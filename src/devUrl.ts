@@ -9,6 +9,7 @@
 //   ?add-golden-spyglass=3  add 3 golden (free) spyglasses
 //   ?add-repairs=2          add 2 one-day streak repairs
 //   ?add-long-repairs=1     add 1 three-day streak repair
+//   ?plane              the "No match" plane flies every time, not just the first 3 (stays on the address)
 //
 // Any add-on at all (even just ?test) also prints today's answers in the console, for checking.
 //
