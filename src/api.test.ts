@@ -641,3 +641,18 @@ describe('the No match plane', () => {
     expect(planeIsOn()).toBe(true);
   });
 });
+
+describe('Harbor light (Light / Dark / Auto)', () => {
+  test('Auto is the default; Light and Dark are saved; Auto follows the device', async () => {
+    const { currentLook, isDusk, setLook } = await import('./look');
+    expect(currentLook()).toBe('auto');
+    expect(isDusk('dark')).toBe(true);
+    expect(isDusk('light')).toBe(false);
+    expect(isDusk('auto')).toBe(false); // no dark device setting here
+    setLook('dark');
+    expect(currentLook()).toBe('dark');
+    expect(isDusk()).toBe(true);
+    setLook('light');
+    expect(isDusk()).toBe(false);
+  });
+});

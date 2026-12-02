@@ -7,8 +7,10 @@ import type { PracticeMode } from './game/game';
 
 // carry: start each row with the ships that were in the right spot. practice: the size last chosen in Practice.
 // notesTip: the one-time tip about note flags has been seen.
-export type Prefs = { carry: boolean; practice: PracticeMode; notesTip: boolean };
-const DEFAULTS: Prefs = { carry: true, practice: 'practice-easy', notesTip: false };
+// look: Light (the daytime harbor), Dark (dusk) or Auto (follow the device's dark setting). See look.ts.
+export type Look = 'light' | 'dark' | 'auto';
+export type Prefs = { carry: boolean; practice: PracticeMode; notesTip: boolean; look: Look };
+const DEFAULTS: Prefs = { carry: true, practice: 'practice-easy', notesTip: false, look: 'auto' };
 
 export function loadPrefs(): Prefs {
   try {

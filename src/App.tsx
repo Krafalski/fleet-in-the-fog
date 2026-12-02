@@ -10,6 +10,7 @@ import type { Mode } from './game/game';
 import { Fleet } from './screens/Fleet';
 import { GameScreen } from './screens/GameScreen';
 import { HarborLog } from './screens/HarborLog';
+import { watchLook } from './look';
 import './theme.css';
 import './app.css';
 
@@ -24,6 +25,8 @@ export function App() {
   const [mode, setMode] = useState<Mode>('easy');
   // The welcome card: only when today's puzzle hasn't been touched in either mode.
   const [intro, setIntro] = useState<false | 'front' | 'rules'>(false);
+  // Light / Dark / Auto: Auto follows the device when it switches (look.ts).
+  useEffect(() => watchLook(), []);
   useEffect(() => {
     Promise.all([api.loadDay(today), api.loadGame(today, 'easy'), api.loadGame(today, 'hard')]).then(([day, easy, hard]) => {
       const touched = day.easy || day.hard || [easy, hard].some((g) => g.guesses.length > 0 || g.rounds > 1);
