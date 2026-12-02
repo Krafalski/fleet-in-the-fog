@@ -299,34 +299,43 @@ export function Fleet({ today, onClose, focus }: Props) {
           foundText="Thanks for reading. Now you know your bearings."
           footer={<button type="button" className="primary-btn primary-btn--small" onClick={() => setRulesOpen(false)}>Got it</button>}
         >
+              {/* Each section: a bold lead, then one short idea per paragraph, so it scans at a glance. */}
               <section>
                 <span className="rules-card__icon"><Creature kind="whale" size={0.9} /></span>
                 <div>
                   <h3>Animal sightings</h3>
-                  <p>Every win brings an animal sighting based on your score: guesses plus hints. Lower scores reveal rarer animals.</p>
+                  <p><b>Every win brings an animal.</b></p>
+                  <p>Your score picks which one: guesses plus hints.</p>
+                  <p>Lower scores find rarer animals.</p>
                 </div>
               </section>
               <section>
                 <span className="rules-card__icon"><Boat kind="canoe" size={0.9} /></span>
                 <div>
                   <h3>Boats</h3>
-                  <p>Win either daily game to grow your streak and earn boats. New boats arrive on days 1, 2, 3, 7, 10, 14, 21, and 30, then about once a month.</p>
-                  <p>Each boat has a Bay look and an Open Sea look. To unlock a look, meet that boat’s win requirement in that game and its streak requirement. Streak requirements never exceed 30 days. Once you have both looks, tap the boat to choose which one sails in your harbor.</p>
-                  <p>If your streak breaks, you keep your boats and win totals. Build another 30-day streak to continue collecting. After a full year of wins, you can earn gold Bay boats and jewel-toned Open Sea boats.</p>
+                  <p><b>Win a daily game to grow your streak.</b> New boats arrive on days 1, 2, 3, 7, 10, 14, 21 and 30, then about once a month.</p>
+                  <p><b>Two looks per boat:</b> Bay and Open Sea. Each look needs wins in that game, plus a streak of up to 30 days.</p>
+                  <p><b>Earned both?</b> Tap the boat, then tap the look you want to sail in your harbor.</p>
+                  <p><b>Streak broke?</b> Your boats and wins stay. A new 30-day streak picks up the collecting again.</p>
+                  <p><b>After a full year:</b> gold Bay boats and jewel-toned Open Sea boats.</p>
                 </div>
               </section>
               <section>
                 <span className="rules-card__icon"><Creature kind="medic" size={0.9} /></span>
                 <div>
                   <h3>Streak repairs</h3>
-                  <p>Repairs protect your streak when you miss a day. You earn them after 4, 25, and 52 total days played, then every 30 days after that. They are based on total days played—not your current streak—so you can keep earning them after a break. Later repairs can cover up to three missed days.</p>
+                  <p><b>Missed a day?</b> A repair saves your streak.</p>
+                  <p>Earn them at 4, 25 and 52 days played, then every 30 days.</p>
+                  <p>They count every day you've played, so they keep coming even after a break. Later ones cover up to 3 missed days.</p>
                 </div>
               </section>
               <section>
                 <span className="rules-card__icon"><Spyglass size={0.9} /></span>
                 <div>
                   <h3>Golden Spyglasses</h3>
-                  <p>In Open Sea, a Spyglass finds and locks in one correctly placed ship. Each new boat brings two golden Spyglasses, which are free to use. Without one, using a Spyglass adds 2 points to your score.</p>
+                  <p><b>Open Sea only:</b> a Spyglass finds one ship in its right spot and locks it in.</p>
+                  <p><b>Golden ones are free.</b> Every new boat brings {GOLDEN_PER_BOAT}.</p>
+                  <p>Without one, a Spyglass adds {SPYGLASS_COST} to your score.</p>
                 </div>
               </section>
         </RulesCard>

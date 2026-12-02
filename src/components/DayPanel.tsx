@@ -332,7 +332,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
           <Creature kind="crab" size={1.1} />
           <div>
             <strong>{outcome.crab > 1 ? 'Another crab!' : 'A crab!'}</strong>
-            <p>The Bay took more guesses than the Open Sea today. Sideways, but you got there.{outcome.crab > 1 ? ` That's ${outcome.crab} in your fleet.` : ''}</p>
+            <p>The Bay took more guesses than the Open Sea. Sideways, but you got there.{outcome.crab > 1 ? ` That's ${outcome.crab} in your fleet.` : ''}</p>
           </div>
         </div>
       )}
@@ -342,7 +342,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
           <Creature kind="nautilus" size={1.1} />
           <div>
             <strong>{outcome.nautilus > 1 ? 'Another nautilus!' : 'A nautilus!'}</strong>
-            <p>The same score in the Bay and the Open Sea today: a perfect spiral.{outcome.nautilus > 1 ? ` That's ${outcome.nautilus} in your fleet.` : ''}</p>
+            <p>The same score in the Bay and the Open Sea: a perfect spiral.{outcome.nautilus > 1 ? ` That's ${outcome.nautilus} in your fleet.` : ''}</p>
           </div>
         </div>
       )}

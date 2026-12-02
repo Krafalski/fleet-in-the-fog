@@ -1,13 +1,15 @@
+
 // The welcome card that sits over the game when today's puzzle hasn't been played yet.
 // Front: the date, "Can you find today's fleet?", ghost ships in the fog, the six ships, and Play.
 // "How to play" flips the card to the rules; "Back" flips it back. Play fades the card away.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { RulesCard } from './RulesCard';
 import { NoteFlag } from './NoteFlag';
 import { Boat, SHIP_DISPLAY_ORDER } from '../Boat';
 import { MODES } from '../game/game';
 import { formatDate } from '../game/dates';
 import { LegendKeys } from './LegendKeys';
+import { KEEP_TRYING_ROWS } from '../game/reducer';
 
 // A fixed, made-up fleet for the ghost ships, so the picture never hints at the real answer.
 const GHOSTS = ['schooner', 'tug', 'junk', 'yacht'] as const;
@@ -42,23 +44,52 @@ export function IntroModal({ today, onPlay, startOn = 'front' }: { today: string
         )}
       >
         <ol className="intro__rules">
-              <li>A fleet of ships is hidden in the fog: {MODES.easy.slots} ships in the <b>Bay</b> (easy), {MODES.hard.slots} on the <b>Open Sea</b> (hard). To win, find which ships are in the fleet, and in which order. <b>Ships can repeat</b>: a fleet might have two of one kind, or even be all one kind.</li>
-              <li>The foggy card at the top of the game is where the fleet hides. It isn't a hint: it lifts when you find the fleet.</li>
-              <li>Tap a ship to put it in the row. Tap a placed ship to take it back, or drag it to another spot. When every spot is filled, press <b>Log guess</b>.</li>
+              {/* Each item: a short lead, then one idea per line (like the anchor keys), so it scans at a glance. */}
               <li>
-                In the <b>Bay</b>, anchors mark each ship:
+                A fleet is crossing the infamous Foggy Harbor: {MODES.easy.slots} ships in the <b>Bay</b> (easy), {MODES.hard.slots} on the <b>Open Sea</b> (hard).
+                <Line>Help them through safely: name each ship and its place in the fleet.</Line>
+                <Line><b>Ships can repeat</b>, even all of one kind.</Line>
+              </li>
+              <li>
+                Tap a ship to place it.
+                <Line>Tap it again to take it back, or drag it to another spot.</Line>
+                <Line>Fill every spot, then press <b>Log guess</b>.</Line>
+              </li>
+              <li>
+                <b>Bay:</b> anchors under your ships tell you:
                 <LegendKeys perSpot size={20} keyClass="intro__key" />
               </li>
               <li>
-                On the <b>Open Sea</b>, the same marks come only as totals at the end of the row. They tell you <i>how many</i> ships are right, not <i>which</i> ones:
+                <b>Open Sea:</b> the same marks, but only as totals at the end of the row. They count how many are right. Work out which ones with your next guesses:
                 <LegendKeys perSpot={false} keyClass="intro__key" />
               </li>
-              <li>Each row is another try at the same fleet.</li>
-              <li><b>Hints</b> cost points (lower scores are better): the <b>Lookout</b> rules out a ship that isn't in the fleet (+1). It names ships in a set order, the same for everyone that day, and doesn't check the ones you've greyed out, so it may name one you already ruled out. On the Open Sea the <b>Spyglass</b> finds a ship in the right spot (+2, or free with a golden one).</li>
-              <li><b>Notes</b> (optional): tap a ship in a finished row to raise your own flag: <span className="intro__flag"><NoteFlag kind="exact" size={0.7} /></span> right here, <span className="intro__flag"><NoteFlag kind="near" size={0.7} /></span> somewhere else, <span className="intro__flag"><NoteFlag kind="no" size={0.7} /></span> not in the fleet. They're just for you. You can also <b>press and hold</b> a ship in the tray to grey it out when you think it isn't in the fleet (it stays pickable).</li>
-              <li>Solve it in {MODES.easy.maxGuesses} guesses ({MODES.hard.maxGuesses} on the Open Sea). A new fleet comes in every day.</li>
-              <li>Out of guesses? <b>Keep trying</b> adds 10 more rows under your old ones. Your first result is the one that counts, so it's a safe way to learn.</li>
-              <li className="intro__keys">On a keyboard: <kbd>B</kbd> <kbd>C</kbd> <kbd>G</kbd> <kbd>P</kbd> <kbd>R</kbd> <kbd>Y</kbd> place ships (the first letter of each color), <kbd>←</kbd> <kbd>→</kbd> choose a spot (a letter there swaps the ship), <kbd>Enter</kbd> logs the guess, <kbd>Backspace</kbd> clears a spot.</li>
+              <li>
+                You have {MODES.easy.maxGuesses} guesses ({MODES.hard.maxGuesses} on the Open Sea).
+                <Line>A new fleet comes in every day.</Line>
+              </li>
+              <li>
+                Out of guesses? <b>Keep trying</b> adds {KEEP_TRYING_ROWS} more rows.
+                <Line>Only your first result counts, so it's a safe way to learn.</Line>
+              </li>
+              <li>
+                <b>Hints</b> add to your score (lower is better):
+                <Line><b>Lookout</b> rules out a ship (+1). It may name one you've already greyed out.</Line>
+                <Line><b>Spyglass</b>, Open Sea only, finds a ship in its right spot (+2, or free with a golden one).</Line>
+              </li>
+              <li>
+                <b>Notes</b>, just for you. Tap a ship in a finished row to flag it:
+                <span className="intro__key"><span className="intro__flag"><NoteFlag kind="exact" size={0.7} /></span><span>Right here</span></span>
+                <span className="intro__key"><span className="intro__flag"><NoteFlag kind="near" size={0.7} /></span><span>Somewhere else</span></span>
+                <span className="intro__key"><span className="intro__flag"><NoteFlag kind="no" size={0.7} /></span><span>Not in the fleet</span></span>
+                <Line>Press and hold a ship in the tray to grey it out (it stays pickable).</Line>
+              </li>
+              <li className="intro__keys">
+                Keyboard:
+                <Line><kbd>B</kbd> <kbd>C</kbd> <kbd>G</kbd> <kbd>P</kbd> <kbd>R</kbd> <kbd>Y</kbd> place ships</Line>
+                <Line><kbd>←</kbd> <kbd>→</kbd> pick a spot</Line>
+                <Line><kbd>Enter</kbd> logs the guess</Line>
+                <Line><kbd>Backspace</kbd> clears a spot</Line>
+              </li>
         </ol>
       </RulesCard>
     );
@@ -91,4 +122,9 @@ export function IntroModal({ today, onPlay, startOn = 'front' }: { today: string
       </div>
     </div>
   );
+}
+
+// One idea on its own line under a How to play item. The inner span keeps bold words and keys inline with the text.
+function Line({ children }: { children: ReactNode }) {
+  return <span className="intro__key"><span>{children}</span></span>;
 }
