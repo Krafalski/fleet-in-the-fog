@@ -109,7 +109,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
   const other: DailyMode = state.mode === 'easy' ? 'hard' : 'easy';
   const otherPlayed = day !== null && day[other] !== undefined;
 
-  // Spot 1: the creature for this score (guesses + hints). The seal covers 8 and up. Greyed out on a loss.
+  // Spot 1: the creature for this score (guesses + hints). The seahorse covers 8 and up. Greyed out on a loss.
   const creature = CREATURE_LADDER.find((c) => c.score === Math.min(points, MOST_GUESSES_TRACKED)) ?? CREATURE_LADDER[0];
 
   // Spot 2: a boat look earned with this game, if there was one. Each boat has a Bay look and an Open Sea look,

@@ -243,7 +243,7 @@ export function Fleet({ today, onClose, focus }: Props) {
     };
   };
 
-  // One creature per winning score (guesses + hints). The seal also covers anything above 8.
+  // One creature per winning score (guesses + hints). The seahorse also covers anything above 8.
   const sightings = CREATURE_LADDER.map(({ score, kind }) => {
     const easy = stats.sightings.easy[score] ?? 0;
     const hard = stats.sightings.hard[score] ?? 0;
@@ -323,7 +323,7 @@ export function Fleet({ today, onClose, focus }: Props) {
                 </div>
               </section>
               <section>
-                <span className="rules-card__icon"><Creature kind="medic" size={0.9} /></span>
+                <span className="rules-card__icon"><Creature kind="dolphin" size={0.9} /></span>
                 <div>
                   <h3>Streak repairs</h3>
                   <p>Repairs protect your streak when you miss a day. You earn them after 4, 25, and 52 total days played, then every 30 days after that. They are based on total days played—not your current streak—so you can keep earning them after a break. Later repairs can cover up to three missed days.</p>

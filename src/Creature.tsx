@@ -4,10 +4,10 @@
 //   <Creature kind="seal" look="locked" size={2} />
 import type { CSSProperties, ReactElement } from 'react';
 
-export type CreatureKind = 'seal' | 'dolphin' | 'shark' | 'whale' | 'manta' | 'octopus' | 'nautilus' | 'squid' | 'beluga' | 'nessie' | 'turtle' | 'medic' | 'crab' | 'hermit' | 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus';
+export type CreatureKind = 'seal' | 'dolphin' | 'shark' | 'whale' | 'manta' | 'octopus' | 'nautilus' | 'squid' | 'beluga' | 'nessie' | 'turtle' | 'medic' | 'crab' | 'hermit' | 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus' | 'seahorse';
 export type CreatureLook = 'color' | 'locked';
 
-export const CREATURE_KINDS: CreatureKind[] = ['seal', 'dolphin', 'shark', 'whale', 'manta', 'octopus', 'nautilus', 'squid', 'beluga', 'nessie', 'turtle', 'medic', 'crab', 'hermit', 'barnacle', 'starfish', 'sanddollar', 'lobster', 'bluelobster', 'walrus', 'pinkwalrus'];
+export const CREATURE_KINDS: CreatureKind[] = ['seal', 'dolphin', 'shark', 'whale', 'manta', 'octopus', 'nautilus', 'squid', 'beluga', 'nessie', 'turtle', 'medic', 'crab', 'hermit', 'barnacle', 'starfish', 'sanddollar', 'lobster', 'bluelobster', 'walrus', 'pinkwalrus', 'seahorse'];
 export const CREATURE_NAMES: Record<CreatureKind, string> = {
   seal: 'Seal',
   dolphin: 'Dolphin',
@@ -30,15 +30,17 @@ export const CREATURE_NAMES: Record<CreatureKind, string> = {
   bluelobster: 'Blue lobster', // an albatross on the first Open Sea guess
   walrus: 'Walrus',        // a Bay win on the very last row
   pinkwalrus: 'Pink walrus', // an Open Sea win on the very last row
+  seahorse: 'Seahorse',    // the commonest sighting: a score of 8 or more
 };
 
-// Which creature you sight for a winning score of N (score = guesses + hints). Commonest first, rarest last.
-// The seal covers a score of 8 or more. Shown as a 4 x 2 grid in this order.
-// Not on the ladder: squid (spare), nessie (saved for a mystery); nautilus, crab and hermit crab are their own awards.
+// Which creature you sight for a winning score of N (score = guesses + hints). Commonest first, rarest last:
+// from the shoreline out to the deep sea. The seahorse covers a score of 8 or more. Shown as a 4 x 2 grid in this order.
+// Not on the ladder: squid (spare), nessie (saved for a mystery), dolphin (the streak-repair rescuer);
+// nautilus, crab and hermit crab are their own awards.
 export const CREATURE_LADDER: { score: number; kind: CreatureKind }[] = [
-  { score: 8, kind: 'seal' },
-  { score: 7, kind: 'turtle' },
-  { score: 6, kind: 'dolphin' },
+  { score: 8, kind: 'seahorse' },
+  { score: 7, kind: 'seal' },
+  { score: 6, kind: 'turtle' },
   { score: 5, kind: 'octopus' },
   { score: 4, kind: 'shark' },
   { score: 3, kind: 'manta' },
@@ -47,6 +49,11 @@ export const CREATURE_LADDER: { score: number; kind: CreatureKind }[] = [
 ];
 
 const DRAWINGS: Record<CreatureKind, ReactElement> = {
+  // Pink seahorse (Dec 3): round head + tapering snout with a nose bulb, crest bumps, fan fin, belly plates,
+  // spiral tail. Scaled 7% so its tall, narrow shape carries the same weight as its neighbours.
+  seahorse: (
+    <g transform="translate(20.3 16) scale(1.07) translate(-20.3 -16.2)"><circle cx="19.6" cy="2.6" r="0.95" fill="#B24A6C" /><circle cx="21.6" cy="2.2" r="0.9" fill="#B24A6C" /><circle cx="23.4" cy="2.5" r="0.75" fill="#B24A6C" /><circle cx="17.4" cy="3.9" r="1" fill="#B24A6C" /><circle cx="16.1" cy="6.0" r="1.05" fill="#B24A6C" /><circle cx="15.7" cy="8.5" r="1.05" fill="#B24A6C" /><circle cx="16.0" cy="10.9" r="1" fill="#B24A6C" /><circle cx="15.3" cy="21.0" r="0.95" fill="#B24A6C" /><circle cx="14.8" cy="23.4" r="0.95" fill="#B24A6C" /><circle cx="14.5" cy="25.8" r="0.9" fill="#B24A6C" /><circle cx="15.2" cy="16.4" r="2.9" fill="#B24A6C" /><path d="M16.6 14.6 L13 14 M16.8 15.8 L12.6 15.8 M16.8 17 L12.8 17.8 M16.6 18.2 L13.6 19.4" stroke="#F6C4D1" strokeWidth="0.5" strokeLinecap="round" /><path d="M15.6 26 Q16 29.6 19.4 30 Q22.6 30.2 23.2 27.4 Q23.6 25 21.4 24.6 Q19.5 24.4 19.4 26.3 Q19.5 27.6 20.8 27.5" fill="none" stroke="#D9708F" strokeWidth="2.3" strokeLinecap="round" /><path d="M17.6 11.6 Q16.6 17.2 15.8 21.6 Q15.2 24.8 15 26.8 Q16.4 26.8 17.4 25.6 Q20.2 22.6 22.8 19 Q20 15 17.6 11.6 Z" fill="#D9708F" /><path d="M23.2 3.2 Q21.4 2.2 19 2.9 Q16.6 3.9 16.2 7.2 Q15.9 10.4 17.6 12.4 Q19 12.2 19.8 10.6 Q20.4 9.4 20.4 8.6 Z" fill="#D9708F" /><ellipse cx="21.2" cy="15.2" rx="3.3" ry="4.3" transform="rotate(-18 21.2 15.2)" fill="#D9708F" /><path d="M22.4 13 Q24.2 13.2 24.5 15.6 Q24.8 18 23.6 19.8 Q22.2 21.8 20.2 23.6 Q18.6 23.8 17.6 22.8 Q19.4 21.4 20.6 19.8 Q22 17.8 21.9 15.6 Q21.8 14 22.4 13 Z" fill="#F6C4D1" /><path d="M21.9 15.4 L24.5 15.3 M21.8 17.4 L24.3 18.2 M20.8 19.6 L22.9 20.9 M19.2 21.6 L20.8 23.1" stroke="#D9708F" strokeWidth="0.6" strokeLinecap="round" /><circle cx="22" cy="6.7" r="2.9" fill="#D9708F" /><circle cx="18.4" cy="11.9" r="1.1" fill="#D9708F" /><path d="M21.3 7.4 Q19 9.6 18.2 13.4 Q20.4 12.2 21.4 9.6 Z" fill="#D9708F" /><path d="M24.4 6.3 Q25.8 7.5 26.6 9.1 L25.8 9.5 L23.4 8.3 Z" fill="#D9708F" /><path d="M23.2 7.9 L26.5 9.7" stroke="#D9708F" strokeWidth="1.35" strokeLinecap="round" /><ellipse cx="26.9" cy="9.9" rx="1.45" ry="1.2" transform="rotate(20 26.9 9.9)" fill="#D9708F" /><circle cx="22.8" cy="6.6" r="0.6" fill="#1F2A2A" /><path d="M25.4 10.4 Q26 10.9 26.7 10.7" fill="none" stroke="#1F2A2A" strokeWidth="0.35" strokeLinecap="round" /></g>
+  ),
   seal: (
     <><path d="M3 28 Q5 22.5 13 22 H28 Q35 23 37 28 Z" fill="#3E4A47" /><path d="M10.8 20.2 Q7 19.6 3.8 17.6 Q4.4 20.6 6.6 22 Q4.4 23.3 3.4 25.4 Q7.6 25.2 11.6 23.7 Z" fill="#8A5A3C" /><circle cx="10.6" cy="21.9" r="1.9" fill="#8A5A3C" /><path d="M9 22 Q12 16 20 16 Q25 16 27 12 Q28 7 32 7 Q36 7.5 35.5 11 Q35 13 33 13.5 Q32 20 25 22.5 H12 Z" fill="#8A5A3C" /><path d="M27.5 13.5 Q30 15 33 13.5 Q32 20 25 22.5 H19 Q26 20 27.5 13.5 Z" fill="#E3B98F" /><path d="M22.6 19.2 Q26.6 21.4 28.4 25.8 Q23.4 25.6 19.4 22.4 Z" fill="#8A5A3C" /><circle cx="21.6" cy="21" r="1.7" fill="#8A5A3C" /><circle cx="32.6" cy="9.6" r="0.8" fill="#1F2A2A" /><circle cx="35.5" cy="10.6" r="0.8" fill="#1F2A2A" /><line x1="34.8" y1="11.8" x2="37.6" y2="11.4" stroke="#1F2A2A" strokeWidth="0.4" strokeLinecap="round" /><line x1="34.8" y1="12.2" x2="37.4" y2="12.8" stroke="#1F2A2A" strokeWidth="0.4" strokeLinecap="round" /></>
   ),
@@ -266,6 +273,7 @@ export function Creature({ kind, look = 'color', size = 1, label }:
       viewBox="0 0 40 32"
       width={40 * size}
       height={32 * size}
+      className={`creature creature--${look}`}
       style={LOOKS[look]}
       role={label ? 'img' : undefined}
       aria-label={label}
