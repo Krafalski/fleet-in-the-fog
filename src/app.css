@@ -4844,13 +4844,14 @@ kbd {
 .day-panel h2:focus {
   outline: none;
 } /* focused only so screen readers announce it */
-/* Dusk: a soft moonlight glow around every animal, so the dark ones (whale, shark, seal) and the locked
-   silhouettes stand out from the dark water. Daylight is unchanged. */
-[data-look="dusk"] svg.creature--color {
+/* Dusk: a soft moonlight glow around the animals in the sightings grid, so the dark ones (whale, shark, seal) and
+   the locked silhouettes stand out from the dark water. Only there: the cards elsewhere are light at dusk, and
+   Safari drops an animal entirely when this glow sits inside an already-greyed wrapper (rare sightings). */
+[data-look="dusk"] .sightings svg.creature--color {
   filter: drop-shadow(0 0 1.5px rgba(234, 240, 245, 0.75))
     drop-shadow(0 0 5px rgba(234, 240, 245, 0.35));
 }
-[data-look="dusk"] svg.creature--locked {
+[data-look="dusk"] .sightings svg.creature--locked {
   filter: grayscale(1) drop-shadow(0 0 1.5px rgba(234, 240, 245, 0.9)) !important;
   opacity: 0.5 !important;
 }
