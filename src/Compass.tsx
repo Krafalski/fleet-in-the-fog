@@ -8,7 +8,7 @@ export const COMPASS_READ_MS = 10000;
 export const COMPASS_NOTE_MS = 4500;
 // For testing: once you have a compass, it rolls in every time its card opens (after a short beat, so the start
 // of the roll is easy to catch). Set to false later and it simply sits there.
-export const COMPASS_ROLL_EVERY_OPEN = true;
+export const COMPASS_ROLL_EVERY_OPEN = false;
 export const COMPASS_ROLL_DELAY_MS = 750;
 
 const METALS = {

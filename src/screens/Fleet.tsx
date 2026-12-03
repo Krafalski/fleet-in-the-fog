@@ -18,7 +18,8 @@ import { ARCHIVE_WINS_NEEDED, MOST_GUESSES_TRACKED, api, planeIsOn, setPlaneChoi
 import { PlaneIcon } from '../components/BannerPlane';
 import type { ExtraKind, Progress, RepairOffer, Stats } from '../api';
 import { RepairCard } from '../components/RepairCard';
-import { CloseButton } from '../components/TopBar';
+import { BottleShape, CloseButton } from '../components/TopBar';
+import { descriptionsShown, noteWins, setDescriptions, QUIET_AFTER_WINS } from '../tips';
 import { showAllColorways } from '../config';
 import { BADGES, GHOST_DARK, MYSTERY_BADGE } from '../game/badges';
 import type { Badge } from '../game/badges';
@@ -88,8 +89,8 @@ const EXTRA_CARDS: { kind: ExtraKind; once: boolean; got: string; todo: string }
   { kind: 'lobster', once: false, got: 'An albatross on your first Bay guess.', todo: 'Sighted when your very first Bay guess is an albatross: every ship right, every spot wrong.' },
   { kind: 'bluelobster', once: false, got: 'An albatross on your first Open Sea guess.', todo: 'Sighted when your very first Open Sea guess is an albatross. As rare as the real thing.' },
   { kind: 'barnacle', once: true, got: 'For sticking with it, no matter what.', todo: 'Sighted when you lose a game, tap Keep trying, and lose that one too.' },
-  { kind: 'starfish', once: true, got: 'Five Bay wins from Past games.', todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Bay wins in Past games.` },
-  { kind: 'sanddollar', once: true, got: 'Five Open Sea wins from Past games.', todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Open Sea wins in Past games.` },
+  { kind: 'starfish', once: true, got: 'Five Bay wins from the Harbor log.', todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Bay wins from the Harbor log.` },
+  { kind: 'sanddollar', once: true, got: 'Five Open Sea wins from the Harbor log.', todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Open Sea wins from the Harbor log.` },
 ];
 
 // The creature kinds that have a card under Rare sightings.
@@ -121,6 +122,7 @@ export function Fleet({ today, onClose, focus }: Props) {
   const [compass, setCompass] = useState<string | null>(null);
   const [silverCompass, setSilverCompass] = useState<string | null>(null);
   const [planeOn, setPlaneOn] = useState(() => planeIsOn()); // the No match plane card at the very bottom
+  const [descOn, setDescOn] = useState(() => descriptionsShown()); // the Descriptions card in Settings
   const [look, setLookState] = useState<Look>(() => currentLook()); // Light / Dark / Auto, just above it
   // The boat the detail card shows.
   const focusIsBoat = !!focus && BADGES.some((b) => b.kind === focus);
@@ -170,7 +172,7 @@ export function Fleet({ today, onClose, focus }: Props) {
       setStreak(progress.streak);
     });
     api.loadStats().then((loaded) => {
-      if (!cancelled) setStats(loaded);
+      if (!cancelled) { setStats(loaded); noteWins(loaded.you.easy.solved + loaded.you.hard.solved); setDescOn(descriptionsShown()); }
     });
     return () => { cancelled = true; };
   }, [today, repairsUsed]);
@@ -289,9 +291,9 @@ export function Fleet({ today, onClose, focus }: Props) {
         <div>
           <h1>Your fleet</h1>
           <p>{count} of {BADGES.length} boats in harbor</p>
-          <button type="button" className="fleet__rules-link" onClick={() => setRulesOpen(true)}>How to build your fleet ⓘ</button>
         </div>
       </header>
+      <button type="button" className="fleet__rules-link" onClick={() => setRulesOpen(true)}>How to build your fleet ⓘ</button>
 
       {/* How to build your fleet: the rules for creatures, boats, repairs and spyglasses, in one place. */}
       {rulesOpen && (
@@ -623,6 +625,21 @@ export function Fleet({ today, onClose, focus }: Props) {
             </div>
           </div>
         </div>
+      )}
+      {/* Descriptions: the explanation lines on the board and here. Shown for a player's first few wins, then
+          they step out of sight (keeping their space). Gold = shown. Tap to switch; the tap is the player's choice. */}
+      {!showAll && (
+        <button type="button" role="switch" aria-checked={descOn}
+          className={`trophy-card plane-card desc-card${descOn ? ' is-lit' : ''}`}
+          onClick={() => { const next = !descOn; setDescriptions(next ? 'on' : 'off'); setDescOn(next); }}>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><BottleShape /></svg>
+          <div>
+            <strong>Descriptions · {descOn ? 'On' : 'Off'}</strong>
+            <p>{descOn
+              ? `The how-it-works lines on the board and on this page. They step aside after your first ${QUIET_AFTER_WINS} wins. Tap to hide them.`
+              : 'Hidden for a calmer board; How to play still has them all. Tap to show them again.'}</p>
+          </div>
+        </button>
       )}
       {/* The No match plane: gold = on (it flies when a first guess finds no ships), plain = off. Tap to switch.
           It starts on and turns itself off after its first flights; a tap here is the player's own choice from then on. */}

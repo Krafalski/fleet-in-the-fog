@@ -22,6 +22,12 @@ export function weekdayName(dateKey: string): string {
   return WEEKDAYS[toDate(dateKey).getUTCDay()];
 }
 
+// 'Monday': the day spelled out (the Harbor log's ledger has room for it).
+const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export function weekdayLong(dateKey: string): string {
+  return WEEKDAYS_LONG[toDate(dateKey).getUTCDay()];
+}
+
 // 'Nov 15, 2026', or 'Nov 15' with withYear = false.
 export function formatDate(dateKey: string, withYear = true): string {
   const d = toDate(dateKey);

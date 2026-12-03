@@ -52,7 +52,7 @@ export function FogCard({ state, boatSize, sighting = null, onSightingTap }: { s
     return () => window.clearInterval(timer);
   }, [lifting]);
 
-  let label = `${slots} ships are hiding in the fog`;
+  let label = `${slots} ships are out in the fog`;
   if (state.status === 'won') label = 'The fog lifts. Here is the fleet.';
   if (state.status === 'lost') label = hidden ? 'The fleet is still out there in the fog' : 'The fog lifts. This was the fleet.';
 

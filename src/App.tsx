@@ -1,6 +1,6 @@
 // The whole app: which screen is showing, which day and difficulty are being played.
 // Navigation is one piece of state (`view`), not a router, because the game lives inside a Reddit post.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { api } from './api';
 import { IntroModal } from './components/IntroModal';
 import { DevBar } from './components/DevBar';
@@ -11,6 +11,7 @@ import { Fleet } from './screens/Fleet';
 import { GameScreen } from './screens/GameScreen';
 import { HarborLog } from './screens/HarborLog';
 import { watchLook } from './look';
+import { noteWins } from './tips';
 import './theme.css';
 import './app.css';
 
@@ -26,7 +27,12 @@ export function App() {
   // The welcome card: only when today's puzzle hasn't been touched in either mode.
   const [intro, setIntro] = useState<false | 'front' | 'rules'>(false);
   // Light / Dark / Auto: Auto follows the device when it switches (look.ts).
+  // Every new screen (game, fleet, harbor log) opens at its top, not at the old screen's scroll position.
+  // A layout effect, so it runs before the fleet's own "scroll to this sighting" step.
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [view]);
   useEffect(() => watchLook(), []);
+  // Total wins decide whether the explanation lines still show (tips.ts).
+  useEffect(() => { api.loadStats().then((s) => noteWins(s.you.easy.solved + s.you.hard.solved)); }, []);
   useEffect(() => {
     Promise.all([api.loadDay(today), api.loadGame(today, 'easy'), api.loadGame(today, 'hard')]).then(([day, easy, hard]) => {
       const touched = day.easy || day.hard || [easy, hard].some((g) => g.guesses.length > 0 || g.rounds > 1);

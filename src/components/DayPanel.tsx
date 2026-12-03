@@ -20,6 +20,7 @@ import { RepairCard } from './RepairCard';
 import { BookShape, ButtonIcon, LighthouseShape } from './TopBar';
 import { SHARE_MARKS, shareText } from '../game/share';
 import { formatDate } from '../game/dates';
+import { loadPrefs, savePrefs } from '../prefs';
 
 // The win card's boats flip by themselves: every AUTO_FLIP_MS, for AUTO_FLIP_ROUNDS times around.
 const AUTO_FLIP_MS = 3200;
@@ -37,9 +38,10 @@ type Props = {
   still?: boolean; // the game was already over when it opened: skip the slide-in
   onReveal: () => void;      // after a loss: lift the fog and show the fleet
   onKeepTrying: () => void;  // after a loss: play the same fleet again (a Replay; it doesn't count)
+  onShowGuesses?: () => void; // the finished board
 };
 
-export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet, onReveal, onKeepTrying, onPlayDay, still }: Props) {
+export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet, onReveal, onKeepTrying, onPlayDay, onShowGuesses, still }: Props) {
   // A rare-sighting card on the results: tap it (or Enter) to open the fleet at that sighting.
   const rareTap = (kind: string) => ({
     role: 'button', tabIndex: 0,
@@ -49,7 +51,6 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
   // After a win: offer the oldest past day not played yet in this mode (the Harbor log already opens on the newest).
   // This mode first; if it's all done, the other mode; if both are all done, a one-line celebration.
   const [next, setNext] = useState<{ day: string; mode: DailyMode } | 'all' | null>(null);
-  const [nextClosed, setNextClosed] = useState(false);
   useEffect(() => {
     if (state.status !== 'won') return;
     let live = true;
@@ -166,7 +167,11 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
   const trophyToday = !!earnedOn && trophy === earnedOn;
   // Copy result: a spoiler-free grid for the day's thread. Hidden for Practice (it has no day to compare).
   const [copied, setCopied] = useState(false);
+  // Quiet mode (tips.ts): the key to the share marks appears once you've copied, and stays for the rest of this board.
+  const boardId = `${state.dateKey}:${state.mode}`;
+  const [keyShown, setKeyShown] = useState(() => loadPrefs().shareKeyFor === boardId);
   async function copyResult() {
+    if (!keyShown) { setKeyShown(true); savePrefs({ ...loadPrefs(), shareKeyFor: boardId }); }
     const text = shareText({
       dateKey: state.dateKey, mode: state.mode, won, guesses, hints, spyglasses, spyPoints,
       creature: won ? CREATURE_NAMES[creature.kind] : null,
@@ -192,18 +197,6 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
 
   return (
     <section className={`day-panel${still ? ' day-panel--still' : ''}`} aria-live="polite">
-      {next && !nextClosed && onPlayDay && (
-        <div className="next-banner">
-          {next === 'all' ? (
-            <p className="next-banner__go">You've sailed every day in the log! ⚓ A new fleet comes in tomorrow.</p>
-          ) : (
-            <button type="button" className="next-banner__go" onClick={() => onPlayDay(next.day, next.mode)}>
-              Next: {formatDate(next.day, false)} · {MODES[next.mode].label} →
-            </button>
-          )}
-          <button type="button" className="next-banner__close" aria-label="Dismiss" onClick={() => setNextClosed(true)}>✕</button>
-        </div>
-      )}
       {/* After a Replay the board on screen and the game that counts can end differently: say both, plainly. */}
       {playedAgain ? (
         <>
@@ -216,7 +209,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
         <h2>{won ? 'Fleet found' : 'The fleet slipped away'}</h2>
       )}
       {state.dateKey !== today && (
-        <p className="day-panel__past">A past day: it counts for your creatures and averages, but not your streak.</p>
+        <p className="day-panel__past">A past day: it counts for your animal sightings and averages, but not your streak.</p>
       )}
 
       <div className="stats">
@@ -234,7 +227,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
           <Creature kind={creature.kind} look={won ? 'color' : 'locked'} size={1.4} />
           <div>
             <strong>{won ? CREATURE_NAMES[creature.kind] : 'No sighting'}</strong>
-            <p>{won ? `Sighted: score ${points}${points > MOST_GUESSES_TRACKED ? ` (${MOST_GUESSES_TRACKED} or more)` : ''}` : 'Creatures show up when you solve it'}</p>
+            <p>{won ? `Sighted: score ${points}${points > MOST_GUESSES_TRACKED ? ` (${MOST_GUESSES_TRACKED} or more)` : ''}` : 'An animal shows up when you solve it'}</p>
           </div>
         </div>
         {offer ? (
@@ -312,7 +305,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
           <Creature kind={outcome.starfish ? 'starfish' : 'sanddollar'} size={1.1} />
           <div>
             <strong>{outcome.starfish ? 'A starfish!' : 'A sand dollar!'}</strong>
-            <p>{outcome.starfish ? 'Five Bay wins' : 'Five Open Sea wins'} from Past games. Thanks for exploring the archive.</p>
+            <p>{outcome.starfish ? 'Five Bay wins' : 'Five Open Sea wins'} from the Harbor log. Thanks for exploring the log.</p>
           </div>
         </div>
       )}
@@ -326,7 +319,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
           </div>
         </div>
       )}
-      {/* The crab: the Bay took more guesses than the Open Sea today. */}
+      {/* The crab: the Bay took more guesses than the Open Sea on one puzzle day. */}
       {outcome?.crab !== undefined && (
         <div className="trophy-card is-lit nautilus-card trophy-card--tap" {...rareTap('crab')}>
           <Creature kind="crab" size={1.1} />
@@ -360,7 +353,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
       {/* A loss keeps the fleet in the fog: look now, or try again (a Replay doesn't count). */}
       {state.status === 'lost' && !state.revealed && (
         <div className="lost-choice">
-          <p>The fleet is still hidden. Want another go first?</p>
+          <p>The fleet is still lost in the fog. Want another go first?</p>
           <div className="lost-choice__buttons">
             <button type="button" className="primary-btn primary-btn--small" onClick={onKeepTrying}>Keep trying</button>
             <button type="button" className="outline-btn" onClick={onReveal}>Reveal the fleet</button>
@@ -368,24 +361,44 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
         </div>
       )}
 
-      <button type="button" className="outline-btn share-btn" onClick={copyResult}>
-        {copied ? 'Copied! Paste it in the comments' : 'Copy result (no spoilers)'}
-      </button>
-      <p className="share-key">
-        {SHARE_MARKS.exact} right spot · {SHARE_MARKS.near} wrong spot · {SHARE_MARKS.miss} not in the fleet
-      </p>
+      {/* What next, always in the same order (NAVIGATION.md): the one best next step, then the same three
+          ways to keep playing, then this game's own things. */}
+      {(!otherPlayed || (next && onPlayDay)) && (
+        <div className="day-panel__group">
+          <h3 className="day-panel__label">Next</h3>
+          {!otherPlayed ? (
+            <button type="button" className="primary-btn" onClick={() => onMode(other)}>{other === 'hard' ? 'Head out to the Open Sea →' : 'Back to the Bay →'}</button>
+          ) : next === 'all' ? (
+            <p className="day-panel__all">You've sailed every day in the log! ⚓ A new fleet comes in tomorrow.</p>
+          ) : next && onPlayDay ? (
+            <button type="button" className="primary-btn" onClick={() => onPlayDay(next.day, next.mode)}>
+              {formatDate(next.day, false)} · {MODES[next.mode].label} →
+            </button>
+          ) : null}
+        </div>
+      )}
 
-      {!otherPlayed && <button type="button" className="primary-btn" onClick={() => onMode(other)}>{other === 'hard' ? 'Head out to the Open Sea' : 'Back to the Bay'}</button>}
-
-      <div className="day-panel__more">
-        <h3>Keep playing</h3>
-        <div className="day-panel__links">
+      <div className="day-panel__group">
+        <h3 className="day-panel__label">Keep playing</h3>
+        <div className="day-panel__row">
           {/* Practice opens in the size just played; it never counts. */}
           <button type="button" className="outline-btn" onClick={() => onMode(state.mode === 'hard' ? 'practice-hard' : 'practice-easy')}>Practice</button>
-          <button type="button" className="outline-btn with-icon" onClick={onOpenLog}><ButtonIcon><BookShape /></ButtonIcon>Past games</button>
+          <button type="button" className="outline-btn with-icon" onClick={onOpenLog}><ButtonIcon><BookShape /></ButtonIcon>Harbor log</button>
+          <button type="button" className="outline-btn with-icon" onClick={() => onOpenFleet()}><ButtonIcon><LighthouseShape /></ButtonIcon>Your fleet</button>
         </div>
-        <p>See your boats and sightings</p>
-        <button type="button" className="outline-btn with-icon" onClick={() => onOpenFleet()}><ButtonIcon><LighthouseShape /></ButtonIcon>Your fleet</button>
+      </div>
+
+      <div className="day-panel__group">
+        <h3 className="day-panel__label">This game</h3>
+        <div className="day-panel__row">
+          {onShowGuesses && <button type="button" className="outline-btn" onClick={onShowGuesses}>Show my guesses</button>}
+          <button type="button" className="outline-btn share-btn" onClick={copyResult}>
+            {copied ? 'Copied!' : 'Copy result'}
+          </button>
+        </div>
+        <p className={`share-key${keyShown ? '' : ' share-key--waiting'}`}>
+          Paste it in a comment. No spoilers: {SHARE_MARKS.exact} right spot · {SHARE_MARKS.near} wrong spot · {SHARE_MARKS.miss} not in the fleet
+        </p>
       </div>
     </section>
   );

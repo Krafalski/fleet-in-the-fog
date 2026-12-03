@@ -211,6 +211,7 @@ export function Boat({ kind, look = 'color', size = 1, label }:
       width={40 * size}
       height={32 * size}
       style={LOOKS[look]}
+      data-boat={look}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

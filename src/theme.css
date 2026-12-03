@@ -4,165 +4,80 @@
   --font-display: Fraunces, Georgia, serif;
   /* Fleet in the Fog palette: "Coastal" (dusk blue, powder blue, light cyan, jet black, a little burnt peach) */
   /* page and panels */
-  --fog: #eaf4f6; /* page background */
-  --paper: #f7fbfc; /* cards and panels */
-  --water: #d3e6ee; /* harbor / fleet background */
-  --ink: #3d5a80; /* main text, dark buttons (dusk blue) */
-  --link: #2f6fa3;
-  --button: #ffffff; /* outlined buttons: white, so they lift off the page */
+  --fog: #EAF4F6;          /* page background */
+  --paper: #F7FBFC;        /* cards and panels */
+  --water: #D3E6EE;        /* harbor / fleet background */
+  --ink: #3D5A80;          /* main text, dark buttons (dusk blue) */
+  --link: #2F6FA3;
+  --button: #FFFFFF;                          /* outlined buttons: white, so they lift off the page */
   --button-edge: rgba(110, 137, 168, 0.45);
-  --button-shadow:
-    0 1px 2px rgba(41, 50, 65, 0.12), 0 4px 10px rgba(41, 50, 65, 0.12);
+  --button-shadow: 0 1px 2px rgba(41, 50, 65, 0.12), 0 4px 10px rgba(41, 50, 65, 0.12);
   --button-shadow-pressed: 0 1px 2px rgba(41, 50, 65, 0.14);
-  --danger: #a2412e; /* choices that end a game (Game options)*/ /* text links (Give up, Notes, How to build your fleet): a brighter blue than body text */
-  --ink-soft: #33496a; /* secondary text */
+  --danger: #A2412E;       /* choices that end a game (Game options)*/         /* text links (Give up, Notes, How to build your fleet): a brighter blue than body text */
+  --ink-soft: #33496A;     /* secondary text */
   /* text and lines */
-  --ink-muted: #4c6383; /* small labels, row numbers */
-  --on-ink: #f2fafc; /* text on dark buttons */
-  --line: #c9dce4; /* thin dividers */
-  --line-dashed: #b6ccd8; /* dashed outline of empty slots */
-  --outline: #6e89a8; /* outline buttons */
-  --outline-soft: #98b0c6; /* pill buttons */
+  --ink-muted: #4C6383;    /* small labels, row numbers */
+  --on-ink: #F2FAFC;       /* text on dark buttons */
+  --line: #C9DCE4;         /* thin dividers */
+  --line-dashed: #B6CCD8;  /* dashed outline of empty slots */
+  --outline: #6E89A8;      /* outline buttons */
+  --outline-soft: #98B0C6; /* pill buttons */
   --shadow: rgba(41, 50, 65, 0.25);
   /* more backgrounds */
-  --panel: #e6f1f5; /* fog card, end-of-day panel */
-  --track: #d3e3eb; /* behind the Bay / Open sea switch */
-  --disabled: #b7c9d6; /* greyed-out button */
-  --ruled-out: #dce6eb; /* a ship the hint crossed off */
-  --day-empty: #e4eef2; /* a log day with no game */
-  --row-current: #fff6dc; /* the row being played */
-  --sea-current: #eff8fa; /* water behind the row being played */
-  --picked: rgba(
-    255,
-    243,
-    204,
-    0.95
-  ); /* tapped boat or creature in the fleet */
-  --lantern-glow: rgba(240, 180, 41, 0.5); /* glow round earned things */
-  --lantern-glow-row: rgba(240, 180, 41, 0.45); /* glow round the current row */
+  --panel: #E6F1F5;        /* fog card, end-of-day panel */
+  --track: #D3E3EB;        /* behind the Bay / Open sea switch */
+  --disabled: #B7C9D6;     /* greyed-out button */
+  --ruled-out: #DCE6EB;    /* a ship the hint crossed off */
+  --day-empty: #E4EEF2;    /* a log day with no game */
+  --row-current: #FFF6DC;  /* the row being played */
+  --sea-current: #EFF8FA;  /* water behind the row being played */
+  --picked: rgba(255, 243, 204, 0.95);           /* tapped boat or creature in the fleet */
+  --lantern-glow: rgba(240, 180, 41, 0.5);       /* glow round earned things */
+  --lantern-glow-row: rgba(240, 180, 41, 0.45);  /* glow round the current row */
   --backdrop: rgba(41, 50, 65, 0.35); /* behind the welcome card */
   /* fog */
-  --cloud: #fff;
-  --fog-spot: #f8fbfc;
-  --fog-glow: rgba(255, 255, 255, 0.9);
+  --cloud: #fff; --fog-spot: #F8FBFC; --fog-glow: rgba(255, 255, 255, 0.9);
   /* feedback pegs */
-  --peg-miss: #c3d3dc;
-  --peg-blank: #d4e0e6;
+  --peg-miss: #C3D3DC; --peg-blank: #D4E0E6;
   /* test game (the burgundy board) */
-  --replay-board: #8e9693; /* test board during a replay: a soft mid grey instead of near-black */
-  --test-board: #6b1f2a;
-  --test-peg: #8e4651;
-  --test-light: #f7fbfc;
+  --replay-board: #8E9693;  /* test board during a replay: a soft mid grey instead of near-black */
+  --test-board: #6B1F2A; --test-peg: #8E4651; --test-light: #F7FBFC;
   /* highlight */
   /* gold: only for rewards and the current row. Brighter and cleaner than before, so it reads as treasure. */
-  --lantern: #f0b429; /* current-row glow */
-  --lantern-pale: #fff3cc; /* selected / earned backgrounds */
-  --lantern-deep: #c98a06; /* selected outlines */
-  --gold-text: #7a5200; /* gold text that passes contrast */
+  --lantern: #F0B429;      /* current-row glow */
+  --lantern-pale: #FFF3CC; /* selected / earned backgrounds */
+  --lantern-deep: #C98A06; /* selected outlines */
+  --gold-text: #7A5200;    /* gold text that passes contrast */
   /* burnt peach: only for warnings, like "Already played" */
-  --peach: #ee6c4d;
-  --peach-ink: #3b140a;
-  --peach-text: #b8452a;
+  --peach: #EE6C4D; --peach-ink: #3B140A; --peach-text: #B8452A;
   /* boat paints */
-  --hull-dark: #3e4a47;
-  --hull-black: #2f3b3a;
-  --soot: #1f2a2a;
-  --rust: #b5543b;
-  --cream: #f1e6cc;
-  --cream-deep: #e8d9b0;
-  --sailcloth: #fbf8ef;
-  --sand: #e3b98f;
-  --teal: #3f6e68;
-  --teal-pale: #9dbdb6;
-  --navy: #2e4a6b;
-  --plum: #6b5577;
-  --wood: #8a5a3c;
+  --hull-dark: #3E4A47; --hull-black: #2F3B3A; --soot: #1F2A2A;
+  --rust: #B5543B; --cream: #F1E6CC; --cream-deep: #E8D9B0; --sailcloth: #FBF8EF;
+  --sand: #E3B98F; --teal: #3F6E68; --teal-pale: #9DBDB6; --navy: #2E4A6B;
+  --plum: #6B5577; --wood: #8A5A3C;
   /* wave slots */
-  --wave-current-back: #a9ccdd;
-  --wave-current-front: #6fa3be;
-  --wave-past-back: #c2dae5;
-  --wave-past-front: #9cc0d1;
-  --wave-empty-back: #dfebf0;
-  --wave-empty-front: #d0e1e8;
+  --wave-current-back: #A9CCDD; --wave-current-front: #6FA3BE;
+  --wave-past-back: #C2DAE5;    --wave-past-front: #9CC0D1;
+  --wave-empty-back: #DFEBF0;   --wave-empty-front: #D0E1E8;
 }
 
 /* Boat looks, for use with the SVG sprite (fleet-boats.svg) */
-.boat--locked {
-  filter: grayscale(1);
-  opacity: 0.3;
-} /* not earned yet */
-.boat--year2 {
-  filter: invert(1) hue-rotate(180deg);
-} /* second time around */
-.boat--year3 {
-  filter: grayscale(1) contrast(1.15);
-} /* third time around */
+.boat--locked { filter: grayscale(1); opacity: 0.3; }   /* not earned yet */
+.boat--year2  { filter: invert(1) hue-rotate(180deg); } /* second time around */
+.boat--year3  { filter: grayscale(1) contrast(1.15); }  /* third time around */
 
 /* The fog lift when a game ends. It starts moving straight away. */
-@keyframes fogLeft {
-  0% {
-    opacity: 0.78;
-    transform: translateX(0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(-80%) scale(1.25);
-  }
-}
-@keyframes fogRight {
-  0% {
-    opacity: 0.78;
-    transform: translateX(0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(80%) scale(1.25);
-  }
-}
-@keyframes fogDrift {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(6px);
-  }
-}
-@keyframes shipIn {
-  0% {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.cloud {
-  position: absolute;
-  width: 68%;
-  border-radius: 50%;
-  background: var(--cloud);
-  filter: blur(12px);
-  pointer-events: none;
-}
+@keyframes fogLeft  { 0% { opacity: .78; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(-80%) scale(1.25); } }
+@keyframes fogRight { 0% { opacity: .78; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(80%) scale(1.25); } }
+@keyframes fogDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+@keyframes shipIn   { 0% { opacity: 0; transform: translateY(4px); } 100% { opacity: 1; transform: translateY(0); } }
+.cloud { position: absolute; width: 68%; border-radius: 50%; background: var(--cloud); filter: blur(12px); pointer-events: none; }
 /* .fog-card in front so these win over the idle drift in app.css */
-.fog-card .cloud--left.lifting {
-  animation: fogLeft 2200ms ease-in forwards;
-}
-.fog-card .cloud--right.lifting {
-  animation: fogRight 2200ms ease-in forwards;
-}
+.fog-card .cloud--left.lifting  { animation: fogLeft 2200ms ease-in forwards; }
+.fog-card .cloud--right.lifting { animation: fogRight 2200ms ease-in forwards; }
 /* The fleet starts to show almost at once, while the fog is still clearing. */
-.fog-reveal {
-  animation: shipIn 900ms ease 250ms both;
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
-  }
-}
+.fog-reveal { animation: shipIn 900ms ease 250ms both; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 1ms !important; animation-delay: 0ms !important; } }
 
 /* ---------- more themes ----------
    Every color in the game is a variable in :root at the top of this file.
@@ -189,28 +104,28 @@
    and the cards, buttons and boats keep their daytime colors so they glow a little.
    Only the colors that change are listed; page-level text and a few parts are in app.css (search "Dusk"). */
 [data-look="dusk"] {
-  --fog: #5f7b94; /* the sky / page */
-  --dusk-text: #f2f6f8; /* text that sits right on the page */
-  --dusk-text-soft: #dde7ee;
-  --dusk-link: #ddebf6;
+  --fog: #577188;                 /* the sky / page (a touch darker than the mockup so white text passes 4.5:1) */
+  --dusk-text: #F2F6F8;           /* text that sits right on the page */
+  --dusk-text-soft: #EAF0F5;
+  --dusk-link: #F2F6F8;
   /* water: darker than the sky */
-  --wave-past-back: color-mix(in srgb, var(--fog) 78%, #16263a);
-  --wave-past-front: color-mix(in srgb, var(--fog) 62%, #16263a);
-  --wave-empty-back: color-mix(in srgb, var(--fog) 88%, #16263a);
-  --wave-empty-front: color-mix(in srgb, var(--fog) 80%, #16263a);
-  --wave-current-back: color-mix(in srgb, var(--fog) 82%, #16263a);
-  --wave-current-front: color-mix(in srgb, var(--fog) 66%, #16263a);
+  --wave-past-back: color-mix(in srgb, var(--fog) 78%, #16263A);
+  --wave-past-front: color-mix(in srgb, var(--fog) 62%, #16263A);
+  --wave-empty-back: color-mix(in srgb, var(--fog) 88%, #16263A);
+  --wave-empty-front: color-mix(in srgb, var(--fog) 80%, #16263A);
+  --wave-current-back: color-mix(in srgb, var(--fog) 82%, #16263A);
+  --wave-current-front: color-mix(in srgb, var(--fog) 66%, #16263A);
   /* Moonlight: at dusk every gold highlight turns silver (the current row, earned cards, the fog card's
      found ships, the win popup's outline). The variable names still say "lantern"; only the colors change. */
-  --lantern: #afc2d4;
-  --lantern-pale: #eaf0f5;
-  --lantern-deep: #8da2b6;
+  --lantern: #AFC2D4;
+  --lantern-pale: #EAF0F5;
+  --lantern-deep: #8DA2B6;
   --lantern-glow: rgba(225, 236, 246, 0.55);
   --lantern-glow-row: rgba(225, 236, 246, 0.5);
   --picked: rgba(234, 240, 245, 0.95);
-  --gold-text: #34506e;
+  --gold-text: #34506E;
   /* the row being played: a touch of moonlight on dusky water */
-  --row-current: color-mix(in srgb, var(--fog) 62%, #e6eef5);
+  --row-current: color-mix(in srgb, var(--fog) 62%, #E6EEF5);
   --sea-current: color-mix(in srgb, var(--fog) 86%, white);
   --backdrop: rgba(20, 30, 42, 0.5);
 }

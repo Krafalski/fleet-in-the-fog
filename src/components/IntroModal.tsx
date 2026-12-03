@@ -1,4 +1,3 @@
-
 // The welcome card that sits over the game when today's puzzle hasn't been played yet.
 // Front: the date, "Can you find today's fleet?", ghost ships in the fog, the six ships, and Play.
 // "How to play" flips the card to the rules; "Back" flips it back. Play fades the card away.

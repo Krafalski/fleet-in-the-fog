@@ -5,15 +5,36 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
 }
-/* Fog wisps: soft white bands drifting across the page, with a little paper grain. One small SVG, no image files.
-   It repeats down the page and scales with the width. To turn it off, delete this rule. */
+/* Fog wisps: soft white bands across the page. One small SVG, no image files. It repeats down the page and
+   scales with the width. To turn it off, delete this rule.
+   To tune the bands, edit --fog-wisps below: opacity='0.92' on the <g> (0 to 1, was 0.85) sets how white they are;
+   ry= on each ellipse sets how tall each band is (was 36-42); stdDeviation='27' sets how soft the edges are (was 30);
+   fill='%23DFECF1' on the first rect is the page color between the bands (was %23E4F0F4). */
 body {
   background:
     var(--fog-wisps) top center / 100% auto repeat-y,
     var(--fog);
 }
+/* Paper grain: its own layer, behind everything, so its strength is one number.
+   --grain: 0 = none, 0.07 = the old subtle grain, 0.5 = very strong. */
 :root {
-  --fog-wisps: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22400%22%20height%3D%22800%22%20viewBox%3D%220%200%20400%20800%22%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-50%25%22%20y%3D%22-50%25%22%20width%3D%22200%25%22%20height%3D%22200%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2230%22/%3E%3C/filter%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.85%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200.24%20%200%200%200%200%200.35%20%200%200%200%200%200.5%20%200%200%200%200.07%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22400%22%20height%3D%22800%22%20fill%3D%22%23E4F0F4%22/%3E%3Cg%20filter%3D%22url%28%23b%29%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.85%22%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%22120%22%20rx%3D%22160%22%20ry%3D%2240%22/%3E%3Cellipse%20cx%3D%22340%22%20cy%3D%22330%22%20rx%3D%22170%22%20ry%3D%2238%22/%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22560%22%20rx%3D%22180%22%20ry%3D%2242%22/%3E%3Cellipse%20cx%3D%22330%22%20cy%3D%22740%22%20rx%3D%22160%22%20ry%3D%2236%22/%3E%3C/g%3E%3Crect%20width%3D%22400%22%20height%3D%22800%22%20filter%3D%22url%28%23n%29%22/%3E%3C/svg%3E");
+  --grain: 0.2;
+}
+[data-look="dusk"] {
+  --grain: 0;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain);
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22300%22%20height%3D%22300%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.85%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200.24%20%200%200%200%200%200.35%20%200%200%200%200%200.5%20%200%200%200%201%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22300%22%20height%3D%22300%22%20filter%3D%22url%28%23n%29%22/%3E%3C/svg%3E")
+    repeat;
+}
+:root {
+  --fog-wisps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cfilter id='b' x='-50%' y='-50%' width='200%' height='200%'%3E%3CfeGaussianBlur stdDeviation='27'/%3E%3C/filter%3E%3Crect width='400' height='800' fill='%23DFECF1'/%3E%3Cg filter='url(%23b)' fill='white' opacity='0.92'%3E%3Cellipse cx='60' cy='120' rx='190' ry='56'/%3E%3Cellipse cx='340' cy='330' rx='200' ry='53'/%3E%3Cellipse cx='80' cy='560' rx='210' ry='58'/%3E%3Cellipse cx='330' cy='740' rx='190' ry='51'/%3E%3C/g%3E%3C/svg%3E");
 }
 button,
 textarea {
@@ -1614,6 +1635,17 @@ h1,
   background: var(--fog);
   box-shadow: 0 -8px 12px -8px var(--shadow);
 }
+/* The tray runs edge to edge on phones, on the same dark color as the chosen Bay / Open Sea button; the ship
+   buttons keep their own color. (Wide screens put the tray beside the board instead, see below.) */
+.play-area .picker {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50% + 6px);
+  background: var(--ink);
+  box-shadow: 0 -6px 14px -6px var(--shadow);
+}
+[data-look="dusk"] .play-area .picker {
+  background: color-mix(in srgb, var(--fog) 40%, #16263a);
+}
 /* Wide screens (iPad, desktop): a column of ships on the left, beside the board. */
 @media (min-width: 700px) {
   .screen.game {
@@ -1635,8 +1667,12 @@ h1,
     position: sticky;
     top: 12px;
     bottom: auto;
+    margin-inline: 0;
     padding: 0;
     box-shadow: none;
+    background: transparent;
+  }
+  [data-look="dusk"] .play-area .picker {
     background: transparent;
   }
 }
@@ -1793,10 +1829,10 @@ h1,
   content: "";
   position: absolute;
   left: 50%;
-  top: 2px;
-  width: 30px;
-  height: 30px;
-  margin-left: -15px;
+  top: -1px;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
@@ -1831,6 +1867,80 @@ h1,
 @media (prefers-reduced-motion: reduce) {
   .icon-btn--bob svg,
   .icon-btn--beacon::before {
+    animation: none;
+  }
+}
+
+/* ---------- harbor log: turning the page ---------- */
+/* The ledger paper stays put; the week's rows slide in from the side you turned toward, like the next page. */
+.log__list {
+  overflow: hidden;
+}
+.log__list--turn-next .day-row {
+  animation: pageNext 860ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.log__list--turn-prev .day-row {
+  animation: pagePrev 860ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.log__list--turn-next .day-row:nth-child(2),
+.log__list--turn-prev .day-row:nth-child(2) {
+  animation-delay: 15ms;
+}
+.log__list--turn-next .day-row:nth-child(3),
+.log__list--turn-prev .day-row:nth-child(3) {
+  animation-delay: 30ms;
+}
+.log__list--turn-next .day-row:nth-child(4),
+.log__list--turn-prev .day-row:nth-child(4) {
+  animation-delay: 45ms;
+}
+.log__list--turn-next .day-row:nth-child(5),
+.log__list--turn-prev .day-row:nth-child(5) {
+  animation-delay: 60ms;
+}
+.log__list--turn-next .day-row:nth-child(6),
+.log__list--turn-prev .day-row:nth-child(6) {
+  animation-delay: 75ms;
+}
+.log__list--turn-next .day-row:nth-child(7),
+.log__list--turn-prev .day-row:nth-child(7) {
+  animation-delay: 90ms;
+}
+.log__range--turn {
+  animation: rangeFade 260ms ease-out both;
+}
+@keyframes pageNext {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pagePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rangeFade {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .log__list--turn-next .day-row,
+  .log__list--turn-prev .day-row,
+  .log__range--turn {
     animation: none;
   }
 }
@@ -2727,6 +2837,11 @@ kbd {
   gap: 10px;
   -webkit-overflow-scrolling: touch;
 }
+/* Room for the scrollbar: the text stops short of it, and the bar sits out toward the card's edge. */
+.rules-card__body {
+  padding-right: 14px;
+  margin-right: -8px;
+}
 .rules-card__head {
   display: flex;
   align-items: center;
@@ -3198,9 +3313,10 @@ kbd {
 }
 .legend--top .legend__notes {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 3;
+  align-self: center;
   font-size: 13px;
-}
+} /* bottom row, beside "No anchor" / "Dot" */
 .legend__score {
   margin-left: auto;
   display: flex;
@@ -3532,11 +3648,6 @@ kbd {
   grid-template-rows: auto auto auto;
   row-gap: 6px;
 }
-.legend__notes {
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  align-self: center;
-}
 
 /* Rare-sighting cards on the results open the fleet at that card. */
 .trophy-card--tap {
@@ -3705,7 +3816,6 @@ kbd {
 /* Fleet and Past games: headings and notes that sit on the page (the cards keep their own ink). */
 [data-look="dusk"] .screen-head h1,
 [data-look="dusk"] .screen-head p,
-[data-look="dusk"] .averages caption,
 [data-look="dusk"] .averages__note,
 [data-look="dusk"] .fleet__section-head h2,
 [data-look="dusk"] .fleet__section-head p,
@@ -3817,10 +3927,10 @@ kbd {
    cards are the tray's soft steel, and anything earned or picked gets the moonlit highlight. */
 [data-look="dusk"] .fleet,
 [data-look="dusk"] .log {
-  --paper: #c6d4de;
-  --panel: #c6d4de;
+  --paper: #d2dde5;
+  --panel: #d2dde5;
   --water: color-mix(in srgb, var(--fog) 78%, #16263a);
-  --day-empty: #b4c5d2;
+  --day-empty: #c2d1dc;
 }
 [data-look="dusk"] .fleet .trophy-card:not(.is-lit),
 [data-look="dusk"] .fleet .repair--wide:not(.is-lit) {
@@ -3840,4 +3950,730 @@ kbd {
 }
 [data-look="dusk"] .board-final__tag {
   color: var(--dusk-text-soft);
+}
+
+/* ---------- Dusk sweep (Dec 2) ---------- */
+/* Item 20: the two anchors must look different on dark water. Daylight: right spot = dark anchor (white edge),
+   wrong spot = white anchor (dark edge). At dusk the thick white edge made "right spot" read as white too, and
+   the dark edge of "wrong spot" vanished into the water. So at dusk: right spot = dark anchor with a thin moonlit
+   rim; wrong spot = a plain, slightly bolder white anchor. Same for the small totals anchors and the legends. */
+[data-look="dusk"] .anchor-mark--exact .anchor-mark__edge {
+  stroke: #e6eef5;
+  stroke-width: 4.2;
+}
+[data-look="dusk"] .anchor-mark--exact .anchor-mark__body {
+  stroke: #1e2a36;
+  stroke-width: 2.6;
+}
+[data-look="dusk"] .anchor-mark--near .anchor-mark__edge {
+  stroke: transparent;
+}
+[data-look="dusk"] .anchor-mark--near .anchor-mark__body {
+  stroke: #ffffff;
+  stroke-width: 3.2;
+}
+[data-look="dusk"] .mini-anchor--exact .mini-anchor__edge {
+  display: inline;
+  stroke: #e6eef5;
+  stroke-width: 5;
+}
+[data-look="dusk"] .mini-anchor--exact svg {
+  stroke: #1e2a36;
+}
+[data-look="dusk"] .mini-anchor--near .mini-anchor__edge {
+  display: none;
+}
+[data-look="dusk"] .mini-anchor--near svg {
+  stroke: #ffffff;
+  stroke-width: 2.6;
+}
+/* Item 2: the main action at dusk is the brightest thing, moonlit silver with dark ink (no more odd navy).
+   Log guess, "Head out to the Open Sea", New game: all the same. */
+[data-look="dusk"]
+  .play-area
+  .primary-btn:not(:disabled):not(.primary-btn--repeat),
+[data-look="dusk"]
+  .day-panel
+  .primary-btn:not(:disabled):not(.primary-btn--repeat) {
+  background: #e6eef5;
+  color: var(--ink);
+}
+/* (Inside light cards, like How to play, Notes, Options and the end popup, the main button stays dusk-blue.) */
+/* Item 3: the "See in fleet →" line on a card that isn't earned yet, readable on the dark panel. */
+[data-look="dusk"] .day-panel .earned__slot:not(.is-lit) > div::after {
+  color: var(--dusk-text-soft);
+}
+/* Item 6: boats not earned yet are solid dark silhouettes at dusk (like the ships behind the fog),
+   instead of a faint grey that disappears. Inline styles come from Boat.tsx, hence !important. */
+[data-look="dusk"] svg[data-boat="locked"] {
+  filter: grayscale(1) brightness(0.32) !important;
+  opacity: 0.8 !important;
+}
+/* Item 7: banner text (the "Next" banner and "You've sailed every day") stays dark ink on its silver. */
+[data-look="dusk"] .day-panel .next-banner p,
+[data-look="dusk"] .day-panel .next-banner__go {
+  color: var(--ink);
+}
+/* Item 5: the sighting note in the fog card (albatross, lobsters): light text on the dark fog. */
+[data-look="dusk"] .fog-sighting p,
+[data-look="dusk"] .fog-sighting b,
+[data-look="dusk"] .fog-sighting strong {
+  color: var(--dusk-text);
+}
+/* Item 9: the Practice switches' text sits on the page: light at dusk. */
+[data-look="dusk"] .carry-toggle,
+[data-look="dusk"] .feedback-toggle {
+  color: var(--dusk-text);
+}
+[data-look="dusk"] .feedback-toggle button:not(.is-on) {
+  color: var(--dusk-text);
+  border-color: color-mix(in srgb, var(--fog) 50%, white);
+}
+[data-look="dusk"] .feedback-toggle button.is-on {
+  background: color-mix(in srgb, var(--fog) 40%, #16263a);
+  border-color: transparent;
+  color: var(--dusk-text);
+}
+[data-look="dusk"] .carry-toggle input:checked + .carry-toggle__switch {
+  background: #e6eef5;
+}
+[data-look="dusk"] .carry-toggle input:checked + .carry-toggle__switch::after {
+  background: var(--ink);
+}
+/* Item 19: when the fog lifts, the fleet sits in soft steel boxes a step lighter than the card, with a moonlit edge. */
+[data-look="dusk"] .fog-card .fog-spot--shown {
+  background: color-mix(in srgb, var(--fog) 45%, #c6d4de);
+  box-shadow: 0 0 0 2px #c9d7e3;
+}
+
+/* ---------- Steadiness sweep (Dec 2) ---------- */
+/* Item 18: in Practice the fog card takes the space between the two size buttons, so it's the same width with
+   4 or 5 ships and the buttons never slide. */
+.fog-row {
+  width: 100%;
+}
+.fog-row .fog-card {
+  flex: 1 1 0;
+}
+/* Item 8: Practice's Feedback choice sits where the mode line is (same height), above the board, so it never moves. */
+.feedback-toggle--top {
+  margin: -4px 0 0;
+  min-height: calc(2 * 1.45 * 12px);
+}
+/* Item 11: Notes sits at the bottom right of the legend, on the last key's line, next to the score tile. */
+.legend__notes {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: center;
+  justify-self: end;
+}
+
+/* ---------- Results: one panel, one order (item 21) ---------- */
+.day-panel__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: stretch;
+}
+.day-panel__label {
+  margin: 4px 0 0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  text-align: left;
+}
+.day-panel__row {
+  display: flex;
+  gap: 8px;
+}
+.day-panel__row > * {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 6px;
+  padding-right: 6px;
+  justify-content: center;
+}
+.day-panel__group > .primary-btn {
+  width: 100%;
+}
+.day-panel__all {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+}
+.day-panel__group .share-key {
+  margin: 0;
+  text-align: center;
+}
+[data-look="dusk"] .day-panel .day-panel__label {
+  color: var(--dusk-text-soft);
+}
+/* "Today →" on a past day: a small moonlit/lantern pill inside the date line. */
+.topbar__today {
+  margin: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--lantern);
+  background: var(--lantern-pale);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+/* Item 10: the Practice win popup in two columns. */
+.end-card__split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  align-self: stretch;
+  gap: 12px;
+}
+.end-card__animal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+}
+.end-card__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+}
+.end-card__words h2 {
+  margin: 0;
+}
+.end-card__words p {
+  margin: 0 0 6px;
+}
+.practice-next {
+  margin-top: 4px;
+}
+
+/* ---------- Contrast sweep (item 14): every text at least 4.5:1, both looks ---------- */
+.need-line {
+  color: var(--ink-soft);
+}
+[data-look="dusk"] .outline-btn small {
+  color: var(--ink-soft);
+}
+[data-look="dusk"] .end-card__x {
+  color: var(--ink-soft);
+}
+[data-look="dusk"] .fleet,
+[data-look="dusk"] .log {
+  --ink-muted: var(--ink-soft);
+}
+[data-look="dusk"] .feedback-toggle button:not(.is-on) {
+  background: #c6d4de;
+  color: var(--ink);
+  border-color: transparent;
+}
+[data-look="dusk"] .notes-modal__card,
+[data-look="dusk"] .intro__card,
+[data-look="dusk"] .rules-card {
+  --ink-muted: var(--ink-soft);
+}
+[data-look="dusk"] .averages caption {
+  color: var(--dusk-text);
+}
+[data-look="dusk"] .row--current .row__num {
+  color: #1e2a36;
+}
+/* Tap targets (item 14): small links and switches get an invisible 44px-tall touch area, without changing the layout. */
+.legend__notes,
+.topbar__today,
+.fleet__rules-link,
+.feedback-toggle button,
+.carry-toggle {
+  position: relative;
+}
+.legend__notes::after,
+.topbar__today::after,
+.fleet__rules-link::after {
+  content: "";
+  position: absolute;
+  inset: -13px -6px;
+}
+.feedback-toggle button::after {
+  content: "";
+  position: absolute;
+  inset: -9px -2px;
+}
+.carry-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -13px 0;
+}
+.end-card__x {
+  width: 44px;
+  height: 44px;
+}
+/* The three "Keep playing" buttons stay on one line each, icon included. */
+.day-panel__row .outline-btn {
+  white-space: nowrap;
+  font-size: 14px;
+  gap: 6px;
+}
+.topbar__title p {
+  white-space: nowrap;
+}
+
+/* Harbor log and Your fleet open like the game screen: the same header height, the title centered where
+   "Fleet in the Fog" sits, a small subtitle line under it, and the ✕ where the lighthouse is. */
+.screen-head {
+  justify-content: center;
+  text-align: center;
+  min-height: 56px;
+  padding: 0 52px;
+}
+.sticky-close + .screen-head {
+  padding-right: 52px;
+}
+.screen-head h1 {
+  font-size: 22px;
+  line-height: 1.1;
+}
+.screen-head p {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.fleet__rules-link {
+  align-self: center;
+}
+
+/* Harbor log: one row per day, filling the screen, each game its own button. */
+.log__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.day-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 1fr;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 2px solid transparent;
+}
+.day-row__date {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-left: 4px;
+}
+.day-row__date .day__date {
+  font-size: 18px;
+}
+.day-row__note {
+  grid-column: 2 / span 2;
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.day-row--today {
+  background: var(--lantern-pale);
+  border-color: var(--lantern);
+  box-shadow: 0 0 14px var(--lantern-glow);
+}
+.day-row--none {
+  background: var(--day-empty);
+  border: 2px dashed var(--line-dashed);
+  opacity: 0.7;
+}
+.day-game {
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--button);
+  border: 1px solid var(--button-edge);
+  box-shadow: var(--button-shadow);
+  cursor: pointer;
+}
+.day-game b {
+  font-size: 14px;
+  font-weight: 700;
+}
+.day-game span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.day-game--open span {
+  font-weight: 700;
+  color: var(--ink);
+}
+.day-game--won {
+  background: var(--lantern-pale);
+  border-color: var(--lantern);
+  box-shadow: none;
+}
+.day-game--lost {
+  background: transparent;
+  box-shadow: none;
+}
+.day-game:active {
+  transform: translateY(1px);
+}
+[data-look="dusk"] .day-game--won {
+  background: #e6eef5;
+  border-color: #c9d7e3;
+}
+[data-look="dusk"] .day-game--lost {
+  border-color: color-mix(in srgb, var(--fog) 40%, white);
+}
+
+/* ---------- Harbor log as a ledger page (Karo's pick, Dec 2) ----------
+   The week is one page of the harbor master's logbook: a leather spine, a red margin line, ruled lines.
+   The date is the title of each line; the two games are written-in entries. */
+.log {
+  --ledger-paper: #fbf7ee;
+  --ledger-rule: #dcd3bf;
+  --ledger-margin: #e7a9a0;
+  --ledger-spine: #9c7a55;
+  --ledger-ink: #2e3a4e;
+  --ledger-faint: #7a6a55;
+  --ledger-date-w: 118px;
+}
+.log__list {
+  gap: 0;
+  padding: 4px 0;
+  background-color: var(--ledger-paper);
+  border-left: 6px solid var(--ledger-spine);
+  border-radius: 6px 14px 14px 6px;
+  box-shadow:
+    0 1px 2px rgba(41, 50, 65, 0.12),
+    0 6px 18px rgba(41, 50, 65, 0.12);
+  background-image: linear-gradient(
+    90deg,
+    transparent var(--ledger-date-w),
+    var(--ledger-margin) var(--ledger-date-w),
+    var(--ledger-margin) calc(var(--ledger-date-w) + 1.5px),
+    transparent calc(var(--ledger-date-w) + 1.5px)
+  );
+}
+.log .day-row {
+  position: relative;
+  grid-template-columns: var(--ledger-date-w) 1fr 1fr;
+  gap: 0;
+  padding: 10px 8px 10px 10px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ledger-rule);
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 1;
+}
+.log .day-row:last-child {
+  border-bottom: 0;
+}
+.log .day-row__date {
+  padding: 0 10px 0 2px;
+}
+.log .day-row__date .day__date {
+  font-size: 24px;
+  color: var(--ledger-ink);
+}
+.log .day__weekday {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ledger-faint);
+  white-space: nowrap;
+}
+/* Today: highlighted like a gold bookmark (from version B). */
+.log .day-row--today {
+  background: linear-gradient(90deg, #fff3cc, rgba(255, 243, 204, 0.35));
+}
+.log .day-row--today::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: -1px;
+  bottom: -1px;
+  width: 6px;
+  background: var(--lantern);
+}
+.log .day-row--today .day__weekday {
+  color: #9a6a05;
+  font-weight: 700;
+}
+.log .day-row--none .day__date,
+.log .day-row--none .day__weekday {
+  color: #b3a68f;
+}
+.log .day-row__note {
+  padding-left: 12px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  color: #a89880;
+}
+/* The two entries */
+.log .day-game {
+  min-height: 48px;
+  margin-left: 8px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+.log .day-game b {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ledger-faint);
+}
+.log .day-game span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ledger-ink);
+}
+.log .day-game span::before {
+  content: "";
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  -webkit-mask: var(--entry-icon) center / contain no-repeat;
+  mask: var(--entry-icon) center / contain no-repeat;
+}
+/* Solved: an anchor, in a soft gold highlight (from B). */
+.log .day-game--won {
+  background: #fff3cc;
+  border-color: var(--lantern);
+}
+.log .day-game--won {
+  --entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='5.3' r='2'/%3E%3Cline x1='12' y1='7.3' x2='12' y2='20'/%3E%3Cline x1='8.5' y1='10.8' x2='15.5' y2='10.8'/%3E%3Cpath d='M5 13.5 Q5.5 20 12 20 Q18.5 20 19 13.5'/%3E%3C/svg%3E");
+}
+/* To play: a small sail, setting out. */
+.log .day-game--open {
+  --entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 2 L11 16 L3 16 Z' fill='black'/%3E%3Cpath d='M13 5 L13 16 L20 16 Z' fill='black' opacity='.55'/%3E%3Cpath d='M2 18 H22 L19 22 H5 Z' fill='black'/%3E%3C/svg%3E");
+}
+.log .day-game--open span {
+  color: var(--ink);
+}
+.log .day-game--open:hover,
+.log .day-game--open:focus-visible {
+  background: rgba(61, 90, 128, 0.06);
+  border-color: var(--ledger-rule);
+}
+/* Slipped away: a small wave, quiet. */
+.log .day-game--lost {
+  --entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M2 14 Q6 9 10 14 T18 14 T22 12'/%3E%3C/svg%3E");
+}
+.log .day-game--lost span {
+  color: var(--ledger-faint);
+}
+/* Dusk: ivory paper caught in moonlight (pushed toward grey), a charcoal spine, and silver instead of gold. */
+[data-look="dusk"] .log {
+  --ledger-paper: #dad9d3;
+  --ledger-rule: #c3c2bb;
+  --ledger-margin: #c99a94;
+  --ledger-spine: #3a3a3c;
+  --ledger-faint: #5e5d58;
+}
+[data-look="dusk"] .log .day-row--today {
+  background: linear-gradient(90deg, #eef1f3, rgba(238, 241, 243, 0.4));
+}
+[data-look="dusk"] .log .day-row--today::before {
+  background: #9faab4;
+}
+[data-look="dusk"] .log .day-row--today .day-row__date::after {
+  background: #aeb8c1;
+  color: #22282e;
+}
+[data-look="dusk"] .log .day-row--today .day__weekday {
+  color: #3e4650;
+}
+[data-look="dusk"] .log .day-game--won {
+  background: #eef1f3;
+  border-color: #aeb8c1;
+}
+[data-look="dusk"] .log .day-row--none .day__date,
+[data-look="dusk"] .log .day-row--none .day__weekday {
+  color: #9c9a93;
+}
+.log .day-game span {
+  white-space: nowrap;
+  font-size: 15px;
+}
+.log .day-row--today .day-row__date::after {
+  content: "Today";
+  margin-top: 2px;
+  align-self: flex-start;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--lantern);
+  color: #3a2a00;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Option 2 (Karo's pick): the red margin line runs close to the spine, the dates just inside it. */
+.log__list {
+  background-image: linear-gradient(
+    90deg,
+    transparent 16px,
+    var(--ledger-margin) 16px,
+    var(--ledger-margin) 17.5px,
+    transparent 17.5px
+  );
+}
+.log .day-row {
+  padding-left: 26px;
+  grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1fr);
+}
+/* Equal game columns whatever the text; "Slipped away" wraps onto two lines when the screen is narrow. */
+.log .day-game {
+  min-width: 0;
+}
+.log .day-game span {
+  max-width: 100%;
+}
+.log .day-game--lost span {
+  white-space: normal;
+  line-height: 1.15;
+}
+.log .day-game--lost {
+  padding-right: 0;
+}
+/* Narrow phones: a slimmer date column and snugger pills, so "Solved · 5" fits on one line. */
+@media (max-width: 400px) {
+  .log .day-row {
+    padding-left: 22px;
+    padding-right: 4px;
+    grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .log .day-game {
+    margin-left: 4px;
+    padding: 4px 7px;
+  }
+  .log .day-game span {
+    font-size: 15px;
+    gap: 4px;
+  }
+}
+/* Keep the red margin line running through today's highlighted line too. */
+.log .day-row--today {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 16px,
+      var(--ledger-margin) 16px,
+      var(--ledger-margin) 17.5px,
+      transparent 17.5px
+    ),
+    linear-gradient(90deg, #fff3cc, rgba(255, 243, 204, 0.35));
+}
+[data-look="dusk"] .log .day-row--today {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 16px,
+      var(--ledger-margin) 16px,
+      var(--ledger-margin) 17.5px,
+      transparent 17.5px
+    ),
+    linear-gradient(90deg, #eef1f3, rgba(238, 241, 243, 0.4));
+}
+/* Dusk ledger, round 2: cool engineering-paper tone (blue-grey, still reads as paper) and a softer grey spine. */
+[data-look="dusk"] .log {
+  --ledger-paper: #dce3e5;
+  --ledger-rule: #c2cdd1;
+  --ledger-spine: #6e7378;
+  --ledger-margin: #c79c97;
+}
+[data-look="dusk"] .log {
+  --ledger-faint: #56626a;
+}
+[data-look="dusk"] .log .day-row__note {
+  color: #7f8b92;
+}
+[data-look="dusk"] .log .day-row--none .day__date,
+[data-look="dusk"] .log .day-row--none .day__weekday {
+  color: #97a2a8;
+}
+/* Dusk: the ledger's margin line is a muted ink blue (no warm colors at dusk). */
+[data-look="dusk"] .log {
+  --ledger-margin: #8aa0b4;
+}
+
+/* ---------- quiet mode (Dec 3) ---------- */
+/* After a player's first 4 wins, the explanations fade out of sight but keep their space, so nothing moves.
+   Screen readers still read them. Settings on the fleet screen can bring them back (tips.ts). */
+[data-quiet] .mode-line,
+[data-quiet] .fog-card__label,
+[data-quiet] .averages__note,
+[data-quiet] .fleet__section-head > p:not(.fleet__counts),
+[data-quiet] .feedback-toggle--top > span,
+[data-quiet] .share-key--waiting {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Practice's two feedback pills sit together in the center, so they read as one choice. In quiet mode the
+   "Feedback" word steps out entirely (it only ever sat beside the pills, so the row's height is unchanged). */
+.feedback-toggle--top {
+  justify-content: center;
+}
+[data-quiet] .feedback-toggle--top > span {
+  display: none;
+}
+/* The ‹ › buttons that page through a win's new boats: gold, to match the earned card they sit in.
+   At dusk the same variables turn moonlight silver. */
+.earned__flip {
+  color: var(--gold-text);
+}
+.earned__flip button {
+  background: var(--lantern);
+  border-color: var(--lantern-deep);
+  color: var(--gold-text);
+  box-shadow:
+    0 1px 2px rgba(122, 82, 0, 0.18),
+    0 3px 8px rgba(122, 82, 0, 0.14);
+}
+.earned__flip button:hover,
+.earned__flip button:focus-visible {
+  background: var(--lantern-deep);
+  color: #ffffff;
+}
+[data-look="dusk"] .earned__flip button {
+  box-shadow: 0 1px 2px rgba(22, 38, 58, 0.25);
+}
+[data-look="dusk"] .earned__flip button:hover,
+[data-look="dusk"] .earned__flip button:focus-visible {
+  color: #16263a;
+}
+/* Replay under the results sits on the right, where Options sits during a game. */
+.actions__left--end {
+  margin-left: auto;
 }
