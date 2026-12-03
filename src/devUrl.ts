@@ -10,12 +10,15 @@
 //   ?add-repairs=2          add 2 one-day streak repairs
 //   ?add-long-repairs=1     add 1 three-day streak repair
 //   ?plane              the "No match" plane flies every time, not just the first 3 (stays on the address)
+//   ?add-rare=all       award rare sightings: all, one (a random one), some (a random handful), or names in
+//                       sausage case, comma-separated: albatross, nautilus, crab, hermit-crab, barnacle, starfish,
+//                       sand-dollar, red-lobster, blue-lobster, walrus, pink-walrus. Each call adds one more of each.
 //
 // Any add-on at all (even just ?test) also prints today's answers in the console, for checking.
 //
 //   ?restart-today=easy play today's Easy again from the start (also =hard, or =all for both). Like Reset today.
 //
-// They work together, in this order: fresh, restart-today, add-golden-spyglass, add-repairs / add-long-repairs, then seed. Example: ?test&fresh&seed=5&skip=1,2
+// They work together, in this order: fresh, restart-today, add-golden-spyglass, add-repairs / add-long-repairs, add-rare, then seed. Example: ?test&fresh&seed=5&skip=1,2
 // After they run, fresh/seed/skip/mode are taken off the address (test stays), so a reload doesn't seed again.
 import { STORE, addGoldenSpyglasses, addRepairs, resetAll, resetToday } from './api';
 import type { DayResult } from './api';
@@ -48,6 +51,50 @@ export function seedDays(store: string, today: string, n: number, skip: number[]
   }
   localStorage.setItem(key, JSON.stringify(results));
   return count;
+}
+
+// Rare sightings for testing (?add-rare=...). Writes straight into this place's own save, like seedDays,
+// so api.ts doesn't change. Each award is dated a day further back than the ones already there.
+const RARE_NAMES = ['albatross', 'nautilus', 'crab', 'hermit-crab', 'barnacle', 'starfish', 'sand-dollar', 'red-lobster', 'blue-lobster', 'walrus', 'pink-walrus'] as const;
+type RareName = (typeof RARE_NAMES)[number];
+const EXTRA_FOR: Partial<Record<RareName, string>> = {
+  barnacle: 'barnacle', starfish: 'starfish', 'sand-dollar': 'sanddollar', 'red-lobster': 'lobster',
+  'blue-lobster': 'bluelobster', walrus: 'walrus', 'pink-walrus': 'pinkwalrus',
+};
+const MODE_FOR: Partial<Record<RareName, DailyMode>> = { 'sand-dollar': 'hard', 'blue-lobster': 'hard', 'pink-walrus': 'hard' };
+
+export function pickRare(asked: string): RareName[] {
+  const shuffled = [...RARE_NAMES].sort(() => Math.random() - 0.5);
+  if (asked === 'all') return [...RARE_NAMES];
+  if (asked === 'one') return shuffled.slice(0, 1);
+  if (asked === 'some') return shuffled.slice(0, 2 + Math.floor(Math.random() * 4)); // 2 to 5
+  return asked.split(/[,\s]+/).filter((n): n is RareName => (RARE_NAMES as readonly string[]).includes(n));
+}
+
+export function addRare(store: string, today: string, names: RareName[]): RareName[] {
+  const readList = (key: string): string[] => JSON.parse(localStorage.getItem(key) ?? '[]');
+  const addTo = (key: string, make: (day: string) => string) => {
+    const list = readList(key);
+    let back = list.length + 1, item = make(addDays(today, -back));
+    while (list.includes(item)) item = make(addDays(today, -++back));
+    localStorage.setItem(key, JSON.stringify([...list, item]));
+  };
+  for (const name of names) {
+    const extra = EXTRA_FOR[name];
+    if (extra) {
+      const key = `${store}:extras`;
+      const all: Record<string, string[]> = JSON.parse(localStorage.getItem(key) ?? '{}');
+      const list = all[extra] ?? [];
+      const mode = MODE_FOR[name] ?? 'easy';
+      let back = list.length + 1, item = `${addDays(today, -back)}:${mode}`;
+      while (list.includes(item)) item = `${addDays(today, -++back)}:${mode}`;
+      localStorage.setItem(key, JSON.stringify({ ...all, [extra]: [...list, item] }));
+    } else if (name === 'albatross') addTo(`${store}:albatrosses`, (d) => d);
+    else if (name === 'nautilus') addTo(`${store}:nautilus`, (d) => d);
+    else if (name === 'crab') addTo(`${store}:crab`, (d) => d);
+    else if (name === 'hermit-crab') addTo(`${store}:hermit`, (d) => `${d}:easy`);
+  }
+  return names;
 }
 
 // The first letter of each ship's color, in ship-number order (0 fisher ... 5 yacht):
@@ -89,6 +136,11 @@ function run() {
     const parts = [okOnes ? `${ones} one-day` : '', okThrees ? `${threes} three-day` : ''].filter(Boolean);
     notes.push(`added ${parts.join(' and ')} ${(okOnes ? ones : 0) + (okThrees ? threes : 0) === 1 ? 'repair' : 'repairs'}`);
   }
+  const rare = urlParams.get('add-rare');
+  if (rare !== null) {
+    const added = addRare(STORE, dateKeyFor(new Date()), pickRare(rare || 'all'));
+    notes.push(added.length ? `added rare: ${added.join(', ')}` : `add-rare: no names matched "${rare}"`);
+  }
   const n = Number(urlParams.get('seed'));
   if (urlParams.has('seed') && Number.isInteger(n) && n > 0) {
     const asked = urlParams.get('mode');
@@ -103,7 +155,7 @@ function run() {
   console.info(`[Fleet in the Fog] ${devUrlNote} in "${STORE}". Now win today.`);
   // Take the one-time add-ons off the address, so a reload doesn't do them again.
   const keep = new URLSearchParams(window.location.search);
-  for (const name of ['fresh', 'restart-today', 'add-golden-spyglass', 'add-repairs', 'add-long-repairs', 'seed', 'skip', 'mode']) keep.delete(name);
+  for (const name of ['fresh', 'restart-today', 'add-golden-spyglass', 'add-repairs', 'add-long-repairs', 'add-rare', 'seed', 'skip', 'mode']) keep.delete(name);
   const rest = keep.toString().replace(/=(&|$)/g, '$1'); // "test=" -> "test"
   window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
 }
