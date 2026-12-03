@@ -354,10 +354,24 @@ export function Fleet({ today, onClose, focus }: Props) {
               <td><strong>{oneDecimal(stats.everyone[mode])}</strong></td>
             </tr>
           ))}
+          {/* Safe passage: how often you found the fleet. A loss adds no score, but it counts here. */}
+          {MODE_LIST.some((m) => (stats.you[m].played ?? 0) > 0) && (
+            <tr className="averages__passed">
+              <td colSpan={5}>
+                Safe passage
+                {MODE_LIST.map((m) => {
+                  const played = stats.you[m].played ?? 0;
+                  return (
+                    <span key={m}> &nbsp;·&nbsp; {MODES[m].label} <b>{played ? `${Math.round((stats.you[m].solved / played) * 100)}%` : '–'}</b>{played > 0 && <small> ({stats.you[m].solved}/{played})</small>}</span>
+                  );
+                })}
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
       <p className="averages__note">
-        Score = guesses + hints (spyglasses count as hints), lower is better. {stats.you.easy.solved} Bay and {stats.you.hard.solved} Open Sea solved.
+        Score = guesses + hints (spyglasses count as hints), lower is better. Safe passage counts every game you finished.
       </p>
 
       <div className="segmented" role="group" aria-label="Fleet view">

@@ -78,12 +78,14 @@ export type Outcome = {
   streak: number; newBadges: string[]; nautilus?: number; crab?: number; hermit?: number;
   barnacle?: boolean; starfish?: boolean; sanddollar?: boolean; walrus?: number;
 };
-export type DayStats = { average: number; players: number };
+// won: how many players found that board's fleet (losses count in players, not in the average). Optional until the server sends it.
+export type DayStats = { average: number; players: number; won?: number };
 
 // Numbers for the fleet screen. Averages count solved puzzles only; null = nothing to average yet.
 export type Stats = {
   // average = guesses, hints = hints used, score = guesses + hints; each averaged per solved puzzle.
-  you: Record<DailyMode, { average: number | null; hints: number | null; score: number | null; solved: number }>;
+  // played: finished games (won + lost), for the Safe passage rate. Optional so older servers still fit.
+  you: Record<DailyMode, { average: number | null; hints: number | null; score: number | null; solved: number; played?: number }>;
   everyone: Record<DailyMode, number | null>; // everyone's average score
   // sightings.easy[3] = how many Easy puzzles were won with a score of 3. 8 also holds anything above 8.
   sightings: Record<DailyMode, Record<number, number>>;
@@ -537,6 +539,7 @@ export const localApi: GameApi = {
         const n = solved.length;
         stats.you[mode] = { average: sum / n, hints: hints / n, score: scores / n, solved: n };
       }
+      stats.you[mode].played = results.filter((r) => r.mode === mode && (r.status === 'won' || r.status === 'lost')).length;
       for (const r of solved) {
         const bucket = Math.min(resultScore(r), MOST_GUESSES_TRACKED);
         stats.sightings[mode][bucket] = (stats.sightings[mode][bucket] ?? 0) + 1;

@@ -218,6 +218,12 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
         <div><strong>{hints + spyPoints}</strong><span>{hints + spyPoints === 1 ? 'Hint' : 'Hints'}</span></div>
         <div><strong>{streak ?? '–'}</strong><span>Day streak</span></div>
         <div><strong>{everyone ? everyone.average.toFixed(1) : '–'}</strong><span>Harbor score</span></div>
+        {/* How many players found this board's fleet. Shows once the server sends a won count. */}
+        {everyone && everyone.won !== undefined && everyone.players > 0 && (
+          <p className="stats__harbor">
+            <b>{Math.round((everyone.won / everyone.players) * 100)}%</b> had safe passage{state.dateKey === today ? ' today' : ''} <span>({everyone.won} of {everyone.players})</span>
+          </p>
+        )}
       </div>
       <p className="stats__note">Score = guesses + hints (Lookout +1, paid Spyglass +2). Lower is better.</p>
 
