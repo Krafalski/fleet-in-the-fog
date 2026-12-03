@@ -38,7 +38,7 @@
   /* fog */
   --cloud: #fff; --fog-spot: #F8FBFC; --fog-glow: rgba(255, 255, 255, 0.9);
   /* feedback pegs */
-  --peg-miss: #C3D3DC; --peg-blank: #D4E0E6;
+  --peg-miss: #5F7B98; --peg-blank: #D4E0E6; /* miss dot: 3:1+ on the page, so it reads as information, not as an empty spot */
   /* test game (the burgundy board) */
   --replay-board: #8E9693;  /* test board during a replay: a soft mid grey instead of near-black */
   --test-board: #6B1F2A; --test-peg: #8E4651; --test-light: #F7FBFC;
@@ -104,6 +104,7 @@
    and the cards, buttons and boats keep their daytime colors so they glow a little.
    Only the colors that change are listed; page-level text and a few parts are in app.css (search "Dusk"). */
 [data-look="dusk"] {
+  --peg-miss: #C3D3DC; /* pale dots already read 3.3:1 on the dusk page */
   --fog: #577188;                 /* the sky / page (a touch darker than the mockup so white text passes 4.5:1) */
   --dusk-text: #F2F6F8;           /* text that sits right on the page */
   --dusk-text-soft: #EAF0F5;

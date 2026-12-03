@@ -449,6 +449,8 @@ export function Fleet({ today, onClose, focus }: Props) {
                 </div>
                 <span className="creature-note__count"><small>Bay</small><span className="sighting__counts"><i>{shown.easy}</i></span></span>
                 <span className="creature-note__count"><small>Open Sea</small><span className="sighting__counts"><i className="is-sea">{shown.hard}</i></span></span>
+                {/* Until one is picked, the held space says what it's for, so it doesn't look like something failed to load. */}
+                {!pickedCreature && <span className="creature-note__hint">Tap a creature to see it here</span>}
               </div>
             );
           })()}

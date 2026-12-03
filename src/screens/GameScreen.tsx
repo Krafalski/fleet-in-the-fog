@@ -127,7 +127,8 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
     dispatch(action);
     if (result.status !== 'playing') {
       setEnding(true);
-      endTimer.current = window.setTimeout(() => { setEnding(false); setEndPopup(true); }, END_HOLD_MS + ENDING_MS[result.status === 'won' ? 'won' : 'lost']);
+      // Daily games end straight on the results card (one end screen); Practice has no results card, so it gets the popup.
+      endTimer.current = window.setTimeout(() => { setEnding(false); setEndPopup(practice); }, END_HOLD_MS + ENDING_MS[result.status === 'won' ? 'won' : 'lost']);
       if (!practice) setOutcome(await api.recordResult(reducer(state, action), today));
     }
   }
@@ -242,7 +243,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   // While the finished board holds and the ships leave, any tap or key skips straight to the results.
   useEffect(() => {
     if (!ending) return;
-    const skip = () => { window.clearTimeout(endTimer.current); setEnding(false); setEndPopup(true); };
+    const skip = () => { window.clearTimeout(endTimer.current); setEnding(false); setEndPopup(practice); };
     const t = window.setTimeout(() => { window.addEventListener('pointerdown', skip); window.addEventListener('keydown', skip); }, 300);
     return () => { window.clearTimeout(t); window.removeEventListener('pointerdown', skip); window.removeEventListener('keydown', skip); };
   }, [ending]);

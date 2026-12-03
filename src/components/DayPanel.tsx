@@ -166,6 +166,8 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
   const stepLabel = (st: Step) => (st.year === 1 ? `${TRACK_NAME[st.track]} · ${BADGES.find((b) => b.kind === st.kind)!.how}` : `${TRACK_NAME[st.track]} · ${st.look === 'gold' ? 'gold' : 'jewel tones'}`);
   const trophyToday = !!earnedOn && trophy === earnedOn;
   // Copy result: a spoiler-free grid for the day's thread. Hidden for Practice (it has no day to compare).
+  // The harbor's average winning score. "–" until someone has won this board (no average yet, never NaN).
+  const harborScore = everyone && (everyone.won ?? 1) > 0 && Number.isFinite(everyone.average) ? everyone.average.toFixed(1) : '–';
   const [copied, setCopied] = useState(false);
   // Quiet mode (tips.ts): the key to the share marks appears once you've copied, and stays for the rest of this board.
   const boardId = `${state.dateKey}:${state.mode}`;
@@ -195,18 +197,23 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
   }
 
 
+  // A game that just ended: move focus to the heading, so screen readers announce the result (there's no popup
+  // on daily games). A day opened already finished ("still") leaves focus alone.
+  const headRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (!still) headRef.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <section className={`day-panel${still ? ' day-panel--still' : ''}`} aria-live="polite">
       {/* After a Replay the board on screen and the game that counts can end differently: say both, plainly. */}
       {playedAgain ? (
         <>
-          <h2>{state.status === 'won' ? 'Replay solved' : 'Replay slipped away'}</h2>
+          <h2 ref={headRef} tabIndex={-1}>{state.status === 'won' ? 'Replay solved' : 'Replay slipped away'}</h2>
           <p className="day-panel__replay">
             Only your first game counts. It was {won ? `solved, score ${points}` : 'a miss'}, and the numbers below are from it.
           </p>
         </>
       ) : (
-        <h2>{won ? 'Fleet found' : 'The fleet slipped away'}</h2>
+        <h2 ref={headRef} tabIndex={-1}>{won ? 'Fleet found' : 'The fleet slipped away'}</h2>
       )}
       {state.dateKey !== today && (
         <p className="day-panel__past">A past day: it counts for your animal sightings and averages, but not your streak.</p>
@@ -217,7 +224,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
         <div><strong>{guesses}</strong><span>{guesses === 1 ? 'Guess' : 'Guesses'}</span></div>
         <div><strong>{hints + spyPoints}</strong><span>{hints + spyPoints === 1 ? 'Hint' : 'Hints'}</span></div>
         <div><strong>{streak ?? '–'}</strong><span>Day streak</span></div>
-        <div><strong>{everyone ? everyone.average.toFixed(1) : '–'}</strong><span>Harbor score</span></div>
+        <div><strong>{harborScore}</strong><span>Harbor score</span></div>
         {/* How many players found this board's fleet. Shows once the server sends a won count. */}
         {everyone && everyone.won !== undefined && everyone.players > 0 && (
           <p className="stats__harbor">
