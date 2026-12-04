@@ -8,7 +8,7 @@ import type { Ship } from '../game/game';
 import type { GameState } from '../game/reducer';
 
 // How often one of the shapes in the fog changes.
-const SHAPE_CHANGE_MS = 00;
+const SHAPE_CHANGE_MS = 2400;
 
 // The fog card is kept small so the board gets the room: its ships are drawn at this fraction of board size.
 const FOG_SCALE = 0.72;
