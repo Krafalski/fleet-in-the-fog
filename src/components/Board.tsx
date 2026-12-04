@@ -170,7 +170,7 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
   }
   // The end of the game: on a win the fleet turns and sails home (left, toward the harbor); on a loss it shrinks into the fog.
   const ending = lastRow ? (lastRow === 'won' ? ' board--sail' : ' board--sink') : '';
-  return <div className={`board${ending}`} style={{ ['--end-hold' as string]: `${END_HOLD_MS}ms` } as CSSProperties}>{rows}</div>;
+  return <div className={`board${state.perSpot ? ' board--per-spot' : ''}${ending}`} style={{ ['--end-hold' as string]: `${END_HOLD_MS}ms` } as CSSProperties}>{rows}</div>;
 }
 
 // One layer of water running the whole width of a row. The back layer sits behind the ships,

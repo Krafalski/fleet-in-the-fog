@@ -6,14 +6,15 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { api, newPracticeKey } from '../api';
 import { loadPrefs, savePrefs } from '../prefs';
+import { descriptionsShown } from '../tips';
 import { NoteFlag } from '../components/NoteFlag';
 import type { Outcome, SpyglassCheck } from '../api';
-import { Spyglass } from '../Spyglass';
 import { Board, END_HOLD_MS } from '../components/Board';
 import { LegendKeys } from '../components/LegendKeys';
 import { solvedLine } from '../game/share';
 import { DayPanel } from '../components/DayPanel';
 import { FogCard } from '../components/FogCard';
+import { BinocularsIcon, CheckIcon, DotsIcon, SpyglassLineIcon } from '../components/DockIcons';
 import { Creature, CREATURE_LADDER } from '../Creature';
 import { Scenery } from '../Scenery';
 import { ShipPicker } from '../components/ShipPicker';
@@ -174,7 +175,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
       disabled={!spy.available}
       aria-label={`Spyglass, ${spy.golden ? `golden, free, ${spy.goldenLeft} left` : `adds ${SPYGLASS_COST} to your score`}${spy.available ? '' : ', needs a ship in the right spot first'}`}
     >
-      <Spyglass size={0.6} />
+      <SpyglassLineIcon />
       Spyglass <small>{spy.golden ? 'free' : `+${SPYGLASS_COST}`}</small>
       {/* How many golden ones are left: a small gold circle on the corner, only while there are any */}
       {spy.golden && <span className="spyglass-btn__count" aria-hidden="true">{spy.goldenLeft}</span>}
@@ -214,7 +215,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
         ? <Creature kind={state.mode === 'hard' ? 'bluelobster' : 'lobster'} size={0.85} />
         : <Scenery kind="albatross" size={0.85} />}
       {lobster !== null
-        ? <p><strong>{lobster > 1 ? 'Another' : 'A'} {state.mode === 'hard' ? 'blue' : 'red'} lobster!</strong> An albatross on your very first guess.{lobster > 1 ? ` That's ${lobster} in your fleet.` : " It's in your fleet now."}</p>
+        ? <p><strong>{lobster > 1 ? 'Another' : 'A'} {state.mode === 'hard' ? 'blue' : 'red'} lobster!</strong> Every ship right, every spot wrong, on your very first guess.{lobster > 1 ? ` That's ${lobster} in your fleet.` : " It's in your fleet now."}</p>
         : albatross === 0
         ? <p><strong>An albatross!</strong> Every ship right, every spot wrong. Practice ones are just for fun.</p>
         : albatross === 1
@@ -229,7 +230,8 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
     if (anyFlag && !notesTipSeen) { setNotesTipSeen(true); savePrefs({ ...loadPrefs(), notesTip: true }); }
   }, [anyFlag, notesTipSeen]);
   // The one-time Notes tip also shows in the fog card, so it doesn't push the buttons down.
-  const showNotesTip = !notesTipSeen && !state.perSpot && state.guesses.length > 0 && !over;
+  // Quiet view (Fleet → Settings → Descriptions, or after 4 wins) hides it too, without counting it as seen.
+  const showNotesTip = !notesTipSeen && descriptionsShown() && !state.perSpot && state.guesses.length > 0 && !over;
   const dismissNotesTip = () => { setNotesTipSeen(true); savePrefs({ ...loadPrefs(), notesTip: true }); };
   // The Lookout / Spyglass note shows in the fog card too (it used to sit under the board and push the buttons down).
   const [lead, ...rest] = spyNote.split(': ');
@@ -386,6 +388,51 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
     </div>
   );
 
+  // The game's main button: Log guess while playing; in Practice, Keep trying / New game once it's over.
+  // Drawn twice: above the board on wide screens ('top'), and in the phone dock ('dock'). CSS shows one of them.
+  const mainButton = (where: 'top' | 'dock') => {
+    const cls = `primary-btn main-btn main-btn--${where}`;
+    if (ending) return <button type="button" className={`${cls} actions--holding`} aria-hidden="true" tabIndex={-1}>Log guess</button>;
+    if (practice && state.status === 'lost' && !state.revealed) return <button type="button" className={cls} onClick={keepTrying}>Keep trying · 10 more rows</button>;
+    if (practice && over) {
+      return (
+        <button type="button" className={cls} onClick={newPractice}>
+          {state.status === 'won' ? `Solved in ${state.guesses.length}! · New game` : 'New game'}
+        </button>
+      );
+    }
+    return (
+      <button type="button" className={`${cls}${repeat ? ' primary-btn--repeat' : ''}`} onClick={logGuess} disabled={!canLogGuess(state)}>
+        {!repeat && <CheckIcon />}
+        <span>{repeat ? 'Already played' : 'Log guess'}</span>
+      </button>
+    );
+  };
+
+  // Phones: one dock at the bottom of the screen, above the ship buttons, so everything a thumb needs is in reach.
+  // Left to right: Options, Lookout, Spyglass, then the main button. Wide screens hide it (the usual buttons show).
+  const dockBar = (
+    <div className={`dock__bar${ending ? ' actions--holding' : ''}`} aria-hidden={ending || undefined}>
+      <button type="button" className="dock-hint" onClick={() => setOptionsOpen(true)} aria-label="Game options"><DotsIcon /></button>
+      {!over && (
+        <button type="button" className="dock-hint" onClick={useHint} disabled={!hintsLeft} aria-label={hintsLeft ? 'Lookout, adds 1 to your score' : 'No lookouts left'}>
+          <BinocularsIcon /><small>{hintsLeft ? '+1' : '0 left'}</small>
+        </button>
+      )}
+      {!over && spy?.allowed && (
+        <button type="button" className={`dock-hint${spy.golden ? ' dock-hint--golden' : ''}`} onClick={useSpyglass} disabled={!spy.available}
+          aria-label={`Spyglass, ${spy.golden ? `golden, free, ${spy.goldenLeft} left` : `adds ${SPYGLASS_COST} to your score`}${spy.available ? '' : ', needs a ship in the right spot first'}`}>
+          <SpyglassLineIcon /><small>{spy.golden ? 'free' : `+${SPYGLASS_COST}`}</small>
+          {spy.golden && <span className="spyglass-btn__count" aria-hidden="true">{spy.goldenLeft}</span>}
+        </button>
+      )}
+      {practice && state.status === 'lost' && !state.revealed && (
+        <button type="button" className="dock-hint dock-hint--text" onClick={() => dispatch({ type: 'REVEAL' })}>Reveal</button>
+      )}
+      {mainButton('dock')}
+    </div>
+  );
+
   // Game options: the actions that end or restart a game, kept behind one deliberate tap. It slides up from the
   // bottom; Resume, tapping outside or Escape closes it. Every choice in it ends this game, so they're all red,
   // and opening the panel is the only "are you sure?".
@@ -430,6 +477,16 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
     spyPoints ? `${spyPoints} for ${spyPoints > 2 ? 'Spyglasses' : 'a Spyglass'}` : '',
   ].filter(Boolean);
   const scoreBreakdown = scoreParts.length > 1 ? `${scoreParts.join(' + ')} = ${scoreSoFar}` : `${scoreParts[0]} so far. Lookouts add 1, paid Spyglasses add 2.`;
+  // The score tile. Daily games on phones show a small copy of it beside the fog card ('fog'); CSS shows one.
+  const scoreTile = (where: 'main' | 'fog') => (
+    <div className={`legend__score-wrap legend__score-wrap--${where}`}>
+      <button type="button" className="legend__score" onClick={(e) => { e.stopPropagation(); setScoreOpen((o) => !o); }} aria-expanded={scoreOpen} aria-label={`Score ${scoreSoFar}. Tap for the breakdown.`}>
+        <small>Score</small><strong aria-live={where === 'main' ? 'polite' : undefined}>{scoreSoFar}</strong>
+      </button>
+      {scoreOpen && <p className="legend__breakdown" role="status">{scoreBreakdown}</p>}
+    </div>
+  );
+
   const legend = (
     <div className="legend legend--top">
       <div className="legend__keys">
@@ -437,12 +494,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
         <button type="button" className="legend__notes" onClick={() => setNotesOpen(true)}>Notes ⓘ</button>
       </div>
       {/* Stays after the game ends, showing the final score (in Practice too) */}
-      <div className="legend__score-wrap">
-        <button type="button" className="legend__score" onClick={(e) => { e.stopPropagation(); setScoreOpen((o) => !o); }} aria-expanded={scoreOpen} aria-label={`Score ${scoreSoFar}. Tap for the breakdown.`}>
-          <small>Score</small><strong aria-live="polite">{scoreSoFar}</strong>
-        </button>
-        {scoreOpen && <p className="legend__breakdown" role="status">{scoreBreakdown}</p>}
-      </div>
+      {scoreTile('main')}
     </div>
   );
 
@@ -502,6 +554,13 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
           <button type="button" className={state.perSpot ? 'is-on' : undefined} aria-pressed={state.perSpot} onClick={() => dispatch({ type: 'SET_PER_SPOT', perSpot: true })}>Under each ship</button>
           <button type="button" className={!state.perSpot ? 'is-on' : undefined} aria-pressed={!state.perSpot} onClick={() => dispatch({ type: 'SET_PER_SPOT', perSpot: false })}>Totals only</button>
         </div>
+      ) : null}
+      {/* Phones: Practice's size choice sits up here, so the fog card can sit right over the board as in the daily games. */}
+      {practice ? (
+        <div className="size-switch" role="group" aria-label="Practice size">
+          <button type="button" className={mode === 'practice-easy' ? 'is-on' : undefined} aria-pressed={mode === 'practice-easy'} onClick={() => openPractice('practice-easy')}>Bay · {MODES['practice-easy'].slots} ships</button>
+          <button type="button" className={mode === 'practice-hard' ? 'is-on' : undefined} aria-pressed={mode === 'practice-hard'} onClick={() => openPractice('practice-hard')}>Open Sea · {MODES['practice-hard'].slots} ships</button>
+        </div>
       ) : (
         <p className="mode-line">
           {mode === 'easy'
@@ -513,7 +572,8 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
 
       {/* Practice puts its two sizes beside the fog card, so the board starts at the same height as in the daily games. */}
       {practice ? (
-        <div className="fog-row" role="group" aria-label="Practice size">
+        <div className={`fog-row${state.perSpot ? ' fog-row--spots' : ''}`} role="group" aria-label="Practice size">
+          {scoreTile('fog')}
           <button type="button" className={`size-side${mode === 'practice-easy' ? ' is-on' : ''}`} aria-pressed={mode === 'practice-easy'} onClick={() => openPractice('practice-easy')}>
             <span>Bay</span><small>{MODES['practice-easy'].slots} ships</small>
           </button>
@@ -523,25 +583,18 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
           </button>
         </div>
       ) : (
-        <FogCard state={state} boatSize={BOAT_SIZE[mode]} sighting={sighting} onSightingTap={closeSighting} />
+        // Phones: while playing, the fog sits right over the board, its ghost ships lined up over the ship
+        // columns, with a small score tile above the row numbers. Wide screens: just the fog card, as before.
+        <div className={`fog-line${over && !ending ? '' : ' fog-line--play'}`}>
+          {!(over && !ending) && scoreTile('fog')}
+          <FogCard state={state} boatSize={BOAT_SIZE[mode]} sighting={sighting} onSightingTap={closeSighting} />
+        </div>
       )}
 
       {practice ? (
         <>
           {legend}
-          {ending ? (
-            <button type="button" className="primary-btn actions--holding" aria-hidden="true" tabIndex={-1}>Log guess</button>
-          ) : state.status === 'lost' && !state.revealed ? (
-            <button type="button" className="primary-btn" onClick={keepTrying}>Keep trying · 10 more rows</button>
-          ) : over ? (
-            <button type="button" className="primary-btn" onClick={newPractice}>
-              {state.status === 'won' ? `Solved in ${state.guesses.length}! · New game` : 'New game'}
-            </button>
-          ) : (
-            <button type="button" className={`primary-btn${repeat ? ' primary-btn--repeat' : ''}`} onClick={logGuess} disabled={!canLogGuess(state)}>
-              {repeat ? 'Already played' : 'Log guess'}
-            </button>
-          )}
+          {mainButton('top')}
 
           {/* Phones: the ships sit pinned to the bottom of the screen. Wide screens: a column beside the board. */}
           <div className="play-area play-area--practice">
@@ -556,7 +609,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
                 <div className="actions__left">
                   {!over && (
                     <button type="button" className="outline-btn" onClick={useHint} disabled={!hintsLeft}>
-                      {!hintsLeft ? 'No lookouts left' : <>Lookout <small>+1</small></>}
+                      {!hintsLeft ? 'No lookouts left' : <><BinocularsIcon />Lookout <small>+1</small></>}
                     </button>
                   )}
                   {!over && spyglassButton}
@@ -564,7 +617,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
                     <button type="button" className="outline-btn" onClick={() => dispatch({ type: 'REVEAL' })}>Reveal the fleet</button>
                   )}
                 </div>
-                <button type="button" className="outline-btn options-btn" onClick={() => setOptionsOpen(true)} aria-label="Game options">Options</button>
+                <button type="button" className="outline-btn options-btn" onClick={() => setOptionsOpen(true)} aria-label="Game options"><DotsIcon /></button>
                 {optionsPanel([
                   { label: 'Replay', note: 'Clear the board and start this fleet again. Your guesses so far still count in your score.', go: tapReplay },
                   ...(state.status !== 'won' && !(over && state.revealed) ? [{ label: 'New game', note: 'A brand-new fleet to find.', go: newPractice }] : []),
@@ -574,8 +627,21 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
             )}
             <div className={ending ? 'actions--holding' : undefined} aria-hidden={ending || undefined}>{carryToggle}</div>
             </div>
-            <ShipPicker ships={MODES[mode].ships} ruledOut={state.ruledOut} disabled={over} onPick={(ship) => dispatch({ type: 'PICK_SHIP', ship })}
-              noted={noted} onToggleNoted={(ship) => dispatch({ type: 'TOGGLE_OUT', ship, greyed: noted.includes(ship) })} justOut={justOut} />
+            <div className="dock">
+              {dockBar}
+              {/* Phones, once a Practice game is over: the ship buttons make way for where to go next. */}
+              {over && !ending && (
+                <div className="dock__next" role="group" aria-label="Keep playing">
+                  <button type="button" className="dock-next" onClick={() => onPlayDay(today, 'easy')}>Today's Bay</button>
+                  <button type="button" className="dock-next" onClick={onOpenLog}><ButtonIcon><BookShape /></ButtonIcon>Harbor log</button>
+                  <button type="button" className="dock-next" onClick={() => onOpenFleet()}><ButtonIcon><LighthouseShape /></ButtonIcon>Your fleet</button>
+                </div>
+              )}
+              <div className={over && !ending ? 'dock__ships dock__ships--done' : 'dock__ships'}>
+                <ShipPicker ships={MODES[mode].ships} ruledOut={state.ruledOut} disabled={over} onPick={(ship) => dispatch({ type: 'PICK_SHIP', ship })}
+                  noted={noted} onToggleNoted={(ship) => dispatch({ type: 'TOGGLE_OUT', ship, greyed: noted.includes(ship) })} justOut={justOut} />
+              </div>
+            </div>
           </div>
 
           {/* After a Practice game: the same "Keep playing" row as the day's results, in the same order. */}
@@ -623,14 +689,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
       ) : (
         <>
           {legend}
-          {ending ? (
-            // The game just ended: a banner where Log guess was. Tap it to skip ahead.
-            <button type="button" className="primary-btn actions--holding" aria-hidden="true" tabIndex={-1}>Log guess</button>
-          ) : (
-            <button type="button" className={`primary-btn${repeat ? ' primary-btn--repeat' : ''}`} onClick={logGuess} disabled={!canLogGuess(state)}>
-              {repeat ? 'Already played' : 'Log guess'}
-            </button>
-          )}
+          {mainButton('top')}
 
           {testGame && <p className="test-tag">Test game: the answer is all junks</p>}
           {/* Phones: the ships sit pinned to the bottom of the screen. Wide screens: a column beside the board. */}
@@ -646,11 +705,11 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
                 {replayConfirm}
                 <div className="actions__left">
                   <button type="button" className="outline-btn" onClick={useHint} disabled={!hintsLeft}>
-                    {!hintsLeft ? 'No lookouts left' : <>Lookout <small>+1</small></>}
+                    {!hintsLeft ? 'No lookouts left' : <><BinocularsIcon />Lookout <small>+1</small></>}
                   </button>
                   {spyglassButton}
                 </div>
-                <button type="button" className="outline-btn options-btn" onClick={() => setOptionsOpen(true)} aria-label="Game options">Options</button>
+                <button type="button" className="outline-btn options-btn" onClick={() => setOptionsOpen(true)} aria-label="Game options"><DotsIcon /></button>
                 {optionsPanel([
                   { label: 'Replay', note: "Clear the board and start today's fleet again. Your guesses so far still count in your score.", go: tapReplay },
                 ])}
@@ -658,8 +717,11 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
             )}
             <div className={ending ? 'actions--holding' : undefined} aria-hidden={ending || undefined}>{carryToggle}</div>
             </div>
-            <ShipPicker ships={MODES[mode].ships} ruledOut={state.ruledOut} disabled={over} onPick={(ship) => dispatch({ type: 'PICK_SHIP', ship })}
-              noted={noted} onToggleNoted={(ship) => dispatch({ type: 'TOGGLE_OUT', ship, greyed: noted.includes(ship) })} justOut={justOut} />
+            <div className="dock">
+              {dockBar}
+              <ShipPicker ships={MODES[mode].ships} ruledOut={state.ruledOut} disabled={over} onPick={(ship) => dispatch({ type: 'PICK_SHIP', ship })}
+                noted={noted} onToggleNoted={(ship) => dispatch({ type: 'TOGGLE_OUT', ship, greyed: noted.includes(ship) })} justOut={justOut} />
+            </div>
           </div>
 
         </>

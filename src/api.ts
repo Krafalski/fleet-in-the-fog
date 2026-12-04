@@ -13,7 +13,7 @@ import { addDays } from './game/dates';
 import { BADGES, STEPS, computeStreak, ghostFor, stepKey, stepsReady, trackFor } from './game/badges';
 import type { Wins } from './game/badges';
 import type { BoatLook } from './Boat';
-import { alwaysPlane, testGame } from './config';
+import { alwaysPlane, answerTrial, testGame } from './config';
 import { GOLDEN_PER_BOAT, LAUNCH_DATE, MODES, MODE_LIST, SPYGLASS_COST, dateKeyFor, gameScore, isPractice, isWin, nextHint, puzzleForDate, score, scoreSpots, spyglassSpot } from './game/game';
 import type { DailyMode, Feedback, Mode, Ship } from './game/game';
 import { boardRows, newGame, totalGuesses } from './game/reducer';
@@ -163,7 +163,8 @@ function write(key: string, value: unknown): void {
 }
 
 // Test games get their own storage, so flipping testGame never mixes them with real games.
-export const STORE = testGame ? 'fog-test' : 'fog';
+// ?answer=... trial games (config.ts) get a save of their own too, wiped on every page load in devUrl.ts.
+export const STORE = answerTrial ? 'fog-trial' : testGame ? 'fog-test' : 'fog';
 // There is only ever one practice game in progress, so it has one fixed key.
 const gameKey = (dateKey: string, mode: Mode) => (isPractice(mode) ? `${STORE}:${mode}` : `${STORE}:game:${dateKey}:${mode}`);
 // A made-up key that seeds a new random practice puzzle.

@@ -1,6 +1,6 @@
 // Pure game rules. No React, no Reddit, no storage.
 // Everything here is a plain function, so it is easy to test and moves to the server unchanged.
-import { MAX_REPEATS, NEW_GAME_TIME, NEW_GAME_ZONE, testGame } from '../config';
+import { MAX_REPEATS, NEW_GAME_TIME, NEW_GAME_ZONE, testGame, trialAnswers } from '../config';
 import { addDays } from './dates';
 
 // A ship is a number 0-5. Numbers are what get stored and compared;
@@ -115,6 +115,8 @@ export type Puzzle = {
 export function puzzleForDate(dateKey: string, mode: Mode): Puzzle {
   const { slots, ships } = MODES[mode];
   // Practice games pass a made-up key (like 'practice-1763391234567') instead of a date, so each one is new.
+  const trial = isPractice(mode) ? undefined : trialAnswers?.[mode as 'easy' | 'hard'];
+  if (trial) return { code: trial as Ship[], ruledOut: [] }; // ?answer=... (see config.ts)
   if (testGame && !isPractice(mode)) return { code: new Array<Ship>(slots).fill(TEST_SHIP), ruledOut: [] };
   return { code: randomCode(slots, seededRandom(hashString(`fleet-in-the-fog:${dateKey}:${mode}`)), ships), ruledOut: [] };
 }

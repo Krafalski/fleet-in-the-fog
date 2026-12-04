@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { api } from './api';
 import { IntroModal } from './components/IntroModal';
 import { DevBar } from './components/DevBar';
-import { devTools } from './config';
+import { answerTrial, devTools } from './config';
 import { dateKeyFor, isPractice } from './game/game';
 import type { Mode } from './game/game';
 import { Fleet } from './screens/Fleet';
@@ -43,6 +43,7 @@ export function App() {
   return (
     <>
       {devTools && <DevBar today={today} />}
+      {answerTrial && <div className="trial-ribbon" role="status">Testing · not saved</div>}
       {screen()}
       {intro && (
         <IntroModal

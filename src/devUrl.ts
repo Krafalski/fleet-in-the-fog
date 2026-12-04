@@ -22,7 +22,7 @@
 // After they run, fresh/seed/skip/mode are taken off the address (test stays), so a reload doesn't seed again.
 import { STORE, addGoldenSpyglasses, addRepairs, resetAll, resetToday } from './api';
 import type { DayResult } from './api';
-import { inTestPlace, urlParams } from './config';
+import { answerTrial, inTestPlace, urlParams } from './config';
 import { addDays } from './game/dates';
 import { MODES, dateKeyFor, puzzleForDate } from './game/game';
 import type { DailyMode } from './game/game';
@@ -109,6 +109,8 @@ export function answerLine(dateKey: string): string {
 }
 
 function run() {
+  // ?answer=... trial (config.ts): start from an empty save every time, so nothing from a trial is ever kept.
+  if (answerTrial) resetAll();
   if (!inTestPlace) return;
   if (window.location.search) console.info(`[Fleet in the Fog] ${answerLine(dateKeyFor(new Date()))}`);
   const notes: string[] = [];
