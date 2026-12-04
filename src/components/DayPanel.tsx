@@ -17,7 +17,7 @@ import { totalGuesses } from '../game/reducer';
 import type { GameState } from '../game/reducer';
 import type { RepairStock } from '../game/repairs';
 import { RepairCard } from './RepairCard';
-import { BookShape, ButtonIcon, LighthouseShape } from './TopBar';
+import { BookShape, ButtonIcon, LighthouseShape, SailboatShape } from './TopBar';
 import { SHARE_MARKS, shareText } from '../game/share';
 import { formatDate } from '../game/dates';
 import { loadPrefs, savePrefs } from '../prefs';
@@ -90,8 +90,16 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
     return () => { cancelled = true; };
   }, [state.dateKey, state.mode, today, outcome, repairsUsed]);
 
+  // After a repair the card stays put and says it worked, instead of swapping for another card (which jumped).
+  const [repaired, setRepaired] = useState(false);
+  const earnedRef = useRef<HTMLDivElement | null>(null);
+  const [earnedHeight, setEarnedHeight] = useState<number | undefined>(undefined);
   async function useRepair() {
+    setEarnedHeight(earnedRef.current?.offsetHeight); // keep the cards' height, so the page doesn't shift
     await api.useRepair(today);
+    const p = await api.loadProgress(today); // the mended streak first, so the card never shows the old number
+    setStreak(p.streak);
+    setRepaired(true);
     setRepairsUsed((n) => n + 1);
   }
 
@@ -232,10 +240,10 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
           </p>
         )}
       </div>
-      <p className="stats__note">Score = guesses + hints (Lookout +1, paid Spyglass +2). Lower is better.</p>
+      <p className="stats__note">Score = guesses + hints (Lookout +1, paid Spyglass +2).</p>
 
 
-      <div className="earned">
+      <div className="earned" ref={earnedRef} style={repaired && earnedHeight ? { minHeight: earnedHeight } : undefined}>
         <div className={`earned__slot earned__slot--tap earned__slot--animal${won ? ' is-lit' : ''}`} role="button" tabIndex={0} onClick={() => onOpenFleet(creature.kind)} onKeyDown={(e) => { if (e.key === 'Enter') onOpenFleet(creature.kind); }}>
           <Creature kind={creature.kind} look={won ? 'color' : 'locked'} size={1.4} />
           <div>
@@ -243,8 +251,8 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
             <p>{won ? `Sighted: score ${points}${points > MOST_GUESSES_TRACKED ? ` (${MOST_GUESSES_TRACKED} or more)` : ''}` : 'An animal shows up when you solve it'}</p>
           </div>
         </div>
-        {offer ? (
-          <RepairCard repairs={repairs} offer={offer} onUse={useRepair} />
+        {offer || repaired ? (
+          <RepairCard repairs={repairs} offer={offer} onUse={useRepair} repairedTo={repaired ? streak : undefined} />
         ) : newStep && won ? (
           <div className="earned__slot earned__slot--tap is-lit" role="button" tabIndex={0} onClick={() => { if (swiped.current) { swiped.current = false; return; } onOpenFleet(newStep.kind); }}
             onKeyDown={(e) => { if (e.key === 'Enter') onOpenFleet(newStep.kind); if (steps.length > 1 && e.key === 'ArrowRight') flip(1); if (steps.length > 1 && e.key === 'ArrowLeft') flip(-1); }}
@@ -395,7 +403,7 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
         <h3 className="day-panel__label">Keep playing</h3>
         <div className="day-panel__row">
           {/* Practice opens in the size just played; it never counts. */}
-          <button type="button" className="outline-btn" onClick={() => onMode(state.mode === 'hard' ? 'practice-hard' : 'practice-easy')}>Practice</button>
+          <button type="button" className="outline-btn with-icon" onClick={() => onMode(state.mode === 'hard' ? 'practice-hard' : 'practice-easy')}><ButtonIcon><SailboatShape /></ButtonIcon>Practice</button>
           <button type="button" className="outline-btn with-icon" onClick={onOpenLog}><ButtonIcon><BookShape /></ButtonIcon>Harbor log</button>
           <button type="button" className="outline-btn with-icon" onClick={() => onOpenFleet()}><ButtonIcon><LighthouseShape /></ButtonIcon>Your fleet</button>
         </div>

@@ -10,12 +10,15 @@ import type { Mode } from './game/game';
 import { Fleet } from './screens/Fleet';
 import { GameScreen } from './screens/GameScreen';
 import { HarborLog } from './screens/HarborLog';
+import { HowToPlay } from './screens/HowToPlay';
+import { TopBar } from './components/TopBar';
+import { formatDate } from './game/dates';
 import { watchLook } from './look';
 import { noteWins } from './tips';
 import './theme.css';
 import './app.css';
 
-type View = 'game' | 'log' | 'fleet';
+type View = 'game' | 'log' | 'fleet' | 'help';
 
 export function App() {
   const today = dateKeyFor(new Date());
@@ -40,18 +43,47 @@ export function App() {
     });
   }, [today]);
 
+  // The top bar is the same on every screen: the title goes home to the board, the icons open each screen.
+  const nav = {
+    onHome: () => { setFleetFocus(undefined); setView('game'); },
+    onOpenLog: () => setView('log'),
+    onOpenFleet: () => { setFleetFocus(undefined); setView('fleet'); },
+    onOpenHelp: () => setView('help'),
+  };
+
+  // The line under the title: the day you're playing on the board (with "Today →" on a past day), Practice
+  // waters in Practice, and on the other screens a few words on what that screen is for.
+  const onBoard = view === 'game';
+  const pastDay = onBoard && !isPractice(mode) && dateKey !== today;
+  const SCREEN_LINE = { help: 'Instructions', log: 'Play past games', fleet: 'Achievements' } as const;
+  const subtitle = !onBoard ? SCREEN_LINE[view as 'help' | 'log' | 'fleet'] : isPractice(mode) ? 'Practice waters' : formatDate(dateKey, !pastDay);
+  const onToday = pastDay ? () => { setDateKey(today); setMode(mode === 'hard' ? 'hard' : 'easy'); } : undefined;
+
   return (
     <>
       {devTools && <DevBar today={today} />}
       {answerTrial && <div className="trial-ribbon" role="status">Testing · not saved</div>}
-      {screen()}
+      {/* One top bar, drawn once, the same on every screen: only the lit icon and the line under the title change. */}
+      <div className="app-frame">
+        <div className="app-bar">
+          <TopBar
+            here={view === 'game' ? undefined : view}
+            onHome={view === 'game' ? undefined : nav.onHome}
+            onOpenHelp={nav.onOpenHelp} onOpenLog={nav.onOpenLog} onOpenFleet={nav.onOpenFleet}
+            subtitle={subtitle}
+            onToday={onToday}
+          />
+        </div>
+        {screen()}
+      </div>
       {intro && (
         <IntroModal
           key={intro}
           today={today}
           startOn={intro}
-          // From the welcome card, Play goes to today's game. From How to play mid-game, it just closes.
-          onPlay={() => { if (intro === 'front') { setView('game'); setDateKey(today); } setIntro(false); }}
+          // From the welcome card, Play goes to today's game. From How to play it closes, and "Back to the game"
+          // means it: opened from Harbor log or Your fleet, it goes back to the board.
+          onPlay={() => { if (intro === 'front') { setView('game'); setDateKey(today); } else setView('game'); setIntro(false); }}
         />
       )}
     </>
@@ -62,12 +94,12 @@ export function App() {
     return (
       <HarborLog
         today={today}
-        onClose={() => setView('game')}
         onPick={(picked, pickedMode) => { setDateKey(picked); setMode(pickedMode); setView('game'); }}
       />
     );
   }
-  if (view === 'fleet') return <Fleet today={today} focus={fleetFocus} onClose={() => { setFleetFocus(undefined); setView('game'); }} />;
+  if (view === 'fleet') return <Fleet today={today} focus={fleetFocus} />;
+  if (view === 'help') return <HowToPlay today={today} onBack={nav.onHome} />;
   return (
     <GameScreen
       key={isPractice(mode) ? mode : `${dateKey}:${mode}`}
@@ -77,7 +109,6 @@ export function App() {
       onMode={setMode}
       onOpenLog={() => setView('log')}
       onOpenFleet={(focus?: string) => { setFleetFocus(focus); setView('fleet'); }}
-      onOpenHelp={() => setIntro('rules')}
       onPlayDay={(day, dayMode) => { setDateKey(day); setMode(dayMode); }}
     />
   );

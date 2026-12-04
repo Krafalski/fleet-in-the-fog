@@ -18,7 +18,7 @@ import { ARCHIVE_WINS_NEEDED, MOST_GUESSES_TRACKED, api, planeIsOn, setPlaneChoi
 import { PlaneIcon } from '../components/BannerPlane';
 import type { ExtraKind, Progress, RepairOffer, Stats } from '../api';
 import { RepairCard } from '../components/RepairCard';
-import { BottleShape, CloseButton } from '../components/TopBar';
+import { BottleShape } from '../components/TopBar';
 import { descriptionsShown, noteWins, setDescriptions, QUIET_AFTER_WINS } from '../tips';
 import { showAllColorways } from '../config';
 import { BADGES, GHOST_DARK, MYSTERY_BADGE } from '../game/badges';
@@ -80,7 +80,8 @@ const HARBOR_SPOT: Record<string, { x: number; y: number }> = {
   tallship: { x: 242, y: 436 },
 };
 
-type Props = { today: string; onClose: () => void; focus?: string }; // focus: creature or boat kind to show first
+// focus: creature or boat kind to show first. The top bar is App's (the same one on every screen).
+type Props = { today: string; focus?: string };
 
 // The bottom cards for the newer sightings, in order. once: earned one time only (no count).
 const EXTRA_CARDS: { kind: ExtraKind; once: boolean; got: string; todo: string }[] = [
@@ -96,7 +97,7 @@ const EXTRA_CARDS: { kind: ExtraKind; once: boolean; got: string; todo: string }
 // The creature kinds that have a card under Rare sightings.
 const RARE_KINDS = ['albatross', 'nautilus', 'crab', 'hermit', ...EXTRA_CARDS.map((c) => c.kind as string)];
 
-export function Fleet({ today, onClose, focus }: Props) {
+export function Fleet({ today, focus }: Props) {
   const [earned, setEarned] = useState<Record<string, string>>({});
   const [showAll, setShowAll] = useState(false);
   const [looksEarned, setLooksEarned] = useState<Record<string, string>>({}); // 'canoe:sea' -> day earned
@@ -285,11 +286,9 @@ export function Fleet({ today, onClose, focus }: Props) {
 
   return (
     <main className="screen fleet">
-      {/* The ✕ stays at the top right while you scroll. */}
-      <div className="sticky-close"><CloseButton label="Close your fleet" onClick={onClose} /></div>
       <header className="screen-head">
         <div>
-          <h1>Your fleet</h1>
+          <h2>Your fleet</h2>
           <p>{count} of {BADGES.length} boats in harbor</p>
         </div>
       </header>
@@ -371,7 +370,8 @@ export function Fleet({ today, onClose, focus }: Props) {
         </tbody>
       </table>
       <p className="averages__note">
-        Score = guesses + hints (spyglasses count as hints), lower is better. Safe passage counts every game you finished.
+        Score = guesses + hints (Lookout +1, paid Spyglass +2).<br />
+        Safe passage: how often you found the fleet, out of every game you finished.
       </p>
 
       <div className="segmented" role="group" aria-label="Fleet view">

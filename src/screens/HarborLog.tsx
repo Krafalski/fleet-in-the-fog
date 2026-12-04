@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { DayResult } from '../api';
-import { CloseButton } from '../components/TopBar';
 import { addDays, formatDate, weekStart, weekdayLong, weekdayName } from '../game/dates';
 import { LAUNCH_DATE, MODES, MODE_LIST } from '../game/game';
 import type { DailyMode, Mode } from '../game/game';
 
-type Props = { today: string; onPick: (dateKey: string, mode: Mode) => void; onClose: () => void };
+// The top bar is App's (the same one on every screen); this screen starts under it.
+type Props = { today: string; onPick: (dateKey: string, mode: Mode) => void };
 type Day = Record<DailyMode, DayResult | undefined>;
 
 // One line of a day card, like "Solved · 3".
@@ -18,7 +18,7 @@ function lineFor(result: DayResult | undefined): { text: string; done: boolean }
   return { text: `Solved · ${result.guesses}`, done: true };
 }
 
-export function HarborLog({ today, onPick, onClose }: Props) {
+export function HarborLog({ today, onPick }: Props) {
   const thisWeek = weekStart(today);
   const firstWeek = weekStart(LAUNCH_DATE);
   const [week, setWeek] = useState(thisWeek);
@@ -62,11 +62,9 @@ export function HarborLog({ today, onPick, onClose }: Props) {
 
   return (
     <main className="screen log">
-      {/* The ✕ stays at the top right while you scroll. */}
-      <div className="sticky-close"><CloseButton label="Close harbor log" onClick={onClose} /></div>
       <header className="screen-head">
         <div>
-          <h1>Harbor log</h1>
+          <h2>Harbor log</h2>
           <p>Every day's fleet</p>
         </div>
       </header>

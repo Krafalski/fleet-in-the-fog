@@ -1,29 +1,36 @@
-// Title in the middle, icon buttons either side. The log book opens past puzzles, the message in a bottle
-// opens How to play, the lighthouse opens the fleet.
+// Title in the middle, icon buttons either side: the message in a bottle (How to play) and the log book (past
+// puzzles) on the left, the lighthouse (your fleet) on the right. A settings gear would fit on the right later.
 import type { ReactNode } from 'react';
 
 // onToday: shown on a past day, in the date line (so the header is the same height on every day).
-type Props = { subtitle: string; onOpenLog: () => void; onOpenFleet: () => void; onOpenHelp?: () => void; onToday?: () => void };
+// The same bar is on every screen. `here` lights the icon of the screen you're on (none on the board itself),
+// and onHome makes the title a button back to the board (left out on the board, where you already are).
+type Here = 'log' | 'fleet' | 'help';
+type Props = {
+  subtitle: string; onOpenLog: () => void; onOpenFleet: () => void; onOpenHelp?: () => void; onToday?: () => void;
+  here?: Here; onHome?: () => void;
+};
 
-export function TopBar({ subtitle, onOpenLog, onOpenFleet, onOpenHelp, onToday }: Props) {
+export function TopBar({ subtitle, onOpenLog, onOpenFleet, onOpenHelp, onToday, here, onHome }: Props) {
+  const title = <>Fleet in <em>the Fog</em></>;
   return (
     <header className="topbar">
       <div className="topbar__side">
-        <IconButton label="Harbor log: past puzzles" onClick={onOpenLog} motion="bob">
+        {onOpenHelp && (
+          <IconButton label="How to play" onClick={onOpenHelp} motion="bob" here={here === 'help'}>
+            <BottleShape />
+          </IconButton>
+        )}
+        <IconButton label="Harbor log: past puzzles" onClick={onOpenLog} motion="bob" here={here === 'log'}>
           <BookShape />
         </IconButton>
       </div>
       <div className="topbar__title">
-        <h1>Fleet in <em>the Fog</em></h1>
+        <h1>{onHome ? <button type="button" className="topbar__home" onClick={onHome} aria-label="Fleet in the Fog: back to the game">{title}</button> : title}</h1>
         <p>{subtitle}{onToday && <> · <button type="button" className="topbar__today" onClick={onToday}>Today →</button></>}</p>
       </div>
       <div className="topbar__side topbar__side--right">
-        {onOpenHelp && (
-          <IconButton label="How to play" onClick={onOpenHelp} motion="bob">
-            <BottleShape />
-          </IconButton>
-        )}
-        <IconButton label="Lighthouse: your fleet" onClick={() => onOpenFleet()} motion="beacon">
+        <IconButton label="Lighthouse: your fleet" onClick={() => onOpenFleet()} motion="beacon" here={here === 'fleet'}>
           <LighthouseShape />
         </IconButton>
       </div>
@@ -65,6 +72,26 @@ export function LighthouseShape() {
     </>
   );
 }
+// Practice: a little sailboat (sail, mast, hull).
+export function SailboatShape() {
+  return (
+    <>
+      <path d="M12 3 V16" />
+      <path d="M12 4 L18 14 H12" />
+      <path d="M12 7 L7.5 14 H12" />
+      <path d="M4.5 17 H19.5 L17.5 20.5 H6.5 Z" />
+    </>
+  );
+}
+// Today's Bay: two little waves.
+export function WavesShape() {
+  return (
+    <>
+      <path d="M3 10 Q5.25 7.5 7.5 10 T12 10 T16.5 10 T21 10" />
+      <path d="M3 15.5 Q5.25 13 7.5 15.5 T12 15.5 T16.5 15.5 T21 15.5" />
+    </>
+  );
+}
 // A small icon to sit inside a text button.
 export function ButtonIcon({ children }: { children: ReactNode }) {
   return (
@@ -74,9 +101,9 @@ export function ButtonIcon({ children }: { children: ReactNode }) {
   );
 }
 
-export function IconButton({ label, onClick, children, motion }: { label: string; onClick: () => void; children: ReactNode; motion?: 'bob' | 'beacon' }) {
+export function IconButton({ label, onClick, children, motion, here = false }: { label: string; onClick: () => void; children: ReactNode; motion?: 'bob' | 'beacon'; here?: boolean }) {
   return (
-    <button type="button" className={`icon-btn${motion ? ` icon-btn--${motion}` : ''}`} onClick={onClick} aria-label={label}>
+    <button type="button" className={`icon-btn${motion ? ` icon-btn--${motion}` : ''}${here ? ' is-here' : ''}`} onClick={onClick} aria-label={label} aria-current={here ? 'page' : undefined}>
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {children}
       </svg>
