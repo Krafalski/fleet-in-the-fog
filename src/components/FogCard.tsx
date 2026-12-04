@@ -8,7 +8,7 @@ import type { Ship } from '../game/game';
 import type { GameState } from '../game/reducer';
 
 // How often one of the shapes in the fog changes.
-const SHAPE_CHANGE_MS = 3200;
+const SHAPE_CHANGE_MS = 00;
 
 // The fog card is kept small so the board gets the room: its ships are drawn at this fraction of board size.
 const FOG_SCALE = 0.72;
@@ -42,10 +42,16 @@ export function FogCard({ state, boatSize, sighting = null, onSightingTap }: { s
   const [shapes, setShapes] = useState<Ship[]>(() => Array.from({ length: slots }, randomShip));
   useEffect(() => {
     if (lifting) return;
+    let last = -1; // the spot that changed last time: the next change is always somewhere else
     const timer = window.setInterval(() => {
+      let i = Math.floor(Math.random() * slots);
+      while (slots > 1 && i === last) i = Math.floor(Math.random() * slots);
+      last = i;
       setShapes((old) => {
         const next = [...old];
-        next[Math.floor(Math.random() * next.length)] = randomShip();
+        let ship = randomShip();
+        while (ship === next[i]) ship = randomShip(); // always a different shape, so the change shows
+        next[i] = ship;
         return next;
       });
     }, SHAPE_CHANGE_MS);

@@ -633,7 +633,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
       ) : (
         // Phones: while playing, the fog sits right over the board, its ghost ships lined up over the ship
         // columns, with a small score tile above the row numbers. Wide screens: just the fog card, as before.
-        <div ref={fogLineRef} className={`fog-line${over && !ending ? '' : ' fog-line--play'}`}>
+        <div ref={fogLineRef} className={`fog-line${over && !ending ? '' : ' fog-line--play'}${state.perSpot ? '' : ' fog-line--totals'}`}>
           {!(over && !ending) && scoreTile('fog')}
           <FogCard state={state} boatSize={BOAT_SIZE[mode]} sighting={sighting} onSightingTap={closeSighting} />
         </div>

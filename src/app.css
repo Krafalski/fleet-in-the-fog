@@ -1518,3 +1518,13 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid
     padding-inline: calc((100vw - (min(100vw, 420px) - 28px)) / 2 + 3px); }
   .screen.game:has(.dock) { padding-bottom: calc(var(--dock-room, 150px) + env(safe-area-inset-bottom)); }
 }
+
+/* Phones, boards with a totals column (Open Sea, Practice "Totals only"): the score sits over that column,
+   centered on it (the row's count, then the game's total on top). Bay, with anchors under each ship, keeps it
+   over the row numbers. Sightings and tips then run from the first fog spot up to the score. */
+@media (max-width: 699px) {
+  .fog-line--play.fog-line--totals > .legend__score-wrap--fog, .fog-row:not(.fog-row--spots) > .legend__score-wrap--fog { grid-column: 3; justify-self: center; margin: 0; }
+  .fog-line--totals .legend__score-wrap--fog .legend__score, .fog-row:not(.fog-row--spots) .legend__score-wrap--fog .legend__score { width: var(--trail); }
+  .fog-line--play.fog-line--totals .fog-sighting, .fog-row:not(.fog-row--spots) .fog-sighting { padding-left: calc(var(--lead) + 4px); padding-right: calc(var(--trail) + 6px); }
+}
+.day-panel__also { align-self: center; margin-top: 2px; font-size: 13px; } /* past day: this day's other game, under Next */

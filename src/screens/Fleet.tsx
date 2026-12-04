@@ -1,6 +1,6 @@
 // Your fleet: averages, sea creature sightings, and the badge boats.
 // Harbor view shows the creatures in a grid and the boats scattered, each in its own fixed spot;
-// Show all lists the creatures first, then the boats in earning order. Anything not yet earned is greyed out.
+// Still to find lists only what you haven't found yet: the animals first, then the boats in earning order.
 // Double tap a boat in the harbor to switch it to the next look the player has earned.
 // At the bottom: the rescue dolphin with the player's streak repairs, and the offer to use them if a streak broke.
 import { useEffect, useRef, useState } from 'react';
@@ -376,21 +376,25 @@ export function Fleet({ today, focus }: Props) {
 
       <div className="segmented" role="group" aria-label="Fleet view">
         <button type="button" className={!showAll ? 'is-on' : undefined} aria-pressed={!showAll} onClick={() => setShowAll(false)}>Harbor</button>
-        <button type="button" className={showAll ? 'is-on' : undefined} aria-pressed={showAll} onClick={() => setShowAll(true)}>Show all</button>
+        <button type="button" className={showAll ? 'is-on' : undefined} aria-pressed={showAll} onClick={() => setShowAll(true)}>Still to find</button>
       </div>
 
       {showAll ? (
         <ul className="fleet__list">
-          <li className="sight-cols sight-cols--head" aria-hidden="true"><span /><span /><span>Bay</span><span>Open Sea</span></li>
-          {sightings.map((s) => (
-            <li key={s.kind} className="fleet__item sight-cols" aria-label={`${s.name}, ${s.how}, ${seen(s)}`}>
-              <div className="fleet__icon"><Creature kind={s.kind as CreatureKind} look={s.got ? 'color' : 'locked'} size={1.3} /></div>
-              <div><span className="fleet__name">{s.name}</span><span className="fleet__how sight-cols__score">{s.how}</span></div>
-              <span className="sighting__counts sight-cols__n"><i>{s.easy}</i></span>
-              <span className="sighting__counts sight-cols__n"><i className="is-sea">{s.hard}</i></span>
+          {sightings.every((s) => s.got) && BADGES.every((b) => earnedOn(b.kind)) && (
+            <li className="fleet__item fleet__item--all"><p className="fleet__note">Every animal and every boat is in your fleet.</p></li>
+          )}
+          {/* Animals not sighted yet: what score brings each one (no counts: they're all still 0). */}
+          {sightings.filter((s) => !s.got).map((s) => (
+            <li key={s.kind} className="fleet__item" aria-label={`${s.name}, ${s.how}, not yet sighted`}>
+              <div className="fleet__icon"><Creature kind={s.kind as CreatureKind} look="locked" size={1.3} /></div>
+              <div>
+                <div className="fleet__item-head fleet__item-head--stacked"><span className="fleet__name">{s.name}</span><span className="fleet__how">{s.how}</span></div>
+                <p className="fleet__status">Not yet sighted</p>
+              </div>
             </li>
           ))}
-          {BADGES.map((badge) => {
+          {BADGES.filter((badge) => !earnedOn(badge.kind)).map((badge) => {
             const d = describe(badge);
             return (
               <li key={badge.kind} className="fleet__item">

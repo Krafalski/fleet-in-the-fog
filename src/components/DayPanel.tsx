@@ -384,17 +384,26 @@ export function DayPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet
 
       {/* What next, always in the same order (NAVIGATION.md): the one best next step, then the same three
           ways to keep playing, then this game's own things. */}
+      {/* Today: the other game of the day comes first. A past day: the next day in the same game comes first
+          (a Bay-only player keeps moving forward through the log), with this day's other game as a small link. */}
       {(!otherPlayed || (next && onPlayDay)) && (
         <div className="day-panel__group">
           <h3 className="day-panel__label">Next</h3>
-          {!otherPlayed ? (
+          {!otherPlayed && (state.dateKey === today || !(next && next !== 'all' && onPlayDay && next.mode === state.mode)) ? (
             <button type="button" className="primary-btn" onClick={() => onMode(other)}>{other === 'hard' ? 'Head out to the Open Sea →' : 'Back to the Bay →'}</button>
           ) : next === 'all' ? (
             <p className="day-panel__all">You've sailed every day in the log! ⚓ A new fleet comes in tomorrow.</p>
           ) : next && onPlayDay ? (
-            <button type="button" className="primary-btn" onClick={() => onPlayDay(next.day, next.mode)}>
-              {formatDate(next.day, false)} · {MODES[next.mode].label} →
-            </button>
+            <>
+              <button type="button" className="primary-btn" onClick={() => onPlayDay(next.day, next.mode)}>
+                {formatDate(next.day, false)} · {MODES[next.mode].label} →
+              </button>
+              {!otherPlayed && (
+                <button type="button" className="link-btn day-panel__also" onClick={() => onMode(other)}>
+                  Or {formatDate(state.dateKey, false)} · {MODES[other].label} →
+                </button>
+              )}
+            </>
           ) : null}
         </div>
       )}

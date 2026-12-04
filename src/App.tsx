@@ -50,7 +50,6 @@ export function App() {
     onOpenFleet: () => { setFleetFocus(undefined); setView('fleet'); },
     onOpenHelp: () => setView('help'),
   };
-
   // The line under the title: the day you're playing on the board (with "Today →" on a past day), Practice
   // waters in Practice, and on the other screens a few words on what that screen is for.
   const onBoard = view === 'game';
