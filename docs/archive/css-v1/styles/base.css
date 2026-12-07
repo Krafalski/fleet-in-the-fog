@@ -1,0 +1,117 @@
+/* The page itself: fonts, the fog and paper behind everything, plain buttons and links, focus rings.
+   Layer: base. Colors come from theme.css. Loaded in order by src/styles.css. */
+@layer base {
+/* Players who ask their device for less motion get (almost) none. */
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 1ms !important; animation-delay: 0ms !important; } }
+/* Layout and component styles. Colors come from theme.css. */
+body { margin: 0; background: var(--fog); color: var(--ink); font-family: var(--font-body); }
+/* Fog wisps: soft white bands across the page. One small SVG, no image files. It repeats down the page and
+   scales with the width. To turn it off, delete this rule.
+   To tune the bands, edit --fog-wisps in theme.css: opacity='0.92' on the <g> (0 to 1, was 0.85) sets how white they are;
+   ry= on each ellipse sets how tall each band is (was 36-42); stdDeviation='27' sets how soft the edges are (was 30);
+   fill='%23DFECF1' on the first rect is the page color between the bands (was %23E4F0F4). */
+body { background: var(--page-bg); }
+/* Paper grain: its own layer, behind everything, so its strength is one number.
+   --grain: 0 = none, 0.07 = the old subtle grain, 0.5 = very strong. */
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--grain);
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22300%22%20height%3D%22300%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.85%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200.24%20%200%200%200%200%200.35%20%200%200%200%200%200.5%20%200%200%200%201%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22300%22%20height%3D%22300%22%20filter%3D%22url%28%23n%29%22/%3E%3C/svg%3E") repeat; }
+button, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+h1, h2, p { margin: 0; }
+.serif, h1 { font-family: var(--font-display); font-weight: 500; }
+/* ---------- shared ---------- */
+.primary-btn { height: 52px; border: 0; border-radius: 14px; background: var(--ink); color: var(--on-ink); font-size: 16px; font-weight: 600; }
+.primary-btn:disabled { background: var(--disabled); color: var(--ink); }
+.primary-btn--small { height: 44px; padding: 0 18px; border-radius: 12px; font-size: 14px; }
+.outline-btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--outline); background: transparent; font-size: 14px; font-weight: 600; }
+.outline-btn:disabled { opacity: 0.5; }
+.link-btn { min-height: 44px; padding: 0 8px; border: 0; background: transparent; font-size: 13px; text-decoration: underline; }
+.link-btn:disabled { opacity: 0.5; }
+/* ---------- slot sizes per difficulty ---------- */
+.game--easy, .game--practice-easy { --slot-w: 56px; --slot-h: 46px; --slot-gap: 8px; }
+.game--hard, .game--practice-hard { --slot-w: 48px; --slot-h: 44px; --slot-gap: 6px; }
+/* ---------- the moment a game ends ---------- */
+/* "Already played": a short shake and a different color, then it goes back to Log guess. */
+:where(.primary-btn).is-repeat { background: var(--peach); color: var(--peach-ink); animation: shake 380ms ease; }
+/* ---------- roomier board on phones ---------- */
+/* Bigger ships in Easy (and Easy-sized Practice); Hard keeps its size to fit five across. */
+.game--easy, .game--practice-easy { --slot-w: 66px; --slot-h: 54px; --slot-gap: 6px; }
+/* ---------- the albatross ---------- */
+/* Text buttons that carry a top-bar icon, so the icons up top become familiar. */
+.with-icon { display: inline-flex; align-items: center; gap: 6px; }
+.with-icon__icon { flex: none; }
+/* ---------- note flags (the player's own notes on finished rows) ---------- */
+.outline-btn small  { font-weight: 500; color: var(--text-muted-in-button); margin-left: 2px; }
+/* ---------- Bay and Open sea: the water tells you where you are ---------- */
+/* Bay (easy): lighter, calmer water. */
+.game--easy, .game--practice-easy {
+  --wave-current-back: var(--bay-wave-current-back); --wave-current-front: var(--bay-wave-current-front);
+  --wave-past-back: var(--bay-wave-past-back);    --wave-past-front: var(--bay-wave-past-front);
+}
+/* Open sea (hard): deeper blue, but kept medium so the dark hulls and black anchors stay readable. */
+.game--hard, .game--practice-hard {
+  --wave-current-back: var(--sea-wave-current-back); --wave-current-front: var(--sea-wave-current-front);
+  --wave-past-back: var(--sea-wave-past-back);    --wave-past-front: var(--sea-wave-past-front);
+  --wave-empty-back: var(--sea-wave-empty-back);   --wave-empty-front: var(--sea-wave-empty-front);
+}
+/* ---------- ghost ships: a slow green glow that breathes in and out (4s) ---------- */
+kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid var(--outline-soft); border-bottom-width: 2px; border-radius: 5px; font: 600 0.85em var(--font-body); text-align: center; color: var(--ink); background: var(--paper); }
+/* Jumping to a fleet section from a win card: leave a little room above its heading */
+#fleet-creatures, #fleet-boats { scroll-margin-top: 12px; }
+/* ---------- Two tracks in the fleet ---------- */
+/* Tappable things look tappable: white buttons with a thin soft-blue edge and a soft, even drop shadow
+   (Karo's pick, Nov 27: no thick bottom edge), sinking a little when pressed. Dark buttons get the same shadow. */
+.outline-btn { background: var(--button); border: 1px solid var(--button-edge); box-shadow: var(--button-shadow); transition: transform 80ms ease, box-shadow 80ms ease; }
+.outline-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: var(--button-shadow-pressed); }
+.primary-btn:not(:disabled) { box-shadow: var(--primary-btn-shadow); }
+.primary-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: var(--primary-btn-shadow-pressed); }
+/* Text links: their own color and a solid underline, so they don't read as plain text. */
+.link-btn { color: var(--link); text-decoration: underline solid; text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 600; }
+/* ---------- No match on the first guess: the banner plane ---------- */
+@media (prefers-reduced-motion: reduce) { @keyframes planeFade { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } } }
+/* Wide but short frames (Reddit's desktop pop-up is about 720 x 600): tighten everything above the board
+   so more rows show. Phones are untouched. The mode line is skipped here; How to play says the same. */
+@media (min-width: 600px) and (max-height: 760px) { .game .primary-btn { height: 44px; } }
+/* ---------- Dusk (dark mode): page-level parts ----------
+   Their colors are parts in theme.css, each with a daylight and a dusk value. */
+/* Both games' water (the Bay and Open Sea set their own; dusk wins). */
+:root .game--easy, :root .game--practice-easy  { --wave-past-back: var(--bay-wave-past-back); --wave-past-front: var(--bay-wave-past-front); --wave-empty-back: var(--bay-wave-empty-back); --wave-empty-front: var(--bay-wave-empty-front); --wave-current-back: var(--bay-wave-current-back); --wave-current-front: var(--bay-wave-current-front); }
+:root .game--hard, :root .game--practice-hard  { --wave-past-back: var(--sea-wave-past-back); --wave-past-front: var(--sea-wave-past-front); --wave-empty-back: var(--sea-wave-empty-back); --wave-empty-front: var(--sea-wave-empty-front); --wave-current-back: var(--sea-wave-current-back); --wave-current-front: var(--sea-wave-current-front); }
+/* Dusk buttons: the white buttons step down to the same soft steel as the ship tray. */
+/* ---------- Dusk sweep (Dec 2) ---------- */
+/* Item 6: boats not earned yet are solid dark silhouettes at dusk (like the ships behind the fog),
+   instead of a faint grey that disappears. Inline styles come from Boat.tsx, hence !important. */
+:root svg[data-boat="locked"]  { filter: var(--locked-boat-filter) !important; opacity: var(--locked-boat-opacity) !important; }
+/* ---------- Contrast sweep (item 14): every text at least 4.5:1, both looks ---------- */
+/* ---------- safe passage (Dec 3) ---------- */
+/* clear of the phone dock */
+/* Phones: on a long board, Log guess pins to the top of the screen once you scroll past it (the ship tray pins
+   to the bottom), so both stay in reach. In a normal game it never moves. */
+/* (Phones used to pin Log guess to the top; it now lives in the dock at the bottom.) */
+/* Narrow phones (under 380px, like an iPhone SE): Open Sea's five ships and three columns of dots fit
+   without spilling past the edge, and the top bar fits too. Wider screens are untouched. */
+@media (max-width: 379px) { .game--hard, .game--practice-hard { --slot-w: 42px; --slot-gap: 4px; } }
+@media (max-width: 339px) { .game--easy, .game--practice-easy { --slot-w: 58px; --slot-gap: 4px; } .game--hard, .game--practice-hard { --slot-w: 38px; --slot-gap: 3px; } }
+/* ---------- phone dock (Dec 4) ---------- */
+@media (max-width: 699px) { .game--easy, .game--hard { --lead: 32px; } .game--easy { --trail: 14px; } .game--hard { --trail: 68px; } }
+@media (min-width: 380px) and (max-width: 400px) { .game--hard, .game--practice-hard { --slot-w: 46px; } .game--hard { --trail: 64px; } }
+@media (max-width: 339px) { .game--easy, .game--hard { --lead: 26px; } }
+/* Practice on phones: same layout as the daily games. The size choice moves up beside the feedback choice (as a
+   second row of pills), the key sits above the fog, and the fog sits right over the board with the score tile. */
+@media (max-width: 699px) { .game--practice-easy, .game--practice-hard { --lead: 32px; } .game--practice-hard { --trail: 68px; } .game--practice-easy { --trail: 48px; --slot-w: min(66px, calc((100vw - 28px - var(--lead) - 58px - 3 * var(--slot-gap)) / 4)); } }
+@media (min-width: 380px) and (max-width: 400px) { .game--practice-hard { --trail: 64px; } }
+@media (max-width: 339px) { .game--practice-easy, .game--practice-hard { --lead: 26px; } }
+/* ---------- wide screens (Dec 6): the phone's dark tray, standing on the left ---------- */
+/* Above the board, the same order as on phones: the key, then the fog right on top of the board like a misty
+   mirror of it (its ghost ships over the ship columns), with the score in the fog's row: plain, over the row
+   numbers (Bay), or over the totals column (Open Sea). All of it sits over the board, beside the tray. */
+@media (min-width: 700px) { .game--easy, .game--hard, .game--practice-easy, .game--practice-hard { --lead: 32px; } .game--easy { --trail: 14px; } .game--hard, .game--practice-hard { --trail: 68px; } .game--practice-easy { --trail: 48px; } }
+/* The banner where Log guess was. */
+@keyframes bannerIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+/* "Already played": burnt peach */
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
+/* The card you came to see glows for a moment. */
+@keyframes rareFocus { 0%, 40% { box-shadow: 0 0 0 3px var(--lantern-deep), 0 0 18px var(--lantern-pale); } 100% { box-shadow: none; } }
+}

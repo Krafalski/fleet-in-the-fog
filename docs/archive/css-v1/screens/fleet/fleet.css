@@ -1,0 +1,122 @@
+/* Your fleet: averages, animal sightings, the streak fleet, ship's stores, rare sightings.
+   Layer: components. Colors come from theme.css. Loaded in order by src/styles.css. */
+@layer components {
+.fleet__name { font-family: var(--font-display); font-weight: 500; }
+/* ---------- fleet ---------- */
+.averages { width: 100%; border-collapse: collapse; border-radius: 16px; background: var(--paper); font-size: 13px; }
+.averages caption  { padding: 0 6px 6px; text-align: left; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted-on-page); }
+.averages th, .averages td { padding: 8px 12px; text-align: left; font-weight: 500; }
+.averages thead th { font-size: 12px; color: var(--ink-soft); }
+.averages tbody tr { border-top: 1px solid var(--line); }
+.averages strong { font-family: var(--font-display); font-weight: 500; font-size: 20px; }
+.averages span { font-size: 12px; color: var(--ink-soft); }
+.sightings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; border-radius: 18px; background: var(--water); }
+.harbor { position: relative; width: 100%; height: 515px; margin: 0 auto; overflow: hidden; border-radius: 18px; background: var(--water); }
+.harbor__boat { position: absolute; width: 72px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 14px; background: transparent; display: flex; align-items: center; justify-content: center; }
+.harbor__boat[aria-pressed="true"] { background: var(--picked); border-color: var(--lantern-deep); }
+.fleet__detail { background: var(--paper); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.fleet__detail-top, .fleet__item { display: flex; align-items: center; gap: 14px; }
+.fleet__icon { flex-shrink: 0; width: 62px; height: 56px; border-radius: 12px; background: var(--water); display: flex; align-items: center; justify-content: center; }
+.fleet__icon--big { width: 80px; height: 70px; border-radius: 14px; }
+.fleet__name { font-size: 19px; line-height: 1.2; }
+.fleet__how { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.fleet__note { font-size: 13px; line-height: 1.35; margin-top: 4px; }
+.fleet__status { font-size: 12px; font-weight: 600; margin-top: 4px; color: var(--ink-soft); }
+.fleet__status.is-earned { color: var(--gold-text); }
+.fleet__tip { font-size: 12px; font-style: italic; text-align: center; color: var(--ink-soft); }
+.fleet__years { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.fleet__years [aria-pressed="true"]:not(:disabled) { border-radius: 10px; background: var(--lantern-pale); box-shadow: 0 0 0 1px var(--lantern); color: var(--ink); }
+/* the colorway in use */
+.fleet__years > * { border: 0; background: transparent; font: inherit; cursor: pointer; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--ink-soft); }
+.fleet__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fleet__item { background: var(--paper); border-radius: 14px; padding: 10px 12px; }
+.fleet__item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+/* Boats: the requirement goes on its own line under the name and wraps inside the card. */
+.fleet__item-head--stacked { flex-direction: column; align-items: flex-start; gap: 2px; }
+.fleet__item-head--stacked .fleet__how { white-space: normal; }
+/* ---------- fleet section headers ---------- */
+.fleet__section-head { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.fleet__section-head h2 { font-family: var(--font-display); font-weight: 500; font-size: 20px; margin: 0; }
+.fleet__section-head p { margin: 0; font-size: 13px; color: var(--ink-muted); }
+.fleet__key { display: flex; gap: 14px; margin-top: 4px; font-size: 12px; color: var(--ink-muted); }
+.fleet__key span { display: flex; align-items: center; gap: 5px; }
+.fleet__key .fleet__key-dot { width: 16px; height: 16px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.fleet__key .fleet__key-dot--sea { background: var(--ink); box-shadow: none; }
+/* ---------- a tapped creature's note, right under the grid ---------- */
+.creature-note { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--paper); margin-top: -4px; }
+.creature-note strong { font-family: var(--font-display); font-weight: 500; font-size: 18px; }
+.creature-note p { margin: 2px 0 0; font-size: 13px; color: var(--ink-muted); }
+/* ---------- fleet averages: guesses, hints, score, everyone ---------- */
+.averages th, .averages td { padding: 8px 8px; }
+.averages thead th { font-size: 11px; }
+.averages__score strong { font-weight: 700; }
+.averages__note { margin: -6px 0 0; padding: 0 6px; font-size: 12px; color: var(--ink-muted); }
+/* ---------- dragging ships in the current row ---------- */
+/* Nothing picked: the note keeps its space but can't be seen (so the page doesn't jump). */
+:where(.creature-note).is-empty { visibility: hidden; }
+/* ---------- ghost ships: a slow green glow that breathes in and out (4s) ---------- */
+.ghost-glow { animation: ghostBreath 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ghost-glow { animation: none; opacity: 1; } }
+.ghost-light ellipse { fill: var(--ghost-glow); }
+/* ---------- Two tracks in the fleet ---------- */
+.fleet__counts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 13px; color: var(--ink-soft); }
+.fleet__counts b { color: var(--ink); }
+.fleet__years--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fleet__years > * small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.3; color: var(--ink-muted); }
+.fleet__years > .is-waiting { cursor: default; opacity: 0.85; }
+/* Leave room for the sticky ✕ beside section headings in the fleet */
+.fleet .fleet__section-head { padding-right: 52px; }
+/* How to build your fleet */
+.fleet__rules-link { margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.fleet__rules-link  { color: var(--link-on-page); text-decoration: underline solid; text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 600; }
+/* Big enough to read without glasses. */
+/* One rule for every count: a circle for one digit (min-width = height), a pill of the same height for more. */
+.creature-note__count i { min-width: 34px; height: 34px; padding: 0 9px; line-height: 34px; font-size: 17px; border-radius: 17px; }
+.creature-note__count .sighting__count:not(.sighting__count--sea) { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--outline); }
+.creature-note { display: grid; grid-template-columns: auto 1fr 64px 64px; align-items: center; gap: 10px; }
+.creature-note__count { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.creature-note__count small { font-size: 12px; color: var(--ink-soft); }
+@media (max-width: 360px) { .creature-note { grid-template-columns: 52px 1fr 48px 48px; gap: 6px; } }
+/* Boat detail card: the requirement and the description wrap inside the card. */
+.fleet__detail-top > div:last-child { flex: 1; min-width: 0; }
+.fleet__detail .fleet__how, .fleet__detail .fleet__note { white-space: normal; overflow-wrap: anywhere; }
+/* ---------- Dusk (dark mode): page-level parts ----------
+   Their colors are parts in theme.css, each with a daylight and a dusk value. */
+:root .averages__note, :root .fleet__section-head p, :root .fleet__key, :root .fleet__counts  { color: var(--text-muted-on-page); }
+:root .fleet__section-head h2, :root .fleet__counts b  { color: var(--text-on-page); }
+:root .fleet  { --paper: var(--screen-paper); --panel: var(--screen-panel); --water: var(--screen-water); --day-empty: var(--screen-day-empty); }
+/* ---------- Contrast sweep (item 14): every text at least 4.5:1, both looks ---------- */
+:root .fleet  { --ink-muted: var(--card-ink-muted); }
+.fleet__rules-link { position: relative; }
+.fleet__rules-link::after { content: ''; position: absolute; inset: -13px -6px; }
+.fleet__rules-link { align-self: center; }
+/* ---------- quiet mode (Dec 3) ---------- */
+[data-quiet] .averages__note, [data-quiet] .fleet__section-head > p:not(.fleet__counts) { opacity: 0; pointer-events: none; }
+/* ---------- safe passage (Dec 3) ---------- */
+/* Fleet: your own rate, as one row across the bottom of the averages table. */
+.averages__passed td { text-align: left; padding: 10px 12px; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.averages__passed b { font-family: var(--font-display); font-size: 17px; color: var(--ink); }
+.averages__passed small { color: var(--ink-muted); font-size: 12px; }
+/* Fleet: the space held for a creature's note shows a quiet hint until you tap one. */
+.creature-note { position: relative; }
+:where(.creature-note).is-empty .creature-note__hint  { visibility: visible; position: absolute; inset: 0; display: grid; place-items: center; border: 1.5px dashed var(--line-dashed); border-radius: 16px; font-size: 13px; color: var(--text-quiet-on-page); }
+:root :where(.creature-note).is-empty .creature-note__hint  { border-color: var(--creature-hint-edge); }
+/* focused only so screen readers announce it */
+/* Dusk: a soft moonlight glow around the animals in the sightings grid, so the dark ones (whale, shark, seal) and
+   the locked silhouettes stand out from the dark water. Only there: the cards elsewhere are light at dusk, and
+   Safari drops an animal entirely when this glow sits inside an already-greyed wrapper (rare sightings). */
+:root .sightings svg.creature--color  { filter: var(--creature-glow); }
+:root .sightings svg.creature--locked  { filter: var(--creature-locked-filter) !important; opacity: var(--creature-locked-opacity) !important; }
+/* ---------- harbor: a little swell under every boat (Dec 3) ---------- */
+/* Each boat sits on its own wave, so a full harbor reads as boats on the water rather than scattered icons. */
+.harbor__boat { position: absolute; }
+.harbor__boat::after {
+  content: ''; position: absolute; left: 50%; bottom: 9px; width: 50px; height: 8px; transform: translateX(-50%); pointer-events: none;
+  background: var(--harbor-waterline) no-repeat center / 50px 8px;
+}
+/* ---------- One top bar on every screen ----------
+   Harbor log and Your fleet use the board's top bar (no more ✕). The icon of the screen you're on is lit:
+   gold in the day look, a dark icon on a moonlit tile at dusk. On the board none is lit; the title is home. */
+.fleet [id] { scroll-margin-top: 64px; }
+@keyframes ghostBreath { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+}

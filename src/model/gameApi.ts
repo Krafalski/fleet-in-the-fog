@@ -1,0 +1,52 @@
+// The contract between the game and "the outside" (the local version in data/api.ts, the Reddit version on Devvit):
+// every load, save and check goes through these. Types only.
+import type { DailyMode, Mode, Ship } from './ids';
+import type { GameState } from './game';
+import type { BoatLook } from './fleet';
+import type { DayResult } from './player';
+import type { DayStats } from './community';
+import type { GuessResult, Outcome, Progress, SpyglassCheck, SpyglassUse, Stats } from './views';
+
+export type GameApi = {
+  // The player's saved game for this day and mode, or a fresh one.
+  // For practice, dateKey is ignored: it returns the practice game in progress, or a new random one.
+  loadGame(dateKey: string, mode: Mode): Promise<GameState>;
+  // Optional: the saved game right away, with no waiting. A local store can do this; a server can't,
+  // so GameScreen falls back to a fresh board until loadGame answers.
+  peekGame?(dateKey: string, mode: Mode): GameState;
+  // Call after every change so the player can leave and come back.
+  saveGame(state: GameState): Promise<void>;
+  // Score one guess. `answer` is only sent once the game is over.
+  submitGuess(state: GameState, guess: Ship[]): Promise<GuessResult>;
+  // Which ship to grey out, or null if there is nothing left to rule out.
+  askHint(state: GameState): Promise<Ship | null>;
+  // Whether the spyglass can be used now, and what it would cost. Changes nothing.
+  checkSpyglass(state: GameState): Promise<SpyglassCheck>;
+  // Use one: which spot and ship to lock, and what it cost. Uses up a golden one when there is one (daily games only).
+  useSpyglass(state: GameState, today: string): Promise<SpyglassUse | null>;
+  // Practice only: the answer, for Give up.
+  revealAnswer(state: GameState): Promise<Ship[]>;
+  // Call once when a game ends. Saves the result and hands out any new badge boats.
+  recordResult(state: GameState, today: string): Promise<Outcome>;
+  // Finished puzzles for these days, for the harbor log.
+  loadResults(dateKeys: string[], mode: DailyMode): Promise<Record<string, DayResult | undefined>>;
+  // Both modes' results for one day, for the end-of-game panel.
+  loadDay(dateKey: string): Promise<Record<DailyMode, DayResult | undefined>>;
+  // The oldest past day this mode hasn't been finished on (from launch day up to yesterday), or null.
+  nextUnplayed(mode: DailyMode, today: string): Promise<string | null>;
+  // Averages and creature sightings, for the fleet screen.
+  loadStats(): Promise<Stats>;
+  // Streak and badge boats, for the fleet screen.
+  loadProgress(today: string): Promise<Progress>;
+  // Spend repairs on the offer in loadProgress. Does nothing if there is no offer.
+  useRepair(today: string): Promise<Outcome>;
+  // Remember which colorway the player wants a boat shown in.
+  saveBoatLook(kind: string, look: BoatLook): Promise<void>;
+  // The compass: found once, by keeping "How to build your fleet" open for a few seconds. True the first time.
+  findCompass(today: string, metal?: 'gold' | 'silver'): Promise<boolean>; // gold: How to build your fleet; silver: How to play
+  hasCompass?(metal: 'gold' | 'silver'): boolean; // synchronous check, so a rules card knows on its first draw
+  // Everyone's average for a day. Needs the server; the local version has nothing to offer.
+  loadDayStats(dateKey: string, mode: Mode): Promise<DayStats | null>;
+  // Post the player's note as a Reddit comment. Needs the server.
+  postComment(dateKey: string, text: string): Promise<void>;
+};

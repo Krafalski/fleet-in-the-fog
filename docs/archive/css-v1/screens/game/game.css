@@ -1,0 +1,206 @@
+/* The game screen around the board: fog card, legend, mode line, score, carry toggle, win card.
+   Layer: components. Colors come from theme.css. Loaded in order by src/styles.css. */
+@layer components {
+/* ---------- the fog card's clouds: idle drift, and the lift when a game ends ---------- */
+/* The fog lift when a game ends. It starts moving straight away. */
+@keyframes fogLeft  { 0% { opacity: .78; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(-80%) scale(1.25); } }
+@keyframes fogRight { 0% { opacity: .78; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(80%) scale(1.25); } }
+@keyframes fogDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+@keyframes shipIn   { 0% { opacity: 0; transform: translateY(4px); } 100% { opacity: 1; transform: translateY(0); } }
+.cloud { position: absolute; width: 68%; border-radius: 50%; background: var(--cloud); filter: blur(12px); pointer-events: none; }
+/* .fog-card in front so these win over the idle drift in app.css */
+.fog-card .cloud--left.is-lifting  { animation: fogLeft 2200ms ease-in forwards; }
+.fog-card .cloud--right.is-lifting { animation: fogRight 2200ms ease-in forwards; }
+/* The fleet starts to show almost at once, while the fog is still clearing. */
+:where(.fog-card__fleet).is-revealing { animation: shipIn 900ms ease 250ms both; }
+/* ---------- fog card ---------- */
+.fog-card  { position: relative; overflow: hidden; background: var(--fog-card-bg); border-radius: 18px; padding: 10px 10px 12px; }
+.fog-card__label  { font-size: 12px; font-weight: 500; color: var(--text-quiet-on-page); text-align: center; }
+.fog-card__row { display: flex; justify-content: center; gap: var(--slot-gap); padding: 14px 0 6px; }
+.fog-spot { width: var(--slot-w); height: var(--slot-h); border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--fog-spot); box-shadow: 0 0 14px 6px var(--fog-glow); }
+:where(.fog-spot).is-shown { background: var(--lantern-pale); box-shadow: 0 0 0 2px var(--lantern); }
+/* A faint ship shape while the fleet is hidden. It fades in each time the shape changes. */
+.fog-spot__shape { display: flex; filter: grayscale(1) blur(0.4px); opacity: 0.3; animation: shapeIn 1200ms ease both; }
+.fog-card .cloud { top: 30px; height: 64px; opacity: 0.78; }
+.fog-card .cloud--left { left: -12%; animation: fogDrift 9s ease-in-out infinite; }
+.fog-card .cloud--right { right: -12%; animation: fogDrift 11s ease-in-out infinite reverse; }
+:where(.fog-card).is-lifting .cloud { top: -30%; height: 160%; }
+/* ---------- board ---------- */
+.legend { display: flex; align-items: center; gap: 14px; padding: 0 4px; font-size: 12px; color: var(--ink-soft); }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend strong { margin-left: auto; font-weight: 600; }
+/* ---------- picker ---------- */
+.actions { position: relative; display: flex; align-items: center; justify-content: space-between; }
+/* ---------- replay: everything grey, so it's clear this game doesn't count ---------- */
+.is-replay .fog-card { filter: grayscale(1); }
+.is-replay .replay-btn { font-weight: 800; border-width: 2px; border-color: var(--ink); }
+/* ---------- anchors under each ship (Easy, and Practice "Under each ship") ---------- */
+.legend__none { color: var(--ink-muted); }
+/* With anchors the legend has three items; let the guess count drop to its own line instead of squeezing. */
+.legend { flex-wrap: wrap; row-gap: 4px; }
+.legend span, .legend strong { white-space: nowrap; }
+.legend strong { margin-left: auto; }
+/* ---------- fleet section headers ---------- */
+/* One line under the mode buttons saying how feedback works. */
+.mode-line { margin: -4px 0 0; text-align: center; font-size: 12px; color: var(--ink-muted); }
+/* ---------- carry toggle ---------- */
+.carry-toggle  { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--text-muted-on-page); cursor: pointer; }
+.carry-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.carry-toggle__switch { flex: none; width: 30px; height: 18px; border-radius: 9px; background: var(--disabled); position: relative; transition: background 150ms; }
+.carry-toggle__switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--carry-knob-off); transition: transform 150ms; }
+.carry-toggle input:checked + .carry-toggle__switch  { background: var(--carry-on-bg); }
+.carry-toggle input:checked + .carry-toggle__switch::after { transform: translateX(12px); }
+.carry-toggle input:focus-visible + .carry-toggle__switch { outline: 2px solid var(--lantern); outline-offset: 2px; }
+/* ---------- where the ships sit ---------- */
+.play-area { display: flex; flex-direction: column; gap: 10px; }
+.play-area__board { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (min-width: 700px) { .play-area { flex-direction: row; align-items: flex-start; gap: 14px; } .play-area__board { flex: 1; } }
+/* ---------- roomier board on phones ---------- */
+/* The fog card: only as wide as its ships, and shorter. */
+/* One height in every mode (Bay's), so switching Bay / Open sea / Practice never moves the page. */
+.fog-card { align-self: center; min-width: 220px; padding: 6px 16px 8px; --fog-w: calc(var(--slot-w) * 0.72); --fog-h: calc(54px * 0.72); }
+.fog-card__label { font-size: 11px; }
+.fog-card__row { padding: 8px 0 2px; }
+.fog-card .fog-spot { width: var(--fog-w); height: var(--fog-h); border-radius: 9px; }
+.fog-card .cloud { top: 18px; height: 44px; }
+/* ---------- after a loss: keep trying or reveal ---------- */
+.lost-choice { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; border-radius: 16px; background: var(--panel); border: 2px dashed var(--line-dashed); text-align: center; }
+.lost-choice p { margin: 0; font-size: 14px; }
+.lost-choice__buttons { display: flex; gap: 10px; }
+/* ---------- note flags (the player's own notes on finished rows) ---------- */
+.legend__notes { border: 0; background: none; padding: 0 2px; font: inherit; font-size: 12px; font-weight: 700; color: var(--ink-muted); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+/* ---------- ship panel: your own "out" marks, and the Lookout's moment ---------- */
+/* Practice: a dashed border around the board, so it never looks like the daily game */
+/* An outline, not a border, so the board keeps its full width (a border squeezed the anchor column). */
+.play-area--practice { outline: 2px dashed var(--line-dashed); outline-offset: 6px; border-radius: 18px; }
+/* ---------- Practice: sizes beside the fog card ---------- */
+/* Every mode description takes two lines, so the board starts at the same height everywhere. */
+.mode-line { line-height: 1.45; min-height: calc(2 * 1.45em); }
+/* ---------- Keep trying: 10 more rows under the old ones ---------- */
+/* The whole board goes a little grey, and the earlier tries go greyer, so it's clear where the first game ended. */
+.is-trying .fog-card { filter: grayscale(0.2); }
+.try-divider { display: flex; align-items: center; gap: 10px; margin: 6px 8px 2px; color: var(--ink-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.try-divider::before, .try-divider::after { content: ''; flex: 1; border-top: 1.5px solid var(--outline-soft); }
+/* ---------- Two tracks in the fleet ---------- */
+/* A sighting (the albatross, a lobster) takes over the fog card for a moment: the hidden ships fade into the fog,
+   the note comes in out of it, then drifts back and the ships return. The card keeps its size. */
+.fog-card__fleet { transition: opacity 500ms ease, filter 500ms ease; }
+:where(.fog-card).is-sighting .fog-card__fleet { opacity: 0; filter: blur(4px); }
+:where(.fog-card).is-sighting.is-leaving .fog-card__fleet { opacity: 1; filter: none; }
+.fog-sighting { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; text-align: left; animation: sightingIn 700ms ease both; }
+.fog-card.is-leaving .fog-sighting { animation: sightingOut 700ms ease both; }
+.fog-sighting > svg { flex: 0 0 auto; }
+.fog-sighting p { margin: 0; font-size: 12.5px; line-height: 1.3; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .fog-sighting, .fog-card.is-leaving .fog-sighting { animation-duration: 1ms; } .fog-card__fleet { transition: none; } }
+.legend__notes  { color: var(--link-on-page); text-decoration: underline solid; text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 600; }
+/* The button row: hints on the left, Options on the right, all on one line even on a small phone;
+   Clear row (daily) drops to its own line underneath, on the right. */
+.actions { flex-wrap: wrap; row-gap: 4px; }
+.actions .outline-btn { white-space: nowrap; }
+.actions > .link-btn { order: 3; flex-basis: 100%; text-align: right; min-height: 32px; }
+@media (max-width: 390px) { .actions .outline-btn { padding: 0 10px; font-size: 13.5px; } }
+/* ---------- No match on the first guess: the banner plane ---------- */
+.legend__dot { display: inline-flex; width: 16px; justify-content: center; flex: none; font-style: normal; }
+@media (min-width: 600px) and (max-height: 760px) { .game .mode-line { display: none; } .game .fog-card { padding: 4px 16px 6px; } .game .fog-card .cloud { top: 12px; height: 36px; } }
+/* ---------- Dusk (dark mode): page-level parts ----------
+   Their colors are parts in theme.css, each with a daylight and a dusk value. */
+:root .legend .legend__key  { color: var(--legend-key-text); }
+:root .mode-line, :root .legend .legend__none  { color: var(--text-muted-on-page); }
+/* The fog card: as dark as the Log guess button, with the ships behind it a little clearer. */
+/* The fog card: fog at night is darker than the water. It's decoration while the fleet is hidden,
+   so it matches the score tile, with the ships behind it darker still. When the fog lifts, the fleet
+   gets the same moonlit highlight as the winning row on the board. */
+:root .fog-card  { --fog-spot: var(--fog-card-spot); --fog-glow: var(--fog-card-glow); --cloud: var(--fog-card-cloud); }
+/* No blur here: Safari draws a pale square around a blurred, darkened picture. */
+:root .fog-spot__shape  { opacity: var(--fog-ship-opacity); filter: var(--fog-ship-filter); }
+:root .fog-spot:not(:where(.fog-spot).is-shown)  { box-shadow: var(--fog-spot-shadow); }
+/* ---------- Dusk sweep (Dec 2) ---------- */
+/* Item 2: the main action at dusk is the brightest thing, moonlit silver with dark ink (no more odd navy).
+   Log guess, "Head out to the Open Sea", New game: all the same. */
+:root .play-area .primary-btn:not(:disabled):not(:where(.primary-btn).is-repeat)  { background: var(--main-btn-bg); color: var(--main-btn-text); }
+/* Item 5: the sighting note in the fog card (albatross, lobsters): light text on the dark fog. */
+:root .fog-sighting b  { color: var(--text-on-page); }
+:root .fog-sighting p, :root .fog-sighting strong  { color: var(--text-on-page); }
+/* Item 9: the Practice switches' text sits on the page: light at dusk. */
+:root .carry-toggle input:checked + .carry-toggle__switch::after  { background: var(--carry-knob); }
+/* Item 19: when the fog lifts, the fleet sits in soft steel boxes a step lighter than the card, with a moonlit edge. */
+:root .fog-card :where(.fog-spot).is-shown  { background: var(--fog-spot-found-bg); box-shadow: var(--fog-spot-found-ring); }
+/* ---------- Steadiness sweep (Dec 2) ---------- */
+/* Item 11: Notes sits at the bottom right of the legend, on the last key's line, next to the score tile. */
+.legend__notes { grid-column: 2; grid-row: 3; align-self: center; justify-self: end; }
+/* ---------- Results: one panel, one order (item 21) ---------- */
+/* Item 10: the Practice win popup in two columns. */
+.practice-next { margin-top: 4px; }
+/* ---------- Contrast sweep (item 14): every text at least 4.5:1, both looks ---------- */
+.legend__notes, .carry-toggle { position: relative; }
+.legend__notes::after { content: ''; position: absolute; inset: -13px -6px; }
+.carry-toggle::after { content: ''; position: absolute; inset: -13px 0; }
+/* ---------- quiet mode (Dec 3) ---------- */
+/* After a player's first 4 wins, the explanations fade out of sight but keep their space, so nothing moves.
+   Screen readers still read them. Settings on the fleet screen can bring them back (tips.ts). */
+[data-quiet] .mode-line, [data-quiet] .fog-card__label { opacity: 0; pointer-events: none; }
+/* ---------- phone dock (Dec 4) ---------- */
+@media (max-width: 699px) { .play-area .actions { min-height: 0; } }
+/* Phones, daily games: the anchor key moves up; below it, the fog sits right over the board like a misty mirror
+   of it: its ghost ships line up over the ship columns (same widths, same gaps, same side margins as a row),
+   with a small score tile above the row numbers. Wide screens: .fog-line steps aside and nothing changes. */
+.fog-line { display: contents; }
+@media (max-width: 699px) { .screen.game > .fog-line, .screen.game > .fog-line ~ *, .screen.game > .fog-card ~ * { order: 1; } .fog-line { display: block; } .fog-line--play { display: grid; grid-template-columns: var(--lead) minmax(0, 1fr) var(--trail); align-items: center; } .fog-line--play > .fog-card { grid-row: 1; grid-column: 1 / -1; align-self: stretch; min-width: 0; padding-left: var(--lead); padding-right: var(--trail);
+    --fog-w: var(--slot-w); --fog-h: calc(var(--slot-h) * 0.78); } }
+/* After a Practice game (phones): the dock swaps the ship buttons for where to go next. */
+@media (max-width: 699px) { .play-area--practice ~ .practice-next { display: none; } }
+/* Icons on the game buttons (all screens): binoculars for the Lookout, a line spyglass, ⋯ for Options, ✓ on Log guess. */
+.actions .outline-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.actions .outline-btn svg { flex: none; }
+@media (max-width: 699px) { .fog-line--play .fog-sighting { padding-left: calc(var(--lead) + 12px); padding-right: 10px; } }
+/* End of a game: the finished board, key, buttons and ship tray fade out before the results come in. */
+.game .actions, .game .mode-line { transition: opacity 220ms ease; }
+.game.is-fading .actions, .game.is-fading .mode-line { opacity: 0; }
+/* ---------- The same heights above the board in every mode ----------
+   Switching Bay / Open Sea / Practice used to move the board up and down (the key, the fog card and
+   Practice's two switch rows were different heights). Each block now has one fixed height everywhere. */
+.practice-switches { display: contents; }
+@media (max-width: 699px) { .practice-switches { display: flex; align-items: center; justify-content: center; gap: 12px; margin: -4px 0 0;
+    min-height: calc(2 * 1.45 * 12px); white-space: nowrap; } }
+@media (max-width: 379px) { .practice-switches { gap: 6px; } }
+@media (max-width: 699px) { .fog-line { min-height: 80px; } }
+@media (max-width: 339px) { .practice-switches { gap: 4px; } }
+/* ---------- Practice win card ----------
+   Phones: stacked (title, animal, pill, button). Wide screens: animal + pill on the left, title + button on
+   the right. The pill's space is always tall enough for the longest pill (guesses, Lookouts, Spyglasses,
+   score), so the card never changes height; the pill sits centered in it and grows as lines are added. */
+.win-card { display: grid; grid-template-areas: 'title' 'sight' 'btn'; justify-items: center; row-gap: 10px; align-self: stretch; }
+.win-card__title { grid-area: title; margin: 0; }
+.win-card__sight { grid-area: sight; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.win-card__btn { grid-area: btn; }
+.win-card__animal { display: flex; align-items: center; justify-content: center; min-height: 92px; animation: winBob 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) { .win-card__animal { animation: none; } }
+.win-card__pill-space { display: flex; align-items: center; justify-content: center; min-height: 112px; }
+.win-card__pill { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 18px; border-radius: 18px;
+  border: 1.5px solid var(--win-pill-edge); background: var(--lantern-pale); color: var(--ink); font-size: 13px; line-height: 1.3; }
+.win-card__pill strong { font-size: 14px; font-weight: 700; }
+.win-card__help { display: inline-flex; align-items: center; gap: 6px; }
+.win-card__help svg { width: 18px; height: 16px; flex: none; }
+.win-card__help b { font-weight: 700; }
+.win-card__score { margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--lantern); font-weight: 700; align-self: stretch; text-align: center; }
+@media (min-width: 700px) { .win-card { grid-template-areas: 'sight title' 'sight btn'; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 28px; row-gap: 12px; } .win-card__title { align-self: end; } .win-card__btn { align-self: start; } }
+.win-card__pill { padding: 10px 22px; }
+/* Phones, boards with a totals column (Open Sea, Practice "Totals only"): the score sits over that column,
+   centered on it (the row's count, then the game's total on top). Bay, with anchors under each ship, keeps it
+   over the row numbers. Sightings and tips then run from the first fog spot up to the score. */
+@media (max-width: 699px) { .fog-line--play.fog-line--totals .fog-sighting { padding-left: calc(var(--lead) + 4px); padding-right: calc(var(--trail) + 6px); } }
+/* past day: this day's other game, under Next */
+/* Fog card: a replaced shape fades out slowly in the same spot while the new one fades in (no blink). */
+.fog-card .fog-spot { position: relative; }
+.fog-spot__shape--out { position: absolute; inset: 0; align-items: center; justify-content: center; animation: shapeOut 1600ms ease both; }
+@media (prefers-reduced-motion: reduce) { .fog-spot__shape--out { display: none; } }
+/* ---------- wide screens (Dec 6): the phone's dark tray, standing on the left ---------- */
+@media (min-width: 700px) { .play-area .actions { min-height: 0; } .play-area { gap: var(--tray-gap); } }
+@media (min-width: 700px) { .screen.game > .fog-line, .screen.game > .fog-line ~ * { order: 1; } .screen.game:has(.play-area > .dock) > .legend--top > .legend__keys, .screen.game > .fog-line--play, .screen.game:has(.play-area > .dock) > .practice-switches { margin-left: calc(var(--tray-w) + var(--tray-gap)); } .screen.game > .fog-line { display: block; min-height: 80px; } .screen.game > .fog-line--play { display: grid; grid-template-columns: var(--lead) minmax(0, 1fr) var(--trail); align-items: center; gap: 0; width: auto; align-self: stretch; } .fog-line--play > .fog-card { grid-row: 1; grid-column: 1 / -1; align-self: stretch; min-width: 0; padding-left: var(--lead); padding-right: var(--trail);
+    --fog-w: var(--slot-w); --fog-h: calc(var(--slot-h) * 0.78); } .fog-line--play .fog-sighting { padding-left: calc(var(--lead) + 12px); padding-right: 10px; } .fog-line--play.fog-line--totals .fog-sighting { padding-left: calc(var(--lead) + 4px); padding-right: calc(var(--trail) + 6px); } .practice-switches { display: flex; align-items: center; justify-content: center; gap: 12px; } }
+@keyframes shapeIn { from { opacity: 0; } to { opacity: 0.3; } }
+@keyframes sightingIn { from { opacity: 0; filter: blur(6px); transform: translateX(-14px); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes sightingOut { from { opacity: 1; filter: none; transform: none; } to { opacity: 0; filter: blur(6px); transform: translateX(14px); } }
+@keyframes winBob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-2deg); } }
+@keyframes shapeOut { from { opacity: 0.3; } to { opacity: 0; } }
+}

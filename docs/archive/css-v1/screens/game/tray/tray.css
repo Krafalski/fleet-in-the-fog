@@ -1,0 +1,65 @@
+/* The tray: ship picker, Log guess, the helper tools (Lookout, Spyglass, Options).
+   Layer: components. Colors come from theme.css. Loaded in order by src/styles.css. */
+@layer components {
+/* ---------- picker ---------- */
+.picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.picker__btn  { min-height: 62px; padding: 2px 0 4px; border: 2px solid transparent; border-radius: 12px; background: var(--stats-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.picker__btn:active:not(:disabled) { transform: scale(0.94); background: var(--lantern-pale); }
+:where(.picker__btn).is-out  { background: var(--ruled-out-bg); }
+:where(.picker__btn).is-out .picker__name { text-decoration: line-through; }
+.picker__name { font-size: 11px; }
+/* ---------- replay: everything grey, so it's clear this game doesn't count ---------- */
+.is-replay .picker { filter: grayscale(1); }
+/* ---------- feedback under each ship (Easy, and Practice when chosen) ---------- */
+/* Easy has 5 ships, so the picker has 5 columns. */
+.picker--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* ---------- fleet section headers ---------- */
+/* Ship names in the picker: color on top, ship below. */
+.picker__name { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.picker__name b { font-weight: 700; }
+/* ---------- where the ships sit ---------- */
+/* Phones: the picker stays on screen at the bottom, like a keyboard. */
+.play-area .picker { position: sticky; bottom: 0; z-index: 5; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: var(--fog); box-shadow: 0 -8px 12px -8px var(--shadow); }
+/* The tray runs edge to edge on phones, on the same dark color as the chosen Bay / Open Sea button; the ship
+   buttons keep their own color. (Wide screens put the tray beside the board instead, see below.) */
+.play-area .picker  { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50% + 6px); background: var(--picker-bg); box-shadow: 0 -6px 14px -6px var(--shadow); }
+@media (min-width: 700px) { .play-area .picker { order: -1; grid-template-columns: 1fr; width: 92px; flex: none; position: sticky; top: 12px; bottom: auto; margin-inline: 0; padding: 0; box-shadow: none; background: transparent; }  }
+/* ---------- ship panel: your own "out" marks, and the Lookout's moment ---------- */
+.picker__btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+:where(.picker__btn).is-noted  { background: var(--ruled-out-bg); }
+:where(.picker__btn).is-just-out { animation: lookout-out 0.7s ease-out; }
+:where(.picker__btn).is-out .picker__name { text-decoration: line-through; }
+@media (prefers-reduced-motion: reduce) { :where(.picker__btn).is-just-out { animation: none; } }
+/* ---------- Keep trying: 10 more rows under the old ones ---------- */
+.is-trying .picker { filter: grayscale(0.2); }
+/* ---------- Dusk (dark mode): page-level parts ----------
+   Their colors are parts in theme.css, each with a daylight and a dusk value. */
+/* Dusk: the ship tray and the end-of-game popup step down from white to a soft steel, so they sit in the evening.
+   Greyed-out ships in the tray go a shade darker still, so they still read as "out". */
+/* ---------- accessibility check (Dec 3) ---------- */
+/* Ship tray: a clear keyboard focus ring. Gold on the dark phone tray; ink beside the board on wide screens;
+   white at dusk. (Safari's own blue ring vanishes on the dark tray.) */
+.picker__btn:focus-visible { outline: 3px solid var(--picker-ring); outline-offset: 2px; }
+@media (max-width: 699px) { .play-area .picker .picker__btn:focus-visible { outline-color: var(--tray-picker-ring); } }
+/* ---------- safe passage (Dec 3) ---------- */
+/* Ship tray on phones: slightly wider buttons (smaller gaps, closer to the screen edge) so "schooner" and
+   "mailboat" fit. The narrowest phones also get a size-smaller label. */
+@media (max-width: 699px) { .play-area .picker { gap: 4px; padding-inline: calc(50vw - 50% + 3px); } }
+@media (max-width: 379px) { .play-area .picker .picker__name { font-size: 10px; } }
+@media (max-width: 339px) { .play-area .picker .picker__name { font-size: 9px; } }
+/* ---------- phone dock (Dec 4) ---------- */
+/* ---------- App frame: one top bar above every screen ----------
+   The bar sits in its own strip as wide as the board's screen, so it lands on the same pixels on every
+   screen. Each screen starts right under it (same gap everywhere) and fills the rest of the window. */
+/* same size and spot as the plain title on the board */
+/* ---------- Practice win card ----------
+   Phones: stacked (title, animal, pill, button). Wide screens: animal + pill on the left, title + button on
+   the right. The pill's space is always tall enough for the longest pill (guesses, Lookouts, Spyglasses,
+   score), so the card never changes height; the pill sits centered in it and grows as lines are added. */
+/* Keyboard focus inside the dark tray: a gold ring, so it shows on the dark blue (desktop and phones alike). */
+@keyframes lookout-out {
+  0% { box-shadow: 0 0 0 3px var(--lantern), 0 0 16px var(--lantern-glow); background: var(--lantern-pale); }
+  60% { box-shadow: 0 0 0 3px var(--lantern), 0 0 16px var(--lantern-glow); }
+  100% { box-shadow: none; }
+}
+}

@@ -1,0 +1,34 @@
+/* The game's pop-ups: Options, Notes, the end-of-game card.
+   Layer: components. Colors come from theme.css. Loaded in order by src/styles.css. */
+@layer components {
+/* ---------- end of game: the fleet sails home (win) or shrinks into the fog (loss) ---------- */
+.end-card { position: relative; text-align: center; align-items: center; }
+.end-card--won { box-shadow: 0 0 0 3px var(--lantern), 0 12px 40px var(--shadow); }
+.end-card__x  { position: static; align-self: flex-end; margin: -12px -12px -4px 0; flex: none; width: 40px; height: 40px; border: 0; background: none; font-size: 16px; color: var(--text-muted-in-button); cursor: pointer; }
+.end-card__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+/* ---------- Two tracks in the fleet ---------- */
+/* Game options: a panel that slides up from the bottom. */
+.options { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: var(--options-backdrop); }
+.options__resume { width: 100%; }
+/* Every choice here ends this game, so the names are red. */
+.options__item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--button-edge); background: var(--button); color: var(--ink); text-align: left; box-shadow: var(--button-shadow); }
+.options__item:active { transform: translateY(1px); box-shadow: var(--button-shadow-pressed); }
+.options__item strong { font-size: 15px; color: var(--danger); }
+.options__item span { font-size: 13px; color: var(--ink-muted); }
+/* ---------- Dusk (dark mode): page-level parts ----------
+   Their colors are parts in theme.css, each with a daylight and a dusk value. */
+:root .end-card  { background: var(--end-card-bg); }
+/* ---------- Contrast sweep (item 14): every text at least 4.5:1, both looks ---------- */
+.end-card__x { width: 44px; height: 44px; }
+/* ---------- The same heights above the board in every mode ----------
+   Switching Bay / Open Sea / Practice used to move the board up and down (the key, the fog card and
+   Practice's two switch rows were different heights). Each block now has one fixed height everywhere. */
+/* End card: the ✕ is pinned to the top-right corner and takes no room, so the message is centered in the card.
+   Practice wins: the animal and the words sit together as one centered group. */
+.end-card__x { position: absolute; top: 6px; right: 6px; margin: 0; z-index: 1; }
+.end-card { padding-top: 26px; }
+
+/* The Notes key: an empty space where the flag would be, so the last line lines up with the flags above. */
+.notes-key__blank { display: inline-block; width: 20px; }
+
+}

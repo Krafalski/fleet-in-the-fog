@@ -1,0 +1,43 @@
+/* The tray: the tools (options, Lookout, Spyglass), the ships to pick, and Log guess.
+   Phone: pinned to the bottom (game.css); the tools and Log guess share the top line, the six ships sit in one
+   row under them. Wide: beside the board; tools on top, the ships in two columns, Log guess at the bottom.
+   Its height stays the same through the whole game (steady-check), so nothing in it may grow or wrap.
+   Layer: components. */
+@layer components {
+
+.tray { display: grid; gap: 8px; padding: 8px 0 10px;
+  grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "tools main" "middle middle"; }
+.tray > .tray__tools { grid-area: tools; }
+.tray > .picker, .tray > .keep-playing { grid-area: middle; }
+.tray > .main-btn { grid-area: main; }
+
+.tray__tools { display: flex; gap: 6px; }
+.tray-tool { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 48px; height: 48px; padding: 0 6px; border: 0; border-radius: 12px; background: none; font: inherit; cursor: pointer; }
+.tray-tool small { font-size: 11px; line-height: 1; }
+.tray-tool--text { font-size: 14px; }
+.tray-tool__count { position: absolute; top: 2px; right: 2px; font-size: 10px; line-height: 1; }
+.main-btn { min-height: 48px; height: 48px; white-space: nowrap; }
+
+/* The ships: six across on a phone, the name on two short lines under each boat. */
+.picker { display: flex; gap: 4px; }
+.picker__btn { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  height: 64px; padding: 4px 2px; border: 0; border-radius: 10px; background: none; font: inherit; cursor: pointer; touch-action: manipulation; }
+.picker__btn svg { max-width: 100%; height: auto; }
+/* Press and hold greys a ship out: no text selection or phone menu may pop up instead. */
+.picker__btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.picker__name { display: flex; flex-direction: column; align-items: center; font-size: 11px; line-height: 1.15; }
+
+/* Practice, once it's over: the same three ways to keep playing, in the ships' place. */
+.keep-playing--tray { display: flex; gap: 4px; }
+.keep-playing__btn { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  height: 64px; padding: 4px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; cursor: pointer; }
+
+@media (min-width: 700px) {
+  .tray { padding: 10px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "middle" "main"; }
+  .picker, .keep-playing--tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .picker__btn, .keep-playing__btn { height: 66px; }
+  .keep-playing--tray > :first-child { grid-column: 1 / -1; }
+}
+
+}

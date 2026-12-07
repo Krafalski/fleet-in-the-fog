@@ -1,0 +1,78 @@
+// Rare sightings: special moments in a game. Each card is grey with how to find it until it's sighted, then
+// lights up with how many and when. The compasses close the list.
+import type { ReactNode } from 'react';
+import { Compass } from '../../art/Compass';
+import { InfoCard } from '../../ui/InfoCard';
+import { formatDate } from '../../rules/dates';
+import { Creature } from '../../art/Creature';
+import { Scenery } from '../../art/Scenery';
+import { ARCHIVE_WINS_NEEDED } from '../../data/api';
+import { CREATURE_NAMES } from '../../rules/creatures';
+import type { ExtraKind } from '../../model/ids';
+import type { Progress } from '../../model/views';
+import { Description } from '../../game-pieces/Description';
+
+export type RareItem = { kind: string; art: ReactNode; name: string; first: string | null; count: number; gotLine: string; todo: string; once?: boolean };
+
+// The bottom cards for the newer sightings, in order. once: earned one time only (no count).
+const EXTRA_CARDS: { kind: ExtraKind; once: boolean; got: string; todo: string }[] = [
+  { kind: 'walrus', once: false, got: 'A Bay win on the very last row.', todo: 'Sighted when you win the Bay on its very last row.' },
+  { kind: 'pinkwalrus', once: false, got: 'An Open Sea win on the very last row.', todo: 'Sighted when you win the Open Sea on its very last row.' },
+  { kind: 'lobster', once: false, got: 'An albatross on your first Bay guess.', todo: 'Sighted when your very first Bay guess is an albatross: every ship right, every spot wrong.' },
+  { kind: 'bluelobster', once: false, got: 'An albatross on your first Open Sea guess.', todo: 'Sighted when your very first Open Sea guess is an albatross. As rare as the real thing.' },
+  { kind: 'barnacle', once: true, got: 'For sticking with it, no matter what.', todo: 'Sighted when you lose a game, tap Keep trying, and lose that one too.' },
+  { kind: 'starfish', once: true, got: 'Five Bay wins from the Harbor log.', todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Bay wins from the Harbor log.` },
+  { kind: 'sanddollar', once: true, got: 'Five Open Sea wins from the Harbor log.', todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Open Sea wins from the Harbor log.` },
+];
+
+// The creature kinds that have a card under Rare sightings.
+export const RARE_KINDS = ['albatross', 'nautilus', 'crab', 'hermit', ...EXTRA_CARDS.map((c) => c.kind as string)];
+
+// The rare sightings, in the order they're shown: the albatross, nautilus, crab and hermit crab, then the rest.
+export function rareItemsFrom(p: Progress): RareItem[] {
+  return [
+    { kind: 'albatross', art: <Scenery kind="albatross" size={1.1} />, name: 'Albatross', first: p.albatross, count: p.albatrossCount,
+      gotLine: 'Every ship right, every spot wrong.', todo: 'Sighted when a guess has every ship right, but every one in the wrong spot.' },
+    { kind: 'nautilus', art: <Creature kind="nautilus" size={1.1} />, name: 'Nautilus', first: p.nautilus, count: p.nautilusCount,
+      gotLine: 'The same score in the Bay and the Open Sea on one day.', todo: 'Sighted when you win the Bay and the Open Sea with the same score on the same day.' },
+    { kind: 'crab', art: <Creature kind="crab" size={1.1} />, name: 'Crab', first: p.crab, count: p.crabCount,
+      gotLine: 'The Bay took more guesses than the Open Sea.', todo: 'Sighted when the Bay takes you more guesses than the Open Sea on the same day, and you win both.' },
+    { kind: 'hermit', art: <Creature kind="hermit" size={1.1} />, name: 'Hermit crab', first: p.hermit, count: p.hermitCount,
+      gotLine: 'You kept trying and won.', todo: 'Sighted when you lose a daily game, tap Keep trying, and win.' },
+    ...EXTRA_CARDS.map((c) => ({ kind: c.kind, art: <Creature kind={c.kind} size={1.1} />, name: CREATURE_NAMES[c.kind],
+      first: p.extras[c.kind].first, count: p.extras[c.kind].count, gotLine: c.got, todo: c.todo, once: c.once })),
+  ];
+}
+
+const sightedLine = (r: RareItem) => (r.once
+  ? `Sighted ${formatDate(r.first!, false)}.`
+  : `Sighted ${r.count === 1 ? 'once' : `${r.count} times`}, first on ${formatDate(r.first!, false)}.`);
+
+// focus: the sighting the screen was opened at (from a card on the results), once the fleet has loaded.
+export function RareSightings({ items, compass, silverCompass, focus = null }: { items: RareItem[]; compass: string | null; silverCompass: string | null; focus?: string | null }) {
+  const both = compass && silverCompass;
+  return (
+    <>
+      <header id="fleet-rare" className="fleet__section-head">
+        <h2>Rare sightings</h2>
+        <Description>Special moments in a game. Grey ones say how to find them.</Description>
+      </header>
+      {items.map((r) => (
+        <InfoCard key={r.kind} id={`fleet-rare-${r.kind}`} variant="sighting" lit={!!r.first} artHidden={!r.first} art={r.art}
+          title={r.name} line={r.first ? `${r.gotLine} ${sightedLine(r)}` : r.todo} focused={r.kind === focus} />
+      ))}
+      {/* The compasses: gold for reading How to build your fleet, silver for reading Help.
+          With both, the gold one sits on top and the silver one is shut and tucked behind it. */}
+      <InfoCard variant="compass" lit={!!(compass || silverCompass)}
+        art={both
+          ? <span className="compass-stack"><Compass size={1.05} metal="silver" closed /><Compass size={1.2} /></span>
+          : <Compass size={1.2} metal={silverCompass ? 'silver' : 'gold'} locked={!compass && !silverCompass} />}
+        title={both ? 'Compasses' : silverCompass ? 'Silver compass' : 'Compass'}
+        line={both
+          ? `For finding your bearings, twice over. Gold found ${formatDate(compass, false)}, silver ${formatDate(silverCompass, false)}.`
+          : compass ? `For finding your bearings. Found ${formatDate(compass, false)}. There's a silver one hidden somewhere too.`
+          : silverCompass ? `For finding your bearings. Found ${formatDate(silverCompass, false)}. There's a gold one hidden somewhere too.`
+          : 'Hidden somewhere for curious captains.'} />
+    </>
+  );
+}

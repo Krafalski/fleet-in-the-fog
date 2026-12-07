@@ -1,0 +1,218 @@
+/* The board: rows of water, ships, marks and anchors, note flags, the No match plane.
+   Layer: components. Colors come from theme.css. Loaded in order by src/styles.css. */
+@layer components {
+.row__num { font-family: var(--font-display); font-weight: 500; }
+/* ---------- board ---------- */
+.board { display: flex; flex-direction: column; gap: 2px; padding: 6px 4px; margin: -6px -4px; }
+/* no inner scroll: the page does all the scrolling */
+.row { display: flex; align-items: center; gap: 8px; padding: 2px 6px; border-radius: 14px; }
+:where(.row).is-current { background: var(--row-current); box-shadow: 0 0 0 2px var(--lantern), 0 0 16px var(--lantern-glow-row); }
+.row__num  { width: 18px; text-align: center; font-style: italic; font-size: 14px; color: var(--text-muted-on-page); }
+.row__slots { flex: 1; display: flex; justify-content: center; gap: var(--slot-gap); }
+/* One strip of water per row. Back layer, then the ships, then the front layer on top. */
+.sea { position: relative; overflow: hidden; display: flex; gap: var(--slot-gap); padding: 0 6px; border-radius: 12px; }
+.sea__back { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.sea__front { position: absolute; left: -8px; bottom: 0; width: calc(100% + 16px); height: 8px; pointer-events: none; }
+.sea--current { background: var(--sea-current); }
+.sea--current .sea__back path { fill: var(--wave-current-back); }
+.sea--current .sea__front path { fill: var(--wave-current-front); }
+.sea--past .sea__back path { fill: var(--wave-past-back); }
+.sea--past .sea__front path { fill: var(--wave-past-front); }
+.sea--empty .sea__back path { fill: var(--wave-empty-back); }
+.sea--empty .sea__front path { fill: var(--wave-empty-front); }
+.slot { position: relative; width: var(--slot-w); height: var(--slot-h); padding: 0; border: 0; border-radius: 10px; background: transparent; display: flex; align-items: center; justify-content: center; }
+.slot--next::after { content: ''; position: absolute; left: 22%; right: 22%; top: 5px; height: 3px; border-radius: 2px; background: var(--lantern-deep); opacity: 0.7; }
+/* where the next ship lands */
+.slot__boat { display: flex; transform: translateY(1px); animation: sailIn 380ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+/* translateY = how deep the ship sits */
+.slot__bob { display: flex; }
+/* The current row is alive: ships bob, each a little out of step, and the front wave rocks. */
+:where(.row).is-current .slot__bob { animation: bob 2600ms ease-in-out infinite; animation-delay: calc(var(--i) * -450ms); }
+:where(.row).is-current .sea__front { animation: swell 3400ms ease-in-out infinite; }
+.pegs { display: grid; grid-template-columns: repeat(2, 10px); gap: 4px; width: 24px; }
+.pegs--wide { grid-template-columns: repeat(3, 10px); width: 38px; }
+.peg { display: inline-block; box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; }
+.peg--exact { background: var(--ink); }
+.peg--near { border: 2px solid var(--ink); }
+.peg--miss { background: var(--peg-miss); }
+.peg--blank { background: var(--peg-blank); }
+/* Newest row: dots pop in one after another. --i is the dot's position, set in Board.tsx. */
+:where(.mini-anchor).is-revealing { animation: pegIn 240ms ease-out both; animation-delay: calc(var(--i) * 130ms); }
+/* ---------- end of the day ---------- */
+/* The finished board: dashed frame, tag on top, and no taps. It should not look like a live game. */
+.board-final  { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 16px; border: 2px dashed var(--line-dashed); background: var(--board-final-bg); }
+.board-final__tag  { text-align: center; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-quiet-on-page); }
+.board-final .board { pointer-events: none; }
+/* ---------- test game (config.ts) ---------- */
+.is-test .board { background: var(--test-board); border-radius: 16px; }
+.is-test .row__num { color: var(--test-light); }
+.is-test .peg--blank, .is-test .peg--miss { background: var(--test-peg); }
+.is-test .peg--exact { background: var(--test-light); }
+.is-test .peg--near { border-color: var(--test-light); }
+/* ---------- replay: everything grey, so it's clear this game doesn't count ---------- */
+.is-replay .board, .is-replay .legend .peg { filter: grayscale(1); }
+.is-replay.is-test .board { background: var(--replay-board); }
+/* ---------- the moment a game ends ---------- */
+/* The winning row lights up gold once its pegs are in, and its ships do a little hop. */
+:where(.row).is-found { animation: foundGlow 1600ms ease 700ms both; }
+:where(.row).is-found .slot__bob { animation: hop 700ms ease-in-out 2; animation-delay: calc(900ms + var(--i) * 120ms); }
+:where(.row).is-missed { animation: missedFade 900ms ease 700ms both; }
+/* ---------- feedback under each ship (Easy, and Practice when chosen) ---------- */
+/* The marks sit on the water at the bottom of the row, one under each spot. */
+.spot-marks { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; gap: var(--slot-gap); padding: 0 6px; pointer-events: none; z-index: 2; }
+.spot-marks__cell { width: var(--slot-w); display: flex; justify-content: center; }
+.peg--small { width: 8px; height: 8px; }
+.peg--near.peg--small { border-width: 2px; }
+.spot-marks .peg--miss { width: 5px; height: 5px; margin-top: 1.5px; background: var(--ink); opacity: 0.3; }
+.legend .peg--miss.peg--small { width: 5px; height: 5px; background: var(--peg-miss); }
+/* the key matches the board's dots */
+.pegs--none { width: 0; }
+/* ---------- anchors under each ship (Easy, and Practice "Under each ship") ---------- */
+.spot-marks { bottom: 0; }
+.spot-anchor { display: flex; }
+:where(.spot-anchor).is-revealing { animation: anchorDrop 320ms cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--i) * 140ms); }
+.anchor-mark--exact .anchor-mark__edge  { stroke: var(--anchor-right-edge); }
+.anchor-mark--exact .anchor-mark__body  { stroke: var(--anchor-right-body); }
+.anchor-mark--near .anchor-mark__edge  { stroke: var(--anchor-near-edge); }
+.anchor-mark--near .anchor-mark__body { stroke: var(--anchor-near); }
+.legend .anchor-mark { flex: none; }
+/* ---------- Hard: small anchors in the totals grid ---------- */
+.pegs { grid-template-columns: repeat(2, 13px); }
+.pegs--wide { grid-template-columns: repeat(3, 13px); }
+.pegs .peg--miss, .pegs .peg--blank { width: 5px; height: 5px; margin: 4px; }
+.mini-anchor { display: flex; width: 13px; height: 13px; font-style: normal; }
+.mini-anchor svg { stroke-width: 3; }
+.mini-anchor--exact svg  { stroke: var(--anchor-right-body); }
+.mini-anchor__edge { display: none; }
+.mini-anchor--near svg { stroke: var(--anchor-near); }
+.mini-anchor--near .mini-anchor__edge { display: inline; stroke: var(--soot); stroke-width: 6; }
+.legend .mini-anchor { flex: none; }
+/* ---------- bigger anchors ---------- */
+/* Width = columns x 16px + the gaps between them, so the third anchor isn't cut off. */
+.pegs { grid-template-columns: repeat(2, 16px); gap: 3px; width: 35px; }
+.pegs--wide { grid-template-columns: repeat(3, 16px); width: 54px; }
+.pegs--none { width: 0; }
+.mini-anchor { width: 16px; height: 16px; }
+/* A dot for every spot without an anchor, so a row with no matches still shows something. */
+.pegs .peg--miss, .pegs .peg--blank { margin: 5.5px; }
+/* ---------- welcome card ---------- */
+.intro__rules .mini-anchor { display: inline-flex; vertical-align: middle; margin: 0 1px; }
+/* ---------- spyglass ---------- */
+/* A ship the spyglass spotted: a small spyglass on it, and a gold ring under it. It can't be moved. */
+.slot--locked { box-shadow: inset 0 0 0 2px var(--lantern); background: var(--lantern-pale); }
+.slot__spyglass { position: absolute; top: -10px; right: -12px; display: flex; pointer-events: none; }
+/* ---------- dragging ships in the current row ---------- */
+.slot--movable { touch-action: none; cursor: grab; }
+/* so a finger drag moves the ship instead of scrolling */
+.slot--dragging { z-index: 5; cursor: grabbing; }
+.slot--dragging .slot__boat { pointer-events: none; animation: none; filter: drop-shadow(0 6px 6px var(--shadow)); transition: none; }
+.slot--drop { box-shadow: inset 0 0 0 2px var(--lantern-deep); background: var(--lantern-pale); }
+/* ---------- note flags (the player's own notes on finished rows) ---------- */
+/* At the top right of its spot, like the mockup: in front of the ship so busy sails can't hide it.
+   Rises when it changes. */
+/* bottom 31.25% = the deck line (hull top is at 22 of the ship drawing's 32 units), so the pole stands on deck. */
+.note-flag { position: absolute; left: 60%; bottom: 31.25%; display: flex; z-index: 2; pointer-events: none; transform-origin: bottom center; animation: flag-rise 0.35s ease-out; }
+.slot--notable { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .note-flag { animation: none; } }
+/* ---------- ship panel: your own "out" marks, and the Lookout's moment ---------- */
+/* Practice Bay with totals only: the two extra rows fade in */
+.row--extra { animation: row-in 0.3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .row--extra { animation: none; } }
+/* ---------- end of game: the fleet sails home (win) or shrinks into the fog (loss) ---------- */
+:where(.board).is-sailing .row .slot__bob { animation: sail-home 2.05s ease-in forwards; animation-delay: calc(var(--end-hold, 0ms) + var(--row, 0) * 70ms); }
+:where(.board).is-sinking .row .slot__bob { animation: sink-away 0.9s ease-in forwards; animation-delay: calc(var(--end-hold, 0ms) + var(--row, 0) * 60ms); }
+.row .spot-marks, .row .pegs, .note-flag { transition: opacity 0.3s; }
+/* Anchors, pegs and note flags step aside while the ships leave, and come back once the popup opens. */
+:where(.board).is-sailing .note-flag, :where(.board).is-sinking .note-flag, :where(.board).is-sailing .spot-marks, :where(.board).is-sinking .spot-marks, :where(.board).is-sailing .pegs, :where(.board).is-sinking .pegs { animation: marksOut 0.2s ease var(--end-hold, 0ms) forwards; }
+@media (prefers-reduced-motion: reduce) { :where(.board).is-sailing .row .slot__bob, :where(.board).is-sinking .row .slot__bob { animation: none; } }
+/* ---------- Keep trying: 10 more rows under the old ones ---------- */
+.is-trying .board .row { filter: grayscale(0.2); }
+.is-trying .board .row--earlier { filter: grayscale(0.5); }
+/* Practice: extra rows fade away when they're no longer needed */
+:where(.row).is-leaving { animation: rowOut 300ms ease forwards; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { :where(.row).is-leaving { animation: none; opacity: 0; } }
+/* ---------- Two tracks in the fleet ---------- */
+/* The row's ✕: replaces the row number on the row you're building, once it has a ship. Same width as the number,
+   so nothing shifts; a bigger invisible tap area around it. */
+.row__clear { position: relative; width: 24px; height: 24px; margin: 0 -3px; padding: 0; border: 1.5px solid var(--outline); border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 11px; font-weight: 700; line-height: 1; display: grid; place-items: center; box-shadow: 0 2px 0 var(--outline); cursor: pointer; flex: 0 0 auto; }
+.row__clear::after { content: ''; position: absolute; inset: -11px; }
+.row__clear:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--outline); }
+/* The row's ✕ in the current row's gold: pale gold, a darker gold edge, a burnt-peach ✕. */
+.row__clear { background: var(--lantern-pale); border-color: var(--lantern-deep); border-width: 1px; color: var(--peach); box-shadow: var(--primary-btn-shadow-pressed); }
+.row__clear svg path { stroke-width: 2.4; }
+/* ---------- No match on the first guess: the banner plane ---------- */
+/* Flies across row 1 only, over the ships, off-left to off-right. Never catches taps. */
+.row { position: relative; }
+.flyover { position: absolute; inset: -4px 0; overflow: hidden; pointer-events: none; z-index: 6; border-radius: 14px; }
+.flyover__craft { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; transform: translateX(-100%); animation-name: planeAcross; animation-timing-function: linear; animation-fill-mode: both; }
+.flyover__craft svg { height: 84%; width: auto; display: block; filter: drop-shadow(0 2px 2px var(--plane-shadow)); }
+.flyover__plane { animation: planeBob 900ms ease-in-out infinite; transform-box: fill-box; }
+.flyover__banner { animation: bannerWave 700ms ease-in-out infinite; transform-box: fill-box; transform-origin: right center; }
+.flyover__prop { animation: propSpin 120ms linear infinite; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .flyover__craft { animation-name: planeFade; left: 50%; transform: translateX(-50%); } .flyover__plane, .flyover__banner, .flyover__prop { animation: none; } }
+.intro__key .mini-anchor { width: 18px; height: 18px; }
+/* ---------- Dusk (dark mode): page-level parts ----------
+   Their colors are parts in theme.css, each with a daylight and a dusk value. */
+/* Ships on the board get a thin light edge so dark hulls don't sink into dark water (the ship buttons stay as they are). */
+:root .board .slot__bob svg  { filter: var(--ship-glow); }
+/* "Show my guesses": the finished board sits in a dark panel like the day's results, so its water,
+   row numbers and legend read the same as on the live board. */
+:root .board-final  { border-color: var(--card-dashed-edge); }
+/* ---------- Dusk sweep (Dec 2) ---------- */
+/* Item 20: the two anchors must look different on dark water. Daylight: right spot = dark anchor (white edge),
+   wrong spot = white anchor (dark edge). At dusk the thick white edge made "right spot" read as white too, and
+   the dark edge of "wrong spot" vanished into the water. So at dusk: right spot = dark anchor with a thin moonlit
+   rim; wrong spot = a plain, slightly bolder white anchor. Same for the small totals anchors and the legends. */
+:root .anchor-mark--exact .anchor-mark__edge  { stroke-width: var(--anchor-right-edge-w); }
+:root .anchor-mark--exact .anchor-mark__body  { stroke-width: var(--anchor-right-body-w); }
+:root .anchor-mark--near .anchor-mark__body  { stroke-width: var(--anchor-near-body-w); }
+:root .mini-anchor--exact .mini-anchor__edge  { display: var(--mini-anchor-right-edge-display); stroke: var(--mini-anchor-right-edge); stroke-width: var(--mini-anchor-right-edge-w); }
+:root .mini-anchor--near .mini-anchor__edge  { display: var(--mini-anchor-near-edge-display); }
+:root .mini-anchor--near svg  { stroke-width: var(--mini-anchor-near-w); }
+/* ---------- Contrast sweep (item 14): every text at least 4.5:1, both looks ---------- */
+:root :where(.row).is-current .row__num  { color: var(--row-num-current); }
+/* ---------- safe passage (Dec 3) ---------- */
+/* The page scrolls the current row into view as you play. On phones the ship tray covers the bottom of the
+   screen, so the row stops above it rather than behind it. */
+@media (max-width: 699px) { .board .row { scroll-margin-bottom: 150px; } }
+@media (max-width: 379px) { .board .row { gap: 4px; padding: 2px 4px; } }
+@media (max-width: 339px) { .board .row__num { width: 12px; } }
+/* ---------- phone dock (Dec 4) ---------- */
+@media (max-width: 699px) { .game--hard .board .slot, .game--practice-hard .board:not(.board--per-spot) .slot { height: 36px; } .game--hard .board .slot__boat, .game--practice-hard .board:not(.board--per-spot) .slot__boat { transform: scale(0.84); } .game--hard .board .row, .game--practice-hard .board:not(.board--per-spot) .row { padding-top: 1px; padding-bottom: 1px; } }
+/* Phones: fixed row-number and marks columns, so the fog card above can mirror the board's ship columns. */
+@media (max-width: 699px) { .board .row__num, .board .pegs { flex: none; } }
+@media (max-width: 699px) { .game--practice-easy:has(.board--per-spot) { --trail: 14px; --slot-w: min(66px, calc((100vw - 28px - var(--lead) - var(--trail) - 3 * var(--slot-gap)) / 4)); } }
+.game .board { transition: opacity 220ms ease; }
+.game.is-fading .board { opacity: 0; }
+/* ---------- wide screens (Dec 6): the phone's dark tray, standing on the left ---------- */
+@media (min-width: 700px) { .game--practice-easy:has(.board--per-spot) { --trail: 14px; } }
+@keyframes sailIn { from { opacity: 0; transform: translate(-16px, 1px); } to { opacity: 1; transform: translate(0, 1px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-2px) rotate(1.5deg); } }
+@keyframes swell { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+@keyframes pegIn { from { opacity: 0; transform: scale(0.2); } 70% { transform: scale(1.25); } to { opacity: 1; transform: scale(1); } }
+@keyframes foundGlow {
+  0%   { background: transparent; box-shadow: none; }
+  40%  { background: var(--lantern-pale); box-shadow: 0 0 0 2px var(--lantern), 0 0 22px var(--lantern-glow); }
+  100% { background: var(--lantern-pale); box-shadow: 0 0 0 2px var(--lantern), 0 0 14px var(--lantern-glow); }
+}
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes missedFade { to { opacity: 0.6; } }
+@keyframes anchorDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes flag-rise { from { transform: translateY(14px) scaleY(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes row-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes marksOut { to { opacity: 0; } }
+@keyframes sail-home {
+  0% { transform: none; }
+  12% { transform: scaleX(-1); }             /* turn to face the harbor (~0.25s), then a slow 1.8s sail */
+  100% { transform: translateX(-110vw) scaleX(-1); }
+}
+@keyframes sink-away {
+  0% { transform: none; opacity: 1; }
+  100% { transform: scale(0) translateY(10px); opacity: 0; }
+}
+@keyframes rowOut { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes planeAcross { from { left: 0; transform: translateX(-100%); } to { left: 100%; transform: translateX(0); } }
+@keyframes planeBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes bannerWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+@keyframes propSpin { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.25); } }
+}

@@ -1,0 +1,51 @@
+/* The day's results, in the board's place once a daily game is over: the heading, the numbers, the two earned
+   cards (the animal, the boat), any sighting notes, then what next (Next, Keep playing, This game).
+   The two earned cards are always the same height, their pictures in boxes of the same height, so the titles
+   and lines start at the same place on both.
+   Layer: components. */
+@layer components {
+
+.day-panel { display: flex; flex-direction: column; gap: 10px; padding: 12px 0 8px; }
+.day-panel h2 { font-size: 24px; line-height: 1.2; text-align: center; }
+.day-panel__replay, .day-panel__past { font-size: 14px; line-height: 1.4; text-align: center; }
+.day-panel__group { display: flex; flex-direction: column; gap: 8px; }
+.day-panel__label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.day-panel__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.day-panel__also { align-self: center; }
+.day-panel__all { font-size: 15px; line-height: 1.4; text-align: center; }
+
+/* The numbers: five across, the score first. */
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 10px 4px; }
+.stats > div { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.stats strong { font-size: 28px; line-height: 1; }
+.stats span { font-size: 12px; line-height: 1.2; }
+.stats__harbor { grid-column: 1 / -1; padding-top: 8px; font-size: 13px; text-align: center; }
+.stats__note { font-size: 12px; line-height: 1.4; text-align: center; }
+
+/* The earned cards: two equal columns, the same height. */
+.earned { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.earned__slot { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 12px; border: 0; border-radius: 16px;
+  background: none; font: inherit; text-align: center; }
+.earned__slot--tap { cursor: pointer; }
+.earned__open { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.earned__art { height: 84px; display: flex; align-items: center; justify-content: center; }
+.earned__text { display: flex; flex-direction: column; align-items: center; gap: 4px; line-height: 1.3; }
+.earned__text strong { font-size: 17px; }
+.earned__line { font-size: 13px; }
+.earned__flip { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; }
+.earned__flip button { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+/* A streak repair offer can take the boat's place: the same card size. */
+.earned > .repair { display: flex; flex-direction: column; align-items: center; font-size: 13px; line-height: 1.35; }
+
+/* After a loss: try again, or lift the fog. */
+.lost-choice { display: flex; flex-direction: column; gap: 10px; text-align: center; font-size: 15px; }
+.lost-choice__buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+/* Keep playing: three buttons in a row. */
+.keep-playing--panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.keep-playing--panel > .keep-playing__btn { height: 48px; flex-direction: row; padding: 0 6px; font-size: 14px; white-space: nowrap; }
+.share-key { font-size: 12px; line-height: 1.4; text-align: center; }
+/* Replay sits on the right under the results, with its question beside it. */
+.end-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding-bottom: 16px; }
+.end-actions--back { justify-content: flex-start; }
+
+}

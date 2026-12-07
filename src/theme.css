@@ -1,3 +1,5 @@
+/* Layer: tokens. The colors, sizes and shared animations every other file uses. */
+@layer tokens {
 :root {
   /* fonts: change these two lines to change every font in the game */
   --font-body: Inter, system-ui, sans-serif;
@@ -24,29 +26,29 @@
   --outline-soft: #98B0C6; /* pill buttons */
   --shadow: rgba(41, 50, 65, 0.25);
   /* more backgrounds */
-  --panel: #E6F1F5;        /* fog card, end-of-day panel */
+  --panel: #E6EEF5;        /* fog card, end-of-day panel */
   --track: #D3E3EB;        /* behind the Bay / Open sea switch */
   --disabled: #B7C9D6;     /* greyed-out button */
   --ruled-out: #DCE6EB;    /* a ship the hint crossed off */
-  --day-empty: #E4EEF2;    /* a log day with no game */
-  --row-current: #FFF6DC;  /* the row being played */
-  --sea-current: #EFF8FA;  /* water behind the row being played */
-  --picked: rgba(255, 243, 204, 0.95);           /* tapped boat or creature in the fleet */
-  --lantern-glow: rgba(240, 180, 41, 0.5);       /* glow round earned things */
-  --lantern-glow-row: rgba(240, 180, 41, 0.45);  /* glow round the current row */
+  --day-empty: var(--panel);    /* a log day with no game */
+  --row-current: #FDF6E4;  /* the row being played */
+  --sea-current: var(--on-ink);  /* water behind the row being played */
+  --picked: rgba(251, 241, 214, 0.95);           /* tapped boat or creature in the fleet */
+  --lantern-glow: rgba(226, 182, 90, 0.4);       /* glow round earned things */
+  --lantern-glow-row: rgba(226, 182, 90, 0.35);  /* glow round the current row */
   --backdrop: rgba(41, 50, 65, 0.35); /* behind the welcome card */
   /* fog */
-  --cloud: #fff; --fog-spot: #F8FBFC; --fog-glow: rgba(255, 255, 255, 0.9);
+  --cloud: #fff; --fog-spot: var(--paper); --fog-glow: rgba(255, 255, 255, 0.9);
   /* feedback pegs */
   --peg-miss: #5F7B98; --peg-blank: #D4E0E6; /* miss dot: 3:1+ on the page, so it reads as information, not as an empty spot */
   /* test game (the burgundy board) */
   --replay-board: #8E9693;  /* test board during a replay: a soft mid grey instead of near-black */
-  --test-board: #6B1F2A; --test-peg: #8E4651; --test-light: #F7FBFC;
+  --test-board: #6B1F2A; --test-peg: #8E4651; --test-light: var(--paper);
   /* highlight */
   /* gold: only for rewards and the current row. Brighter and cleaner than before, so it reads as treasure. */
-  --lantern: #F0B429;      /* current-row glow */
-  --lantern-pale: #FFF3CC; /* selected / earned backgrounds */
-  --lantern-deep: #C98A06; /* selected outlines */
+  --lantern: #E2B65A;      /* current-row glow (honey: softer than the first #F0B429, Karo Dec 6) */
+  --lantern-pale: #FBF1D6; /* selected / earned backgrounds */
+  --lantern-deep: #B8902F; /* selected outlines */
   --gold-text: #7A5200;    /* gold text that passes contrast */
   /* burnt peach: only for warnings, like "Already played" */
   --peach: #EE6C4D; --peach-ink: #3B140A; --peach-text: #B8452A;
@@ -59,33 +61,169 @@
   --wave-current-back: #A9CCDD; --wave-current-front: #6FA3BE;
   --wave-past-back: #C2DAE5;    --wave-past-front: #9CC0D1;
   --wave-empty-back: #DFEBF0;   --wave-empty-front: #D0E1E8;
+  /* ---------- layout sizes (the bones) ---------- */
+  --gutter: 14px;          /* space between the screen's edge and its content */
+  --gap: 12px;             /* space between the blocks of a screen */
+  --screen-w: 440px;       /* the widest a phone-style screen gets */
+  --screen-w-wide: 780px;  /* the game screen on a wide screen: the tray beside the board */
+  --tray-w: 188px;         /* the tray's width beside the board */
+  /* Fixed heights, so nothing moves when the game, the mode or the moment changes: the nav bar on every screen,
+     and on the game screen the head and the fog line, so the board always starts at the same place.
+     Content must fit inside (the steadiness check fails if it doesn't). */
+  --topbar-h: 64px;
+  --head-h: 164px;         /* phone: pills, the hint line (or Practice's switches, one row), the legend */
+  --head-h-wide: 136px;    /* wide screens: the same, with more room per line */
+  --fog-line-h: 80px;      /* the fog card (its label and the hidden spots), with the score in it */
+  /* ---------- the bones look (plain lines while the layout is built; goes when styling starts) ---------- */
+  --bones-line: #9AA7B0;
+  --bones-paper: #FFFFFF;
+  --bones-ink: #1F2A33;
+  --bones-scrim: rgb(31 42 51 / 0.35);   /* the page behind a pop-up */
+  /* ---------- parts: one name per job; the dark look sets its own value below ---------- */
+  /* (the page-text colors are only used by the dark look; in daylight, text on the page is plain --ink) */
+  --anchor-near: #FFFFFF;
+  --anchor-near-body-w: 2.4px;
+  --anchor-near-edge: var(--soot);
+  --anchor-right-body: var(--soot);
+  --anchor-right-body-w: 2.4px;
+  --anchor-right-edge: var(--paper);
+  --anchor-right-edge-w: 5px;
+  --bay-wave-current-back: #C4DDDF;
+  --bay-wave-current-front: #95BEC3;
+  --bay-wave-empty-back: #DFEBF0;
+  --bay-wave-empty-front: #D0E1E8;
+  --bay-wave-past-back: #D3E3E3;
+  --bay-wave-past-front: #B5CFD1;
+  --board-final-bg: var(--panel);
+  --card-dashed-edge: var(--line-dashed);
+  --card-ink-muted: var(--ink-muted);
+  --carry-knob: rgb(255, 255, 255);
+  --carry-knob-off: #FFFFFF;
+  --carry-on-bg: var(--ink);
+  --creature-glow: none;
+  --creature-hint-edge: var(--line-dashed);
+  --creature-locked-filter: grayscale(1);
+  --creature-locked-opacity: 0.3;
+  --earned-flip-hover: #FFFFFF;
+  --earned-flip-shadow: 0 1px 2px rgba(122, 82, 0, 0.18), 0 3px 8px rgba(122, 82, 0, 0.14);
+  --earned-quiet-text: var(--ink-soft);
+  --earned-see-text: var(--ink-muted);
+  --end-card-bg: var(--paper);
+  --fleet-repair-bg: var(--paper);
+  --fog-card-bg: var(--panel);
+  --fog-card-cloud: var(--cloud);
+  --fog-card-glow: var(--fog-glow);
+  --fog-card-spot: var(--fog-spot);
+  --fog-ship-filter: grayscale(1) blur(0.4px);
+  --fog-ship-opacity: 0.3;
+  --fog-spot-found-bg: var(--lantern-pale);
+  --fog-spot-found-ring: 0 0 0 2px var(--lantern);
+  --fog-spot-shadow: rgba(255, 255, 255, 0.9) 0px 0px 14px 6px;
+  --fog-wisps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cfilter id='b' x='-50%' y='-50%' width='200%' height='200%'%3E%3CfeGaussianBlur stdDeviation='27'/%3E%3C/filter%3E%3Crect width='400' height='800' fill='%23DFECF1'/%3E%3Cg filter='url(%23b)' fill='white' opacity='0.92'%3E%3Cellipse cx='60' cy='120' rx='190' ry='56'/%3E%3Cellipse cx='340' cy='330' rx='200' ry='53'/%3E%3Cellipse cx='80' cy='560' rx='210' ry='58'/%3E%3Cellipse cx='330' cy='740' rx='190' ry='51'/%3E%3C/g%3E%3C/svg%3E");
+  --ghost-glow: #2E9C7E;
+  --grain: 0.2;
+  --harbor-waterline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='8' viewBox='0 0 50 8'%3E%3Cpath d='M1 5 q6 -4 12 0 t12 0 t12 0 t12 0' fill='none' stroke='%23B7CDD3' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  --icon-here: #B8860B;
+  --icon-here-glow: 0 0 12px rgba(242, 196, 90, 0.45);
+  --legend-key-text: var(--ink-soft);
+  --link-on-page: var(--link);
+  --locked-art-filter: grayscale(1);
+  --locked-art-opacity: 0.35;
+  --locked-boat-filter: grayscale(1);
+  --locked-boat-opacity: 0.3;
+  --log-blank-date: #B3A68F;
+  --log-day-hover: rgba(61, 90, 128, 0.06);
+  --log-guess-off-bg: var(--ruled-out);
+  --log-guess-off-text: var(--ink-muted);
+  --log-guess-text: var(--ink);
+  --log-ledger-faint: #7A6A55;
+  --log-ledger-ink: #2E3A4E;
+  --log-ledger-margin: #E7A9A0;
+  --log-ledger-paper: #FBF7EE;
+  --log-ledger-rule: #DCD3BF;
+  --log-ledger-spine: #9C7A55;
+  --log-note: #A89880;
+  --log-page-shadow: 0 1px 2px rgba(41, 50, 65, 0.12), 0 6px 18px rgba(41, 50, 65, 0.12);
+  --log-today-date: #3A2A00;
+  --log-today-mark: var(--lantern);
+  --log-today-tab: var(--lantern);
+  --log-today-wash: linear-gradient(90deg, var(--lantern-pale), rgba(251, 241, 214, 0.35));
+  --log-today-weekday: var(--gold-text);
+  --log-won-bg: var(--lantern-pale);
+  --log-won-edge: var(--lantern);
+  --log-won-game-bg: var(--lantern-pale);
+  --main-btn-bg: rgb(61, 90, 128);
+  --main-btn-text: var(--on-ink);
+  --mini-anchor-near-edge-display: inline;
+  --mini-anchor-near-w: 3px;
+  --mini-anchor-right-edge: var(--soot);
+  --mini-anchor-right-edge-display: none;
+  --mini-anchor-right-edge-w: 3px;
+  --options-backdrop: rgba(30, 40, 55, 0.35);
+  --page-bg: var(--fog-wisps) top center / 100% auto repeat-y, var(--fog);
+  --page-link: var(--link);
+  --page-text: var(--ink);
+  --page-text-soft: var(--ink-soft);
+  --panel-label-text: var(--ink-muted);
+  --picker-bg: var(--ink);
+  --picker-ring: var(--ink);
+  --pill-off-bg: transparent;
+  --pill-off-edge: var(--outline-soft);
+  --plane-shadow: rgba(60, 40, 20, 0.25);
+  --primary-btn-shadow: 0 1px 2px rgba(41, 50, 65, 0.15), 0 6px 14px rgba(41, 50, 65, 0.18);
+  --primary-btn-shadow-pressed: 0 1px 3px rgba(41, 50, 65, 0.18);
+  --repair-check: var(--ink);
+  --row-num-current: var(--ink-muted);
+  --ruled-out-bg: var(--ruled-out);
+  --screen-day-empty: var(--day-empty);
+  --screen-panel: var(--panel);
+  --screen-paper: var(--paper);
+  --screen-water: var(--water);
+  --sea-wave-current-back: #9EBCC9;
+  --sea-wave-current-front: #6C93A6;
+  --sea-wave-empty-back: #CCD9DD;
+  --sea-wave-empty-front: #BCCDD3;
+  --sea-wave-past-back: #AFC7D1;
+  --sea-wave-past-front: #86A7B7;
+  --ship-glow: none;
+  --stats-bg: var(--paper);
+  --stats-harbor-note: var(--ink-muted);
+  --stats-label: var(--ink-soft);
+  --text-muted-in-button: var(--ink-muted);
+  --text-muted-on-page: var(--ink-muted);
+  --text-on-page: var(--ink);
+  --text-quiet-on-page: var(--ink-muted);
+  --topbar-icon-here: var(--icon-here);
+  --topbar-icon-here-bg: rgba(242, 196, 90, 0.22);
+  --topbar-icon-here-hover-bg: var(--topbar-icon-hover-bg);
+  --topbar-icon-hover-bg: rgba(242, 196, 90, 0.16);
+  --topbar-icon-hover-glow: rgba(242, 196, 90, 0.4);
+  --topbar-icon-hover-shadow: 0 0 12px rgba(242, 196, 90, 0.4);
+  --tray-bg: var(--ink);
+  --tray-picker-ring: var(--lantern);
+  --trial-ribbon-bg: #7A2E3A;
+  --trial-ribbon-shadow: rgba(0, 0, 0, 0.25);
+  --trial-ribbon-text: #FFFFFF;
+  --win-pill-edge: var(--lantern);
+  /* ---------- parts added with the CSS rebuild ---------- */
+  --segment-track: var(--track);         /* behind Bay / Open Sea / Practice */
+  --segment-on-bg: var(--ink);           /* the chosen one */
+  --segment-on-text: var(--on-ink);
+  --segment-off-text: var(--ink);
+  --tray-tool-bg: #C6D4DE;               /* the tray's small buttons: options, Lookout, Spyglass */
+  --tray-tool-text: #2B4566;
+  --score-text: var(--ink);              /* the score in the fog card */
+  --info-card-empty-bg: color-mix(in srgb, var(--panel) 55%, transparent); /* a sighting not found yet */
+  --edge-fade: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); /* a mask: fades both ends */
+  --answer-glow: rgba(242, 205, 120, 0.55);  /* sunlight behind the found fleet, where the fog lifted */
+  --score-label: var(--ink-muted);
 }
-
-/* Boat looks, for use with the SVG sprite (fleet-boats.svg) */
-.boat--locked { filter: grayscale(1); opacity: 0.3; }   /* not earned yet */
-.boat--year2  { filter: invert(1) hue-rotate(180deg); } /* second time around */
-.boat--year3  { filter: grayscale(1) contrast(1.15); }  /* third time around */
-
-/* The fog lift when a game ends. It starts moving straight away. */
-@keyframes fogLeft  { 0% { opacity: .78; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(-80%) scale(1.25); } }
-@keyframes fogRight { 0% { opacity: .78; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(80%) scale(1.25); } }
-@keyframes fogDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
-@keyframes shipIn   { 0% { opacity: 0; transform: translateY(4px); } 100% { opacity: 1; transform: translateY(0); } }
-.cloud { position: absolute; width: 68%; border-radius: 50%; background: var(--cloud); filter: blur(12px); pointer-events: none; }
-/* .fog-card in front so these win over the idle drift in app.css */
-.fog-card .cloud--left.lifting  { animation: fogLeft 2200ms ease-in forwards; }
-.fog-card .cloud--right.lifting { animation: fogRight 2200ms ease-in forwards; }
-/* The fleet starts to show almost at once, while the fog is still clearing. */
-.fog-reveal { animation: shipIn 900ms ease 250ms both; }
-@media (prefers-reduced-motion: reduce) { * { animation-duration: 1ms !important; animation-delay: 0ms !important; } }
-
 /* ---------- more themes ----------
    Every color in the game is a variable in :root at the top of this file.
    A new theme is a block like the one below that lists only the colors it changes.
-   Turn it on by setting THEME = 'dusk' in config.ts.
+   Turn it on by setting THEME = 'night' in config.ts.
    (The boats and creatures are drawings with their own paint, so they stay the same.)
-
-[data-theme="dusk"] {
+[data-theme="night"] {
   --fog: #2B3440;
   --paper: #3A4452;
   --ink: #F1E6CC;
@@ -97,18 +235,17 @@
   --danger: #F0A08C;
 }
 */
-
 /* ---------- Dusk (dark mode) ----------
-   On when <html data-look="dusk"> (look.ts: the player's Light / Dark / Auto choice).
+   On when <html data-look="dark"> (look.ts: the player's Light / Dark / Auto choice).
    Not a black night: a muted steel-blue harbor. The water is darker than the sky,
    and the cards, buttons and boats keep their daytime colors so they glow a little.
-   Only the colors that change are listed; page-level text and a few parts are in app.css (search "Dusk"). */
-[data-look="dusk"] {
-  --peg-miss: #C3D3DC; /* pale dots already read 3.3:1 on the dusk page */
+   Only the values that change are listed: the palette first, then every part (one name per job). No other file has dark values. */
+[data-look="dark"] {
+  --peg-miss: #C6D4DE; /* pale dots already read 3.3:1 on the dusk page */
   --fog: #577188;                 /* the sky / page (a touch darker than the mockup so white text passes 4.5:1) */
-  --dusk-text: #F2F6F8;           /* text that sits right on the page */
-  --dusk-text-soft: #EAF0F5;
-  --dusk-link: #F2F6F8;
+  --page-text: #F2F6F8;           /* text that sits right on the page */
+  --page-text-soft: #EAF0F5;
+  --page-link: #F2F6F8;
   /* water: darker than the sky */
   --wave-past-back: color-mix(in srgb, var(--fog) 78%, #16263A);
   --wave-past-front: color-mix(in srgb, var(--fog) 62%, #16263A);
@@ -129,4 +266,121 @@
   --row-current: color-mix(in srgb, var(--fog) 62%, #E6EEF5);
   --sea-current: color-mix(in srgb, var(--fog) 86%, white);
   --backdrop: rgba(20, 30, 42, 0.5);
+  /* ---------- parts, dark look ---------- */
+  --anchor-near-body-w: 3.2;
+  --anchor-near-edge: transparent;
+  --anchor-right-body: #1E2A36;
+  --anchor-right-body-w: 2.6;
+  --anchor-right-edge: #E6EEF5;
+  --anchor-right-edge-w: 4.2;
+  --bay-wave-current-back: color-mix(in srgb, var(--fog) 82%, #16263A);
+  --bay-wave-current-front: color-mix(in srgb, var(--fog) 66%, #16263A);
+  --bay-wave-empty-back: color-mix(in srgb, var(--fog) 88%, #16263A);
+  --bay-wave-empty-front: color-mix(in srgb, var(--fog) 80%, #16263A);
+  --bay-wave-past-back: color-mix(in srgb, var(--fog) 78%, #16263A);
+  --bay-wave-past-front: color-mix(in srgb, var(--fog) 62%, #16263A);
+  --board-final-bg: color-mix(in srgb, var(--fog) 70%, #16263A);
+  --button: #C6D4DE;
+  --card-dashed-edge: color-mix(in srgb, var(--fog) 40%, white);
+  --card-ink-muted: var(--ink-soft);
+  --carry-knob: var(--ink);
+  --carry-on-bg: #E6EEF5;
+  --creature-glow: drop-shadow(0 0 1.5px rgba(234, 240, 245, 0.75)) drop-shadow(0 0 5px rgba(234, 240, 245, 0.35));
+  --creature-hint-edge: color-mix(in srgb, var(--fog) 45%, white);
+  --creature-locked-filter: grayscale(1) drop-shadow(0 0 1.5px rgba(234, 240, 245, 0.9));
+  --creature-locked-opacity: 0.5;
+  --earned-flip-hover: #16263A;
+  --earned-flip-shadow: 0 1px 2px rgba(22, 38, 58, 0.25);
+  --earned-quiet-text: var(--page-text);
+  --earned-see-text: var(--page-text-soft);
+  --end-card-bg: #D2DDE5;
+  --fleet-repair-bg: #C6D4DE;
+  --fog-card-bg: color-mix(in srgb, var(--fog) 70%, #16263A);
+  --fog-card-cloud: color-mix(in srgb, var(--fog) 60%, #16263A);
+  --fog-card-glow: transparent;
+  --fog-card-spot: transparent;
+  --fog-ship-filter: grayscale(1) brightness(0.3);
+  --fog-ship-opacity: 0.45;
+  --fog-spot-found-bg: color-mix(in srgb, var(--fog) 45%, #C6D4DE);
+  --fog-spot-found-ring: 0 0 0 2px #C6D4DE;
+  --fog-spot-shadow: none;
+  --grain: 0;
+  --harbor-waterline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='8' viewBox='0 0 50 8'%3E%3Cpath d='M1 5 q6 -4 12 0 t12 0 t12 0 t12 0' fill='none' stroke='rgba(234,240,245,0.28)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  --icon-here-glow: 0 0 10px rgba(198, 212, 222, 0.4);
+  --legend-key-text: var(--page-text);
+  --link-on-page: var(--page-link);
+  --locked-boat-filter: grayscale(1) brightness(0.32);
+  --locked-boat-opacity: 0.8;
+  --log-blank-date: #97A2A8;
+  --log-guess-off-bg: #AEBFCC;
+  --log-guess-off-text: #34465A;
+  --log-guess-text: #1E2A36;
+  --log-ledger-faint: #56626A;
+  --log-ledger-margin: #8DA2B6;
+  --log-ledger-paper: #DCE6EB;
+  --log-ledger-rule: #C2CDD1;
+  --log-ledger-spine: #6E7378;
+  --log-note: #7F8B92;
+  --log-today-date: #22282E;
+  --log-today-mark: #9FAAB4;
+  --log-today-tab: #AEB8C1;
+  --log-today-wash: linear-gradient(90deg, #F2F6F8, rgba(238, 241, 243, 0.4));
+  --log-today-weekday: #3E4650;
+  --log-won-bg: #E6EEF5;
+  --log-won-edge: #C6D4DE;
+  --log-won-game-bg: #F2F6F8;
+  --main-btn-bg: #E6EEF5;
+  --main-btn-text: var(--ink);
+  --mini-anchor-near-edge-display: none;
+  --mini-anchor-near-w: 2.6;
+  --mini-anchor-right-edge: #E6EEF5;
+  --mini-anchor-right-edge-display: inline;
+  --mini-anchor-right-edge-w: 5;
+  --page-bg: radial-gradient(ellipse 70% 5% at 15% 12%, rgba(255, 255, 255, 0.08), transparent), radial-gradient(ellipse 70% 5% at 85% 40%, rgba(255, 255, 255, 0.06), transparent), radial-gradient(ellipse 70% 5% at 20% 72%, rgba(255, 255, 255, 0.06), transparent), var(--fog);
+  --panel-label-text: var(--page-text-soft);
+  --picker-bg: color-mix(in srgb, var(--fog) 40%, #16263A);
+  --picker-ring: var(--page-text);
+  --pill-off-bg: var(--button);
+  --pill-off-edge: transparent;
+  --repair-check: var(--page-text);
+  --row-num-current: #1E2A36;
+  --ruled-out-bg: #A2B5C3;
+  --screen-day-empty: #C6D4DE;
+  --screen-panel: #D2DDE5;
+  --screen-paper: #D2DDE5;
+  --screen-water: color-mix(in srgb, var(--fog) 78%, #16263A);
+  --sea-wave-current-back: color-mix(in srgb, var(--fog) 82%, #16263A);
+  --sea-wave-current-front: color-mix(in srgb, var(--fog) 66%, #16263A);
+  --sea-wave-empty-back: color-mix(in srgb, var(--fog) 88%, #16263A);
+  --sea-wave-empty-front: color-mix(in srgb, var(--fog) 80%, #16263A);
+  --sea-wave-past-back: color-mix(in srgb, var(--fog) 78%, #16263A);
+  --sea-wave-past-front: color-mix(in srgb, var(--fog) 62%, #16263A);
+  --ship-glow: drop-shadow(0 0 0.7px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 0.7px rgba(255, 255, 255, 0.7));
+  --stats-bg: #C6D4DE;
+  --stats-harbor-note: #3E4650;
+  --stats-label: var(--ink);
+  --text-muted-in-button: var(--ink-soft);
+  --text-muted-on-page: var(--page-text);
+  --text-on-page: var(--page-text);
+  --text-quiet-on-page: var(--page-text-soft);
+  --topbar-icon-here: #1E2A36;
+  --topbar-icon-here-bg: #C6D4DE;
+  --topbar-icon-here-hover-bg: #C6D4DE;
+  --topbar-icon-hover-bg: rgba(220, 232, 245, 0.16);
+  --topbar-icon-hover-glow: rgba(220, 232, 245, 0.45);
+  --topbar-icon-hover-shadow: 0 0 14px rgba(220, 232, 245, 0.45);
+  --tray-bg: color-mix(in srgb, var(--fog) 40%, #16263A);
+  --tray-picker-ring: var(--page-text);
+  --win-pill-edge: var(--lantern-deep);
+  /* ---------- parts added with the CSS rebuild, dark look ---------- */
+  --segment-track: color-mix(in srgb, var(--fog) 70%, #16263A);
+  --segment-on-bg: color-mix(in srgb, var(--fog) 40%, #16263A);
+  --segment-on-text: var(--page-text);
+  --segment-off-text: var(--page-text-soft);
+  --tray-tool-text: #1E2A36;
+  --score-text: var(--page-text);
+  --info-card-empty-bg: var(--screen-paper);
+  --answer-glow: rgba(234, 240, 245, 0.42);  /* moonlight */
+  --score-label: var(--page-text-soft);
+}
 }

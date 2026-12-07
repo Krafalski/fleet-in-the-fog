@@ -1,0 +1,82 @@
+/* Pieces shared by more than one screen: rules card, repair card, compasses (game-pieces/).
+   Layer: components. Colors come from theme.css. Loaded in order by src/styles.css. */
+@layer components {
+/* ---------- streak repair (RepairCard) ---------- */
+.repair { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; border-radius: 14px; border: 2px dashed var(--line-dashed); text-align: center; color: var(--ink-soft); }
+.repair.is-lit { border: 2px solid var(--lantern); background: var(--lantern-pale); color: var(--ink); box-shadow: 0 0 14px var(--lantern-glow); }
+.repair__text { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.repair strong { font-family: var(--font-display); font-weight: 500; font-size: 17px; color: var(--ink); }
+.repair p { font-size: 12px; line-height: 1.3; }
+.repair button { margin-top: 5px; }
+.repair--wide { flex-direction: row; gap: 14px; padding: 14px 16px; border-radius: 16px; border: 0; background: var(--paper); text-align: left; }
+.repair--wide.is-lit { border: 0; background: var(--lantern-pale); box-shadow: 0 0 0 2px var(--lantern), 0 0 14px var(--lantern-glow); }
+.repair--wide .repair__text { align-items: flex-start; }
+.repair--wide svg { flex-shrink: 0; }
+/* ---------- Two tracks in the fleet ---------- */
+.rules-card { position: relative; box-sizing: border-box; max-width: 420px; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow: hidden; }
+/* Only the middle scrolls, so the title and "Got it" stay in view on short screens (iPad landscape). */
+.rules-card__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+/* Room for the scrollbar: the text stops short of it, and the bar sits out toward the card's edge. */
+.rules-card__body { padding-right: 14px; margin-right: -8px; }
+.rules-card__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; }
+.rules-card > .primary-btn { flex: 0 0 auto; }
+/* The compass's own spot: always the same size, so finding it moves nothing. */
+.rules-card__compass { flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.rules-card__compass.is-new { background: var(--lantern-pale); box-shadow: 0 0 0 2px var(--lantern), 0 0 16px var(--lantern); animation: compassGlow 1.6s ease-in-out 3; }
+.rules-card section { display: flex; gap: 12px; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); }
+.rules-card section > div { display: flex; flex-direction: column; gap: 6px; }
+.rules-card h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 17px; }
+.rules-card__icon { flex: 0 0 40px; display: flex; justify-content: center; padding-top: 2px; }
+/* The compass, found at the bottom of How to build your fleet */
+.rules-card__found { position: absolute; left: 16px; right: 16px; bottom: 70px; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--lantern-pale); border: 2px solid var(--lantern); box-shadow: 0 6px 18px var(--shadow); font-size: 14px; pointer-events: none; animation: compassNote 4.5s ease both; }
+@media (prefers-reduced-motion: reduce) { .rules-card__compass.is-new { animation: none; } .rules-card__found { animation: compassNoteFade 4.5s step-end both; } }
+/* The silver compass's spot beside "How to play" (same idea as the gold one in How to build your fleet). */
+/* A drawing not found yet (the compass before it's found): greyed and faint. Theme parts, so a theme can change it. */
+svg.art--locked { filter: var(--locked-art-filter); opacity: var(--locked-art-opacity); }
+/* Both compasses in the fleet: the gold one on top, the silver one shut and tucked behind it. */
+.compass-stack { position: relative; width: 60px; height: 52px; flex: 0 0 60px; }
+.compass-stack > svg { position: absolute; }
+.compass-stack > svg:first-child { left: 18px; top: -2px; opacity: 0.9; }
+.compass-stack > svg:last-child { left: 0; top: 4px; }
+/* Welcome-page How to play: Back and Play side by side at the bottom. */
+.rules-card__buttons { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; }
+.rules-card__buttons .primary-btn { flex: 1; }
+/* The compass's spot is a fixed circle (never stretched). */
+.rules-card__compass { width: 44px; height: 44px; min-width: 44px; box-sizing: border-box; }
+/* The compass rolls in: a spin with a small bounce as it lands, then the needle wobbles and settles. */
+:where(.rules-card__roll).is-rolling { display: grid; place-items: center; width: 100%; height: 100%; transform-origin: 50% 50%; animation: compassRoll 900ms cubic-bezier(.3,.7,.4,1.2) both; }
+:where(.rules-card__roll).is-rolling svg { display: block; }
+:where(.rules-card__roll).is-rolling .compass__needle { transform-origin: 0 0; animation: needleSettle 900ms ease-out 650ms both; }
+@media (prefers-reduced-motion: reduce) { :where(.rules-card__roll).is-rolling { animation: compassFade 400ms ease both; } :where(.rules-card__roll).is-rolling .compass__needle { animation: none; } }
+/* Practice win popup: the creature on the left of "Fleet found!" */
+.fleet__need-line { display: block; }
+/* ---------- Dusk (dark mode): page-level parts ----------
+   Their colors are parts in theme.css, each with a daylight and a dusk value. */
+:root .fleet .repair--wide:not(.is-lit)  { background: var(--fleet-repair-bg); }
+/* ---------- Contrast sweep (item 14): every text at least 4.5:1, both looks ---------- */
+.fleet__need-line { color: var(--ink-soft); }
+:root .rules-card  { --ink-muted: var(--card-ink-muted); }
+/* ---------- phone dock (Dec 4) ---------- */
+/* Right after a repair: a calm "Repaired" line the same height as the button it replaces. */
+.repair__check  { display: inline-flex; align-items: center; justify-content: center; height: 44px; margin-top: 5px; font-size: 14px; font-weight: 700; color: var(--repair-check); }
+.repair--done svg { animation: shipIn 500ms ease both; }
+@media (prefers-reduced-motion: reduce) { .repair--done svg { animation: none; } }
+/* ---------- App frame: one top bar above every screen ----------
+   The bar sits in its own strip as wide as the board's screen, so it lands on the same pixels on every
+   screen. Each screen starts right under it (same gap everywhere) and fills the rest of the window. */
+/* How to play as a screen: the rules card sits on the page (no overlay, no inner scroll). */
+.rules-card--page { max-width: none; max-height: none; overflow: visible; box-shadow: none; }
+.rules-card--page .rules-card__body { overflow: visible; padding-right: 0; margin-right: 0; }
+.rules-card--page > .primary-btn { align-self: center; }
+@keyframes compassGlow { 50% { box-shadow: 0 0 0 2px var(--lantern), 0 0 26px var(--lantern); } }
+@keyframes compassNote { 0% { opacity: 0; transform: translateY(8px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(4px); } }
+@keyframes compassNoteFade { 100% { opacity: 0; } }
+@keyframes compassRoll {
+  0% { opacity: 0; transform: translateX(-24px) rotate(-270deg) scale(.5); }
+  65% { opacity: 1; transform: translateX(2px) rotate(10deg) scale(1.06); }
+  82% { transform: translateX(-1px) rotate(-4deg) scale(.98); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes needleSettle { 0% { transform: rotate(-40deg); } 35% { transform: rotate(28deg); } 60% { transform: rotate(-14deg); } 80% { transform: rotate(6deg); } 100% { transform: rotate(0deg); } }
+@keyframes compassFade { from { opacity: 0; } }
+}

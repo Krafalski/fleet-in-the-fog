@@ -1,0 +1,48 @@
+/* Pieces shared by several screens (game-pieces/): the rules card (Help, How to build your fleet), the rules list,
+   the streak repair card, the legend's keys, the anchors.
+   Layer: components. */
+@layer components {
+
+/* The rules card: the title with its compass, a middle that scrolls, the buttons pinned at the bottom.
+   As a pop-up it is a dialog card; on the Help screen (--page) it sits in the page and doesn't scroll on its own. */
+.rules-card { position: relative; gap: 12px; }
+.rules-card--page { display: flex; flex-direction: column; padding: 20px 18px; border-radius: 20px; }
+.rules-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rules-card__compass { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
+.rules-card__roll { display: flex; }
+.dialog__card.rules-card { max-height: calc(100dvh - 32px); }
+.dialog__card.rules-card > .rules-card__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.rules-card__found { position: absolute; left: 16px; right: 16px; bottom: 72px; z-index: 1; padding: 10px 12px; border-radius: 14px;
+  background: var(--lantern-pale); box-shadow: 0 0 0 2px var(--lantern); font-size: 14px; }
+.rules-card > .primary-btn, .rules-card__buttons { align-self: center; }
+.rules-card__buttons { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.rules-card__icon { display: inline-flex; vertical-align: middle; margin-right: 6px; }
+
+/* The rules list (Help): numbered steps, each a few short lines; the legend's keys on lines of their own. */
+.intro__rules { display: flex; flex-direction: column; gap: 12px; padding-left: 22px; list-style: decimal; font-size: 15px; line-height: 1.45; }
+.intro__rules li { padding-left: 2px; }
+.intro__key { display: flex; align-items: center; gap: 8px; }
+.intro__key > svg, .intro__key > i { flex: none; }
+.intro__flag { display: inline-flex; width: 22px; justify-content: center; }
+.intro__keys .intro__key { gap: 4px; flex-wrap: wrap; }
+
+/* The legend's keys: the small totals anchors and the "not in the fleet" dot. */
+.mini-anchor { display: inline-flex; align-items: center; justify-content: center; }
+.legend__dot { display: inline-flex; width: 16px; justify-content: center; }
+.legend__dot .peg { width: 8px; height: 8px; }
+.anchor-mark { display: block; }
+
+/* Streak repair: the dolphin, the words, the button. --wide is the Ship's stores card. */
+.repair { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; }
+.repair__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; line-height: 1.35; }
+.repair__text .primary-btn { align-self: flex-start; }
+.repair__check { font-size: 13px; }
+/* In the results it stands beside the animal card and is built the same way: the dolphin at the same height as the
+   animal, the title the same size, the words under it. */
+.earned > .repair { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 14px 8px 12px; text-align: center; }
+.earned > .repair > svg { flex: none; margin: 3.5px 0; } /* 77px tall in the 84px picture box the other card uses */
+.earned > .repair .repair__text { align-items: center; }
+.earned > .repair .repair__text strong { font-size: 17px; }
+.earned > .repair .primary-btn { align-self: center; }
+
+}

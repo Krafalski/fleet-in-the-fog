@@ -1,0 +1,113 @@
+/* The look for the parts the first CSS never styled (they were rebuilt with new markup): the pill groups, the tray's
+   tools and Log guess, the score, the fog card's words, the dialogs, the carry switch. Colors are theme.css parts.
+   Layer: skin.parts (after the carried-over look, so these win). */
+@layer skin.parts {
+
+/* Bay / Open Sea / Practice, and every other pill group. */
+.pill-group > button { color: var(--segment-off-text); font-weight: 600; font-size: 14px; }
+.pill-group > button[aria-pressed="true"] { background: var(--segment-on-bg); color: var(--segment-on-text); }
+.pill-group:not(.pill-group--segmented) > button:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1px var(--pill-off-edge); background: var(--pill-off-bg); color: var(--ink); }
+.pill-group--segmented { background: var(--segment-track); }
+.pill-group > button:disabled { opacity: 0.5; }
+/* Practice's two choices: each its own small track, like the Bay / Open Sea / Practice bar above, so they read as two toggles. */
+.practice-switches > .pill-group { background: var(--segment-track); }
+.practice-switches > .pill-group > button:not([aria-pressed="true"]) { box-shadow: none; background: none; color: var(--segment-off-text); }
+
+/* The tray: dark water under bright buttons. */
+.tray { background: var(--tray-bg); }
+@media (max-width: 699px) {
+  .play-area > .tray { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 14px -6px var(--shadow); }
+}
+@media (min-width: 700px) { .tray { border-radius: 20px; box-shadow: 0 8px 24px var(--shadow); } }
+.tray-tool { background: var(--tray-tool-bg); color: var(--tray-tool-text); font-weight: 700; }
+.tray-tool small { font-weight: 700; }
+.tray-tool:disabled { opacity: 0.5; cursor: default; }
+:where(.tray-tool).is-golden { box-shadow: inset 0 0 0 2px var(--lantern); }
+.tray-tool__count { top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center;
+  background: var(--lantern); color: var(--ink); font-size: 11px; }
+.tray__tools.is-holding { opacity: 0.6; }
+/* Log guess: a lantern-lit pill when it's ready, quiet when it isn't. */
+.tray > .main-btn, :root .play-area .tray > .main-btn:not(:disabled):not(:where(.primary-btn).is-repeat) {
+  border-radius: 25px; background: var(--row-current); color: var(--log-guess-text); box-shadow: inset 0 0 0 2.5px var(--lantern), 0 0 12px var(--lantern-glow-row); font-size: 17px; }
+.tray > .main-btn:disabled { background: var(--log-guess-off-bg); color: var(--log-guess-off-text); box-shadow: none; opacity: 1; }
+.tray > .main-btn:where(.is-repeat) { background: var(--peach); color: var(--peach-ink); box-shadow: none; }
+.keep-playing--tray > .keep-playing__btn { background: var(--stats-bg); color: var(--ink); font-weight: 600; }
+
+/* The found fleet: no boxes; the board's water and a soft glow that fades in as the clouds part and lift. */
+.fog-card .fog-spot.is-shown { background: none; box-shadow: none; }
+.fog-card__row--answer > .sea__back path { fill: var(--wave-current-back); }
+.fog-card__row--answer > .sea__front path { fill: var(--wave-current-front); }
+.fog-card__glow { background: radial-gradient(ellipse 60% 75% at 50% 55%, var(--answer-glow), transparent 72%); }
+.fog-card.is-lifting .fog-card__glow { animation: answerGlow 1600ms ease 2000ms both; }
+.fog-card .cloud.is-lifting { animation: cloudPartLeft 3400ms cubic-bezier(.4, .05, .35, 1) both; }
+.fog-card .cloud--right.is-lifting, .fog-card .cloud--high-right.is-lifting { animation-name: cloudPartRight; }
+.fog-card .cloud--high-left.is-lifting, .fog-card .cloud--high-right.is-lifting { animation-duration: 3000ms; }
+.fog-card .cloud--left.is-lifting, .fog-card .cloud--right.is-lifting { animation-delay: 300ms; }
+:where(.fog-card__fleet).is-revealing { animation: shipIn 1200ms ease 1100ms both; }
+@keyframes cloudPartLeft { 0% { opacity: .85; transform: none; } 45% { opacity: .7; } 100% { opacity: 0; transform: translate(-60%, -45%) scale(1.25); } }
+@keyframes cloudPartRight { 0% { opacity: .85; transform: none; } 45% { opacity: .7; } 100% { opacity: 0; transform: translate(60%, -45%) scale(1.25); } }
+@keyframes answerGlow { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fog-card .cloud.is-lifting { animation: none; opacity: 0; } .fog-card.is-lifting .fog-card__glow { animation: none; } }
+
+/* The fog line: the card, its words, the score. */
+.fog-card { background: var(--fog-card-bg); border-radius: 18px; }
+.fog-card__label { font-weight: 500; color: var(--text-quiet-on-page); }
+:where(.fog-card) .is-quiet { visibility: hidden; }
+.score__btn { color: var(--score-text); }
+.score__btn small { font-weight: 600; color: var(--score-label); }
+.score__btn strong { font-family: var(--font-display); font-weight: 600; font-style: italic; }
+.mode-line { color: var(--text-muted-on-page); }
+.legend { color: var(--legend-key-text); }
+.is-quiet { visibility: hidden; }
+
+/* The earned cards say where a tap takes you (the words are now in a span, so the old "> div" rule missed them). */
+.earned__slot--tap .earned__text::after { content: 'See in fleet →'; display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+.earned__slot--animal .earned__text::after { content: 'See your sightings →'; }
+/* The results panel keeps a little room on each side, like a card. */
+.day-panel { padding-inline: 14px; }
+
+.test-tag { border-radius: 999px; background: var(--test-board); color: var(--test-light); font-weight: 600; }
+
+/* Pop-ups. */
+.dialog__card h2, .day-panel h2, .screen-head h2, .fleet__section-head h2, .rules-card__head h2 { font-family: var(--font-display); font-weight: 500; }
+.end-card--won { box-shadow: 0 0 0 3px var(--lantern), 0 12px 40px var(--shadow); }
+.win-card__pill { background: var(--lantern-pale); box-shadow: 0 0 0 1.5px var(--win-pill-edge); color: var(--ink); }
+.options__item { background: var(--button); box-shadow: 0 0 0 1px var(--button-edge); color: var(--ink); }
+.options__item strong { color: var(--danger); }
+.options__item span { color: var(--ink-muted); }
+
+/* The carry switch. */
+.carry-toggle { color: var(--text-muted-on-page); }
+.carry-toggle__switch { background: var(--disabled); transition: background 150ms; }
+.carry-toggle__switch::after { background: var(--carry-knob-off); transition: transform 150ms; }
+.carry-toggle input:checked + .carry-toggle__switch { background: var(--carry-on-bg); }
+.carry-toggle input:checked + .carry-toggle__switch::after { background: var(--carry-knob); }
+
+/* Harbor log: turning the week slides the whole page in (paper, margin line and rows), not just the rows. */
+.log__list[data-turn] .day-row { animation: none; }
+.log__list[data-turn="next"] { animation: pageNext 860ms cubic-bezier(.2, .7, .3, 1) both; }
+.log__list[data-turn="prev"] { animation: pagePrev 860ms cubic-bezier(.2, .7, .3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .log__list[data-turn] { animation: none; } }
+
+/* Cards on the other screens. The Help page is a paper card too, so its words read at dusk. */
+.rules-card--page { background: var(--screen-paper); color: var(--ink); box-shadow: 0 1px 2px var(--shadow), 0 8px 24px var(--shadow); }
+/* Info cards (Ship's stores, Rare sightings, Fleet Admiral, Settings), as in the first version: something not found
+   yet is a dashed outline with its picture hidden; something found (or a setting that's on) glows gold; the settings
+   are plain paper. Titles in the display face. */
+.info-card { background: var(--info-card-empty-bg); color: var(--ink); border: 2px dashed var(--card-dashed-edge); box-shadow: none; }
+.info-card--look, .info-card--switch { background: var(--paper); border: 2px solid transparent; box-shadow: 0 1px 2px var(--shadow); }
+.info-card.is-lit { background: var(--lantern-pale); border: 2px solid var(--lantern); box-shadow: 0 0 14px var(--lantern-glow); }
+.info-card__art.is-locked { visibility: hidden; }
+.info-card__text strong { font-family: var(--font-display); font-weight: 400; font-size: 18px; }
+.info-card__line { color: var(--ink-muted); }
+.info-card.is-focus { box-shadow: 0 0 0 3px var(--lantern), 0 0 18px var(--lantern-glow); }
+.screen-head p, .fleet__section-head p { color: var(--text-muted-on-page); }
+
+}
+
+/* Beside the board the tray is narrow: Log guess (and "Solved in 5! · New game") gets smaller words, and may take
+   two lines, so it always fits its button. */
+@layer skin.parts {
+  @media (min-width: 700px) { .tray > .main-btn { font-size: 14px; line-height: 1.15; white-space: normal; padding: 0 10px; } }
+}

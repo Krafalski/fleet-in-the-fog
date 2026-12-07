@@ -1,0 +1,27 @@
+/* The harbor log: the head, the filters (All / Unsolved, This week), the week with arrows either side, then one row
+   per day: the date and a note on the left, a button per game on the right.
+   Layer: components. */
+@layer components {
+
+.log__filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pills { display: flex; gap: 4px; }
+.log__filters .pill-group > button { min-height: 44px; padding: 0 16px; font-size: 15px; border-radius: 12px; }
+.pills > button { min-height: 44px; padding: 0 16px; font-size: 15px; border: 0; border-radius: 999px; background: none; font: inherit; cursor: pointer; }
+.log__week { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+.log__range { min-height: 44px; display: grid; place-items: center; border-radius: 14px; text-align: center; font-size: 16px; }
+.log__list { display: flex; flex-direction: column; padding: 4px 0; }
+.log__empty { padding: 24px 0; text-align: center; font-size: 15px; }
+
+/* The week is one page of a ruled logbook (the look is in the skin layer: spine, red margin line near it, ruled lines).
+   Rows are clear so the paper shows through; the dates sit just inside the margin line. */
+.day-row { position: relative; display: grid; grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; padding: 10px 8px 10px 26px; }
+.day-row__date { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0 10px 0 2px; }
+.day__weekday { font-size: 10px; }
+.day__date { font-size: 24px; line-height: 1.1; }
+.day-row__note { grid-column: 2 / -1; align-self: center; padding-left: 12px; font-size: 14px; }
+.day-game { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0; min-height: 48px; margin-left: 8px; padding: 4px 10px;
+  border-radius: 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.day-game b { font-size: 11px; }
+.day-game span { display: inline-flex; align-items: center; gap: 5px; font-size: 15px; } /* room for the small icon before the words */
+
+}

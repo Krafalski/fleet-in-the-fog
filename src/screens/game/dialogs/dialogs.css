@@ -1,0 +1,64 @@
+/* The game's pop-ups (the card and the dimmed page are ui/Dialog, in ui.css) and the small things around the board:
+   the end-of-game card (and Practice's win card), Game options, Notes, the Replay question, the carry switch,
+   the finished board.
+   Layer: components. */
+@layer components {
+
+/* End of a game. The ✕ sits in the corner; the words and buttons are centered. */
+.end-card { align-items: center; text-align: center; padding-top: 30px; }
+.end-card__x { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; cursor: pointer; }
+.end-card__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+/* Practice's win: the title, the animal, a pill with the count (room kept for the hint lines), New game. */
+.win-card { display: flex; flex-direction: column; align-items: center; gap: 12px; align-self: stretch; }
+.win-card__sight { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.win-card__animal { display: flex; align-items: center; justify-content: center; min-height: 92px; }
+.win-card__pill-space { display: flex; align-items: center; justify-content: center; min-height: 112px; }
+.win-card__pill { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 18px; border-radius: 18px; font-size: 14px; }
+.win-card__help { display: inline-flex; align-items: center; gap: 6px; }
+.win-card__help svg { flex: none; width: 18px; height: 16px; }
+.win-card__score { align-self: stretch; padding-top: 4px; text-align: center; }
+
+/* Game options: Resume first, then each choice with a line under it. On a phone it rises from the bottom as a
+   sheet, close to the thumb, as in the first version. */
+@media (max-width: 699px) {
+  .dialog--options { align-items: flex-end; padding: 0; }
+  .dialog--options .dialog__card { max-width: none; border-radius: 22px 22px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}
+.dialog--options .dialog__card h2 { text-align: center; }
+.options__resume { width: 100%; }
+.options__item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 14px; border: 0; border-radius: 12px;
+  background: none; font: inherit; text-align: left; cursor: pointer; }
+.options__item strong { font-size: 15px; }
+.options__item span { font-size: 13px; line-height: 1.35; }
+
+/* Notes: what each flag means, one per line. */
+.notes-key { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; font-size: 14px; }
+.notes-key li { display: flex; align-items: center; gap: 10px; }
+.notes-key svg, .notes-key__blank { flex: none; width: 20px; }
+.dialog--notes .primary-btn { align-self: stretch; }
+
+/* Replay? It opens just above the button that asked, over whatever is there. */
+.play-area__board, .end-actions { position: relative; }
+.confirm { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 20; display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 14px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--disabled), 0 8px 24px var(--shadow); font-size: 15px; }
+.confirm__buttons { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Carry correct ships to the next row: a small switch under the board (Bay, and Practice with marks under each ship).
+   Its line keeps its height when the switch is hidden, so the tray doesn't move. */
+.play-area__carry { min-height: 32px; display: flex; align-items: center; justify-content: center; }
+.carry-toggle { position: relative; display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.carry-toggle::after { content: ''; position: absolute; inset: -6px 0; } /* a taller target */
+.carry-toggle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.carry-toggle__switch { position: relative; flex: none; width: 30px; height: 18px; border-radius: 9px; }
+.carry-toggle__switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; }
+.carry-toggle input:checked + .carry-toggle__switch::after { transform: translateX(12px); }
+.carry-toggle input:focus-visible + .carry-toggle__switch { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* The finished board (from the results): a label, the board that can't be changed, the legend. */
+.board-final { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; container-type: inline-size; }
+.board-final > .outline-btn { align-self: flex-start; }
+.board-final__tag { font-size: 12px; text-align: center; }
+.board-final .board { pointer-events: none; }
+.test-tag { align-self: center; padding: 2px 10px; font-size: 12px; }
+
+}

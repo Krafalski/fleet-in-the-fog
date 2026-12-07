@@ -1,0 +1,262 @@
+// The game screen, for the Bay, the Open Sea and Practice. This file holds what happens when (logging a guess,
+// Replay, Keep trying, New game) and the page order; the pieces live next to it (board/, tray/, dialogs/,
+// results/) and the moving parts in hooks/ (saving, the end of a game, the fog's notes, the helpers, the keys).
+// When a daily game is over, the day's results take the board's place; the finished board is one tap away
+// ("Show my guesses"). Practice keeps its board when it ends.
+import { useEffect, useRef, useState } from 'react';
+import { api, newPracticeKey } from '../../data/api';
+import { loadPrefs, savePrefs } from '../../data/prefs';
+import { Board } from './board/Board';
+import { ResultsPanel } from './results/ResultsPanel';
+import { FogCard } from './FogCard';
+import { WavesShape } from '../../art/icons';
+import { ShipPicker } from './tray/ShipPicker';
+import { MODES, isPractice } from '../../rules/game';
+import { alreadyGuessed, canLogGuess, newGame, reducer, totalGuesses } from '../../rules/reducer';
+import type { Action } from '../../rules/reducer';
+import { testGame } from '../../dev/flags';
+import { ModeSwitch } from './ModeSwitch';
+import { PracticeSwitches } from './PracticeSwitches';
+import { Legend } from './Legend';
+import { ScoreTile } from './ScoreTile';
+import { CarryToggle } from './CarryToggle';
+import { Tray } from './tray/Tray';
+import { TrayTools } from './tray/TrayTools';
+import { MainButton } from './tray/MainButton';
+import { EndDialog } from './dialogs/EndDialog';
+import { NotesDialog } from './dialogs/NotesDialog';
+import { OptionsDialog } from './dialogs/OptionsDialog';
+import { ReplayConfirm } from './dialogs/ReplayConfirm';
+import { KeepPlaying } from '../../game-pieces/KeepPlaying';
+import { useSavedGame } from './hooks/useSavedGame';
+import { useEndSequence } from './hooks/useEndSequence';
+import { useFogNotes } from './hooks/useFogNotes';
+import { useHelpers } from './hooks/useHelpers';
+import { useGreyedShips } from './hooks/useGreyedShips';
+import { useGameKeys } from './hooks/useGameKeys';
+import { gameHeading, rowNote } from './gameWords';
+import type { DailyMode, Mode, Ship, PracticeMode } from '../../model/ids';
+import type { Outcome } from '../../model/views';
+import { Description } from '../../game-pieces/Description';
+import { useDialogOpen } from '../../ui/Dialog';
+import { cx } from '../../ui/cx';
+
+// Boats shrink a little as rows get longer.
+const BOAT_SIZE: Record<Mode, number> = { easy: 1.25, hard: 0.95, 'practice-easy': 1.25, 'practice-hard': 0.95 };
+// How long "Already played" stays on the Log guess button.
+const ALREADY_PLAYED_MS = 2000;
+
+type Props = {
+  dateKey: string;  // the puzzle being played
+  today: string;
+  mode: Mode;
+  onMode: (mode: Mode) => void;
+  onOpenLog: () => void;
+  onOpenFleet: (focus?: string) => void;
+  onPlayDay: (dateKey: string, mode: DailyMode) => void;
+};
+
+// App gives this component a `key` of date + mode, so it starts fresh whenever either changes.
+export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFleet, onPlayDay }: Props) {
+  const practice = isPractice(mode);
+  const { state, dispatch, overAtOpen } = useSavedGame(dateKey, mode);
+  const end = useEndSequence(practice);
+  const fog = useFogNotes(state, state.status !== 'playing');
+  const helpers = useHelpers(state, today, practice, dispatch, fog.say);
+  const noted = useGreyedShips(state);
+
+  const [outcome, setOutcome] = useState<Outcome | null>(null); // what a finished daily game earned
+  const [askReplay, setAskReplay] = useState(false);            // "Are you sure?" before a daily Replay
+  const [showGuesses, setShowGuesses] = useState(false);        // the finished board, in place of the results
+  const [repeat, setRepeat] = useState(false);                  // true while "Already played" shows
+  const repeatTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(repeatTimer.current), []);
+  const [optionsOpen, setOptionsOpen] = useState(false);        // Game options (Replay, New game, Give up)
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [carry, setCarry] = useState(() => loadPrefs().carry);  // keep right-spot ships for the next row
+
+  const over = state.status !== 'playing';
+  const replaying = state.rounds > 1 && !practice; // the whole board goes grey during a replay, so it's clear it doesn't count
+  const trying = (state.tries ?? []).length > 0;  // Keep trying: the board turns a little grey
+
+  // Practice sizes: remembered, so the Practice button goes back to the last one used.
+  function openPractice(size: PracticeMode) {
+    savePrefs({ ...loadPrefs(), practice: size });
+    onMode(size);
+  }
+
+  // A guess is on its way to be scored: a second tap (or Enter plus a tap) in that moment is ignored,
+  // so the same row is never logged twice.
+  const logging = useRef(false);
+  async function logGuess() {
+    if (logging.current || !canLogGuess(state)) return;
+    if (alreadyGuessed(state)) {
+      // Same row as one already played: say so for a moment, and don't log it.
+      setRepeat(true);
+      window.clearTimeout(repeatTimer.current);
+      repeatTimer.current = window.setTimeout(() => setRepeat(false), ALREADY_PLAYED_MS);
+      return;
+    }
+    const guess = state.current as Ship[];
+    logging.current = true;
+    try { await scoreGuess(guess); } finally { logging.current = false; }
+  }
+  async function scoreGuess(guess: Ship[]) {
+    const result = await api.submitGuess(state, guess);
+    const { albatross, lobster, ...scored } = result;
+    const action: Action = { type: 'GUESS_SCORED', guess, ...scored, carry: carry && state.perSpot };
+    fog.sawAlbatross(albatross, lobster);
+    fog.say('');
+    dispatch(action);
+    if (result.status !== 'playing') {
+      // Daily games end straight on the results; Practice has no results, so it gets the pop-up.
+      end.start(result.status);
+      if (!practice) setOutcome(await api.recordResult(reducer(state, action), today));
+    }
+  }
+  const dialogOpen = useDialogOpen(); // any pop-up, here or the app's (the welcome card)
+  useGameKeys(state, mode, end.ending || dialogOpen || askReplay, dispatch, logGuess);
+
+  // Back to a game in progress: no pop-up, no note, no timers left running.
+  function backToPlay() {
+    end.reset();
+    fog.clear();
+    setShowGuesses(false);
+  }
+  function replay() {
+    backToPlay();
+    setAskReplay(false);
+    setOutcome(null);
+    dispatch({ type: 'REPLAY' });
+  }
+  // After a loss: 10 more rows under the old ones. Guesses and note flags stay; the day's result doesn't change.
+  function keepTrying() {
+    backToPlay();
+    dispatch({ type: 'KEEP_TRYING', carry: carry && state.perSpot });
+  }
+  // Practice: a new random fleet. The feedback choice carries over.
+  function newPractice() {
+    backToPlay();
+    setOptionsOpen(false);
+    dispatch({ type: 'LOAD', state: { ...newGame(newPracticeKey(), mode), perSpot: state.perSpot } });
+  }
+  async function giveUp() {
+    setOptionsOpen(false);
+    dispatch({ type: 'GAVE_UP', answer: await api.revealAnswer(state) });
+  }
+  // Daily games always ask first ("Are you sure?"). Practice never counts, so there it just starts over.
+  function tapReplay() {
+    if (practice) return replay();
+    setAskReplay(true);
+  }
+
+  // During a replay, count only this round's guesses.
+  const shown = replaying ? state.guesses.length : totalGuesses(state);
+  const { ending, fading } = end;
+
+  // The board and tray are on screen while playing, during the end banner, and always in Practice.
+  // Once a daily game is over, the day's results take their place.
+  const showPlay = practice || !over || ending;
+  const optionItems = practice ? [
+    { label: 'Replay', note: 'Clear the board and start this fleet again. Your guesses so far still count in your score.', go: tapReplay },
+    ...(state.status !== 'won' && !(over && state.revealed) ? [{ label: 'New game', note: 'A brand-new fleet to find.', go: newPractice }] : []),
+    ...(!over ? [{ label: 'Give up', note: 'Lift the fog and show the fleet.', go: giveUp }] : []),
+  ] : [
+    { label: 'Replay', note: "Clear the board and start today's fleet again. Your guesses so far still count in your score.", go: tapReplay },
+  ];
+
+  // Top to bottom, in the order it's seen: mode switch, the mode's line (or Practice's choices), the key, the fog
+  // with the score, then the play area: the board, and the tray (tools, ships, Log guess).
+  const replayAsk = askReplay && <ReplayConfirm onBack={() => setAskReplay(false)} onReplay={replay} />;
+  const mainButton = ending ? <MainButton kind="holding" />
+    : practice && state.status === 'lost' && !state.revealed ? <MainButton kind="keep-trying" onKeepTrying={keepTrying} />
+    : practice && over ? <MainButton kind="new-game" solvedIn={state.status === 'won' ? state.guesses.length : null} onNewGame={newPractice} />
+    : <MainButton kind="log" canLog={canLogGuess(state)} repeat={repeat} onLog={logGuess} />;
+  // Carry correct ships to the next row: only where marks sit under each ship.
+  // It keeps its place (hidden) during the end banner, and in Practice once the game is over, so nothing jumps.
+  const carryShown = state.perSpot && (!over || ending || practice);
+  const carryHeld = ending || (practice && over);
+  return (
+    <main className={cx('screen', 'game', `game--${mode}`, !state.perSpot && 'game--totals', testGame && 'is-test', replaying && 'is-replay', fading && 'is-fading', trying && 'is-trying')}>
+      {end.endPopup && over && (
+        <EndDialog state={state} practice={practice} replaying={replaying} shown={shown} onClose={end.closePopup}
+          onNewGame={newPractice} onKeepTrying={keepTrying} onReveal={() => dispatch({ type: 'REVEAL' })} />
+      )}
+      <h2 className="visually-hidden">{gameHeading(mode, dateKey, today)}</h2>
+      <p className="visually-hidden" role="status">{rowNote(state)}</p>
+
+      {/* The head of the game: which game, how its marks work, and the key to them. */}
+      <div className="game__head">
+        <ModeSwitch mode={mode} onMode={onMode} onPractice={() => onMode(loadPrefs().practice)} />
+        {practice ? (
+          <PracticeSwitches perSpot={state.perSpot} size={mode as PracticeMode}
+            onPerSpot={(perSpot) => dispatch({ type: 'SET_PER_SPOT', perSpot })} onSize={openPractice} />
+        ) : (
+          <Description className="mode-line">
+            {mode === 'easy'
+              ? 'Bay (easy): an anchor under each ship tells you about that ship. Ships can repeat.'
+              : 'Open Sea (hard): the anchors at the end of each row count how many are right. Ships can repeat.'}
+          </Description>
+        )}
+
+        {showPlay && <Legend perSpot={!!state.perSpot} onNotes={() => setNotesOpen(true)} />}
+      </div>
+
+      {/* The fog sits right on top of the board, its ghost ships over the ship columns, with the score beside it.
+          Once a daily game is over it shows the fleet, above the day's results. */}
+      <div ref={end.fogLineRef} className="fog-line">
+        {showPlay && <ScoreTile state={state} />}
+        <FogCard state={state} boatSize={BOAT_SIZE[mode]} sighting={fog.note} onSightingTap={fog.close} />
+      </div>
+
+      {showPlay ? (
+        <>
+          {testGame && <p className="test-tag">Test game: the answer is all junks</p>}
+          <div className={cx('play-area', practice && 'play-area--practice')}>
+            <div className="play-area__board">
+              <Board state={state} boatSize={BOAT_SIZE[mode]} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={(row, spot) => dispatch({ type: 'NOTE', row, spot })} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} practice={practice} />
+              {replayAsk}
+              <div className={cx('play-area__carry', carryHeld && 'is-holding')} inert={carryHeld}>
+                {carryShown && <CarryToggle checked={carry} onChange={(on) => { setCarry(on); savePrefs({ ...loadPrefs(), carry: on }); }} />}
+              </div>
+            </div>
+            <Tray
+              tools={<TrayTools holding={ending} playing={!over} hintsLeft={helpers.hintsLeft} spy={helpers.spy}
+                canReveal={practice && state.status === 'lost' && !state.revealed}
+                onOptions={() => setOptionsOpen(true)} onLookout={helpers.useLookout} onSpyglass={helpers.useSpyglass} onReveal={() => dispatch({ type: 'REVEAL' })} />}
+              middle={practice && over && !ending
+                ? <KeepPlaying variant="tray" first={{ label: "Today's Bay", icon: <WavesShape />, onClick: () => onPlayDay(today, 'easy') }} onOpenLog={onOpenLog} onOpenFleet={() => onOpenFleet()} />
+                : <ShipPicker ships={MODES[mode].ships} ruledOut={state.ruledOut} disabled={over} onPick={(ship) => dispatch({ type: 'PICK_SHIP', ship })}
+                    noted={noted} onToggleNoted={(ship) => dispatch({ type: 'TOGGLE_OUT', ship, greyed: noted.includes(ship) })} justOut={helpers.justOut} />}
+              mainButton={mainButton}
+            />
+          </div>
+        </>
+      ) : showGuesses ? (
+        <section className="board-final" aria-label="Finished board">
+          <button type="button" className="outline-btn" onClick={() => { setAskReplay(false); setShowGuesses(false); }}>Back to the day's results</button>
+          <p className="board-final__tag">Finished board · {state.status === 'won' ? 'solved' : 'slipped away'} · can't be changed</p>
+          <Board state={state} boatSize={BOAT_SIZE[mode]} onTapSlot={() => {}} />
+          <Legend perSpot={!!state.perSpot} onNotes={() => setNotesOpen(true)} />
+          {/* A long board scrolls: the way back is at the bottom too (left, where Replay sits on the right). */}
+          <div className="end-actions end-actions--back">
+            <button type="button" className="outline-btn" onClick={() => { setAskReplay(false); setShowGuesses(false); }}>Back</button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <ResultsPanel state={state} outcome={outcome} today={today} still={overAtOpen && outcome === null} onMode={onMode} onOpenLog={onOpenLog} onOpenFleet={onOpenFleet}
+            onReveal={() => dispatch({ type: 'REVEAL' })} onKeepTrying={keepTrying} onPlayDay={onPlayDay}
+            onShowGuesses={() => { setAskReplay(false); setShowGuesses(true); }} />
+          {/* Replay sits on the right, where Options sits during a game. */}
+          <div className="end-actions">
+            {replayAsk}
+            <button type="button" className="outline-btn replay-btn" onClick={tapReplay}>Replay</button>
+          </div>
+        </>
+      )}
+      {optionsOpen && <OptionsDialog items={optionItems} onClose={() => setOptionsOpen(false)} />}
+      {notesOpen && <NotesDialog onClose={() => setNotesOpen(false)} />}
+    </main>
+  );
+}

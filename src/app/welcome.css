@@ -1,0 +1,16 @@
+/* The welcome card over today's game: the date, the question, ghost ships in the fog, the six ships, Play, Help.
+   Play fades it away (intro--leaving; the fade itself comes with the animations).
+   Layer: components. */
+@layer components {
+
+.intro__card { align-items: center; text-align: center; gap: 14px; }
+.intro__date { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+.intro__fog { position: relative; overflow: hidden; align-self: stretch; height: 84px; display: flex; align-items: center; justify-content: center; border-radius: 14px; }
+.intro__ghosts { display: flex; gap: 10px; }
+.intro__cloud { position: absolute; top: 18px; height: 56px; width: 68%; z-index: 1; }
+.intro__cloud--left { left: -14%; }
+.intro__cloud--right { right: -14%; }
+.intro__ships { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.intro__play { align-self: stretch; }
+
+}

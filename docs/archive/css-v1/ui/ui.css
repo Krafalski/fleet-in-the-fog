@@ -1,0 +1,56 @@
+/* Plain building blocks used everywhere: icon buttons, pill groups, dialogs, info cards (ui/).
+   Layer: components. Colors come from theme.css. Loaded in order by src/styles.css. */
+@layer components {
+/* ---------- shared ---------- */
+.icon-btn { width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.icon-btn:disabled { opacity: 0.35; }
+.pills { display: flex; gap: 8px; }
+.pills button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--outline-soft); background: transparent; font-size: 14px; font-weight: 500; }
+.pills [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.pills button:disabled { opacity: 0.5; }
+/* ---------- picker ---------- */
+/* The "are you sure" bubble sits above the buttons, so a quick second tap still lands on Replay. */
+.confirm { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 2; padding: 12px 14px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--disabled), 0 8px 24px var(--shadow); display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.confirm__buttons { display: flex; justify-content: flex-end; gap: 8px; }
+/* ---------- top bar icons: a gentle hint that they can be tapped ---------- */
+/* Book and bottle float, every few seconds; the bottle a beat after the book. */
+.icon-btn--bob svg { animation: iconBob 9s ease-in-out infinite; transform-origin: 50% 80%; }
+.topbar__side--right .icon-btn--bob svg { animation-delay: 2.4s; }
+/* The lighthouse: a warm glow swells around the lamp and fades, like a turn of the light. */
+.icon-btn--beacon { position: relative; }
+.icon-btn--beacon::before {
+  content: ''; position: absolute; left: 50%; top: -1px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%;
+  background: radial-gradient(circle, var(--lantern) 0%, var(--lantern-glow) 35%, transparent 70%);
+  opacity: 0; pointer-events: none; animation: beacon 10s ease-in-out infinite 4s;
+}
+.icon-btn--beacon svg { position: relative; }
+.icon-btn:hover, .icon-btn:focus-visible { background: var(--panel); }
+/* People who ask their device for less motion get still icons. */
+@media (prefers-reduced-motion: reduce) { .icon-btn--bob svg, .icon-btn--beacon::before { animation: none; } }
+/* ---------- Dusk (dark mode): page-level parts ----------
+   Their colors are parts in theme.css, each with a daylight and a dusk value. */
+/* The Bay / Open Sea / Practice bar and the score tile step back: darker than the Log guess button,
+   with light text, so the eye goes to the board and the ship tray first. */
+:root .log .icon-btn:not(.sticky-close .icon-btn)  { color: var(--text-on-page); }
+/* Past games filters (All / Unsolved / Today): white buttons, like the rest. */
+:root .pills button:not([aria-pressed="true"])  { background: var(--pill-off-bg); color: var(--ink); border-color: var(--pill-off-edge); }
+/* ---------- One top bar on every screen ----------
+   Harbor log and Your fleet use the board's top bar (no more ✕). The icon of the screen you're on is lit:
+   gold in the day look, a dark icon on a moonlit tile at dusk. On the board none is lit; the title is home. */
+.topbar__side .icon-btn--bob + .icon-btn--bob svg { animation-delay: 2.4s; }
+.icon-btn[aria-current="page"]  { background: var(--topbar-icon-here-bg); box-shadow: var(--icon-here-glow); }
+.icon-btn[aria-current="page"] svg { stroke: var(--icon-here); color: var(--icon-here); animation: none; }
+.icon-btn--beacon[aria-current="page"]::before { display: none; }
+:root .topbar .icon-btn[aria-current="page"] svg  { stroke: var(--topbar-icon-here); color: var(--topbar-icon-here); }
+@media (hover: hover) { .topbar .icon-btn { cursor: pointer; transition: background 150ms ease, box-shadow 150ms ease, text-shadow 150ms ease; } .topbar .icon-btn:hover  { background: var(--topbar-icon-hover-bg); box-shadow: var(--topbar-icon-hover-shadow); } :root .topbar .icon-btn[aria-current="page"]:hover  { background: var(--topbar-icon-here-hover-bg); } }
+@keyframes iconBob {
+  0%, 80%, 100% { transform: translateY(0) rotate(0); }
+  85% { transform: translateY(-2.5px) rotate(-4deg); }
+  90% { transform: translateY(0) rotate(0); }
+  95% { transform: translateY(-1px) rotate(2deg); }
+}
+@keyframes beacon {
+  0%, 85%, 100% { opacity: 0; transform: scale(0.6); }
+  90% { opacity: 0.85; transform: scale(1); }
+}
+}

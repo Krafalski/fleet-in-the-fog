@@ -1,0 +1,70 @@
+/* The board: one row per guess. Each row is three columns, the same three the fog line uses, so the hidden
+   spots in the fog sit right over the board's spots:
+     lead  — the row number (or the ✕ that clears the row you're building)
+     sea   — the ships in their water, centered
+     trail — the totals (Open Sea and Practice totals); just a little room when the marks sit under each ship
+   The spot width fits the space (container units), up to the mode's own width, so the same rules work on a small
+   phone and beside the tray on a wide screen. Boats shrink with their spot if a phone is very narrow.
+   Layer: components. */
+@layer components {
+
+/* The columns. The defaults sit in :where() so a mode's own sizes below win. */
+:where(.screen.game) {
+  --slots: 4; --slot-max: 66px; --slot-h: 54px; --slot-gap: 6px; --sea-pad: 6px;
+  --lead: 40px; --trail: 14px; /* lead: room for the row numbers, and the word SCORE above them */
+  --board-cols: var(--lead) minmax(0, 1fr) var(--trail);
+  --slot-w: min(var(--slot-max), (100cqw - var(--lead) - var(--trail) - 2 * var(--sea-pad) - (var(--slots) - 1) * var(--slot-gap)) / var(--slots));
+  --fog-spot-h: calc(var(--slot-h) * 0.78);
+}
+.game--hard, .game--practice-hard { --slots: 5; --slot-max: 48px; --slot-h: 44px; }
+/* On a phone the Open Sea rows sit closer together, as in the first version: ten rows stay snug. */
+@media (max-width: 699px) { .game--hard, .game--practice-hard { --slot-h: 36px; --fog-spot-h: 34px; } }
+.game--totals { --trail: 64px; }
+.game--totals.game--practice-easy { --trail: 48px; }
+
+.play-area__board { container-type: inline-size; }
+.board { display: flex; flex-direction: column; gap: 4px; }
+.row { position: relative; display: grid; grid-template-columns: var(--board-cols); align-items: center; }
+.row__num, .row__clear { justify-self: center; }
+.row__num { font-size: 14px; }
+.row__clear { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.row__slots { display: flex; justify-content: center; min-width: 0; }
+/* The water: one strip per row; the back wave behind the ships, the front wave over their hulls. Ships stay inside
+   their water: when the fleet sails home at the end, it sails out of the strip, not across the page. */
+.sea { position: relative; overflow: hidden; display: flex; gap: var(--slot-gap); padding: 0 var(--sea-pad); }
+.sea__back { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.sea__front { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 8px; z-index: 2; pointer-events: none; }
+.slot { position: relative; z-index: 1; width: var(--slot-w); height: var(--slot-h); flex: none; display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; background: none; font: inherit; }
+button.slot { cursor: pointer; touch-action: manipulation; }
+/* Only a ship you can move takes over the finger (so a drag moves it); everywhere else a swipe scrolls the page. */
+.slot--movable { touch-action: none; cursor: grab; }
+.slot--dragging .slot__boat { pointer-events: none; }
+.slot__boat, .slot__bob { display: flex; max-width: 100%; }
+.slot svg { max-width: 100%; height: auto; }
+.slot__spyglass { position: absolute; right: 0; top: 0; display: flex; pointer-events: none; }
+.note-flag { position: absolute; left: 2px; top: 0; z-index: 3; display: flex; pointer-events: none; }
+/* Marks under each ship: lined up with the spots, sitting on the water. */
+.spot-marks { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; gap: var(--slot-gap); padding: 0 var(--sea-pad); pointer-events: none; }
+.spot-marks__cell { width: var(--slot-w); display: flex; justify-content: center; }
+.spot-anchor { display: flex; }
+/* Totals: a small fixed grid of dots and anchors in the trail column. */
+.pegs { justify-self: center; display: grid; grid-template-columns: repeat(2, 13px); gap: 4px; }
+.pegs--wide { grid-template-columns: repeat(3, 13px); }
+.pegs--none { display: none; }
+.peg { width: 10px; height: 10px; margin: auto; border-radius: 50%; }
+/* Misses and empty places are small dots, so the anchors (what you found) stand out. */
+.pegs .peg--miss, .pegs .peg--blank { width: 5px; height: 5px; }
+.mini-anchor { width: 13px; height: 13px; }
+.mini-anchor { display: flex; justify-content: center; }
+/* No match on the first guess: a little plane flies over the first row (its moves come with the animations). */
+.flyover { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.flyover__craft { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; }
+.flyover__craft svg { height: 84%; width: auto; }
+/* When a new row becomes the one to play, it scrolls into view (Board.tsx): on a phone it has to clear the tray
+   pinned at the bottom, so it stops this far above the screen's bottom edge. */
+@media (max-width: 699px) { .board .row { scroll-margin-bottom: 150px; } }
+/* Keep trying: a thin line with "Try 2" where each new try starts. */
+.try-divider { display: flex; justify-content: center; font-size: 12px; padding: 2px 0; }
+
+}

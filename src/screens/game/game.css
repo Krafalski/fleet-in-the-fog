@@ -1,0 +1,88 @@
+/* The game screen's regions: the head (which game, how it's marked), the fog line (score and fog card),
+   and the play area (the board and the tray).
+   Phone: one column; the tray sticks to the bottom of the screen while the board scrolls.
+   Wide: the tray stands beside the fog card and the board; the head spans both.
+   Layer: components. */
+@layer components {
+
+.game__head { display: flex; flex-direction: column; gap: 8px; }
+/* A fixed height while there's a board, so the board always starts at the same place. On the results (no board)
+   the head is only as tall as its words, so the fleet and the results sit snugly under it. */
+.screen.game:has(> .play-area) > .game__head { height: var(--head-h); }
+/* The hint line under the pills (daily games): at most two lines. */
+.mode-line { font-size: 12px; line-height: 1.45; text-align: center; }
+/* Practice's two choices, in its place: side by side, wrapping on a narrow phone. */
+.practice-switches { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.practice-switches > .pill-group { padding: 3px; border-radius: 999px; gap: 2px; }
+.practice-switches > .pill-group > button { min-height: 30px; } /* 36px with the track, the height the head was sized for */
+/* The legend: the three marks, then Notes at the end of the line. */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12px; }
+.legend__key { display: inline-flex; align-items: center; gap: 6px; }
+.legend__key > svg, .legend__key > i { flex: none; }
+.legend__notes { margin-left: auto; min-height: 32px; padding: 0 4px; border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* The fog line: the fog card across the whole width, its hidden spots right over the board's spots (the same
+   columns, see "The columns" in board.css), and the score in the row-number column (or the totals column).
+   A sighting's note covers the card for a moment, so it never pushes the board down; the score stays in view. */
+.fog-line { height: var(--fog-line-h); container-type: inline-size; display: grid; grid-template-columns: var(--board-cols); }
+.fog-line > .fog-card { grid-row: 1; grid-column: 1 / -1; }
+.fog-line > .score { grid-row: 1; grid-column: 1; z-index: 3; align-self: center; justify-self: center; }
+.game--totals .fog-line > .score { grid-column: 3; }
+.fog-card { position: relative; overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: center;
+  padding: 4px var(--trail) 6px var(--lead); }
+.fog-card__fleet { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fog-card__label { font-size: 12px; line-height: 16px; text-align: center; }
+.fog-card__row { display: flex; gap: var(--slot-gap); padding: 0 var(--sea-pad); }
+.fog-spot { position: relative; width: var(--slot-w); height: var(--fog-spot-h); display: flex; align-items: center; justify-content: center; }
+.fog-spot__shape { display: flex; }
+.fog-spot__shape--out { position: absolute; inset: 0; align-items: center; justify-content: center; }
+.fog-spot svg { max-width: 100%; height: auto; }
+/* The fog's two clouds drift slowly over the hidden ships (the drift itself is in the look), and spread over the whole
+   card when the fog lifts. */
+.cloud { position: absolute; width: 68%; top: 12px; height: 44px; pointer-events: none; }
+.cloud--left { left: -12%; }
+.cloud--right { right: -12%; }
+.cloud--high-left { width: 40%; top: -4px; height: 30px; left: 10%; }
+.cloud--high-right { width: 40%; top: 2px; height: 28px; right: 8%; }
+/* The answer row: the glow behind, then the water, the ships, the front wave. The water fades out at both ends. */
+.fog-card__row--answer { position: relative; }
+.fog-card__glow { position: absolute; inset: -14px -10%; z-index: 0; pointer-events: none; }
+.fog-card__row--answer > .sea__back, .fog-card__row--answer > .sea__front {
+  -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade); }
+.fog-card__row--answer > .fog-spot { z-index: 1; }
+.fog-sighting { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 6px calc(var(--trail) + 6px) 6px calc(var(--lead) + 6px);
+  background: var(--fog-card-bg); cursor: pointer; }
+.fog-sighting > svg { flex: none; }
+.fog-sighting p { font-size: 13px; line-height: 1.3; }
+/* The score: a small word over the number. Tap it for the breakdown, which opens under it. */
+.score { position: relative; }
+.score__btn { display: flex; flex-direction: column; align-items: center; min-width: 32px; min-height: 44px; justify-content: center;
+  padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.score__btn small { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; }
+.score__btn strong { font-size: 20px; line-height: 1; }
+.score__breakdown { position: absolute; top: 100%; left: 0; z-index: 20; width: max-content; max-width: 240px; padding: 8px 10px;
+  font-size: 13px; color: var(--ink); background: var(--paper); border-radius: 10px; box-shadow: 0 6px 18px var(--shadow); }
+.game--totals .score__breakdown { left: auto; right: 0; }
+.play-area { display: flex; flex-direction: column; gap: var(--gap); }
+
+/* Phone: the tray stays at the bottom of the screen until the board ends, then rests under it. */
+.play-area > .tray { position: sticky; bottom: 0; z-index: 10; background: var(--tray-bg); }
+
+@media (min-width: 700px) {
+  /* Wide only while there's a board beside the tray; the results read as one snug column, like the other screens. */
+  .screen.game:has(> .play-area) { max-width: var(--screen-w-wide); }
+  .screen.game:has(> .play-area) > .game__head { height: var(--head-h-wide); }
+  .screen.game:has(> .play-area) {
+    display: grid; grid-template-columns: var(--tray-w) minmax(0, 1fr); align-items: start; column-gap: 24px;
+    grid-template-areas: "head head" "tray fog" "tray board";
+    /* The head and the fog line keep their own heights; a tall tray only makes the board's row longer. */
+    grid-template-rows: var(--head-h-wide) var(--fog-line-h) auto;
+  }
+  .screen.game:has(> .play-area) > .game__head { grid-area: head; }
+  .screen.game:has(> .play-area) > .fog-line { grid-area: fog; }
+  .screen.game > .play-area { display: contents; }
+  .play-area__board { grid-area: board; }
+  /* Beside the board, the tray stays in view while the board scrolls. */
+  .play-area > .tray { grid-area: tray; position: sticky; top: 12px; bottom: auto; }
+}
+
+}

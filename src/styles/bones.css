@@ -1,0 +1,6 @@
+/* The bones look: a plain line around every box, so the layout and spacing can be judged before any styling.
+   A box-shadow, so it takes no room and leaves the focus ring alone. Remove this file when styling starts.
+   Layer: bones (last). */
+@layer bones {
+[class] { box-shadow: inset 0 0 0 1px var(--bones-line); }
+}

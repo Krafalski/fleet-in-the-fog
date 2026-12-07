@@ -1,0 +1,24 @@
+/* Every stylesheet, in one place and one order.
+   Layers decide which rule wins first (a later layer beats an earlier one); inside a layer, a later file wins a tie.
+   tokens: theme.css. base: the page. app: the shell. components: everything on a screen. dev: localhost tools.
+   bones: the plain lines shown while the layout is built.
+   The CSS rebuild (docs/CSS-REBUILD-PLAN.md) adds files here as it works inward. The old CSS is in docs/archive/css-v1. */
+@layer tokens, base, app, components, skin, dev, bones;
+
+@import './theme.css';
+@import './styles/base.css';
+@import './app/app.css';
+@import './ui/ui.css';
+@import './screens/game/game.css';
+@import './screens/game/board/board.css';
+@import './screens/game/tray/tray.css';
+@import './screens/game/results/results.css';
+@import './screens/game/dialogs/dialogs.css';
+@import './game-pieces/pieces.css';
+@import './app/welcome.css';
+@import './screens/fleet/fleet.css';
+@import './screens/harbor-log/log.css';
+@import './styles/skin/carried.css';
+@import './styles/skin/parts.css';
+@import './dev/dev.css';
+/* @import './styles/bones.css'; the plain lines, off now that the look is on */

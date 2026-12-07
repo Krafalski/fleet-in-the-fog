@@ -1,0 +1,40 @@
+// A game: the board, its rows and marks, and the player's notes. Types only. See docs/DATA-MODEL.md, Part 3 (B, C1).
+import type { Mode, Ship, Spot, Status } from './ids';
+
+export type Feedback = { exact: number; near: number; spots?: Spot[] };
+
+export type Puzzle = {
+  code: Ship[];
+  // Ships greyed out before the first guess. No mode uses this right now, but the board supports it.
+  ruledOut: Ship[];
+};
+
+export type GameState = {
+  dateKey: string;
+  mode: Mode;
+  guesses: Ship[][];           // logged rows, oldest first
+  feedback: Feedback[];        // feedback[i] belongs to guesses[i]
+  current: (Ship | null)[];    // the row being filled in
+  cursor: number | null;       // the spot the next ship goes to; null = the first empty spot
+  ruledOut: Ship[];            // greyed-out ships (from hints)
+  hintsUsed: number;
+  status: Status;
+  answer: Ship[] | null;       // only filled in once the game is over
+  rounds: number;              // 1 on the first try; goes up by one with every Replay
+  earlierGuesses: number;      // guesses made in rounds before this one
+  perSpot: boolean;            // feedback marks under each ship (true) or totals at the end of the row
+  revealed: boolean;           // after a daily loss, the fleet stays in the fog until the player asks to see it
+  // Spyglass (Hard, and Practice with totals only): spots a right-spot ship and locks it in place for the rest of the game.
+  locked: (Ship | null)[];     // locked[i] = the ship locked in spot i, or null
+  spyglasses: number;          // spyglasses used in this game
+  spyglassPoints: number;      // what they added to the score (0 for a golden one, 2 for a regular one)
+  // The player's own note flags on finished rows, keyed "row:spot". The game never checks them.
+  notes: Record<string, NoteFlag>;
+  markedOut: Ship[];           // ships the player marked as out with a long press (notes only; still pickable)
+  markedIn?: Ship[];           // ships brought back by a long press even though their ✕ flags would grey them (long press wins)
+  // Keep trying after a loss: the row each new try starts on. Every try adds KEEP_TRYING_ROWS rows under the old ones.
+  tries?: number[];
+};
+
+// ● sure it's right here · ○ in the fleet but somewhere else · ✕ not in the fleet (same idea as the anchors)
+export type NoteFlag = 'exact' | 'near' | 'no';

@@ -1,0 +1,43 @@
+// Player settings that belong to this browser, not to a game: kept in localStorage.
+// (On Devvit these could move to the server later; for now they're just conveniences.)
+import { STORE } from './api';
+import type { Prefs } from '../model/settings';
+import { checkSaved } from '../model/validate';
+
+const KEY = `${STORE}:prefs`;
+
+const DEFAULTS: Prefs = { carry: true, practice: 'practice-easy', notesTip: false, look: 'auto', shareKeyFor: '', descriptions: 'auto', winsSeen: 0 };
+
+// One copy in memory, read once: the same object comes back until a save, so React can tell when it changed.
+let current: Prefs | null = null;
+const listeners = new Set<() => void>();
+
+export function loadPrefs(): Prefs {
+  if (current) return current;
+  let saved: unknown = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { saved = {}; }
+  current = { ...DEFAULTS, ...goodPrefs(saved) };
+  return current;
+}
+
+// Only the saved settings that pass their check (model/validate.ts) are used; a bad or unknown one falls back to
+// its default, so one broken setting never takes the others with it.
+export function goodPrefs(saved: unknown): Partial<Prefs> {
+  if (typeof saved !== 'object' || saved === null || Array.isArray(saved)) return {};
+  const good: Record<string, unknown> = {};
+  for (const name of Object.keys(DEFAULTS)) {
+    const value = (saved as Record<string, unknown>)[name];
+    if (value !== undefined && checkSaved(KEY, { [name]: value }).length === 0) good[name] = value;
+  }
+  return good as Partial<Prefs>;
+}
+export function savePrefs(prefs: Prefs) {
+  current = { ...DEFAULTS, ...prefs };
+  try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* storage unavailable: setting just won't stick */ }
+  listeners.forEach((hear) => hear());
+}
+// Hear about every save (usePrefs uses this, so screens update the moment a setting changes).
+export function subscribePrefs(hear: () => void): () => void {
+  listeners.add(hear);
+  return () => { listeners.delete(hear); };
+}

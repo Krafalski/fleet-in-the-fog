@@ -1,0 +1,113 @@
+/* The Harbor log: a week of days as a ledger page.
+   Layer: components. Colors come from theme.css. Loaded in order by src/styles.css. */
+@layer components {
+.day__date, .log__range, .log__empty { font-family: var(--font-display); font-weight: 500; }
+/* ---------- harbor log ---------- */
+.log__filters { display: flex; justify-content: space-between; }
+.log__week { display: flex; align-items: center; gap: 6px; }
+.log__range { flex: 1; text-align: center; font-size: 17px; padding: 14px 8px; border-radius: 14px; background: var(--paper); }
+.day { min-height: 104px; padding: 8px 4px; border: 2px solid transparent; border-radius: 14px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.day__weekday { font-size: 12px; color: var(--ink-muted); }
+.day__date { font-size: 20px; line-height: 1.15; }
+.log__empty  { text-align: center; padding: 28px 12px; font-style: italic; font-size: 17px; color: var(--text-muted-on-page); }
+/* ---------- harbor log: turning the page ---------- */
+/* The ledger paper stays put; the week's rows slide in from the side you turned toward, like the next page. */
+.log__list { overflow: hidden; }
+.log__list[data-turn="next"] .day-row { animation: pageNext 860ms cubic-bezier(.2,.7,.3,1) both; }
+.log__list[data-turn="prev"] .day-row { animation: pagePrev 860ms cubic-bezier(.2,.7,.3,1) both; }
+.log__list[data-turn="next"] .day-row:nth-child(2), .log__list[data-turn="prev"] .day-row:nth-child(2) { animation-delay: 15ms; }
+.log__list[data-turn="next"] .day-row:nth-child(3), .log__list[data-turn="prev"] .day-row:nth-child(3) { animation-delay: 30ms; }
+.log__list[data-turn="next"] .day-row:nth-child(4), .log__list[data-turn="prev"] .day-row:nth-child(4) { animation-delay: 45ms; }
+.log__list[data-turn="next"] .day-row:nth-child(5), .log__list[data-turn="prev"] .day-row:nth-child(5) { animation-delay: 60ms; }
+.log__list[data-turn="next"] .day-row:nth-child(6), .log__list[data-turn="prev"] .day-row:nth-child(6) { animation-delay: 75ms; }
+.log__list[data-turn="next"] .day-row:nth-child(7), .log__list[data-turn="prev"] .day-row:nth-child(7) { animation-delay: 90ms; }
+:where(.log__range).is-turning { animation: rangeFade 260ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .log__list[data-turn="next"] .day-row, .log__list[data-turn="prev"] .day-row, :where(.log__range).is-turning { animation: none; } }
+/* ---------- Dusk (dark mode): page-level parts ----------
+   Their colors are parts in theme.css, each with a daylight and a dusk value. */
+/* Fleet and Past games follow the board's pattern too: the harbor and the sightings sit in dark water,
+   cards are the tray's soft steel, and anything earned or picked gets the moonlit highlight. */
+:root .log  { --paper: var(--screen-paper); --panel: var(--screen-panel); --water: var(--screen-water); --day-empty: var(--screen-day-empty); }
+/* ---------- Contrast sweep (item 14): every text at least 4.5:1, both looks ---------- */
+:root .log  { --ink-muted: var(--card-ink-muted); }
+/* Harbor log: one row per day, filling the screen, each game its own button. */
+.log__list { display: flex; flex-direction: column; gap: 8px; }
+.day-row { display: grid; grid-template-columns: 64px 1fr 1fr; align-items: stretch; gap: 8px; padding: 8px; border-radius: 14px; background: var(--paper); border: 2px solid transparent; }
+.day-row__date { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-left: 4px; }
+.day-row__date .day__date { font-size: 18px; }
+.day-row__note { grid-column: 2 / span 2; align-self: center; font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+.day-row--today { background: var(--lantern-pale); border-color: var(--lantern); box-shadow: 0 0 14px var(--lantern-glow); }
+.day-row--none { background: var(--day-empty); border: 2px dashed var(--line-dashed); opacity: 0.7; }
+.day-game { min-height: 52px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 6px 10px; border-radius: 10px; font: inherit; text-align: left; color: var(--ink);
+  background: var(--button); border: 1px solid var(--button-edge); box-shadow: var(--button-shadow); cursor: pointer; }
+.day-game b { font-size: 14px; font-weight: 700; }
+.day-game span { font-size: 12px; color: var(--ink-soft); }
+.day-game--open span { font-weight: 700; color: var(--ink); }
+.day-game--won  { background: var(--log-won-bg); border-color: var(--log-won-edge); box-shadow: none; }
+.day-game--lost { background: transparent; box-shadow: none; }
+.day-game:active { transform: translateY(1px); }
+/* ---------- Harbor log as a ledger page (Karo's pick, Dec 2) ----------
+   The week is one page of the harbor master's logbook: a leather spine, a red margin line, ruled lines.
+   The date is the title of each line; the two games are written-in entries. */
+.log { --ledger-paper: var(--log-ledger-paper); --ledger-rule: var(--log-ledger-rule); --ledger-margin: var(--log-ledger-margin); --ledger-spine: var(--log-ledger-spine); --ledger-ink: var(--log-ledger-ink); --ledger-faint: var(--log-ledger-faint); --ledger-date-w: 118px; }
+.log__list { gap: 0; padding: 4px 0; background-color: var(--ledger-paper); border-left: 6px solid var(--ledger-spine); border-radius: 6px 14px 14px 6px;
+  box-shadow: var(--log-page-shadow);
+  background-image: linear-gradient(90deg, transparent var(--ledger-date-w), var(--ledger-margin) var(--ledger-date-w), var(--ledger-margin) calc(var(--ledger-date-w) + 1.5px), transparent calc(var(--ledger-date-w) + 1.5px)); }
+.log .day-row { position: relative; grid-template-columns: var(--ledger-date-w) 1fr 1fr; gap: 0; padding: 10px 8px 10px 10px; background: transparent; border: 0; border-bottom: 1px solid var(--ledger-rule); border-radius: 0; box-shadow: none; opacity: 1; }
+.log .day-row:last-child { border-bottom: 0; }
+.log .day-row__date { padding: 0 10px 0 2px; }
+.log .day-row__date .day__date { font-size: 24px; color: var(--ledger-ink); }
+.log .day__weekday { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ledger-faint); white-space: nowrap; }
+/* Today: highlighted like a gold bookmark (from version B). */
+.log .day-row--today { background: var(--log-today-wash); }
+.log .day-row--today::before  { content: ''; position: absolute; left: -6px; top: -1px; bottom: -1px; width: 6px; background: var(--log-today-mark); }
+.log .day-row--today .day__weekday { font-weight: 700; }
+.log .day-row--none .day__date, .log .day-row--none .day__weekday  { color: var(--log-blank-date); }
+.log .day-row__note  { padding-left: 12px; font-family: var(--font-display); font-style: italic; font-weight: 400; color: var(--log-note); }
+/* The two entries */
+.log .day-game { min-height: 48px; margin-left: 8px; padding: 4px 10px; border-radius: 12px; background: transparent; border: 1px solid transparent; box-shadow: none; }
+.log .day-game b { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ledger-faint); }
+.log .day-game span { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-display); font-style: italic; font-size: 16px; font-weight: 500; color: var(--ledger-ink); }
+.log .day-game span::before { content: ''; flex: none; width: 13px; height: 13px; background: currentColor; -webkit-mask: var(--entry-icon) center / contain no-repeat; mask: var(--entry-icon) center / contain no-repeat; }
+/* Solved: an anchor, in a soft gold highlight (from B). */
+.log .day-game--won  { background: var(--log-won-game-bg); border-color: var(--log-today-tab); }
+.log .day-game--won { --entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='5.3' r='2'/%3E%3Cline x1='12' y1='7.3' x2='12' y2='20'/%3E%3Cline x1='8.5' y1='10.8' x2='15.5' y2='10.8'/%3E%3Cpath d='M5 13.5 Q5.5 20 12 20 Q18.5 20 19 13.5'/%3E%3C/svg%3E"); }
+/* To play: a small sail, setting out. */
+.log .day-game--open { --entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 2 L11 16 L3 16 Z' fill='black'/%3E%3Cpath d='M13 5 L13 16 L20 16 Z' fill='black' opacity='.55'/%3E%3Cpath d='M2 18 H22 L19 22 H5 Z' fill='black'/%3E%3C/svg%3E"); }
+.log .day-game--open span { color: var(--ink); }
+.log .day-game--open:hover, .log .day-game--open:focus-visible { background: var(--log-day-hover); border-color: var(--ledger-rule); }
+/* Slipped away: a small wave, quiet. */
+.log .day-game--lost { --entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M2 14 Q6 9 10 14 T18 14 T22 12'/%3E%3C/svg%3E"); }
+.log .day-game--lost span { color: var(--ledger-faint); }
+/* Dusk: ivory paper caught in moonlight (pushed toward grey), a charcoal spine, and silver instead of gold. */
+:root .log  { --ledger-paper: var(--log-ledger-paper); --ledger-rule: var(--log-ledger-rule); --ledger-margin: var(--log-ledger-margin); --ledger-spine: var(--log-ledger-spine); --ledger-faint: var(--log-ledger-faint); }
+.log .day-game span { white-space: nowrap; font-size: 15px; }
+.log .day-row--today .day-row__date::after  { content: 'Today'; margin-top: 2px; align-self: flex-start; padding: 0 7px; border-radius: 999px; background: var(--log-today-tab); color: var(--log-today-date); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+/* Option 2 (Karo's pick): the red margin line runs close to the spine, the dates just inside it. */
+.log__list { background-image: linear-gradient(90deg, transparent 16px, var(--ledger-margin) 16px, var(--ledger-margin) 17.5px, transparent 17.5px); }
+.log .day-row { padding-left: 26px; grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1fr); }
+/* Equal game columns whatever the text; "Slipped away" wraps onto two lines when the screen is narrow. */
+.log .day-game { min-width: 0; }
+.log .day-game span { max-width: 100%; }
+.log .day-game--lost span { white-space: normal; line-height: 1.15; }
+.log .day-game--lost { padding-right: 0; }
+/* Narrow phones: a slimmer date column and snugger pills, so "Solved · 5" fits on one line. */
+@media (max-width: 400px) { .log .day-row { padding-left: 22px; padding-right: 4px; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr); } .log .day-game { margin-left: 4px; padding: 4px 7px; } .log .day-game span { font-size: 15px; gap: 4px; } }
+/* Keep the red margin line running through today's highlighted line too. */
+.log .day-row--today { background-image: linear-gradient(90deg, transparent 16px, var(--ledger-margin) 16px, var(--ledger-margin) 17.5px, transparent 17.5px), var(--log-today-wash); }
+/* Dusk ledger, round 2: cool engineering-paper tone (blue-grey, still reads as paper) and a softer grey spine. */
+:root .log  { --ledger-paper: var(--log-ledger-paper); --ledger-rule: var(--log-ledger-rule); --ledger-spine: var(--log-ledger-spine); --ledger-margin: var(--log-ledger-margin); }
+:root .log  { --ledger-faint: var(--log-ledger-faint); }
+/* Dusk: the ledger's margin line is a muted ink blue (no warm colors at dusk). */
+:root .log  { --ledger-margin: var(--log-ledger-margin); }
+/* ---------- accessibility check (Dec 3) ---------- */
+/* Today's weekday in the harbor log: the darker gold that passes 4.5:1 on the gold highlight. */
+.log .day-row--today .day__weekday  { color: var(--log-today-weekday); }
+/* ---------- One top bar on every screen ----------
+   Harbor log and Your fleet use the board's top bar (no more ✕). The icon of the screen you're on is lit:
+   gold in the day look, a dark icon on a moonlit tile at dusk. On the board none is lit; the title is home. */
+.log [id] { scroll-margin-top: 64px; }
+@keyframes pageNext { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes pagePrev { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+@keyframes rangeFade { from { opacity: 0.2; } to { opacity: 1; } }
+}

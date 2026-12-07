@@ -1,0 +1,23 @@
+// Help as its own screen (the message in a bottle), so it works like Harbor log and Your fleet:
+// the shared top bar stays above it, and you leave the same way as from any screen. Reading it a while
+// still finds the silver compass, as the card did. (The welcome card's own "Help" stays a card.)
+import { RulesCard } from '../../game-pieces/RulesCard';
+import { HelpRules } from '../../game-pieces/HelpRules';
+
+export function HelpScreen({ today, onBack }: { today: string; onBack: () => void }) {
+  return (
+    <main className="screen help">
+      <RulesCard
+        page
+        title="Help"
+        metal="silver"
+        today={today}
+        onClose={onBack}
+        foundText="Thanks for reading. It's in your fleet now."
+        footer={<button type="button" className="primary-btn primary-btn--small" onClick={onBack}>Back to the game</button>}
+      >
+        <HelpRules />
+      </RulesCard>
+    </main>
+  );
+}
