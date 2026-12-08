@@ -70,7 +70,7 @@ export function FogCard({ state, boatSize, sighting = null, onSightingTap }: { s
   if (state.status === 'lost') label = hidden ? 'The fleet is still out there in the fog' : 'The fog lifts. This was the fleet.';
 
   return (
-    <div className={cx('fog-card', lifting && 'is-lifting', shownSighting && 'is-sighting', leaving && 'is-leaving')}>
+   <div className={cx('fog-card', lifting && 'is-lifting', !!shownSighting && 'is-sighting', leaving && 'is-leaving')}>
       <div className={cx('fog-card__fleet', lifting && 'is-revealing')}>
         <Description className="fog-card__label">{label}</Description>
         {/* Once the fog lifts, the fleet floats on the board's own water, with a soft glow behind it: sunlight where
