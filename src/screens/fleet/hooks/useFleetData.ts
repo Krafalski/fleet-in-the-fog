@@ -16,7 +16,7 @@ export const NO_PROGRESS: Progress = {
   albatross: null, albatrossCount: 0, nautilus: null, nautilusCount: 0, compass: null, silverCompass: null,
   crab: null, crabCount: 0, hermit: null, hermitCount: 0,
   extras: Object.fromEntries(EXTRA_KINDS.map((k) => [k, { first: null, count: 0 }])) as Progress['extras'],
-  goldenSpyglasses: 0, looks: {}, repairs: { ones: 0, threes: 0 }, nextRepairIn: 0, repairOffer: null,
+  goldenSpyglasses: 0, looks: {}, repairs: { ones: 0, threes: 0 }, nextRepairIn: 0, repairFound: false, repairOffer: null,
 };
 
 export function useFleetData(today: string) {

@@ -111,8 +111,11 @@ export function FleetScreen({ today, focus }: Props) {
         </>
       )}
 
-      <ShipsStores repairs={progress.repairs} offer={progress.repairOffer} nextRepairIn={loaded ? progress.nextRepairIn : undefined}
-        onUseRepair={repairStreak} golden={progress.goldenSpyglasses} showSpyglass={!showAll} />
+      {/* Still to find lists only what hasn't been found: the stores show there until the first streak repair. */}
+      {(!showAll || !progress.repairFound) && (
+        <ShipsStores repairs={progress.repairs} offer={progress.repairOffer} nextRepairIn={loaded ? progress.nextRepairIn : undefined}
+          onUseRepair={repairStreak} golden={progress.goldenSpyglasses} showSpyglass={!showAll} />
+      )}
       {!showAll && <RareSightings items={rareItemsFrom(progress)} compass={progress.compass} silverCompass={progress.silverCompass}
         focus={focusIsRare && loaded ? focus : null} />}
       {!showAll && !trophy && trophyCard}

@@ -36,6 +36,7 @@ export type Progress = {
   looks: Record<string, BoatLook>;     // badge kind -> the colorway the player chose to show
   repairs: RepairStock;                // streak repairs the player has, ready to use
   nextRepairIn: number;                // days of play until the next repair is earned
+  repairFound: boolean;                // the player has had a streak repair at least once (it's no longer 'still to find')
   repairOffer: RepairOffer | null;     // set when a broken streak can be mended right now
 };
 

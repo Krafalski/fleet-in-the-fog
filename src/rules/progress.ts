@@ -63,7 +63,9 @@ export function repairState(record: PlayerRecord, today: string, bonus: RepairSt
   const offer: RepairOffer | null = gap && cost
     ? { missedDays: gap.length, cost, streakAfter: computeStreak(solved, today, new Set([...mended, ...gap])) }
     : null;
-  return { repairs, nextRepairIn: daysToNextRepair(daysPlayed), offer, gap };
+  // Found once = ever had one (earned, given, or already used), so it stays found after the last is spent.
+  const everFound = earned.ones + earned.threes + bonus.ones + bonus.threes + record.added.ones + record.added.threes > 0;
+  return { repairs, nextRepairIn: daysToNextRepair(daysPlayed), offer, gap, everFound };
 }
 
 // Golden Spyglasses: 2 with every streak boat (not the mystery boat), plus any added for testing, minus those used.
@@ -116,7 +118,7 @@ export function sightingSummary(list: Sighting[]): { first: string | null; count
 export function progressOf(saved: PlayerRecord, today: string, bonus?: RepairStock): Progress {
   const streak = streakOf(saved, today);
   const record = awardsDue(saved, streak, today).record;
-  const { repairs, nextRepairIn, offer } = repairState(record, today, bonus);
+  const { repairs, nextRepairIn, offer, everFound: repairFound } = repairState(record, today, bonus);
   const s = record.sightings;
   const sum = (k: SightingKind) => sightingSummary(s[k]);
   return {
@@ -137,6 +139,7 @@ export function progressOf(saved: PlayerRecord, today: string, bonus?: RepairSto
     looks: { ...record.sailsIn },
     repairs,
     nextRepairIn,
+    repairFound,
     repairOffer: offer,
   };
 }

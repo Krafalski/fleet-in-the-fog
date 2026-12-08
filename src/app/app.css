@@ -9,12 +9,14 @@
 .app-bar { flex: none; }
 .topbar__nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--gap);
   width: 100%; max-width: var(--screen-w-wide); height: var(--topbar-h); margin-inline: auto; padding: 0 var(--gutter); }
-.topbar__side { display: flex; align-items: center; gap: 4px; }
+.topbar__side { display: flex; align-items: center; gap: 8px; } /* 44px buttons with room between them */
 .topbar__side--right { justify-content: flex-end; }
-.topbar__title { text-align: center; white-space: nowrap; }
+.topbar__title { position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: center; text-align: center; white-space: nowrap; }
 .topbar__title h1 { font-family: var(--font-display); font-size: 24px; font-weight: 500; line-height: 1.15; }
 .topbar__title p { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
 @media (min-width: 700px) { .topbar__title h1 { font-size: 30px; } }
+/* Very narrow phones (under 360px): a slightly smaller title and tighter spacing, so the lighthouse stays on screen. */
+@media (max-width: 359px) { .topbar__title h1 { font-size: 20px; } .topbar__side { gap: 4px; } .topbar__nav { gap: 6px; } }
 
 /* The screen: one centered column. */
 .screen { flex: 1; width: 100%; max-width: var(--screen-w); margin-inline: auto; padding: 8px var(--gutter) 24px;
@@ -22,6 +24,11 @@
 
 /* On the other screens the title is a way back to the game, and "Today →" jumps to today's game. */
 .topbar__home { padding: 0 4px; border: 0; background: none; font: inherit; cursor: pointer; white-space: nowrap; }
+/* On the other screens the whole title block (the name and the line under it) is the way home: the button's tap
+   area covers all of it, the full height of the bar. "Today →" sits above it and keeps its own tap. */
+.topbar__home::after { content: ''; position: absolute; inset: 0 -8px; }
+.topbar__title:has(.topbar__home) { cursor: pointer; }
+.topbar__today { z-index: 1; }
 .topbar__today { position: relative; padding: 1px 8px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 11px; cursor: pointer; }
 .topbar__today::after { content: ''; position: absolute; inset: -13px -6px; } /* a 44px target */
 /* The title is not text to select (on the other screens it's a button home). */

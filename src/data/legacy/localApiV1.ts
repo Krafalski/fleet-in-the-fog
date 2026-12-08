@@ -184,7 +184,9 @@ function repairState(results: Record<string, DayResult>, today: string) {
   const offer: RepairOffer | null = gap && cost
     ? { missedDays: gap.length, cost, streakAfter: computeStreak(solved, today, new Set([...used.days, ...gap])) }
     : null;
-  return { repairs, nextRepairIn: daysToNextRepair(daysPlayed), offer, gap, used };
+  // Added Dec 7 (not in the old code) so the oracle still fills every Progress field; same rule as rules/progress.ts.
+  const everFound = earned.ones + earned.threes + TEST_REPAIRS.ones + TEST_REPAIRS.threes + added.ones + added.threes > 0;
+  return { repairs, nextRepairIn: daysToNextRepair(daysPlayed), offer, gap, used, everFound };
 }
 
 // Same-day daily wins in each game, counted forever (they never reset when a streak breaks).
@@ -428,7 +430,7 @@ export const localApi: GameApi = {
     // earn it, say). Milestones count past play, so nobody has to wait for their next win.
     awardStreakBadges(streakFrom(results, today), today);
     const badges = read<Record<string, string>>(BADGES_KEY, {});
-    const { repairs, nextRepairIn, offer } = repairState(results, today);
+    const { repairs, nextRepairIn, offer, everFound: repairFound } = repairState(results, today);
     return {
       streak: streakFrom(results, today),
       badges,
@@ -454,6 +456,7 @@ export const localApi: GameApi = {
       looks: read<Record<string, BoatLook>>(LOOKS_KEY, {}),
       repairs,
       nextRepairIn,
+      repairFound,
       repairOffer: offer,
     };
   },

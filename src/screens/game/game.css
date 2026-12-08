@@ -45,7 +45,9 @@
 .cloud--high-right { width: 40%; top: 2px; height: 28px; right: 8%; }
 /* The answer row: the glow behind, then the water, the ships, the front wave. The water fades out at both ends. */
 .fog-card__row--answer { position: relative; }
-.fog-card__glow { position: absolute; inset: -14px -10%; z-index: 0; pointer-events: none; }
+.fog-card__glow { position: absolute; inset: -14px -10% 0; z-index: 0; pointer-events: none; } /* sits above the water, not under it */
+/* Once the fleet is found it sits at the bottom of the card, so its water runs right to the card's bottom edge. */
+.fog-card:has(.fog-card__row--answer) { justify-content: flex-end; padding-bottom: 0; }
 .fog-card__row--answer > .sea__back, .fog-card__row--answer > .sea__front {
   -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade); }
 .fog-card__row--answer > .fog-spot { z-index: 1; }
