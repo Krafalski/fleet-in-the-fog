@@ -19,7 +19,7 @@ export function TopBar({ subtitle, onOpenLog, onOpenFleet, onOpenHelp, onToday, 
       <nav className="topbar__nav" aria-label="Main menu">
       <div className="topbar__side">
         {onOpenHelp && (
-          <IconButton label="Help" onClick={onOpenHelp} motion="bob" here={here === 'help'}>
+          <IconButton label="How to play" onClick={onOpenHelp} motion="bob" here={here === 'help'}>
             <BottleShape />
           </IconButton>
         )}

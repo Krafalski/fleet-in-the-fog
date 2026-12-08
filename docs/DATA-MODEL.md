@@ -64,7 +64,7 @@ These names appear everywhere. Each has exactly one format.
 | Repairs | `FIRST_REPAIR_DAYS`, `DAYS_PER_REPAIR`, … | `rules/repairs.ts` | When repairs are earned, how many days each mends. |
 | Spyglass | `SPYGLASS_COST`, `GOLDEN_PER_BOAT` | `rules/game.ts` | +2 when paid; 2 golden ones per new boat. |
 | Keep trying | `KEEP_TRYING_ROWS` | `rules/reducer.ts` | 10 more rows. |
-| Plane | `PLANE_FLIGHTS` | `data/api.ts` | It flies 3 times per board, then stops by itself. |
+| Plane | `PLANE_FLIGHTS` | `data/api.ts` | It flies 3 times in all (every board together), then stops by itself and the card shows Off. |
 
 ### B. Puzzles (worked out, same for everyone)
 

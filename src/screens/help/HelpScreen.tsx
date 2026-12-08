@@ -9,7 +9,7 @@ export function HelpScreen({ today, onBack }: { today: string; onBack: () => voi
     <main className="screen help">
       <RulesCard
         page
-        title="Help"
+        title="How to play"
         metal="silver"
         today={today}
         onClose={onBack}

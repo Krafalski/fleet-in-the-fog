@@ -64,6 +64,10 @@
 .fleet__list { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
 .fleet__item { padding: 10px 12px; border-radius: 14px; }
 .fleet__item-head { display: flex; flex-direction: column; gap: 2px; }
-.compass-stack { display: flex; align-items: flex-end; }
+/* Both compasses: the silver one shut and tucked behind, the gold one in front (same spots as the Reddit version). */
+.compass-stack { position: relative; width: 60px; height: 52px; flex: 0 0 60px; }
+.compass-stack > svg { position: absolute; }
+.compass-stack > svg:first-child { left: 18px; top: -2px; }
+.compass-stack > svg:last-child { left: 0; top: 4px; }
 
 }

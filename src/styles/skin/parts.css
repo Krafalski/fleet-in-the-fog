@@ -26,7 +26,10 @@
 :where(.tray-tool).is-golden { box-shadow: inset 0 0 0 2px var(--lantern); }
 .tray-tool__count { top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center;
   background: var(--lantern); color: var(--ink); font-size: 11px; }
-.tray__tools.is-holding { opacity: 0.6; }
+/* The end-of-game hold: the tools, Log guess and the carry switch hide but keep their place (they're inert too),
+   and the ships fade, so nothing in the tray looks ready to tap while the fog lifts. */
+.tray__tools.is-holding, .tray > .main-btn.is-holding, .play-area__carry.is-holding { visibility: hidden; }
+.picker__btn:disabled { opacity: 0.5; cursor: default; }
 /* Log guess: a lantern-lit pill when it's ready, quiet when it isn't. */
 .tray > .main-btn, :root .play-area .tray > .main-btn:not(:disabled):not(:where(.primary-btn).is-repeat) {
   border-radius: 25px; background: var(--row-current); color: var(--log-guess-text); box-shadow: inset 0 0 0 2.5px var(--lantern), 0 0 12px var(--lantern-glow-row); font-size: 17px; }

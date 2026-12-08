@@ -30,6 +30,10 @@
 .mini-anchor { display: inline-flex; align-items: center; justify-content: center; }
 .legend__dot { display: inline-flex; width: 16px; justify-content: center; }
 .legend__dot .peg { width: 8px; height: 8px; }
+/* In How to play, the Open Sea keys match the Bay anchors' 20px, so the two lists look alike. */
+.intro__key .mini-anchor, .intro__key .legend__dot { width: 20px; height: 20px; }
+.intro__key .mini-anchor svg { width: 20px; height: 20px; }
+.intro__key .legend__dot .peg { width: 10px; height: 10px; }
 .anchor-mark { display: block; }
 
 /* Streak repair: the dolphin, the words, the button. --wide is the Ship's stores card. */

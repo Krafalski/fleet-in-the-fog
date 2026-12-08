@@ -35,7 +35,7 @@ export function Settings() {
         title={`Descriptions · ${descOn ? 'On' : 'Off'}`}
         line={descOn
           ? `The how-it-works lines on the board and on this page. They step aside after your first ${QUIET_AFTER_WINS} wins. Tap to hide them.`
-          : 'Hidden for a calmer board; Help still has them all. Tap to show them again.'} />
+          : 'Hidden for a calmer board; How to play still has them all. Tap to show them again.'} />
       <InfoCard variant="switch" switchOn={planeOn} lit={planeOn}
         onClick={() => { const next = !planeOn; setPlaneChoice(next ? 'on' : 'off'); setPlaneOn(next); }}
         art={<PlaneIcon size={0.95} />}

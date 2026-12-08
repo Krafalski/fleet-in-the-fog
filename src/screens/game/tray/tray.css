@@ -18,6 +18,8 @@
 .tray-tool--text { font-size: 14px; }
 .tray-tool__count { position: absolute; top: 2px; right: 2px; font-size: 10px; line-height: 1; }
 .main-btn { min-height: 48px; height: 48px; white-space: nowrap; }
+/* "Solved in 7!" over "New game": two lines, each kept whole. */
+.main-btn__two { display: flex; flex-direction: column; align-items: center; line-height: 1.15; white-space: nowrap; }
 
 /* The ships: six across on a phone, the name on two short lines under each boat. */
 .picker { display: flex; gap: 4px; }
@@ -37,6 +39,9 @@
   .tray { padding: 10px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "middle" "main"; }
   .picker, .keep-playing--tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .picker__btn, .keep-playing__btn { height: 66px; }
+  /* Bigger ships on desktop, so they read easily from a normal seat (Karo's mom, Dec 7). */
+  .picker__btn { height: 82px; }
+  .picker__btn svg { width: 56px; }
   .keep-playing--tray > :first-child { grid-column: 1 / -1; }
 }
 

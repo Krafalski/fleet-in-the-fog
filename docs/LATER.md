@@ -59,6 +59,12 @@ Things we decided to do, but not yet. Newest first. Take items off when they're 
   generation (or wrap it above `rules/`), so `rules/` is pure again.
 - Pop-ups: the page behind could also be made `inert` while one is open (focus is already held inside and returned).
 
+## Gameplay (Karo, Dec 7)
+- Let ruled-out ships be played again. Today the Lookout greys a ship out and its button can't be tapped
+  (ShipPicker `disabled={disabled || out}`, reducer PICK_SHIP returns early on `ruledOut`). Players use ships they
+  know are out on purpose: as filler to test where the others go, or in row 1 to call up the No match plane.
+  Keep the crossed-out look so it still reads "not in the fleet", just tappable. Same change on Reddit later.
+
 ## Data, smaller items
 - `FLAG_TAP` (dev/flags) is imported by Board, NotesDialog and useFogNotes: move it to config, so `dev/` can be left
   out cleanly.

@@ -19,7 +19,9 @@ export function MainButton(props: Props) {
     case 'new-game':
       return (
         <button type="button" className={cls} onClick={props.onNewGame}>
-          {props.solvedIn !== null ? `Solved in ${props.solvedIn}! · New game` : 'New game'}
+          {props.solvedIn !== null
+            ? <span className="main-btn__two"><span>Solved in {props.solvedIn}!</span>{" "}<span>New game</span></span>
+            : 'New game'}
         </button>
       );
     case 'log':

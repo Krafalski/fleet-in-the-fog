@@ -11,7 +11,8 @@ export function gameHeading(mode: Mode, dateKey: string, today: string): string 
   return dateKey === today ? `Today's fleet, ${MODES[mode].label}` : `${MODES[mode].label} fleet, ${formatDate(dateKey)}`;
 }
 
-const SPOT_WORDS = { exact: 'right spot', near: 'wrong spot', miss: 'not in the fleet' } as const;
+// The words for each Bay mark. One list, so the row read-out and the marks under the ships always agree.
+export const SPOT_WORDS = { exact: 'right spot', near: 'wrong spot', miss: 'not in the fleet' } as const;
 
 // "Row 2: Blue tug right spot, Coral yacht not in the fleet, …" (Bay) or "Row 2: 1 right spot, 2 wrong spot".
 export function rowNote(state: GameState): string {

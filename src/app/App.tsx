@@ -63,7 +63,7 @@ export function App() {
   // waters in Practice, and on the other screens a few words on what that screen is for.
   const onBoard = view === 'game';
   const pastDay = onBoard && !isPractice(mode) && dateKey !== today;
-  const SCREEN_LINE = { help: 'Help', log: 'Harbor log', fleet: 'Your fleet' } as const;
+  const SCREEN_LINE = { help: 'How to play', log: 'Harbor log', fleet: 'Your fleet' } as const;
   const subtitle = !onBoard ? SCREEN_LINE[view as 'help' | 'log' | 'fleet'] : isPractice(mode) ? 'Practice waters' : formatDate(dateKey, !pastDay);
   const onToday = pastDay ? () => { setDateKey(today); setMode(mode === 'hard' ? 'hard' : 'easy'); } : undefined;
 

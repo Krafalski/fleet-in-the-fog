@@ -1,5 +1,5 @@
 // One spot in a row of water. The water itself is drawn once per row, in Board.tsx.
-import type { CSSProperties } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import { Boat } from '../../../art/Boat';
 import { Spyglass } from '../../../art/Spyglass';
 import { NOTE_LABEL, NoteFlag } from '../../../art/NoteFlag';
@@ -39,9 +39,16 @@ export function WaveSlot({ ship, index, boatSize, label, next = false, onTap, lo
     </span>
   );
 
-  return onTap && !locked ? (
-    <button type="button" className={className} onClick={onTap} aria-label={fullLabel} data-slot={index}>{inside}</button>
-  ) : (
-    <div className={className} role="img" aria-label={fullLabel} data-slot={index}>{inside}</div>
+  // Always the same element (a div), tappable or not. Swapping a <button> for a <div> when the game ends made
+  // React rebuild every ship, so they all sailed in again, which looked like the page reloading before the win.
+  const tappable = !!onTap && !locked;
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap?.(); } };
+  return (
+    <div
+      className={className}
+      data-slot={index}
+      aria-label={fullLabel}
+      {...(tappable ? { role: 'button', tabIndex: 0, onClick: onTap, onKeyDown } : { role: 'img' })}
+    >{inside}</div>
   );
 }

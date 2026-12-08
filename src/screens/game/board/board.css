@@ -36,7 +36,7 @@
 .sea__front { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 8px; z-index: 2; pointer-events: none; }
 .slot { position: relative; z-index: 1; width: var(--slot-w); height: var(--slot-h); flex: none; display: flex; align-items: center; justify-content: center;
   padding: 0; border: 0; background: none; font: inherit; }
-button.slot { cursor: pointer; touch-action: manipulation; }
+.slot[role="button"] { cursor: pointer; touch-action: manipulation; }
 /* Only a ship you can move takes over the finger (so a drag moves it); everywhere else a swipe scrolls the page. */
 .slot--movable { touch-action: none; cursor: grab; }
 .slot--dragging .slot__boat { pointer-events: none; }

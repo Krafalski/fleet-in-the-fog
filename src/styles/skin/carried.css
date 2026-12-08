@@ -53,8 +53,8 @@
   .intro__date { font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
   .intro h2 { font-family: var(--font-display); font-weight: 500; }
   .intro__fog { border-radius: 18px; background: var(--panel); }
-  .intro__ghosts { opacity: 0.45; }
-  .intro__cloud { opacity: 0.8; }
+  .intro__ghosts { opacity: 1; }
+  .intro__cloud { opacity: 0.5; }
   .intro__cloud--left { animation: fogDrift 9s ease-in-out infinite; }
   .intro__cloud--right { animation: fogDrift 11s ease-in-out infinite reverse; }
   :root .topbar, :root .topbar h1 { color: var(--text-on-page); }
