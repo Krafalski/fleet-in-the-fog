@@ -275,19 +275,19 @@ export const PLANE_FLIGHTS = 3;
 const readJson = <T,>(key: string, fallback: T): T => { try { const t = store.get(key); return t ? JSON.parse(t) as T : fallback; } catch { return fallback; } };
 const readPlane = () => { const v = readJson<unknown>('planeFlights', {}); return (v && typeof v === 'object' ? v : {}) as Partial<Record<PlaneBoard, number>>; };
 const planeChoice = () => { const v = readJson<unknown>('planeChoice', null); return v === 'on' || v === 'off' ? v : null; };
-// Whether the plane card shows On: the player's choice, or, with no choice, while any board still has flights left.
+// How many times the plane has flown, all boards together. (Still saved per board, so the old saves keep working.)
+const flightsSoFar = () => Object.values(readPlane()).reduce<number>((sum, n) => sum + (typeof n === 'number' ? n : 0), 0);
+// Whether the plane card shows On: the player's choice, or, with no choice, while flights are left.
+// The card and the plane follow the same rule, so a card that says On always means the plane flies.
 export function planeIsOn(): boolean {
   const choice = planeChoice();
   if (choice) return choice === 'on';
-  const flown = readPlane();
-  return (['bay', 'sea', 'practice-bay', 'practice-sea'] as PlaneBoard[]).some((b) => (flown[b] ?? 0) < PLANE_FLIGHTS);
+  return flightsSoFar() < PLANE_FLIGHTS;
 }
 export function setPlaneChoice(choice: PlaneChoice): void { store.set('planeChoice', JSON.stringify(choice)); }
-export function planeMayFly(board: PlaneBoard): boolean {
+export function planeMayFly(_board: PlaneBoard): boolean {
   if (alwaysPlane) return true;
-  const choice = planeChoice();
-  if (choice) return choice === 'on';
-  return (readPlane()[board] ?? 0) < PLANE_FLIGHTS;
+  return planeIsOn();
 }
 export function notePlaneFlight(board: PlaneBoard): void {
   if (alwaysPlane) return;

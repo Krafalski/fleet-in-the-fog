@@ -24,12 +24,13 @@ export type RepairsUsed = { usedOnes: number; usedThrees: number; days: string[]
 export type SpyglassSaved = { added: number; used: { day: string; mode: DailyMode }[] };
 
 // The "No match" banner plane flies for the first few no-match first guesses only, so it never gets old.
-// Counted per device and per board: daily Bay, daily Open Sea, Practice with anchors under ships, Practice with totals.
+// Saved per device and per board (daily Bay, daily Open Sea, Practice with anchors under ships, Practice with totals),
+// but the limit counts all boards together, so the plane card and the plane always agree.
 // ?fresh clears it with everything else.
 export type PlaneBoard = 'bay' | 'sea' | 'practice-bay' | 'practice-sea';
 
 // The player's own choice from the plane card on the fleet screen: 'on' always flies, 'off' never does.
-// No choice yet: it flies the first PLANE_FLIGHTS times on each board, then stops by itself.
+// No choice yet: it flies the first PLANE_FLIGHTS times in all, then stops by itself and the card shows Off.
 export type PlaneChoice = 'on' | 'off';
 
 // ---------- the save layout from v2 on (docs/DATA-MODEL.md, Part 6: one fact per key, written once) ----------

@@ -45,7 +45,7 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
     return () => window.clearTimeout(timer);
   }, [maxGuesses]);
 
-  // No match on the very first guess: a little plane tows a "No match" banner across row 1 (the first 3 times only, see PLANE_FLIGHTS in api.ts).
+  // No match on the very first guess: a little plane tows a "No match" banner across row 1 (the first 3 times in all unless the player turns it On, see PLANE_FLIGHTS in api.ts).
   // Only when the guess is logged right now (not when an old game is reopened).
   const [plane, setPlane] = useState(false);
   const prevGuesses = useRef(state.guesses.length);
