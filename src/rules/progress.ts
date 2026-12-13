@@ -4,7 +4,8 @@
 import { BADGES, STEPS, computeStreak, stepKey, stepsReady, trackFor } from './badges';
 import { GOLDEN_PER_BOAT, MODE_LIST, gameScore } from './game';
 import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairsEarned } from './repairs';
-import type { ExtraKind } from '../model/ids';
+import { creatureForScore } from './creatures';
+import type { CreatureKind, ExtraKind } from '../model/ids';
 import type { Wins } from '../model/fleet';
 import type { DayResult, PlayerRecord, RepairStock, Sighting, SightingKind } from '../model/player';
 import type { Progress, RepairOffer, Stats } from '../model/views';
@@ -15,6 +16,10 @@ export const EXTRA_KINDS: ExtraKind[] = ['barnacle', 'starfish', 'sanddollar', '
 export const SIGHTING_KINDS: SightingKind[] = ['albatross', 'nautilus', 'crab', 'hermit', ...EXTRA_KINDS];
 
 // A saved result's score. Results saved before hints were recorded count as 0 hints.
+// The animal a day's game brought: a win sights the creature for its score; a loss (or no game) brings none.
+export const sightingOf = (r: DayResult | undefined): CreatureKind | undefined =>
+  r && r.status === 'won' ? creatureForScore(resultScore(r)) : undefined;
+
 export const resultScore = (r: DayResult) => gameScore(r.guesses, r.hints ?? 0, r.spyglassPoints ?? 0);
 
 export const emptyRecord = (): PlayerRecord => ({

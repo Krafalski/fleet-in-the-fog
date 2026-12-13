@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { nextBoatCard, stepLabel } from './boatCards';
+import { boatList, newestBoat, nextBoatCard, nextNewBoat, stepLabel, stepName, withArticle } from './boatCards';
 import { STEPS, stepKey } from './badges';
 
 const earned = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, '2026-12-01']));
@@ -37,5 +37,51 @@ describe('a boat look\'s label', () => {
     const paperSea2 = STEPS.find((s) => s.kind === 'paper' && s.track === 'sea' && s.year === 2)!;
     expect(stepLabel(paperBay)).toBe('Bay · First solved day');
     expect(stepLabel(paperSea2)).toBe('Open Sea · jewel tones');
+  });
+});
+
+describe('boat names in sentences', () => {
+  test('a or an', () => {
+    expect(withArticle('Canoe')).toBe('a Canoe');
+    expect(withArticle('Outrigger')).toBe('an Outrigger');
+    expect(withArticle('Ocean liner')).toBe('an Ocean liner');
+  });
+  test('year-2 looks say their colors', () => {
+    const gold = STEPS.find((st) => st.year === 2 && st.look === 'gold')!;
+    expect(stepName(gold)).toBe(`${gold.name} in gold`);
+    expect(stepName(STEPS[0])).toBe(STEPS[0].name);
+  });
+  test('lists read naturally', () => {
+    expect(boatList(['canoe'])).toBe('the Canoe');
+    expect(boatList(['kayak', 'canoe'])).toBe('the Kayak and the Canoe');
+    expect(boatList(['paper', 'kayak', 'canoe'])).toBe('the Paper boat, the Kayak and the Canoe');
+    expect(boatList([])).toBe('');
+  });
+});
+
+describe('the welcome card teases the next new boat', () => {
+  const bay = STEPS.filter((st) => st.track === 'bay');
+  const sea = STEPS.filter((st) => st.track === 'sea');
+  test('a new player: the first Bay boat (Bay wins a tie)', () => {
+    expect(nextNewBoat({})).toBe(bay[0]);
+  });
+  test('further along in the Open Sea: its next boat, never one already earned in the Bay', () => {
+    const got = earned([stepKey(bay[0]), stepKey(sea[0]), stepKey(sea[1]), stepKey(sea[2])]);
+    expect(nextNewBoat(got)).toBe(sea[3]);
+  });
+  test('every look in: nothing to tease', () => {
+    expect(nextNewBoat(earned(STEPS.map(stepKey)))).toBe(null);
+  });
+});
+
+describe('the newest boat in the harbor', () => {
+  test('the latest day wins', () => {
+    expect(newestBoat({ paper: '2026-12-01', kayak: '2026-12-02' })).toBe('kayak');
+  });
+  test('several on the same day (after a repair, say): the biggest', () => {
+    expect(newestBoat({ paper: '2026-12-02', kayak: '2026-12-02', canoe: '2026-12-02' })).toBe('canoe');
+  });
+  test('no boats yet', () => {
+    expect(newestBoat({})).toBe(null);
   });
 });

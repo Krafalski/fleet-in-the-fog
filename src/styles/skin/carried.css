@@ -613,7 +613,7 @@
   .averages__passed td { color: var(--ink-soft); }
   .averages__passed b { font-family: var(--font-display); color: var(--ink); }
   .averages__passed small { color: var(--ink-muted); }
-  :where(.creature-note).is-empty .creature-note__hint { border: 1.5px dashed var(--line-dashed); border-radius: 16px; color: var(--text-quiet-on-page); }
+  :where(.creature-note).is-empty .creature-note__hint { border: 1.5px dashed var(--line-dashed); border-radius: 16px; color: var(--ink-muted); }
   :root :where(.creature-note).is-empty .creature-note__hint { border-color: var(--creature-hint-edge); }
   :root .sightings svg.creature--color { filter: var(--creature-glow); }
   :root .sightings svg.creature--locked { filter: var(--creature-locked-filter) !important; opacity: var(--creature-locked-opacity) !important; }

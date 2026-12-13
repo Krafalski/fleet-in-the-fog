@@ -48,6 +48,9 @@ export type RepairOffer = { missedDays: number; cost: RepairStock; streakAfter: 
 // hermit: set when this was a win after Keep trying; how many sighted.
 // barnacle / starfish / sanddollar: true when this game earned that one-time sighting.
 // walrus: set when this was a win on the very last row of the first try; how many of that walrus (Bay grey, Open Sea pink).
+// Right after a streak repair: the streak it was mended to, and any boats that earned (a mended streak can reach one).
+export type RepairDone = { streak: number; boats: string[] };
+
 export type Outcome = {
   streak: number; newBadges: string[]; nautilus?: number; crab?: number; hermit?: number;
   barnacle?: boolean; starfish?: boolean; sanddollar?: boolean; walrus?: number;

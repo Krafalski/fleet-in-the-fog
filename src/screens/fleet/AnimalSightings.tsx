@@ -11,7 +11,10 @@ import { cx } from '../../ui/cx';
 const seen = (s: Sighting) => (s.got ? `Seen ${s.easy} in the Bay, ${s.hard} on the Open Sea` : 'Not yet sighted');
 
 // initial: the animal the screen was opened at; scrollHere: jump so this section's heading is at the top.
-export function AnimalSightings({ sightings, initial = null, scrollHere = false }: { sightings: Sighting[]; initial?: string | null; scrollHere?: boolean }) {
+// today: the animals sighted today in each game: that count glows (one glow for the Bay, one for the Open Sea)
+// and the animal swims gently in place.
+export function AnimalSightings({ sightings, today = {}, initial = null, scrollHere = false }:
+  { sightings: Sighting[]; today?: { easy?: string; hard?: string }; initial?: string | null; scrollHere?: boolean }) {
   const [pickedKind, setPickedKind] = useState<string | null>(initial);
   const headRef = useScrollTo<HTMLElement>(scrollHere);
   const pickedCreature = sightings.find((s) => s.kind === pickedKind);
@@ -30,13 +33,13 @@ export function AnimalSightings({ sightings, initial = null, scrollHere = false 
           <button
             key={s.kind}
             type="button"
-            className="sighting"
+            className={cx('sighting', (today.easy === s.kind || today.hard === s.kind) && 'is-today')}
             aria-pressed={s.kind === pickedKind}
             onClick={() => setPickedKind(s.kind === pickedKind ? null : s.kind)}
-            aria-label={`${s.name}, ${s.how}, ${seen(s)}`}
+            aria-label={`${s.name}, ${s.how}, ${seen(s)}${today.easy === s.kind || today.hard === s.kind ? ', sighted today' : ''}`}
           >
             <Creature kind={s.kind as CreatureKind} look={s.got ? 'color' : 'locked'} size={1.3} />
-            <span className="sighting__counts" aria-hidden="true"><i className="sighting__count">{s.easy}</i><i className="sighting__count sighting__count--sea">{s.hard}</i></span>
+            <span className="sighting__counts" aria-hidden="true"><i className={cx('sighting__count', today.easy === s.kind && 'is-today')}>{s.easy}</i><i className={cx('sighting__count sighting__count--sea', today.hard === s.kind && 'is-today')}>{s.hard}</i></span>
           </button>
         ))}
       </div>

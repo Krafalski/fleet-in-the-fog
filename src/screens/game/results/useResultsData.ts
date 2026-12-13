@@ -8,7 +8,7 @@ import type { GameState } from '../../../model/game';
 import type { Wins } from '../../../model/fleet';
 import type { RepairStock, DayResult } from '../../../model/player';
 import type { DayStats } from '../../../model/community';
-import type { Outcome, RepairOffer } from '../../../model/views';
+import type { Outcome, RepairOffer, RepairDone } from '../../../model/views';
 
 export type NextDay = { day: string; mode: DailyMode } | 'all' | null;
 
@@ -51,7 +51,7 @@ export function useResultsData(state: GameState, outcome: Outcome | null, today:
   const [progress, setProgress] = useState<ResultsProgress>(EMPTY);
   const [everyone, setEveryone] = useState<DayStats | null>(null);
   const [repairsUsed, setRepairsUsed] = useState(0); // goes up after a repair, so the numbers reload
-  const [repaired, setRepaired] = useState(false);
+  const [repairDone, setRepairDone] = useState<RepairDone | null>(null);
 
   // `outcome` is in the list so the numbers reload once the result has been saved.
   useEffect(() => {
@@ -66,14 +66,14 @@ export function useResultsData(state: GameState, outcome: Outcome | null, today:
     return () => { cancelled = true; };
   }, [state.dateKey, state.mode, today, outcome, repairsUsed]);
 
-  // Mend the streak. The mended number arrives before `repaired` turns on, so the card never shows the old one.
+  // Mend the streak. The mended number arrives with repairDone, so the card never shows the old one.
   async function repairStreak() {
-    await api.useRepair(today);
+    const got = await api.useRepair(today);
     const p = await api.loadProgress(today);
     setProgress((old) => ({ ...old, streak: p.streak }));
-    setRepaired(true);
+    setRepairDone({ streak: p.streak, boats: got.newBadges });
     setRepairsUsed((n) => n + 1);
   }
 
-  return { next, day, progress, everyone, repaired, repairStreak };
+  return { next, day, progress, everyone, repairDone, repairStreak };
 }

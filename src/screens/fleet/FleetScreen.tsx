@@ -7,6 +7,7 @@ import { Trophy } from '../../art/Trophy';
 import { InfoCard } from '../../ui/InfoCard';
 import { PillGroup } from '../../ui/PillGroup';
 import { BADGES, TROPHY_STEPS } from '../../rules/badges';
+import { newestBoat } from '../../rules/boatCards';
 import { CREATURE_LADDER, CREATURE_NAMES } from '../../rules/creatures';
 import { formatDate } from '../../rules/dates';
 import { MOST_GUESSES_TRACKED } from '../../data/api';
@@ -29,7 +30,7 @@ const DOUBLE_TAP_MS = 400;
 type Props = { today: string; focus?: string };
 
 export function FleetScreen({ today, focus }: Props) {
-  const { progress, loaded, stats, repairStreak, chooseLook, foundCompass } = useFleetData(today);
+  const { progress, loaded, stats, todaySighted, repairStreak, repairDone, chooseLook, foundCompass } = useFleetData(today);
   const boats = boatLooks(progress);
   const [showAll, setShowAll] = useState(false);   // Still to find
   const viewSwitchRef = useRef<HTMLDivElement>(null);
@@ -103,8 +104,8 @@ export function FleetScreen({ today, focus }: Props) {
       ) : (
         <>
           {trophy && trophyCard}
-          <AnimalSightings sightings={sightings} initial={focusAnimal ? focus : null} scrollHere={focusAnimal && loaded} />
-          <StreakFleet badges={BADGES} streak={progress.streak} wins={progress.wins} picked={picked} current={current}
+          <AnimalSightings sightings={sightings} today={todaySighted} initial={focusAnimal ? focus : null} scrollHere={focusAnimal && loaded} />
+          <StreakFleet badges={BADGES} newest={newestBoat(progress.badges)} streak={progress.streak} wins={progress.wins} picked={picked} current={current}
             detail={boats.describe(current)} colorways={boats.colorways(current)}
             describe={boats.describe} lookOf={boats.lookOf} unlocked={boats.unlocked} onTapBoat={tapBoat} onChooseLook={chooseLook}
             scrollHere={focusIsBoat && loaded} />
@@ -114,7 +115,7 @@ export function FleetScreen({ today, focus }: Props) {
       {/* Still to find lists only what hasn't been found: the stores show there until the first streak repair. */}
       {(!showAll || !progress.repairFound) && (
         <ShipsStores repairs={progress.repairs} offer={progress.repairOffer} nextRepairIn={loaded ? progress.nextRepairIn : undefined}
-          onUseRepair={repairStreak} golden={progress.goldenSpyglasses} showSpyglass={!showAll} />
+          onUseRepair={repairStreak} repairDone={repairDone} golden={progress.goldenSpyglasses} showSpyglass={!showAll} />
       )}
       {!showAll && <RareSightings items={rareItemsFrom(progress)} compass={progress.compass} silverCompass={progress.silverCompass}
         focus={focusIsRare && loaded ? focus : null} />}

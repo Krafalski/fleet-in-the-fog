@@ -40,14 +40,14 @@ const HARBOR_SPOT: Record<string, { x: number; y: number }> = {
 export type Colorway = { look: BoatLook; label: string; earned: boolean; need?: string };
 
 type Props = {
-  badges: Badge[]; streak: number; wins: Wins;
+  badges: Badge[]; newest?: string | null; streak: number; wins: Wins;
   picked: string; current: Badge; detail: BoatDetail; colorways: Colorway[];
   describe: (badge: Badge) => BoatDetail; lookOf: (kind: string) => BoatLook; unlocked: (kind: string) => number;
   onTapBoat: (kind: string) => void; onChooseLook: (kind: string, look: BoatLook) => void;
   scrollHere?: boolean; // opened at a boat: jump so this section's heading is at the top
 };
 
-export function StreakFleet({ badges, streak, wins, picked, current, detail, colorways, describe, lookOf, unlocked, onTapBoat, onChooseLook, scrollHere = false }: Props) {
+export function StreakFleet({ badges, newest = null, streak, wins, picked, current, detail, colorways, describe, lookOf, unlocked, onTapBoat, onChooseLook, scrollHere = false }: Props) {
   const headRef = useScrollTo<HTMLElement>(scrollHere);
   return (
     <>
@@ -64,7 +64,7 @@ export function StreakFleet({ badges, streak, wins, picked, current, detail, col
             <button
               key={badge.kind}
               type="button"
-              className="harbor__boat"
+              className={cx('harbor__boat', badge.kind === newest && 'is-newest')}
               aria-pressed={badge.kind === picked}
               style={{ left: `calc(50% - ${HARBOR_W / 2}px + ${spot.x}px)`, top: spot.y }}
               onClick={() => onTapBoat(badge.kind)}

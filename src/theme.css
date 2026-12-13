@@ -123,6 +123,8 @@
   --ghost-glow: #2E9C7E;
   --grain: 0.2;
   --harbor-waterline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='8' viewBox='0 0 50 8'%3E%3Cpath d='M1 5 q6 -4 12 0 t12 0 t12 0 t12 0' fill='none' stroke='%23B7CDD3' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* The waterline under the chosen boat, which sits on a pale tile: a darker line, so it still shows. */
+  --harbor-waterline-picked: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='8' viewBox='0 0 50 8'%3E%3Cpath d='M1 5 q6 -4 12 0 t12 0 t12 0 t12 0' fill='none' stroke='rgba(43,74,99,0.45)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   --icon-here: #B8860B;
   --icon-here-glow: 0 0 12px rgba(242, 196, 90, 0.45);
   --legend-key-text: var(--ink-soft);
@@ -306,6 +308,8 @@
   --fog-spot-shadow: none;
   --grain: 0;
   --harbor-waterline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='8' viewBox='0 0 50 8'%3E%3Cpath d='M1 5 q6 -4 12 0 t12 0 t12 0 t12 0' fill='none' stroke='rgba(234,240,245,0.28)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* The waterline under the chosen boat, which sits on a pale tile: a darker line, so it still shows. */
+  --harbor-waterline-picked: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='8' viewBox='0 0 50 8'%3E%3Cpath d='M1 5 q6 -4 12 0 t12 0 t12 0 t12 0' fill='none' stroke='rgba(43,74,99,0.45)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   --icon-here-glow: 0 0 10px rgba(198, 212, 222, 0.4);
   --legend-key-text: var(--page-text);
   --link-on-page: var(--page-link);

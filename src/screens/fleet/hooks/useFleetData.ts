@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { EXTRA_KINDS, api } from '../../../data/api';
 import { noteWins } from '../../../data/tips';
 import type { BoatLook } from '../../../model/fleet';
-import type { Progress, Stats } from '../../../model/views';
+import type { Progress, RepairDone, Stats } from '../../../model/views';
+import { sightingOf } from '../../../rules/progress';
 
 const NO_STATS: Stats = {
   you: { easy: { average: null, hints: null, score: null, solved: 0 }, hard: { average: null, hints: null, score: null, solved: 0 } },
@@ -24,10 +25,16 @@ export function useFleetData(today: string) {
   const [loaded, setLoaded] = useState(false);
   const [stats, setStats] = useState<Stats>(NO_STATS);
   const [repairsUsed, setRepairsUsed] = useState(0); // goes up after a repair, so everything reloads
+  // The animals sighted today, Bay and Open Sea (a win brings one): their counts glow on the fleet screen.
+  const [todaySighted, setTodaySighted] = useState<{ easy?: string; hard?: string }>({});
 
   useEffect(() => {
     let cancelled = false;
     api.loadProgress(today).then((p) => { if (!cancelled) { setProgress(p); setLoaded(true); } });
+    api.loadDay(today).then((day) => {
+      if (cancelled) return;
+      setTodaySighted({ easy: sightingOf(day.easy), hard: sightingOf(day.hard) });
+    });
     api.loadStats().then((s) => {
       // Counting wins here is what lets the descriptions step aside after the first few wins.
       if (!cancelled) { setStats(s); noteWins(s.you.easy.solved + s.you.hard.solved); }
@@ -35,8 +42,11 @@ export function useFleetData(today: string) {
     return () => { cancelled = true; };
   }, [today, repairsUsed]);
 
+  // Right after a repair: the mended streak and any boats it earned, for the card to say so.
+  const [repairDone, setRepairDone] = useState<RepairDone | null>(null);
   async function repairStreak() {
-    await api.useRepair(today);
+    const got = await api.useRepair(today);
+    setRepairDone({ streak: got.streak, boats: got.newBadges });
     setRepairsUsed((n) => n + 1);
   }
   // Which look a boat sails in, remembered.
@@ -47,5 +57,5 @@ export function useFleetData(today: string) {
   // Reading How to build your fleet found the gold compass.
   const foundCompass = () => setProgress((p) => ({ ...p, compass: today }));
 
-  return { progress, loaded, stats, repairStreak, chooseLook, foundCompass };
+  return { progress, loaded, stats, todaySighted, repairStreak, repairDone, chooseLook, foundCompass };
 }

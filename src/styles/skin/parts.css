@@ -57,6 +57,9 @@
 .fog-card { background: var(--fog-card-bg); border-radius: 18px; }
 .fog-card__label { font-weight: 500; color: var(--text-quiet-on-page); }
 :where(.fog-card) .is-quiet { visibility: hidden; }
+/* Away from the game board nothing needs to hold still, so a quiet description takes no room there (no empty gaps
+   under the headings in Your fleet and the Harbor log). The game screen keeps the space so the board never moves. */
+.screen:not(.game) .is-quiet { display: none; }
 .score__btn { color: var(--score-text); }
 .score__btn small { font-weight: 600; color: var(--score-label); }
 .score__btn strong { font-family: var(--font-display); font-weight: 600; font-style: italic; }
@@ -109,8 +112,73 @@
 
 }
 
-/* Beside the board the tray is narrow: Log guess (and "Solved in 5! · New game") gets smaller words, and may take
-   two lines, so it always fits its button. */
+/* ---------- Added after the contest (Dec 2026): grouped by screen, one layer. ---------- */
 @layer skin.parts {
-  @media (min-width: 700px) { .tray > .main-btn { font-size: 14px; line-height: 1.15; white-space: normal; padding: 0 10px; } }
+
+/* The tray beside the board is narrow: Log guess (and "Solved in 5!" / "New game") gets smaller words, and may
+   take two lines, so it always fits its button. */
+@media (min-width: 700px) { .tray > .main-btn { font-size: 14px; line-height: 1.15; white-space: normal; padding: 0 10px; } }
+
+/* --- Swimming (shared): an animal turns slowly to and fro on its middle, with a little drift and tilt, as if moving
+   forward through the water. Each place below sets how strong it is with --swim-turn, --swim-drift and --swim-tilt
+   (and when it starts, --swim-delay). To make an animal swim somewhere new, add its selector to this list. --- */
+.earned__slot--animal.is-lit .earned__art > svg,
+.sighting.is-today > svg { transform-origin: 50% 50%; animation: creatureSwim 3200ms ease-in-out var(--swim-delay, 0ms) infinite; }
+@keyframes creatureSwim {
+  0%, 100% { transform: perspective(320px) rotateY(calc(var(--swim-turn) * -1)) translateX(calc(var(--swim-drift) * -1)) rotate(calc(var(--swim-tilt) * -1)); }
+  50%      { transform: perspective(320px) rotateY(var(--swim-turn)) translateX(var(--swim-drift)) rotate(var(--swim-tilt)); }
+}
+
+/* --- Results cards --- */
+/* A new boat sails onto its card fast: stretched long and low by its speed, with a wake behind it, then it squashes
+   a little as it stops and settles, like a cartoon braking. Flips between boats keep the plain sail. */
+.earned__art.is-arriving { position: relative; }
+.earned__slot--tap:has(.is-arriving) { overflow: clip; }
+.earned__art.is-arriving > svg:not(.earned__wake) { transform-origin: 50% 100%; animation: boatArrive 900ms cubic-bezier(.2, .7, .3, 1) 250ms both; }
+@keyframes boatArrive {
+  0%   { transform: translateX(-150px) scale(1.22, 0.8); opacity: 0; }
+  12%  { opacity: 1; }
+  62%  { transform: translateX(8px) scale(1.14, 0.86); }
+  76%  { transform: translateX(0) scale(0.9, 1.1); }
+  88%  { transform: scale(1.04, 0.96); }
+  100% { transform: none; }
+}
+/* The wake trails in behind the boat, then stays, lapping gently, for as long as the card is up. */
+.earned__wake { position: absolute; left: 50%; bottom: 10px; margin-left: -130px; overflow: visible; transform-origin: 100% 50%;
+  animation: wakeTrail 1100ms ease-out 250ms both, wakeLap 2600ms ease-in-out 1350ms infinite; }
+.earned__wake path { fill: none; stroke: var(--wave-current-front); stroke-width: 2.2; stroke-linecap: round; }
+@keyframes wakeTrail {
+  0%   { transform: translateX(-120px) scaleX(0.3); opacity: 0; }
+  20%  { opacity: 0.9; }
+  60%  { transform: translateX(0) scaleX(1); opacity: 0.8; }
+  100% { transform: translateX(-10px) scaleX(1); opacity: 0.7; }
+}
+@keyframes wakeLap {
+  0%, 100% { transform: translateX(-10px) scaleX(1); opacity: 0.7; }
+  50%      { transform: translateX(-2px) scaleX(0.96); opacity: 0.5; }
+}
+/* The animal you sighted swims, once the card has settled. */
+.earned__slot--animal.is-lit .earned__art > svg { --swim-turn: 8deg; --swim-drift: 1.5px; --swim-tilt: 1deg; --swim-delay: 900ms; }
+
+/* --- Your fleet --- */
+/* Today's sightings: the count that grew today glows with lantern light (one for the Bay, one for the Open Sea), and
+   the animal swims at half the results card's strength (this page has a lot going on). */
+:root .sighting__counts .sighting__count.is-today { box-shadow: 0 0 0 2px var(--lantern), 0 0 10px 3px var(--lantern); }
+.sighting.is-today > svg { --swim-turn: 4deg; --swim-drift: 0.75px; --swim-tilt: 0.5deg; }
+/* The harbor: the water under the newest boat laps gently, so it's easy to spot what just sailed in. */
+.harbor__boat.is-newest::after { animation: waterlineLap 2800ms ease-in-out infinite; }
+@keyframes waterlineLap {
+  0%, 100% { transform: translateX(-50%) translateX(-5px) scaleX(1); }
+  50%      { transform: translateX(-50%) translateX(5px) scaleX(1.08); }
+}
+/* The chosen boat sits on a pale tile, where the usual waterline vanishes: draw it darker there. */
+:root .harbor__boat[aria-pressed="true"]::after { background-image: var(--harbor-waterline-picked); }
+
+/* --- Reduce motion: everything above holds still; the wake isn't drawn at all. --- */
+@media (prefers-reduced-motion: reduce) {
+  .earned__slot--animal.is-lit .earned__art > svg, .sighting.is-today > svg,
+  .earned__art.is-arriving > svg, .earned__wake, .harbor__boat.is-newest::after { animation: none; }
+  .earned__wake { display: none; }
+}
+
 }

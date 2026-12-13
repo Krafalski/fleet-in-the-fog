@@ -5,19 +5,21 @@ import { InfoCard } from '../../ui/InfoCard';
 import { RepairCard } from '../../game-pieces/RepairCard';
 import { GOLDEN_PER_BOAT, SPYGLASS_COST } from '../../rules/game';
 import type { RepairStock } from '../../model/player';
-import type { RepairOffer } from '../../model/views';
+import type { RepairDone, RepairOffer } from '../../model/views';
 import { Description } from '../../game-pieces/Description';
 
-type Props = { repairs: RepairStock; offer: RepairOffer | null; nextRepairIn?: number; onUseRepair: () => void; golden: number; showSpyglass: boolean };
+type Props = { repairs: RepairStock; offer: RepairOffer | null; nextRepairIn?: number; onUseRepair: () => void;
+  repairDone?: RepairDone | null; golden: number; showSpyglass: boolean };
 
-export function ShipsStores({ repairs, offer, nextRepairIn, onUseRepair, golden, showSpyglass }: Props) {
+export function ShipsStores({ repairs, offer, nextRepairIn, onUseRepair, repairDone, golden, showSpyglass }: Props) {
   return (
     <>
       <header id="fleet-stores" className="fleet__section-head">
         <h2>Ship's stores</h2>
         <Description>Helpers you carry with you: repairs for a missed day, and Spyglasses for the Open Sea.</Description>
       </header>
-      <RepairCard repairs={repairs} offer={offer} nextRepairIn={nextRepairIn} wide onUse={onUseRepair} />
+      <RepairCard repairs={repairs} offer={offer} nextRepairIn={nextRepairIn} wide onUse={onUseRepair}
+        repairedTo={repairDone ? repairDone.streak : undefined} earned={repairDone?.boats} />
       {showSpyglass && (
         <InfoCard variant="spyglass" lit={golden > 0} art={<Spyglass size={1.3} />}
           title={golden > 0 ? `Golden Spyglass · ${golden} left` : 'Spyglass'}

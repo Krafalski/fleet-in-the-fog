@@ -41,6 +41,8 @@
 .repair__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; line-height: 1.35; }
 .repair__text .primary-btn { align-self: flex-start; }
 .repair__check { font-size: 13px; }
+/* After a repair that reached a new boat: say which, in a stronger line. */
+.repair__earned { font-weight: 700; }
 /* In the results it stands beside the animal card and is built the same way: the dolphin at the same height as the
    animal, the title the same size, the words under it. */
 .earned > .repair { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 14px 8px 12px; text-align: center; }

@@ -39,7 +39,7 @@ type Props = {
 };
 
 export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet, onReveal, onKeepTrying, onPlayDay, onShowGuesses, still }: Props) {
-  const { next, day, progress, everyone, repaired, repairStreak } = useResultsData(state, outcome, today);
+  const { next, day, progress, everyone, repairDone, repairStreak } = useResultsData(state, outcome, today);
   const { streak, badges, looksEarned, looksEarnedBy, wins, trophy, repairs, offer } = progress;
 
   // After a repair the card stays put and says it worked, instead of swapping for another card (which jumped):
@@ -109,9 +109,9 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
       <ResultStats won={won} points={points} guesses={guesses} hints={hints + spyPoints} streak={streak} everyone={everyone} isToday={state.dateKey === today} />
 
 
-      <EarnedCards boxRef={earnedRef} minHeight={repaired ? earnedHeight : undefined}
+      <EarnedCards boxRef={earnedRef} minHeight={repairDone ? earnedHeight : undefined}
         won={won} creature={creature} sightedLine={`Sighted: score ${points}${points > MOST_GUESSES_TRACKED ? ` (${MOST_GUESSES_TRACKED} or more)` : ''}`}
-        repair={offer || repaired ? <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repaired ? streak : undefined} /> : null}
+        repair={offer || repairDone ? <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repairDone?.streak} earned={repairDone?.boats} /> : null}
         steps={won ? steps : []} stepLabel={stepLabel}
         ghost={ghostToday && ghost ? { kind: ghost.kind, name: ghost.name, look: state.mode === 'hard' ? 'night' : 'color' } : null}
         quiet={quiet}

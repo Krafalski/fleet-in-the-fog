@@ -15,6 +15,7 @@ import { Water } from './board/Board';
 const SHAPE_CHANGE_MS = 2400;
 
 // The fog card is kept small so the board gets the room: its ships are drawn at this fraction of board size.
+// Once found, the fleet is drawn at full board size, the same as the ships in the rows below it.
 const FOG_SCALE = 0.72;
 
 // How long a sighting takes to drift back into the fog.
@@ -87,7 +88,7 @@ export function FogCard({ state, boatSize, sighting = null, onSightingTap }: { s
                 aria-label={ship !== null ? `Spot ${i + 1}, ${SHIP_NAMES[SHIP_KINDS[ship]]}` : `Spot ${i + 1}, hidden in fog`}
               >
                 {ship !== null
-                  ? <Boat kind={SHIP_KINDS[ship]} size={boatSize * FOG_SCALE} />
+                  ? <Boat kind={SHIP_KINDS[ship]} size={boatSize} />
                   : <>
                       {outgoing?.spot === i && (
                         <span key={`out-${outgoing.id}`} className="fog-spot__shape fog-spot__shape--out" aria-hidden="true"><Boat kind={SHIP_KINDS[outgoing.ship]} size={boatSize * FOG_SCALE} /></span>

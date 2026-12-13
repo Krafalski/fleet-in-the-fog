@@ -30,3 +30,45 @@ export function nextBoatCard(track: Track, looksEarned: Record<string, string>, 
     : 'Almost there';
   return { kind: next.kind, title: `Next ${name} boat: ${next.name}${colors}`, line: needs };
 }
+
+// ---------- boat names in sentences ----------
+
+// "Canoe", "Raft in gold", "Outrigger in jewel tones": a step's name as a player would say it.
+export function stepName(step: Step): string {
+  return step.year === 2 ? `${step.name} in ${step.look === 'gold' ? 'gold' : 'jewel tones'}` : step.name;
+}
+
+// "a Canoe", "an Outrigger".
+export const withArticle = (name: string) => `${/^[AEIOU]/i.test(name) ? 'an' : 'a'} ${name}`;
+
+// Boats by kind, for a sentence: "the Canoe", "the Kayak and the Canoe", "the Paper boat, the Kayak and the Canoe".
+export function boatList(kinds: string[]): string {
+  const names = kinds.map((k) => `the ${BADGES.find((b) => b.kind === k)?.name ?? k}`);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] ?? '';
+}
+
+// ---------- the welcome card ----------
+
+// The next boat to tease on the welcome card: from whichever track (Bay or Open Sea) the player is further along in,
+// so it's always a new boat, never one already earned in the other track. A tie shows the Bay boat (its colors are
+// the ones people expect). null once every look is in.
+export function nextNewBoat(looksEarned: Record<string, string>): Step | null {
+  const options = (['bay', 'sea'] as const)
+    .map((track) => STEPS.find((st) => st.track === track && !looksEarned[stepKey(st)]))
+    .filter((st): st is Step => !!st)
+    .map((st) => ({ st, along: STEPS.indexOf(st) - STEPS.findIndex((x) => x.track === st.track) }));
+  options.sort((a, b) => b.along - a.along); // stable: Bay stays first on a tie
+  return options[0]?.st ?? null;
+}
+
+// ---------- the harbor ----------
+
+// The boat earned most recently (on a day with several, the biggest of them). earned: boat kind -> day first earned.
+export function newestBoat(earned: Record<string, string>): string | null {
+  let best: string | null = null;
+  for (const b of BADGES) {
+    const on = earned[b.kind];
+    if (on && (best === null || on >= earned[best])) best = b.kind;
+  }
+  return best;
+}

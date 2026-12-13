@@ -4,7 +4,7 @@
 // "Help" flips the card to the rules; "Back" flips it back. Play fades the card away.
 import { useEffect, useState } from 'react';
 import { api } from '../data/api';
-import { STEPS, stepKey } from '../rules/badges';
+import { nextNewBoat, stepName, withArticle } from '../rules/boatCards';
 import type { BoatLook, Step } from '../model/fleet';
 import { RulesCard } from '../game-pieces/RulesCard';
 import { Boat, type BoatKind } from '../art/Boat';
@@ -16,24 +16,6 @@ import { Dialog } from '../ui/Dialog';
 const GHOSTS = ['schooner', 'mailboat', 'junk', 'fisher'] as const;
 
 type StreakLine = { streak: number; next: Step | null };
-
-// The next boat to show: from whichever track (Bay or Open Sea) the player is further along in, so it's the
-// next new boat, never one they've already earned in the other track. A tie shows the Bay boat (its colors are
-// the ones people expect). null once every look is in.
-function nextBoat(looksEarned: Record<string, string>): Step | null {
-  const options = (['bay', 'sea'] as const)
-    .map((track) => STEPS.find((st) => st.track === track && !looksEarned[stepKey(st)]))
-    .filter((st): st is Step => !!st)
-    .map((st) => ({ st, along: STEPS.indexOf(st) - STEPS.findIndex((x) => x.track === st.track) }));
-  options.sort((a, b) => b.along - a.along); // stable: Bay stays first on a tie
-  return options[0]?.st ?? null;
-}
-
-// "a Canoe", "an Outrigger", "a Raft in gold".
-function boatName(st: Step): string {
-  const name = st.year === 2 ? `${st.name} in ${st.look === 'gold' ? 'gold' : 'jewel tones'}` : st.name;
-  return `${/^[AEIOU]/i.test(name) ? 'an' : 'a'} ${name}`;
-}
 
 // startOn: 'rules' when opened from the message-in-a-bottle button during a game.
 export function WelcomeCard({ today, onPlay, startOn = 'front' }: { today: string; onPlay: () => void; startOn?: 'front' | 'rules' }) {
@@ -49,7 +31,7 @@ export function WelcomeCard({ today, onPlay, startOn = 'front' }: { today: strin
       // A brand-new player sees nothing here: there's enough to learn already.
       const playedBefore = p.wins.bay + p.wins.sea > 0 || Object.keys(p.looksEarned).length > 0;
       if (p.streak < 1 && !playedBefore) return;
-      setStreak({ streak: p.streak, next: nextBoat(p.looksEarned) });
+      setStreak({ streak: p.streak, next: nextNewBoat(p.looksEarned) });
     }).catch(() => {});
     return () => { live = false; };
   }, [today]);
@@ -103,7 +85,7 @@ export function WelcomeCard({ today, onPlay, startOn = 'front' }: { today: strin
                 {streak.next && <Boat kind={streak.next.kind as BoatKind} look={streak.next.look as BoatLook} size={1.15} />}
                 <p>
                   {streak.streak > 0 ? <><b>{streak.streak}-day streak</b> · keep sailing</> : 'A new streak starts today'}
-                  {streak.next && <><br /><span className="intro__next">to earn {boatName(streak.next)}</span></>}
+                  {streak.next && <><br /><span className="intro__next">to earn {withArticle(stepName(streak.next))}</span></>}
                 </p>
               </div>
             )}

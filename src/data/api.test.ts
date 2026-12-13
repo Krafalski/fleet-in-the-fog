@@ -207,6 +207,16 @@ describe('the Fleet Admiral cup', () => {
 });
 
 describe('streak repairs', () => {
+  test('a repair that reaches a new boat returns it, so the card can say so', async () => {
+    seed(10, [1]); // 9 days played, yesterday missed: one repair (day 4) covers it
+    const offer = (await progress()).repairOffer!;
+    expect(offer.missedDays).toBe(1);
+    const out = await api.useRepair(TODAY);
+    expect(out.streak).toBe(offer.streakAfter);
+    expect(out.newBadges.length).toBeGreaterThan(0); // seeded days earned nothing yet, so the mended streak does
+    expect(out.newBadges.includes('paper')).toBe(true);
+  });
+
   test('missed yesterday and the day before: a repair is offered for 2 days', async () => {
     seed(70, [1, 2]); // 68 days played: repairs from days 4, 25 and 52, each mends 1 day
     const { repairOffer, repairs } = await api.loadProgress(TODAY);

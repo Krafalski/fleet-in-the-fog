@@ -3,6 +3,7 @@
 // still needs). A streak repair takes the boat's place when one is offered.
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
+import { cx } from '../../../ui/cx';
 import { Boat } from '../../../art/Boat';
 import { Creature } from '../../../art/Creature';
 import { CREATURE_NAMES } from '../../../rules/creatures';
@@ -45,7 +46,11 @@ export function EarnedCards({ boxRef, minHeight, won, creature, sightedLine, rep
   const [sail, setSail] = useState<'' | 'out-left' | 'out-right' | 'in-right' | 'in-left'>('');
   const sailTimer = useRef<number | undefined>(undefined);
   const [autoFlip, setAutoFlip] = useState(true);
+  // The first boat on the card sails in fast with a wake, stretched by its speed, and squashes as it stops.
+  // Flipping to the next boat uses the plain sail in and out instead.
+  const [arriving, setArriving] = useState(true);
   const flip = (by: number, byHand = true) => {
+    setArriving(false);
     if (byHand) setAutoFlip(false);
     window.clearTimeout(sailTimer.current);
     setSail(by > 0 ? 'out-left' : 'out-right');
@@ -81,7 +86,13 @@ export function EarnedCards({ boxRef, minHeight, won, creature, sightedLine, rep
             onPointerDown={(e) => { swipeFrom.current = e.clientX; setAutoFlip(false); }}
             onPointerUp={(e) => { const from = swipeFrom.current; swipeFrom.current = null; if (from !== null && steps.length > 1 && Math.abs(e.clientX - from) > 30) { swiped.current = true; flip(e.clientX < from ? 1 : -1); } }}>
             <button type="button" className="earned__open" onClick={() => { if (swiped.current) { swiped.current = false; return; } onOpenFleet(newStep.kind); }}>
-              <span className="earned__art earned__sail" data-sail={sail || undefined}>
+              <span className={cx('earned__art earned__sail', arriving && 'is-arriving')} data-sail={sail || undefined}>
+                {arriving && (
+                  <svg className="earned__wake" viewBox="0 0 120 16" width="120" height="16" aria-hidden="true">
+                    <path d="M0 6 Q 15 2 30 6 T 60 6 T 90 6 T 120 6" />
+                    <path d="M10 12 Q 25 8 40 12 T 70 12 T 100 12" />
+                  </svg>
+                )}
                 <Boat key={stepKey(newStep)} kind={newStep.kind as BadgeKind} look={newStep.look} size={ART_SIZE} />
               </span>
               <EarnedText className="earned__sail" sail={sail || undefined} title={newStep.name} line={stepLabel(newStep)} />
