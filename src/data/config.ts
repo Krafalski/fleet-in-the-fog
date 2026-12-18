@@ -12,7 +12,9 @@ export const THEME = 'harbor';
 // '00:00' in 'UTC' is midnight UTC. For 7:30 in the evening, New York time: '19:30' and 'America/New_York'.
 // A game that starts after noon is named for the next day, because that is when most people play it.
 export const NEW_GAME_TIME = '00:00';
-export const NEW_GAME_ZONE = 'UTC';
+// The web version: midnight in New York, so a day of play matches the calendar for Karo and her mom (Dec 13).
+// The Reddit version stays on UTC for players everywhere; see docs/LATER.md before carrying this over.
+export const NEW_GAME_ZONE = 'America/New_York';
 
 // The most times one ship can appear in an answer, in every mode.
 // null = no limit (classic Mastermind: some days the whole fleet can be one boat). 2 is gentle, 3 allows surprises.

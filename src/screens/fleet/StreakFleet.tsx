@@ -40,14 +40,14 @@ const HARBOR_SPOT: Record<string, { x: number; y: number }> = {
 export type Colorway = { look: BoatLook; label: string; earned: boolean; need?: string };
 
 type Props = {
-  badges: Badge[]; newest?: string | null; streak: number; wins: Wins;
+  badges: Badge[]; next?: string | null; streak: number; wins: Wins;
   picked: string; current: Badge; detail: BoatDetail; colorways: Colorway[];
   describe: (badge: Badge) => BoatDetail; lookOf: (kind: string) => BoatLook; unlocked: (kind: string) => number;
   onTapBoat: (kind: string) => void; onChooseLook: (kind: string, look: BoatLook) => void;
   scrollHere?: boolean; // opened at a boat: jump so this section's heading is at the top
 };
 
-export function StreakFleet({ badges, newest = null, streak, wins, picked, current, detail, colorways, describe, lookOf, unlocked, onTapBoat, onChooseLook, scrollHere = false }: Props) {
+export function StreakFleet({ badges, next = null, streak, wins, picked, current, detail, colorways, describe, lookOf, unlocked, onTapBoat, onChooseLook, scrollHere = false }: Props) {
   const headRef = useScrollTo<HTMLElement>(scrollHere);
   return (
     <>
@@ -64,11 +64,11 @@ export function StreakFleet({ badges, newest = null, streak, wins, picked, curre
             <button
               key={badge.kind}
               type="button"
-              className={cx('harbor__boat', badge.kind === newest && 'is-newest')}
+              className={cx('harbor__boat', badge.kind === next && 'is-next')}
               aria-pressed={badge.kind === picked}
               style={{ left: `calc(50% - ${HARBOR_W / 2}px + ${spot.x}px)`, top: spot.y }}
               onClick={() => onTapBoat(badge.kind)}
-              aria-label={`${d.name}, ${d.how}, ${d.got ? 'earned' : 'not yet earned'}${unlocked(badge.kind) > 1 ? ', double tap to change its look' : ''}`}
+              aria-label={`${d.name}, ${d.how}, ${d.got ? 'earned' : badge.kind === next ? 'the next boat to earn' : 'not yet earned'}${unlocked(badge.kind) > 1 ? ', double tap to change its look' : ''}`}
             >
               <Boat kind={badge.kind as BadgeKind} look={lookOf(badge.kind)} size={1.4} />
             </button>

@@ -77,8 +77,12 @@ describe('nextHint', () => {
 });
 
 describe('dateKeyFor', () => {
-  test('with the settings as shipped, uses the UTC day, not the local one', () => {
-    expect(dateKeyFor(new Date('2026-11-15T23:30:00-05:00'))).toBe('2026-11-16');
+  test('with the settings as shipped (web: midnight New York), 11:30 pm is still that day', () => {
+    expect(dateKeyFor(new Date('2026-11-15T23:30:00-05:00'))).toBe('2026-11-15');
+    expect(dateKeyFor(new Date('2026-11-16T00:00:00-05:00'))).toBe('2026-11-16');
+  });
+  test('midnight UTC (the Reddit setting) turns the day at 7 pm in New York', () => {
+    expect(dateKeyFor(new Date('2026-11-15T19:30:00-05:00'), '00:00', 'UTC')).toBe('2026-11-16');
   });
   test('an evening start names the game for the next day', () => {
     // 7:30 pm in New York. In November that is 00:30 UTC; in July, 23:30 UTC.

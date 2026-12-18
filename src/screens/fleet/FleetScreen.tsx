@@ -7,7 +7,7 @@ import { Trophy } from '../../art/Trophy';
 import { InfoCard } from '../../ui/InfoCard';
 import { PillGroup } from '../../ui/PillGroup';
 import { BADGES, TROPHY_STEPS } from '../../rules/badges';
-import { newestBoat } from '../../rules/boatCards';
+import { newestBoat, nextHarborBoat } from '../../rules/boatCards';
 import { CREATURE_LADDER, CREATURE_NAMES } from '../../rules/creatures';
 import { formatDate } from '../../rules/dates';
 import { MOST_GUESSES_TRACKED } from '../../data/api';
@@ -51,7 +51,11 @@ export function FleetScreen({ today, focus }: Props) {
   const focusAnimal = !!focus && !focusIsBoat && !focusIsRare;
 
   // The boat whose card shows. One tap picks it; a quick second tap switches it to its next earned look.
-  const [picked, setPicked] = useState<string>(focusIsBoat ? focus! : BADGES[0].kind);
+  // Until the player taps one, it's the boat they came for, else the newest boat earned, else the paper boat
+  // (a new player sees how to earn the first one).
+  const [tapped, setPicked] = useState<string | null>(focusIsBoat ? focus! : null);
+  const newest = newestBoat(progress.badges);
+  const picked = tapped ?? newest ?? BADGES[0].kind;
   const lastTap = useRef({ kind: '', at: 0 });
   function tapBoat(kind: string) {
     const now = Date.now();
@@ -105,7 +109,7 @@ export function FleetScreen({ today, focus }: Props) {
         <>
           {trophy && trophyCard}
           <AnimalSightings sightings={sightings} today={todaySighted} initial={focusAnimal ? focus : null} scrollHere={focusAnimal && loaded} />
-          <StreakFleet badges={BADGES} newest={newestBoat(progress.badges)} streak={progress.streak} wins={progress.wins} picked={picked} current={current}
+          <StreakFleet badges={BADGES} next={nextHarborBoat(progress.badges)} streak={progress.streak} wins={progress.wins} picked={picked} current={current}
             detail={boats.describe(current)} colorways={boats.colorways(current)}
             describe={boats.describe} lookOf={boats.lookOf} unlocked={boats.unlocked} onTapBoat={tapBoat} onChooseLook={chooseLook}
             scrollHere={focusIsBoat && loaded} />

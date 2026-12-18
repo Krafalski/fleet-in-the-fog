@@ -72,3 +72,8 @@ export function newestBoat(earned: Record<string, string>): string | null {
   }
   return best;
 }
+
+// The next boat to come into the harbor: the first boat not yet earned in any look. null once every boat is in.
+export function nextHarborBoat(earned: Record<string, string>): string | null {
+  return BADGES.find((b) => !earned[b.kind])?.kind ?? null;
+}

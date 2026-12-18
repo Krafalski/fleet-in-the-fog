@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { boatList, newestBoat, nextBoatCard, nextNewBoat, stepLabel, stepName, withArticle } from './boatCards';
-import { STEPS, stepKey } from './badges';
+import { boatList, newestBoat, nextHarborBoat, nextBoatCard, nextNewBoat, stepLabel, stepName, withArticle } from './boatCards';
+import { BADGES, STEPS, stepKey } from './badges';
 
 const earned = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, '2026-12-01']));
 
@@ -83,5 +83,17 @@ describe('the newest boat in the harbor', () => {
   });
   test('no boats yet', () => {
     expect(newestBoat({})).toBe(null);
+  });
+});
+
+describe('the next boat into the harbor', () => {
+  test('a new player: the paper boat', () => {
+    expect(nextHarborBoat({})).toBe('paper');
+  });
+  test('the first boat not yet earned', () => {
+    expect(nextHarborBoat({ paper: '2026-12-01', kayak: '2026-12-02', rowboat: '2026-12-03' })).toBe('canoe');
+  });
+  test('every boat in: none', () => {
+    expect(nextHarborBoat(Object.fromEntries(BADGES.map((b) => [b.kind, '2026-12-01'])))).toBe(null);
   });
 });

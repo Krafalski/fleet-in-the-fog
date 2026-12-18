@@ -165,19 +165,76 @@
    the animal swims at half the results card's strength (this page has a lot going on). */
 :root .sighting__counts .sighting__count.is-today { box-shadow: 0 0 0 2px var(--lantern), 0 0 10px 3px var(--lantern); }
 .sighting.is-today > svg { --swim-turn: 4deg; --swim-drift: 0.75px; --swim-tilt: 0.5deg; }
-/* The harbor: the water under the newest boat laps gently, so it's easy to spot what just sailed in. */
-.harbor__boat.is-newest::after { animation: waterlineLap 2800ms ease-in-out infinite; }
+/* The harbor: the water laps under the boat you've picked (it opens on your newest boat, so that's what laps first). */
+.harbor__boat[aria-pressed="true"]::after { animation: waterlineLap 2800ms ease-in-out infinite; }
 @keyframes waterlineLap {
   0%, 100% { transform: translateX(-50%) translateX(-5px) scaleX(1); }
   50%      { transform: translateX(-50%) translateX(5px) scaleX(1.08); }
 }
+/* The next boat to earn: still grey, but its water laps like the newest boat's, and a soft glow behind it (sunlight
+   by day, moonlight at dusk) breathes in and out, so the eye finds what's coming into the harbor next. */
+.harbor__boat.is-next::after { animation: waterlineLap 2800ms ease-in-out infinite; }
+.harbor__boat.is-next::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, var(--answer-glow), transparent); animation: nextGlow 3600ms ease-in-out infinite; }
+.harbor__boat.is-next > svg { position: relative; }
+@keyframes nextGlow {
+  0%, 100% { opacity: 0.35; transform: scale(0.92); }
+  50%      { opacity: 0.9;  transform: scale(1.04); }
+}
 /* The chosen boat sits on a pale tile, where the usual waterline vanishes: draw it darker there. */
 :root .harbor__boat[aria-pressed="true"]::after { background-image: var(--harbor-waterline-picked); }
+
+/* --- Boats come alive: each boat's own moving parts (labeled in art/Boat.tsx) play only on the boat sailing onto
+   its results card and on the boat picked in Your fleet. Everywhere else they hold still. --- */
+.bp, .bp-puff, .bp-halo { transform-box: view-box; }
+.bp-puff, .bp-halo { opacity: 0; }
+/* Puffs rise above the stack, past the top of the drawing: let them show there. */
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg { overflow: visible; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--oar          { animation: oarPull 1800ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--oar-r        { animation: oarPullR 1800ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--paddle       { animation: rockSmall 2200ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--kayak-paddle { animation: rockWide 2000ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--pole         { animation: rockPole 2800ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--sail         { animation: sailRipple 2600ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--sail-b       { animation: sailRipple 2600ms ease-in-out 450ms infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--billow       { animation: sailBillow 2800ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--billow-b     { animation: sailBillow 2800ms ease-in-out 500ms infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--flag         { animation: flagFlutter 900ms ease-in-out infinite alternate; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--rays         { animation: lampBlink 1800ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--wheel        { animation: wheelTurn 4000ms linear infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--bob          { animation: boatBob 2600ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--ride         { animation: boatRide 2200ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--haunt        { animation: boatBob 2600ms ease-in-out infinite, ghostFlicker 3400ms steps(1, end) infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp-halo          { animation: lampHalo 1800ms ease-in-out infinite; }
+:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp-puff          { animation: stackPuff 2700ms ease-out infinite; }
+@keyframes oarPull    { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
+@keyframes oarPullR   { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(16deg); } }
+@keyframes rockSmall  { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes rockWide   { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
+@keyframes rockPole   { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes sailRipple { 0%, 100% { transform: scaleX(1) skewY(0deg); } 30% { transform: scaleX(0.8) skewY(-4deg); } 65% { transform: scaleX(1.08) skewY(2deg); } }
+@keyframes sailBillow { 0%, 100% { transform: scaleY(1) skewX(0deg); } 35% { transform: scaleY(1.1) skewX(-7deg); } 70% { transform: scaleY(0.96) skewX(3deg); } }
+@keyframes flagFlutter { from { transform: skewY(0deg) scaleX(1); } to { transform: skewY(9deg) scaleX(0.88); } }
+@keyframes lampBlink  { 0%, 100% { opacity: 1; transform: scale(1.25); } 50% { opacity: 0; transform: scale(0.7); } }
+@keyframes lampHalo   { 0%, 100% { opacity: 0.75; transform: scale(1.15); } 50% { opacity: 0; transform: scale(0.6); } }
+/* The faster boats ride the waves: they dip a little and tilt, then settle back, never lifting above the water. */
+@keyframes boatRide   { 0%, 100% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(0.6px) rotate(-1.5deg); } 70% { transform: translateY(0.3px) rotate(0.8deg); } }
+/* The ghost ship fades in and out, unevenly, like something not quite there. */
+@keyframes ghostFlicker { 0% { opacity: 1; } 12% { opacity: 0.35; } 18% { opacity: 0.9; } 40% { opacity: 1; } 52% { opacity: 0.25; } 60% { opacity: 0.7; } 66% { opacity: 1; } 85% { opacity: 0.5; } 90% { opacity: 1; } }
+@keyframes wheelTurn  { to { transform: rotate(360deg); } }
+@keyframes boatBob    { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.9px) rotate(-1deg); } }
+@keyframes stackPuff  {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  15%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-1.5px, -8px) scale(1.9); }
+}
 
 /* --- Reduce motion: everything above holds still; the wake isn't drawn at all. --- */
 @media (prefers-reduced-motion: reduce) {
   .earned__slot--animal.is-lit .earned__art > svg, .sighting.is-today > svg,
-  .earned__art.is-arriving > svg, .earned__wake, .harbor__boat.is-newest::after { animation: none; }
+  .earned__art.is-arriving > svg, .earned__wake, .harbor__boat[aria-pressed="true"]::after,
+  .harbor__boat.is-next::after, .harbor__boat.is-next::before { animation: none; }
+  :is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg :is(.bp, .bp-puff, .bp-halo) { animation: none; }
   .earned__wake { display: none; }
 }
 
