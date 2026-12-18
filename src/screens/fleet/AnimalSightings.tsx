@@ -28,7 +28,9 @@ export function AnimalSightings({ sightings, today = {}, initial = null, scrollH
           <span><i className="fleet__key-dot fleet__key-dot--sea" />Open Sea</span>
         </div>
       </header>
-      <div className="sightings" role="group" aria-label="Sightings">
+      {/* TEMPORARY (Dec 18, for Karo to review the animal moves): with nothing picked every animal plays its move;
+          tap one to see just that one. Remove "is-preview-all" and the TEMPORARY block in parts.css once reviewed. */}
+      <div className={cx('sightings', !pickedKind && 'is-preview-all')} role="group" aria-label="Sightings">
         {sightings.map((s) => (
           <button
             key={s.kind}

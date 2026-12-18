@@ -139,6 +139,8 @@
   --log-guess-off-bg: var(--ruled-out);
   --log-guess-off-text: var(--ink-muted);
   --log-guess-text: var(--ink);
+  --log-guess-on-bg: var(--row-current);
+  --lost-choice-bg: var(--panel);
   --log-ledger-faint: #7A6A55;
   --log-ledger-ink: #2E3A4E;
   --log-ledger-margin: #E7A9A0;
@@ -317,9 +319,11 @@
   --locked-boat-filter: grayscale(1) brightness(0.32);
   --locked-boat-opacity: 0.8;
   --log-blank-date: #97A2A8;
-  --log-guess-off-bg: #AEBFCC;
-  --log-guess-off-text: #34465A;
+  --log-guess-off-bg: color-mix(in srgb, var(--fog) 70%, #16263A);  /* dim until the row is full */
+  --log-guess-off-text: var(--page-text-soft);
+  --log-guess-on-bg: var(--lantern-pale);  /* bright once it's ready */
   --log-guess-text: #1E2A36;
+  --lost-choice-bg: transparent;
   --log-ledger-faint: #56626A;
   --log-ledger-margin: #8DA2B6;
   --log-ledger-paper: #DCE6EB;

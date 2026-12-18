@@ -110,7 +110,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
 
 
       <EarnedCards boxRef={earnedRef} minHeight={repairDone ? earnedHeight : undefined}
-        won={won} creature={creature} sightedLine={`Sighted: score ${points}${points > MOST_GUESSES_TRACKED ? ` (${MOST_GUESSES_TRACKED} or more)` : ''}`}
+        won={won} creature={creature} sightedLine={`Sighted in ${points}${points > MOST_GUESSES_TRACKED ? ` (${MOST_GUESSES_TRACKED} or more)` : ''}`}
         repair={offer || repairDone ? <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repairDone?.streak} earned={repairDone?.boats} /> : null}
         steps={won ? steps : []} stepLabel={stepLabel}
         ghost={ghostToday && ghost ? { kind: ghost.kind, name: ghost.name, look: state.mode === 'hard' ? 'night' : 'color' } : null}

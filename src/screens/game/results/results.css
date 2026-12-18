@@ -24,11 +24,11 @@
 
 /* The earned cards: two equal columns, the same height. */
 .earned { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
-.earned__slot { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 12px; border: 0; border-radius: 16px;
+.earned__slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 8px 12px; border: 0; border-radius: 16px;
   background: none; font: inherit; text-align: center; }
 .earned__slot--tap { cursor: pointer; }
 .earned__open { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-.earned__art { height: 84px; display: flex; align-items: center; justify-content: center; }
+.earned__art { height: 98px; display: flex; align-items: center; justify-content: center; }
 .earned__text { display: flex; flex-direction: column; align-items: center; gap: 4px; line-height: 1.3; }
 .earned__text strong { font-size: 17px; }
 .earned__line { font-size: 13px; }

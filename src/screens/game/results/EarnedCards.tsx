@@ -12,9 +12,9 @@ import { EarnedCard, EarnedText } from './EarnedCard';
 import type { CreatureKind, BadgeKind } from '../../../model/ids';
 import type { Step, BoatLook } from '../../../model/fleet';
 
-// The animals (and boats) are the stars of the results, so they're drawn big: 2.4× (96px wide). The picture box in
+// The animals (and boats) are the stars of the results, so they're drawn big: 2.8× (112px wide). The picture box in
 // results.css (.earned__art) is sized to match.
-export const ART_SIZE = 2.4;
+export const ART_SIZE = 2.8;
 
 
 // The boats flip by themselves: every AUTO_FLIP_MS, for AUTO_FLIP_ROUNDS times around.

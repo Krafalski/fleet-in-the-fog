@@ -55,7 +55,7 @@ export function StreakFleet({ badges, next = null, streak, wins, picked, current
             <button
               key={badge.kind}
               type="button"
-              className={cx('harbor__boat', badge.kind === next && 'is-next')}
+              className={cx('harbor__boat', d.got && 'is-earned', badge.kind === next && 'is-next')}
               data-kind={badge.kind}
               aria-pressed={badge.kind === picked}
               style={{ left: `calc(50% - 38px + ${spot.x + 38 - HARBOR_W / 2} * min(1px, 100cqw / ${HARBOR_W}))`, top: spot.y }}
