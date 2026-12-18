@@ -181,6 +181,14 @@
   0%, 100% { opacity: 0.35; transform: scale(0.92); }
   50%      { opacity: 0.9;  transform: scale(1.04); }
 }
+/* The submarine runs under the water: the waterline rises over its hull, with sea below it, so only the periscope and
+   the top of its tower show. */
+:root .harbor__boat[data-kind="submarine"]::after { bottom: 6px; height: 34px; width: 74px;
+  background: var(--harbor-waterline) no-repeat top center / 50px 8px, linear-gradient(var(--water), var(--water)) no-repeat center 4px / 74px calc(100% - 4px); }
+/* Picked, the sea fills the bottom of its tile, inside the border and its rounded corners. */
+:root .harbor__boat[data-kind="submarine"][aria-pressed="true"]::after { bottom: 0; height: 40px; width: 72px; border-radius: 0 0 12px 12px;
+  background: var(--harbor-waterline-picked) no-repeat top center / 50px 8px, linear-gradient(var(--water), var(--water)) no-repeat center 4px / 72px calc(100% - 4px); }
+.harbor__boat[data-kind="submarine"]::after { z-index: 1; }
 /* The chosen boat sits on a pale tile, where the usual waterline vanishes: draw it darker there. */
 :root .harbor__boat[aria-pressed="true"]::after { background-image: var(--harbor-waterline-picked); }
 
