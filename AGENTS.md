@@ -73,12 +73,23 @@ screens/      one folder per screen: game/ (board, tray, dialogs, results, hooks
 - A value that changes in steps (an animation phase) is a data attribute: `data-sail="out-left"`, `data-turn="next"`.
 - In today's CSS a state is written `:where(.picker__btn).is-out`: it names the owner without changing
   specificity. The CSS rebuild writes these as plain `.picker__btn.is-out`.
+- On the `css-refactor` branch these names are being replaced, screen by screen, with one sensible class per
+  component and nesting inside it (see `docs/CSS-REFACTOR.md`). `is-*` states and styling from ARIA attributes stay.
 
 ## Styles
-- `src/styles.css` loads every stylesheet in one fixed order, in layers: `tokens` (theme.css) → `base` (styles/base.css)
-  → `app` (app/app.css) → `components` (one file next to each screen or part) → `dev`. A later layer always wins;
+- **CSS refactor in progress (Dec 18) on the `css-refactor` branch: read `docs/CSS-REFACTOR.md` first.** Where it's
+  headed: a small set of shared color roles that every theme fills in, base styles for plain elements, components
+  styled by nesting inside one sensible class, animations in their own file, and no BEM. It goes in phases, checked
+  against the `css-baseline` tag after every step. Never on main; class names (and maybe a few IDs) change, the HTML
+  structure doesn't. Until a screen is converted, the rules below still describe it.
+- `src/styles.css` loads every stylesheet in one fixed order, in layers: `tokens` (theme.css) → `elements` (styles/elements.css: the page and
+  every plain element, in this game's look) → `app` (app/app.css) → `components` (one file next to each screen or part) → `dev`. A later layer always wins;
   inside a layer, specificity first, then the later file.
 - New CSS goes in the file next to the code it styles.
+- **Use the roles and scales in theme.css** (Dec 18): text on a card is `--text`, text on the page is
+  `--text-on-page` (they differ at dusk: mixing them up is how dusk bugs happen); sizes come from `--fs-*`, `--lh-*`,
+  `--fw-*`, `--radius-*`, `--space-*`, and shadows from `--shadow-card`, `--shadow-lift`, `--ring-*`, `--glow-*`.
+  A raw number is fine only where it fits something exactly (say so in a comment).
 - **Every color is a variable from theme.css; no raw colors anywhere else.** theme.css has the palette, then the
   "parts": one name per job (`--picker-bg`, `--text-on-page`, `--log-today-wash`…), each with a daylight value in
   `:root` and, when it differs, a dark value in `[data-look="dark"]`. **No other file has a dark-look rule.**
@@ -95,9 +106,16 @@ screens/      one folder per screen: game/ (board, tray, dialogs, results, hooks
   Colors are always theme.css parts.
 - **Board columns:** the fog line and every board row share `--board-cols` (row number · ships · totals) and
   `--slot-w`, set once in screens/game/board/board.css. Change sizes there, never per screen width.
-- Checks for any CSS change: `python3 css-check.py`, and `visual-check.js` (48 pictures: 12 states × phone/desktop × light/dark) compared with
-  `visual-diff.py` (changes a person can't see are ignored), and `style-diff.js` (every element's computed style,
-  old build vs new) when a change is meant to be invisible.
+- Checks for any CSS change: `python3 css-check.py` (raw colors, dark rules, unclosed or stray braces), and
+  `visual-check.js` (68 pictures: 17 states × phone/desktop × day/dusk; `LOOKS=storm` or `LOOKS=light,dark,storm` for the Stormy night look) compared with `visual-diff.py` (changes a person
+  can't see are ignored), and `style-diff-all.sh` / `style-diff.js` (every element's computed style, old build vs new,
+  10 states × day/dusk × phone/desktop) when a change is meant to be invisible. A run that can't finish says
+  "FAILED TO RUN", never 0.
+- **Every animation lives in `styles/animations.css`** (Dec 18): keyframes and the rules that play them, in the skin
+  layer each came from, grouped Animals / Boats and ships / Other. New animations go there too. The "come alive" moves
+  were first written by a throwaway script; edit them by hand. Each rule starts with one
+  `:is(…)` list of the places a move plays: the real places first, then four TEMPORARY preview places (Your fleet) to
+  remove once Karo has reviewed the moves.
 
 ## Saved data (details: `docs/DATA-MODEL.md`)
 - **Save facts, work out the rest.** Each fact gets one key and is written once, with `setOnce`. Streak, wins, boats due,

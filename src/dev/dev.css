@@ -1,4 +1,8 @@
 /* The Dev bar (localhost only). Layer: dev. */
 @layer dev {
-.devbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px var(--gutter); font-size: 12px; }
+.devbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6) var(--space-10); padding: var(--space-6) var(--gutter); font-size: var(--fs-12); }
+/* The dev bar keeps the browser's plain buttons and links: it is a tool, not part of the game, so the plain-element
+   styles (styles/elements.css) are rolled back here. */
+.devbar :where(button) { min-height: revert; padding: revert; border: revert; border-radius: revert; background: revert; box-shadow: revert; font-weight: revert; transform: revert; }
+.devbar :where(a) { color: revert; font-weight: revert; text-decoration: revert; }
 }

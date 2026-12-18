@@ -158,8 +158,10 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   await tap(inGroup(p, 'Fleet view', /^Still to find/), 400);
   ok('F3 Still to find lists what is left', (await p.$$('.fleet__item')).length > 5);
   await tap(inGroup(p, 'Fleet view', /^Harbor/), 400);
-  await tap(inGroup(p, 'Harbor light', /^Dark/), 300);
-  ok('F4 Dark: dusk is on', (await p.getAttribute('html', 'data-look')) === 'dark');
+  await tap(inGroup(p, 'Harbor light', /^Dusk/), 300);
+  ok('F4 Dusk: dusk is on', (await p.getAttribute('html', 'data-look')) === 'dark');
+  await tap(inGroup(p, 'Harbor light', /^Storm/), 300);
+  ok('F4b Storm: stormy night is on', (await p.getAttribute('html', 'data-look')) === 'storm');
   await p.addStyleTag({ content: '[data-look="dark"] body { background: #2e8b57 !important; }' });
   await p.screenshot({ path: '/tmp/rb/func/dusk-green.png' });
   await tap(inGroup(p, 'Harbor light', /^Light/), 300);
@@ -205,8 +207,8 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
 
   // ---------- How to play + nav ----------
   p = await page('?fresh');
-  await tap(btn(p, 'Help', { exact: true }), 500);
-  ok('H1 Help opens', /Help/.test(await txt(p, 'main h2')));
+  await tap(btn(p, 'How to play', { exact: true }), 500);
+  ok('H1 Help opens', /How to play/.test(await txt(p, 'main h2')));
   ok('H2 title is a way home', !!(await p.$('.topbar__home')));
   await tap(btn(p, 'Back to the game'), 400);
   ok('H3 Back to the game', !!(await p.$('.play-area')));

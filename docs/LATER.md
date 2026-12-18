@@ -2,6 +2,129 @@
 
 Things we decided to do, but not yet. Newest first. Take items off when they're done.
 
+## Testing docs (Karo, Dec 18): later
+- Check which test add-ons (?test, ?fresh, ?seed, ?add-rare…) work only on localhost and which work in other places
+  too (TEST_HOSTS in src/data/config.ts). We think only one works elsewhere. Make docs/TESTING.md say so plainly,
+  with a star on the ones that work outside localhost.
+
+## CSS rethink (Karo, Dec 18): started on the `css-refactor` branch; the plan and progress are in docs/CSS-REFACTOR.md
+- **Why:** six weeks in, dusk still turns up problems, and more themes may come. Karo doesn't like BEM (a class on
+  everything, everything styled and checked one by one).
+- **Her plan:**
+  - Drop BEM. A few top-level component classes (board, row, tray…), styled by nesting inside them (native CSS
+    nesting, or Sass/Less if it helps).
+  - A base sheet of plain-element styles, like Water.css or Skeleton, with a kitchen-sink page showing every element,
+    styled in our palette for day and dusk.
+  - A theme sheet per look (colors, font sizes, button colors…) feeding the base styles; then the components on top.
+- **Claude's notes (Dec 18 chat):**
+  - The main cause of dusk bugs is the many one-off color variables with per-component dusk overrides. Use a small set
+    of shared roles that every theme fills in.
+  - Native nesting now works in current browsers. Let the build flatten it for older ones, so no preprocessor is
+    needed.
+  - Keep nesting shallow, use classes (not IDs), and use @layer / :where() so specificity stays flat.
+  - The kitchen-sink page doubles as an automatic day/dusk screenshot check.
+  - Order: roles → base → components, one screen at a time, compared against screenshots.
+
+## Testing notes (Karo, Dec 17–18): notes only, not now
+Win screen
+1. When no new boat is earned, use the boat spot for moment awards (sand dollar, albatross, crab and so on), rotating
+   if there are several.
+2. If the sea creature is a repeat (like the seal), show the moment award on that side instead.
+3. Open question: a first-ever creature plus a first-ever moment award in the same game. Make sure both get seen,
+   maybe by rotating.
+4. Mobile: stack the boat and the sighting vertically, with a small arrow that snaps down to "next up". Make it feel
+   like a celebration, not a dashboard.
+5. Check whether several boats can still arrive at once under the new rules. If not, the multi-boat scroll may not be
+   needed.
+
+Loss screen
+6. Show "had safe passage today" on losses too (for example, 0% (0 of 1)), and check that losses count in the total.
+7. The "No sighting" card's faint seahorse doesn't fit. Put the text over it, or show a gray outline of something still
+   earnable after a loss (like the hermit crab).
+8. ~~"Still lost in the fog" text nearly invisible~~ (done Dec 18 on web, dusk).
+9. The title at the top of the result panel is cut off.
+
+Board
+10. ~~Log guess dim until full, bright when ready~~ (done Dec 18 on web; day already did this).
+
+Reddit only (not a web bug)
+11. On iPad, rotating leaves the game cropped with a big white area. Check whether Devvit can respond to rotation.
+
+## After the next batch of changes (Karo, Dec 17)
+- **Code review:** once the next batch is done, review all of it: the boat and animal animations, the harbor, the rewards
+  rules and the results cards. Keep it tidy and consistent.
+
+## Ideas (Karo, Dec 17 late): notes only, not now
+- **Wave lines on grey ships** look bluer or darker than the ship and stand out. (Dec 18: made fainter on boats not
+  earned yet; check it on the iPad.)
+- **Animal sightings come alive** (first version built Dec 18, with a TEMPORARY preview in Animal sightings: all
+  move when none is picked, or tap one. Once Karo has reviewed them, remove the preview so only the animal you just
+  sighted moves, on its results card). Each with its own move:
+  - Seahorse: a little twirl upward, then sinks slowly.
+  - Seal: a ball bounces in, bounces on its nose, and it noses the ball back out of view.
+  - Sea turtle: a crocodile roll.
+  - Octopus: eyes glance left and right, checking out the scene.
+  - Shark: already good; make it a bit more intense, a Jaws-style back-and-forth, a little aggressive.
+  - Manta ray: floats off the screen; its fin circles along the top, then it comes back down into view.
+  - Beluga: a little jump in place, like breaching and dropping back down.
+  - Whale: a tail wiggle, and a livelier, more dynamic spout.
+- **More animals come alive** (built Dec 18, in the same preview): albatross (two flaps, a glide, two flaps),
+  nautilus (tentacles wave one by one), crab (castanet clacks, a leg lifts), hermit crab (out of its shell, walks off,
+  back in, rests, off again), walruses (rear up and clap), lobsters (tail-flick swim), starfish (unfurl and zip back),
+  sand dollar (turn, pause, turn back). Barnacle stays put. To see the rare ones on localhost: ?test&add-rare=all.
+- **Hermit crab direction (Karo, Dec 18):** it faces left, so it should exit to the left and drop the shell, then come
+  back in from the right and pick the shell up (now it's the other way round).
+- **Rare sightings after the review (Karo, Dec 18):** a rare sighting plays its move when you first get it. In Your
+  fleet, tapping a won rare-sighting card turns its move on, and tapping again turns it off, as a little easter egg.
+  Not won yet: no move and no toggle. This replaces the temporary preview for the rare sightings.
+- **When animals move on the win screen (undecided):** only showing it the first time was ruled out, because you
+  might miss it. Options: (a) the animal moves only when no boat was won that day; (b) the boat moves first, and the
+  animal starts a few seconds later.
+
+## Rewards rethink (Karo, Dec 17 night): talking it through, nothing changed yet
+- **The flaw:** after a broken streak, wins keep counting while the 30-day streak rebuilds, so two boats can land on
+  back-to-back days (boat B on day 30 of the new streak, boat C the next day).
+- **Karo's direction so far:**
+  - The goal is a reward about every month, and never more than 30 days to rebuild.
+  - Bay: the Houseboat on day 30, the next on day 45, then every 30 days. Open Sea: every 30 days. Playing both, a
+    boat (and its 2 golden spyglasses) comes about every 2 weeks.
+  - Streaks required for the first 2 months, with fewer repairs. After that, boats come from total games, with no
+    streak.
+  - When streaks end, trade leftover repairs for golden spyglasses, and retire repairs.
+- **Decided (Dec 17):**
+  - Bay and Open Sea looks go on their own schedules; people can take or leave the color variety.
+  - After month 2, the next boat is 30 wins after your last boat in that game, so boats never bunch.
+  - Repairs in the first 2 months: days 4, 25 and 40, each mending 1 day.
+  - After month 2 the streak is for bragging rights: show the top streak, e.g. "4 people tied for a 32-day streak"
+    or "potato_force holds the lead with a 44-day streak". This needs shared data, so Reddit only (Redis); the web
+    version saves on one device and can only show your own best.
+  - Your best streak shows on both versions (Reddit and web). The leaderboard line is Reddit only; the web version
+    leaves its space blank.
+  - When month 2 ends, each leftover repair becomes 1 golden spyglass, up to 2.
+- **Harbor averages are unclear:** on the results card, the "Harbor score" is everyone's average for the day; in the
+  fleet view the numbers are your own. Make the difference obvious (e.g. "Everyone today" vs "You").
+
+## Next (Karo, Dec 17 night)
+- **Mode tab colors:** Bay, Open Sea and Practice each get their own color when chosen, and Open Sea stands out most
+  (it's the showcase). Mockups made: A, Open Sea burnt peach; B, Open Sea gold. Both have Bay sea green and Practice
+  slate. Karo is still deciding.
+- ~~**Results cards, bigger art and fewer words**~~ (done Dec 18: art 2.8×, centered; "Sighted in 6"; "Next up:
+  Houseboat"; one line, whichever is further from done: "5/30 day streak" or "38/45 Bay wins". Kept the picture above
+  the name; Karo's list had the name first, so check which she prefers.) Karo's layout: animal and boat bigger and more centered.
+    Sighting card: "Sea turtle" / art / "Sighted in 6" / "See your sightings".
+    Next-boat card: "Next up: Houseboat" / art / "5/30 day streak" / "See in fleet".
+  This shows the current streak (today nothing says a streak broke). Open question: the boats past the first month
+  need wins as well as a 30-day streak, so the card needs a short way to show wins when they're what's left.
+- **The results screen still feels busy overall** (Karo, Dec 17: just noting it, no plans yet). On it: the score row (5
+  numbers), the score formula line, two cards, Next, Keep playing (3 buttons), This game (2 buttons), Replay.
+  Karo likes having the next actions there, but they look like a lot and don't call to action well enough. Thought:
+  every button looks equally important, so nothing leads. Maybe one clear main button, and the rest quieter.
+- ~~**Sea turtle art:** back leg mirrors the front~~ (done Dec 18).
+- ~~**Maybe:** ships you haven't won yet stay still~~ (done Dec 18: only won ships and the next one move when tapped) when tapped in Your fleet (no come-alive animation), so moving is
+  something you earn. The one exception is the next ship to win (still grey): it comes alive as a preview of what's
+  coming.
+- **Maybe:** let a winning boat land first, then come alive (right now its parts start moving while it sails in).
+
 ## During CSS step 5 (as each piece is fixed)
 - The `:root ` prefixes (about 60 rules) came from turning dark-only rules into variables. When a piece is restyled,
   drop its prefix if the checks agree.
@@ -76,3 +199,9 @@ Things we decided to do, but not yet. Newest first. Take items off when they're 
 - "Hints" means two things (Lookouts vs. Lookouts + Spyglass points). Pick one name for each.
 - One top-score constant (`MOST_GUESSES_TRACKED` and `LADDER_TOP` are both 8).
 - `Badge.kind` as `BadgeKind`, not a plain string.
+
+## The day boundary (Dec 13)
+- The web version now starts a new day at midnight New York time (`NEW_GAME_ZONE` in data/config.ts). Reddit's
+  stays on midnight UTC (7pm Eastern), which made two players need a repair after playing Saturday afternoon and
+  Sunday evening. For Reddit, players are worldwide: keep one fixed day for everyone, but say when it turns
+  (a "Next fleet in 3h 12m" countdown on the finished screen, and a line in How to play).

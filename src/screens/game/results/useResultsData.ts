@@ -50,6 +50,8 @@ export function useResultsData(state: GameState, outcome: Outcome | null, today:
   const [day, setDay] = useState<Record<DailyMode, DayResult | undefined> | null>(null);
   const [progress, setProgress] = useState<ResultsProgress>(EMPTY);
   const [everyone, setEveryone] = useState<DayStats | null>(null);
+  // How many wins each score has brought, both games together (this one included once it's saved).
+  const [sightings, setSightings] = useState<Record<number, number> | null>(null);
   const [repairsUsed, setRepairsUsed] = useState(0); // goes up after a repair, so the numbers reload
   const [repairDone, setRepairDone] = useState<RepairDone | null>(null);
 
@@ -63,6 +65,12 @@ export function useResultsData(state: GameState, outcome: Outcome | null, today:
         wins: p.wins, trophy: p.trophy, repairs: p.repairs, offer: p.repairOffer });
     });
     api.loadDayStats(state.dateKey, state.mode).then((s) => { if (!cancelled) setEveryone(s); });
+    api.loadStats().then((s) => {
+      if (cancelled) return;
+      const both: Record<number, number> = {};
+      for (const m of ['easy', 'hard'] as const) for (const [k, n] of Object.entries(s.sightings[m])) both[+k] = (both[+k] ?? 0) + n;
+      setSightings(both);
+    });
     return () => { cancelled = true; };
   }, [state.dateKey, state.mode, today, outcome, repairsUsed]);
 
@@ -75,5 +83,5 @@ export function useResultsData(state: GameState, outcome: Outcome | null, today:
     setRepairsUsed((n) => n + 1);
   }
 
-  return { next, day, progress, everyone, repairDone, repairStreak };
+  return { next, day, progress, everyone, sightings, repairDone, repairStreak };
 }

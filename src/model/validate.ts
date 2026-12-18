@@ -27,7 +27,7 @@ const BOAT_LOOKS: Record<BoatLook, true> = { color: true, locked: true, sea: tru
 const DAILY_MODES: Record<DailyMode, true> = { easy: true, hard: true };
 const MODES: Record<Mode, true> = { easy: true, hard: true, 'practice-easy': true, 'practice-hard': true };
 const NOTE_FLAGS: Record<NoteFlag, true> = { exact: true, near: true, no: true };
-const LOOKS: Record<Look, true> = { light: true, dark: true, auto: true };
+const LOOKS: Record<Look, true> = { light: true, dark: true, storm: true, auto: true };
 const DESCRIPTIONS: Record<Descriptions, true> = { auto: true, on: true, off: true };
 const PLANE_BOARDS: Record<PlaneBoard, true> = { bay: true, sea: true, 'practice-bay': true, 'practice-sea': true };
 // Not used below, but kept so a new creature can't be forgotten when sightings move to one shape.
@@ -179,7 +179,7 @@ const CHECKS: Record<string, (v: unknown) => Problems> = {
     if (v.carry !== undefined && typeof v.carry !== 'boolean') say(o, 'prefs', 'carry is not true or false');
     if (v.practice !== undefined && v.practice !== 'practice-easy' && v.practice !== 'practice-hard') say(o, 'prefs', 'practice is not a Practice size');
     if (v.notesTip !== undefined && typeof v.notesTip !== 'boolean') say(o, 'prefs', 'notesTip is not true or false');
-    if (v.look !== undefined && !known(LOOKS)(v.look)) say(o, 'prefs', 'look is not light, dark or auto');
+    if (v.look !== undefined && !known(LOOKS)(v.look)) say(o, 'prefs', 'look is not light, dark, storm or auto');
     if (v.shareKeyFor !== undefined && typeof v.shareKeyFor !== 'string') say(o, 'prefs', 'shareKeyFor is not text');
     if (v.descriptions !== undefined && !known(DESCRIPTIONS)(v.descriptions)) say(o, 'prefs', 'descriptions is not auto, on or off');
     if (v.winsSeen !== undefined && !isCount(v.winsSeen)) say(o, 'prefs', 'winsSeen is not a count');

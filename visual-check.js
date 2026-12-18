@@ -1,6 +1,6 @@
-// "Before / after" pictures for the CSS steps: 12 game states x phone and desktop x light and dark.
+// "Before / after" pictures for the CSS steps: 17 game states x phone and desktop x light and dark.
 // Same day, same random numbers, motion reduced, so two runs of the same build give the same pictures.
-// Usage: OUT=/tmp/rb/shots/before ROOT=/tmp/rb/out node shots.js
+// Usage: OUT=/tmp/rb/shots/before ROOT=/tmp/rb/out node visual-check.js   (LOOKS=storm, or light,dark,storm: which looks)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = process.env.ROOT || '/tmp/rb/out', OUT = process.env.OUT || '/tmp/rb/shots/now'; fs.mkdirSync(OUT, { recursive: true });
 const PORT = 5180 + Math.floor(Math.random() * 10);
@@ -15,8 +15,8 @@ const seeded = () => { let s = 12345; Math.random = () => { s = (s * 1103515245 
       p.on('pageerror', e => errors.push(e.message)); await p.goto(`http://localhost:${PORT}/index.html${u}`); await p.waitForTimeout(600); return p; };
     const snap = async (p, name) => {
       await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur?.()); await p.waitForTimeout(250);
-      for (const look of ['light', 'dark']) {
-        await p.evaluate((l) => { if (l === 'dark') document.documentElement.dataset.look = 'dark'; else delete document.documentElement.dataset.look; }, look);
+      for (const look of (process.env.LOOKS || 'light,dark').split(',')) {
+        await p.evaluate((l) => { if (l !== 'light') document.documentElement.dataset.look = l; else delete document.documentElement.dataset.look; }, look);
         await p.waitForTimeout(150);
         await p.screenshot({ path: `${OUT}/${name}__${size}__${look}.png`, fullPage: true, animations: 'disabled', caret: 'hide' });
       }
@@ -43,9 +43,19 @@ const seeded = () => { let s = 12345; Math.random = () => { s = (s * 1103515245 
     await p.waitForTimeout(6500); await snap(p, '08-results');
     await p.getByRole('button', { name: 'Show my guesses' }).first().click(); await p.waitForTimeout(500); await snap(p, '09-finished-board');
     p = await go('?fresh&seed=12&add-rare=albatross,crab,red-lobster'); await intro(p);
-    for (const [lab, n] of [['Harbor log', '10-harbor-log'], ['Your fleet', '11-fleet'], ['Help', '12-help']]) {
+    for (const [lab, n] of [['Harbor log', '10-harbor-log'], ['Your fleet', '11-fleet'], ['How to play', '12-help']]) {
       await p.getByRole('button', { name: lab, exact: true }).first().click(); await p.waitForTimeout(700); await snap(p, n);
     }
+    // More states (Dec 18, for the CSS refactor): a half-filled row, a loss before and after the reveal, a streak
+    // repair on offer, and a harbor with everything earned.
+    p = await go('?fresh&seed=12'); await intro(p); for (const c of 'bc') await p.keyboard.press(c); await p.waitForTimeout(400); await snap(p, '13-half-row');
+    p = await go('?answer=YPRG,GGPYR'); await intro(p); await pill(p, 'Difficulty', /^Open Sea/); await p.waitForTimeout(300);
+    for (const g of ['bbbbb', 'ccccc', 'bcbcb', 'cbcbc', 'bbccc', 'ccbbb', 'bcccb', 'cbbbc', 'bbbcc', 'cccbb']) await type(p, g);
+    await p.waitForTimeout(7000); await snap(p, '14-lost');
+    await p.getByRole('button', { name: 'Reveal the fleet' }).first().click(); await p.waitForTimeout(1500); await snap(p, '15-lost-revealed');
+    p = await go('?fresh&seed=10&skip=1&add-repairs=1&answer=YPRG'); await intro(p); await pill(p, 'Difficulty', /^Bay/); await type(p, 'yprg'); await p.waitForTimeout(8000); await snap(p, '16-repair-offered');
+    p = await go('?fresh&seed=400&add-rare=all'); await intro(p);
+    await p.getByRole('button', { name: 'Your fleet', exact: true }).first().click(); await p.waitForTimeout(900); await snap(p, '17-fleet-everything');
     await ctx.close();
   }
   console.log(fs.readdirSync(OUT).length, 'pictures in', OUT); console.log('page errors:', errors.length ? errors.slice(0, 5) : 'none');

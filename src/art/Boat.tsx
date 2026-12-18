@@ -244,6 +244,7 @@ export function Boat({ kind, look = 'color', size = 1, label }:
       height={32 * size}
       style={LOOKS[look]}
       data-boat={look}
+      data-kind={kind}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

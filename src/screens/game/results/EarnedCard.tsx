@@ -19,13 +19,14 @@ type Props = {
   title: ReactNode;
   line: ReactNode;
   lit?: boolean;
+  still?: boolean;   // lit, but the art keeps still (is-still)
   variant?: 'animal';
   onOpen: () => void;
 };
 
-export function EarnedCard({ art, title, line, lit = false, variant, onOpen }: Props) {
+export function EarnedCard({ art, title, line, lit = false, still = false, variant, onOpen }: Props) {
   return (
-    <button type="button" className={cx('earned__slot', 'earned__slot--tap', variant && `earned__slot--${variant}`, lit && 'is-lit')} onClick={onOpen}>
+    <button type="button" className={cx('earned__slot', 'earned__slot--tap', variant && `earned__slot--${variant}`, lit && 'is-lit', still && 'is-still')} onClick={onOpen}>
       <span className="earned__art">{art}</span>
       <EarnedText title={title} line={line} />
     </button>

@@ -1,6 +1,6 @@
 // Rare sightings: special moments in a game. Each card is grey with how to find it until it's sighted, then
 // lights up with how many and when. The compasses close the list.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Compass } from '../../art/Compass';
 import { InfoCard } from '../../ui/InfoCard';
 import { formatDate } from '../../rules/dates';
@@ -51,6 +51,10 @@ const sightedLine = (r: RareItem) => (r.once
 // focus: the sighting the screen was opened at (from a card on the results), once the fleet has loaded.
 export function RareSightings({ items, compass, silverCompass, focus = null }: { items: RareItem[]; compass: string | null; silverCompass: string | null; focus?: string | null }) {
   const both = compass && silverCompass;
+  // A little easter egg: tap a rare sighting you've found to set it moving, tap again to stop it.
+  // (It also plays its move on the results card the day you find it.) Not found yet: no move, no tap.
+  const [moving, setMoving] = useState<Set<string>>(() => new Set());
+  const toggle = (kind: string) => setMoving((was) => { const now = new Set(was); if (!now.delete(kind)) now.add(kind); return now; });
   return (
     <>
       <header id="fleet-rare" className="fleet__section-head">
@@ -59,7 +63,8 @@ export function RareSightings({ items, compass, silverCompass, focus = null }: {
       </header>
       {items.map((r) => (
         <InfoCard key={r.kind} id={`fleet-rare-${r.kind}`} variant="sighting" lit={!!r.first} artHidden={!r.first} art={r.art}
-          title={r.name} line={r.first ? `${r.gotLine} ${sightedLine(r)}` : r.todo} focused={r.kind === focus} />
+          title={r.name} line={r.first ? `${r.gotLine} ${sightedLine(r)}` : r.todo} focused={r.kind === focus}
+          onClick={r.first ? () => toggle(r.kind) : undefined} pressed={r.first ? moving.has(r.kind) : undefined} />
       ))}
       {/* The compasses: gold for reading How to build your fleet, silver for reading Help.
           With both, the gold one sits on top and the silver one is shut and tucked behind it. */}

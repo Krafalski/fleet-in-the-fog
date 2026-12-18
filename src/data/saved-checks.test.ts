@@ -35,6 +35,9 @@ describe('saved settings are checked one by one', () => {
   test('good settings are kept', () => {
     expect(goodPrefs({ carry: false, look: 'dark' })).toEqual({ carry: false, look: 'dark' });
   });
+  test('every harbor light is kept, Storm too (it used to fall back to Auto on a refresh)', () => {
+    for (const look of ['light', 'dark', 'storm', 'auto']) expect(goodPrefs({ look })).toEqual({ look });
+  });
   test('a bad setting falls back to its default, and the others stay', () => {
     expect(goodPrefs({ carry: 'yes', look: 'dark', winsSeen: -3 })).toEqual({ look: 'dark' });
   });

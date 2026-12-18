@@ -26,6 +26,7 @@ type Props = {
   boxRef: RefObject<HTMLDivElement | null>;
   minHeight?: number;               // after a repair: keep the cards' height, so the page doesn't shift
   won: boolean;
+  animalStill?: boolean;            // a boat was won too: the animal stays still (see ResultsPanel)
   creature: CreatureKind;
   sightedLine: string;
   repair: ReactNode;                // the repair card, when there is one
@@ -36,7 +37,7 @@ type Props = {
   onOpenFleet: (kind: string) => void;
 };
 
-export function EarnedCards({ boxRef, minHeight, won, creature, sightedLine, repair, steps, stepLabel, ghost, quiet, onOpenFleet }: Props) {
+export function EarnedCards({ boxRef, minHeight, won, animalStill = false, creature, sightedLine, repair, steps, stepLabel, ghost, quiet, onOpenFleet }: Props) {
   // More than one step on the same day (a new boat and new colors, say): flip through them, biggest first.
   const [stepAt, setStepAt] = useState(0);
   const newStep = steps[Math.min(stepAt, steps.length - 1)];   // the one on the card
@@ -76,7 +77,7 @@ export function EarnedCards({ boxRef, minHeight, won, creature, sightedLine, rep
 
   return (
     <div className="earned" ref={boxRef} style={minHeight ? { minHeight } : undefined}>
-        <EarnedCard variant="animal" lit={won} onOpen={() => onOpenFleet(creature)}
+        <EarnedCard variant="animal" lit={won} still={animalStill} onOpen={() => onOpenFleet(creature)}
           art={<Creature kind={creature} look={won ? 'color' : 'locked'} size={ART_SIZE} />}
           title={won ? CREATURE_NAMES[creature] : 'No sighting'}
           line={won ? sightedLine : 'An animal shows up when you solve it'} />

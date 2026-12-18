@@ -39,7 +39,7 @@ type Props = {
 };
 
 export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet, onReveal, onKeepTrying, onPlayDay, onShowGuesses, still }: Props) {
-  const { next, day, progress, everyone, repairDone, repairStreak } = useResultsData(state, outcome, today);
+  const { next, day, progress, everyone, sightings, repairDone, repairStreak } = useResultsData(state, outcome, today);
   const { streak, badges, looksEarned, looksEarnedBy, wins, trophy, repairs, offer } = progress;
 
   // After a repair the card stays put and says it worked, instead of swapping for another card (which jumped):
@@ -67,6 +67,9 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
 
   // Spot 1: the creature for this score (guesses + hints). The seahorse covers 8 and up. Greyed out on a loss.
   const creature = creatureForScore(points);
+  // The animal moves on its card, except when a boat steals the show: then it stays still, unless it's the first
+  // time this animal has ever been sighted (both are worth seeing). Counts include this win once it's saved.
+  const firstSighting = !sightings || (sightings[Math.min(points, MOST_GUESSES_TRACKED)] ?? 0) <= 1;
 
   // Spot 2: a boat look earned with this game, if there was one. Each boat has a Bay look and an Open Sea look,
   // in year 1 and year 2 (see game/badges.ts); a look needs that many wins in its game and a streak (up to 30 days).
@@ -113,6 +116,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
         won={won} creature={creature} sightedLine={`Sighted in ${points}${points > MOST_GUESSES_TRACKED ? ` (${MOST_GUESSES_TRACKED} or more)` : ''}`}
         repair={offer || repairDone ? <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repairDone?.streak} earned={repairDone?.boats} /> : null}
         steps={won ? steps : []} stepLabel={stepLabel}
+        animalStill={won && steps.length > 0 && !firstSighting}
         ghost={ghostToday && ghost ? { kind: ghost.kind, name: ghost.name, look: state.mode === 'hard' ? 'night' : 'color' } : null}
         quiet={quiet}
         onOpenFleet={onOpenFleet} />

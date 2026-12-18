@@ -12,10 +12,10 @@ export const NOTE_LABEL: Record<Flag, string> = {
 export function NoteFlag({ kind, size = 1 }: { kind: Flag; size?: number }) {
   return (
     <svg viewBox="0 0 28 32" width={20 * size} height={22.9 * size} aria-hidden="true" className="note-flag__svg">
-      <line x1="3" y1="2" x2="3" y2="31" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" />
-      <path d="M4 3 H26 V21 H4 Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round" />
-      {kind === 'exact' && <circle cx="15" cy="12" r="5.5" fill="var(--ink)" />}
-      {kind === 'near' && <circle cx="15" cy="12" r="5" fill="none" stroke="var(--ink)" strokeWidth="2" />}
+      <line x1="3" y1="2" x2="3" y2="31" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" />
+      <path d="M4 3 H26 V21 H4 Z" fill="var(--card-paper)" stroke="var(--text)" strokeWidth="1.6" strokeLinejoin="round" />
+      {kind === 'exact' && <circle cx="15" cy="12" r="5.5" fill="var(--text)" />}
+      {kind === 'near' && <circle cx="15" cy="12" r="5" fill="none" stroke="var(--text)" strokeWidth="2" />}
       {kind === 'no' && <path d="M10 7 L20 17 M20 7 L10 17" stroke="#C0392B" strokeWidth="2.6" strokeLinecap="round" />}
     </svg>
   );

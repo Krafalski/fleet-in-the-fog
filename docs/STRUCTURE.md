@@ -260,7 +260,7 @@ Player-visible changes in this step (the rest is structure):
 
 ## Styles (CSS step 3, Dec 6)
 app.css (1,400 lines) was split, rule by rule, into the files next to what they style:
-styles/base.css, app/app.css, ui/ui.css, game-pieces/pieces.css, screens/game/game.css, board/board.css, tray/tray.css,
+styles/elements.css, app/app.css, ui/ui.css, game-pieces/pieces.css, screens/game/game.css, board/board.css, tray/tray.css,
 results/results.css, dialogs/dialogs.css, screens/harbor-log/log.css, screens/fleet/fleet.css, dev/dev.css.
 src/styles.css loads them in that order, after theme.css, in layers (tokens, base, app, components, dev).
 Each file says at the top what it styles and which layer it's in.

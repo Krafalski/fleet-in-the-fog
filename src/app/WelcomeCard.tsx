@@ -41,7 +41,7 @@ export function WelcomeCard({ today, onPlay, startOn = 'front' }: { today: strin
   }
 
   // Help: the same card as How to build your fleet (title + silver compass, scrolling middle, pinned buttons,
-  // tap outside to close).
+  // tap outside to close, which goes straight to the game).
   if (page === 'rules') {
     const fromGame = startOn === 'rules'; // opened from the bottle during a game
     return (
@@ -49,7 +49,7 @@ export function WelcomeCard({ today, onPlay, startOn = 'front' }: { today: strin
         title="How to play"
         metal="silver"
         today={today}
-        onClose={fromGame ? onPlay : () => setPage('front')}
+        onClose={onPlay} // tap outside (or Escape) closes it, from the welcome card too; Back still flips back
         foundText="Thanks for reading. It's in your fleet now."
         footer={fromGame ? (
           <button type="button" className="primary-btn primary-btn--small" onClick={onPlay}>Back to the game</button>

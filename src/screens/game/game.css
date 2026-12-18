@@ -5,21 +5,21 @@
    Layer: components. */
 @layer components {
 
-.game__head { display: flex; flex-direction: column; gap: 8px; }
+.game__head { display: flex; flex-direction: column; gap: var(--space-8); }
 /* A fixed height while there's a board, so the board always starts at the same place. On the results (no board)
    the head is only as tall as its words, so the fleet and the results sit snugly under it. */
 .screen.game:has(> .play-area) > .game__head { height: var(--head-h); }
 /* The hint line under the pills (daily games): at most two lines. */
-.mode-line { font-size: 12px; line-height: 1.45; text-align: center; }
+.mode-line { font-size: var(--fs-12); line-height: var(--lh-body); text-align: center; }
 /* Practice's two choices, in its place: side by side, wrapping on a narrow phone. */
-.practice-switches { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.practice-switches > .pill-group { padding: 3px; border-radius: 999px; gap: 2px; }
+.practice-switches { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); }
+.practice-switches > .pill-group { padding: 3px; border-radius: var(--radius-pill); gap: var(--space-2); }
 .practice-switches > .pill-group > button { min-height: 30px; } /* 36px with the track, the height the head was sized for */
 /* The legend: the three marks, then Notes at the end of the line. */
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12px; }
-.legend__key { display: inline-flex; align-items: center; gap: 6px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-14); font-size: var(--fs-12); }
+.legend__key { display: inline-flex; align-items: center; gap: var(--space-6); }
 .legend__key > svg, .legend__key > i { flex: none; }
-.legend__notes { margin-left: auto; min-height: 32px; padding: 0 4px; border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.legend__notes { margin-left: auto; min-height: 32px; padding: 0 var(--space-4); text-decoration: underline; text-underline-offset: 3px; }
 /* The fog line: the fog card across the whole width, its hidden spots right over the board's spots (the same
    columns, see "The columns" in board.css), and the score in the row-number column (or the totals column).
    A sighting's note covers the card for a moment, so it never pushes the board down; the score stays in view. */
@@ -28,9 +28,9 @@
 .fog-line > .score { grid-row: 1; grid-column: 1; z-index: 3; align-self: center; justify-self: center; }
 .game--totals .fog-line > .score { grid-column: 3; }
 .fog-card { position: relative; overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: center;
-  padding: 4px var(--trail) 6px var(--lead); }
-.fog-card__fleet { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.fog-card__label { font-size: 12px; line-height: 16px; text-align: center; }
+  padding: var(--space-4) var(--trail) var(--space-6) var(--lead); }
+.fog-card__fleet { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.fog-card__label { font-size: var(--fs-12); line-height: 16px; text-align: center; }
 .fog-card__row { display: flex; gap: var(--slot-gap); padding: 0 var(--sea-pad); }
 .fog-spot { position: relative; width: var(--slot-w); height: var(--fog-spot-h); display: flex; align-items: center; justify-content: center; }
 .fog-spot__shape { display: flex; }
@@ -51,18 +51,17 @@
 .fog-card__row--answer > .sea__back, .fog-card__row--answer > .sea__front {
   -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade); }
 .fog-card__row--answer > .fog-spot { z-index: 1; }
-.fog-sighting { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 6px calc(var(--trail) + 6px) 6px calc(var(--lead) + 6px);
+.fog-sighting { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-10); padding: var(--space-6) calc(var(--trail) + var(--space-6)) var(--space-6) calc(var(--lead) + var(--space-6));
   background: var(--fog-card-bg); cursor: pointer; }
 .fog-sighting > svg { flex: none; }
-.fog-sighting p { font-size: 13px; line-height: 1.3; }
+.fog-sighting p { font-size: var(--fs-13); line-height: var(--lh-heading); }
 /* The score: a small word over the number. Tap it for the breakdown, which opens under it. */
 .score { position: relative; }
-.score__btn { display: flex; flex-direction: column; align-items: center; min-width: 32px; min-height: 44px; justify-content: center;
-  padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-.score__btn small { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; }
-.score__btn strong { font-size: 20px; line-height: 1; }
-.score__breakdown { position: absolute; top: 100%; left: 0; z-index: 20; width: max-content; max-width: 240px; padding: 8px 10px;
-  font-size: 13px; color: var(--ink); background: var(--paper); border-radius: 10px; box-shadow: 0 6px 18px var(--shadow); }
+.score__btn { display: flex; flex-direction: column; align-items: center; min-width: 32px; min-height: 44px; justify-content: center; }
+.score__btn small { font-size: var(--fs-10); letter-spacing: var(--tracking-m); text-transform: uppercase; }
+.score__btn strong { font-size: var(--fs-20); line-height: var(--lh-tight); }
+.score__breakdown { position: absolute; top: 100%; left: 0; z-index: 20; width: max-content; max-width: 240px; padding: var(--space-8) var(--space-10);
+  font-size: var(--fs-13); color: var(--text); background: var(--card-paper); border-radius: var(--radius-m); box-shadow: var(--shadow-card); }
 .game--totals .score__breakdown { left: auto; right: 0; }
 .play-area { display: flex; flex-direction: column; gap: var(--gap); }
 
@@ -74,7 +73,7 @@
   .screen.game:has(> .play-area) { max-width: var(--screen-w-wide); }
   .screen.game:has(> .play-area) > .game__head { height: var(--head-h-wide); }
   .screen.game:has(> .play-area) {
-    display: grid; grid-template-columns: var(--tray-w) minmax(0, 1fr); align-items: start; column-gap: 24px;
+    display: grid; grid-template-columns: var(--tray-w) minmax(0, 1fr); align-items: start; column-gap: var(--space-24);
     grid-template-areas: "head head" "tray fog" "tray board";
     /* The head and the fog line keep their own heights; a tall tray only makes the board's row longer. */
     grid-template-rows: var(--head-h-wide) var(--fog-line-h) auto;

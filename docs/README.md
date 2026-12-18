@@ -9,7 +9,10 @@ Start with `../AGENTS.md` (the rules, the checks, the glossary). Then:
 | `STRUCTURE.md` | The folder layout and what each file does. |
 | `TESTING.md` | Address add-ons for trying things by hand (`?test`, `?fresh`, `?seed=30`…). |
 | `REFACTOR-STRATEGY.md` | How the data refactor was planned and tested. |
+| `CSS-INVENTORY.md` | Every color and size the CSS uses, and the proposed roles and merges (phase 2). |
+| `CSS-REFACTOR.md` | The CSS refactor (Dec 18, `css-refactor` branch): plan, phases, the baseline, and the checks. |
 | `REBUILD-PLAN.md` | The skeleton rebuild (HTML first, CSS last). Its CSS notes are still to do. |
+| `CSS-REBUILD-PLAN.md` | The Dec 6 CSS rebuild plan, now replaced by the CSS refactor. Kept for its notes. |
 | `LATER.md` | Agreed work that's waiting its turn. |
 | `IDEAS-AFTER-LAUNCH.md` | New ideas, kept out of the code until after the contest. |
 | `WORKING-TOGETHER.md` | How Karo likes to work, for this project and future ones. |

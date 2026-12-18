@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet in the Fog: kitchen sink</title>
+<!-- CSS refactor phase 3 (Dec 18): every plain HTML element, styled only by theme.css and styles/elements.css,
+     by day and at dusk, on the page and on a card. Open it with the dev server: /kitchen-sink.html -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/theme.css">
+<link rel="stylesheet" href="/src/styles/elements.css">
+<style>
+  /* The page's own layout only: two looks side by side (one above the other on a phone). Each look is its own page
+     surface, because the look is set on it rather than on <html>. */
+  @layer sink {
+    .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .look { --fg: var(--text-on-page); --fg-quiet: var(--text-on-page-quiet); --fg-link: var(--page-link);
+      padding: var(--space-20); background: var(--page); color: var(--fg); }
+    .look__title { margin-bottom: var(--space-16); }
+    .sink-block { margin-bottom: var(--space-20); }
+    .look dialog { position: static; margin: var(--space-12) 0 0; }
+  }
+</style>
+</head>
+<body>
+<main class="looks">
+<section class="look" data-look="light" aria-label="Day">
+<h2 class="look__title">Day</h2>
+<div class="sink-block"><h6>On the page</h6>
+<h1>Heading 1: Fleet in the Fog</h1>
+<h2>Heading 2: Your fleet</h2>
+<h3>Heading 3: Animal sightings</h3>
+<h4>Heading 4: Golden galleon</h4>
+<h5>Heading 5: Streak repairs</h5>
+<h6>Heading 6: Keep playing</h6>
+<p>A paragraph with <a href="#">a link</a>, <strong>strong words</strong>, <em>emphasis</em>, <small>small print</small>,
+<mark>a marked phrase</mark>, <code>inline code</code>, a key <kbd>Enter</kbd>, an <abbr title="abbreviation">abbr</abbr>,
+<del>removed</del> and <ins>added</ins> text, H<sub>2</sub>O and 30<sup>th</sup>.</p>
+<blockquote>A quotation: "The fog lifts. Here is the fleet."</blockquote>
+<ul><li>A list item</li><li>Another, with <a href="#">a link</a></li></ul>
+<ol><li>First</li><li>Second</li></ol>
+<dl><dt>Bay</dt><dd>Four ships, anchors under each.</dd><dt>Open Sea</dt><dd>Five ships, totals at the end.</dd></dl>
+<p><button>A button</button> <button disabled>Disabled</button></p>
+<hr>
+<details><summary>Details and summary</summary><p>Hidden until opened.</p></details>
+</div>
+<div class="card sink-block"><h6>On a card</h6>
+<h1>Heading 1: Fleet in the Fog</h1>
+<h2>Heading 2: Your fleet</h2>
+<h3>Heading 3: Animal sightings</h3>
+<h4>Heading 4: Golden galleon</h4>
+<h5>Heading 5: Streak repairs</h5>
+<h6>Heading 6: Keep playing</h6>
+<p>A paragraph with <a href="#">a link</a>, <strong>strong words</strong>, <em>emphasis</em>, <small>small print</small>,
+<mark>a marked phrase</mark>, <code>inline code</code>, a key <kbd>Enter</kbd>, an <abbr title="abbreviation">abbr</abbr>,
+<del>removed</del> and <ins>added</ins> text, H<sub>2</sub>O and 30<sup>th</sup>.</p>
+<blockquote>A quotation: "The fog lifts. Here is the fleet."</blockquote>
+<ul><li>A list item</li><li>Another, with <a href="#">a link</a></li></ul>
+<ol><li>First</li><li>Second</li></ol>
+<dl><dt>Bay</dt><dd>Four ships, anchors under each.</dd><dt>Open Sea</dt><dd>Five ships, totals at the end.</dd></dl>
+<p><button>A button</button> <button disabled>Disabled</button></p>
+<hr>
+<details><summary>Details and summary</summary><p>Hidden until opened.</p></details>
+
+<table><caption>A table: averages per solved puzzle</caption>
+<thead><tr><th></th><th>Guesses</th><th>Hints</th><th>Your score</th></tr></thead>
+<tbody><tr><td>Bay</td><td>3.6</td><td>0.0</td><td>3.6</td></tr><tr><td>Open Sea</td><td>5.2</td><td>1.0</td><td>6.2</td></tr></tbody></table>
+<form onsubmit="return false">
+<fieldset><legend>A form</legend>
+<p><label>Name<br><input type="text" placeholder="Placeholder"></label></p>
+<p><label>Email<br><input type="email" value="karo@example.com"></label></p>
+<p><label>Number<br><input type="number" value="5"></label></p>
+<p><label>Choose<br><select><option>Bay</option><option>Open Sea</option></select></label></p>
+<p><label>Notes<br><textarea>Some text</textarea></label></p>
+<p><label><input type="checkbox" checked> A checkbox</label> &nbsp; <label><input type="radio" name="r" checked> Radio</label> <label><input type="radio" name="r"> Radio</label></p>
+<p><label>Range<br><input type="range" value="60"></label></p>
+<p><label>Disabled<br><input type="text" value="Can't change" disabled></label></p>
+<p><input type="submit" value="Submit"> <input type="reset" value="Reset"></p>
+</fieldset></form>
+<p><label>Progress <progress value="60" max="100"></progress></label></p>
+<p><label>Meter <meter value="0.4"></meter></label></p>
+<figure><svg viewBox="0 0 40 32" width="80" height="64" aria-hidden="true"><path d="M3 22 H37 L33 28 H7 Z" fill="currentColor"/></svg><figcaption>A figure and its caption</figcaption></figure>
+<pre>pre: a block of code
+  keeps its spaces</pre>
+<dialog open><h4>A dialog</h4><p>On its own paper, with <a href="#">a link</a>.</p><button>Got it</button></dialog>
+</div>
+</section>
+<section class="look" data-look="dark" aria-label="Dusk">
+<h2 class="look__title">Dusk</h2>
+<div class="sink-block"><h6>On the page</h6>
+<h1>Heading 1: Fleet in the Fog</h1>
+<h2>Heading 2: Your fleet</h2>
+<h3>Heading 3: Animal sightings</h3>
+<h4>Heading 4: Golden galleon</h4>
+<h5>Heading 5: Streak repairs</h5>
+<h6>Heading 6: Keep playing</h6>
+<p>A paragraph with <a href="#">a link</a>, <strong>strong words</strong>, <em>emphasis</em>, <small>small print</small>,
+<mark>a marked phrase</mark>, <code>inline code</code>, a key <kbd>Enter</kbd>, an <abbr title="abbreviation">abbr</abbr>,
+<del>removed</del> and <ins>added</ins> text, H<sub>2</sub>O and 30<sup>th</sup>.</p>
+<blockquote>A quotation: "The fog lifts. Here is the fleet."</blockquote>
+<ul><li>A list item</li><li>Another, with <a href="#">a link</a></li></ul>
+<ol><li>First</li><li>Second</li></ol>
+<dl><dt>Bay</dt><dd>Four ships, anchors under each.</dd><dt>Open Sea</dt><dd>Five ships, totals at the end.</dd></dl>
+<p><button>A button</button> <button disabled>Disabled</button></p>
+<hr>
+<details><summary>Details and summary</summary><p>Hidden until opened.</p></details>
+</div>
+<div class="card sink-block"><h6>On a card</h6>
+<h1>Heading 1: Fleet in the Fog</h1>
+<h2>Heading 2: Your fleet</h2>
+<h3>Heading 3: Animal sightings</h3>
+<h4>Heading 4: Golden galleon</h4>
+<h5>Heading 5: Streak repairs</h5>
+<h6>Heading 6: Keep playing</h6>
+<p>A paragraph with <a href="#">a link</a>, <strong>strong words</strong>, <em>emphasis</em>, <small>small print</small>,
+<mark>a marked phrase</mark>, <code>inline code</code>, a key <kbd>Enter</kbd>, an <abbr title="abbreviation">abbr</abbr>,
+<del>removed</del> and <ins>added</ins> text, H<sub>2</sub>O and 30<sup>th</sup>.</p>
+<blockquote>A quotation: "The fog lifts. Here is the fleet."</blockquote>
+<ul><li>A list item</li><li>Another, with <a href="#">a link</a></li></ul>
+<ol><li>First</li><li>Second</li></ol>
+<dl><dt>Bay</dt><dd>Four ships, anchors under each.</dd><dt>Open Sea</dt><dd>Five ships, totals at the end.</dd></dl>
+<p><button>A button</button> <button disabled>Disabled</button></p>
+<hr>
+<details><summary>Details and summary</summary><p>Hidden until opened.</p></details>
+
+<table><caption>A table: averages per solved puzzle</caption>
+<thead><tr><th></th><th>Guesses</th><th>Hints</th><th>Your score</th></tr></thead>
+<tbody><tr><td>Bay</td><td>3.6</td><td>0.0</td><td>3.6</td></tr><tr><td>Open Sea</td><td>5.2</td><td>1.0</td><td>6.2</td></tr></tbody></table>
+<form onsubmit="return false">
+<fieldset><legend>A form</legend>
+<p><label>Name<br><input type="text" placeholder="Placeholder"></label></p>
+<p><label>Email<br><input type="email" value="karo@example.com"></label></p>
+<p><label>Number<br><input type="number" value="5"></label></p>
+<p><label>Choose<br><select><option>Bay</option><option>Open Sea</option></select></label></p>
+<p><label>Notes<br><textarea>Some text</textarea></label></p>
+<p><label><input type="checkbox" checked> A checkbox</label> &nbsp; <label><input type="radio" name="r" checked> Radio</label> <label><input type="radio" name="r"> Radio</label></p>
+<p><label>Range<br><input type="range" value="60"></label></p>
+<p><label>Disabled<br><input type="text" value="Can't change" disabled></label></p>
+<p><input type="submit" value="Submit"> <input type="reset" value="Reset"></p>
+</fieldset></form>
+<p><label>Progress <progress value="60" max="100"></progress></label></p>
+<p><label>Meter <meter value="0.4"></meter></label></p>
+<figure><svg viewBox="0 0 40 32" width="80" height="64" aria-hidden="true"><path d="M3 22 H37 L33 28 H7 Z" fill="currentColor"/></svg><figcaption>A figure and its caption</figcaption></figure>
+<pre>pre: a block of code
+  keeps its spaces</pre>
+<dialog open><h4>A dialog</h4><p>On its own paper, with <a href="#">a link</a>.</p><button>Got it</button></dialog>
+</div>
+</section>
+<section class="look" data-look="storm" aria-label="Stormy night">
+<h2 class="look__title">Stormy night</h2>
+<div class="sink-block"><h6>On the page</h6>
+<h1>Heading 1: Fleet in the Fog</h1>
+<h2>Heading 2: Your fleet</h2>
+<h3>Heading 3: Animal sightings</h3>
+<h4>Heading 4: Golden galleon</h4>
+<h5>Heading 5: Streak repairs</h5>
+<h6>Heading 6: Keep playing</h6>
+<p>A paragraph with <a href="#">a link</a>, <strong>strong words</strong>, <em>emphasis</em>, <small>small print</small>,
+<mark>a marked phrase</mark>, <code>inline code</code>, a key <kbd>Enter</kbd>, an <abbr title="abbreviation">abbr</abbr>,
+<del>removed</del> and <ins>added</ins> text, H<sub>2</sub>O and 30<sup>th</sup>.</p>
+<blockquote>A quotation: "The fog lifts. Here is the fleet."</blockquote>
+<ul><li>A list item</li><li>Another, with <a href="#">a link</a></li></ul>
+<ol><li>First</li><li>Second</li></ol>
+<dl><dt>Bay</dt><dd>Four ships, anchors under each.</dd><dt>Open Sea</dt><dd>Five ships, totals at the end.</dd></dl>
+<p><button>A button</button> <button disabled>Disabled</button></p>
+<hr>
+<details><summary>Details and summary</summary><p>Hidden until opened.</p></details>
+</div>
+<div class="card sink-block"><h6>On a card</h6>
+<h1>Heading 1: Fleet in the Fog</h1>
+<h2>Heading 2: Your fleet</h2>
+<h3>Heading 3: Animal sightings</h3>
+<h4>Heading 4: Golden galleon</h4>
+<h5>Heading 5: Streak repairs</h5>
+<h6>Heading 6: Keep playing</h6>
+<p>A paragraph with <a href="#">a link</a>, <strong>strong words</strong>, <em>emphasis</em>, <small>small print</small>,
+<mark>a marked phrase</mark>, <code>inline code</code>, a key <kbd>Enter</kbd>, an <abbr title="abbreviation">abbr</abbr>,
+<del>removed</del> and <ins>added</ins> text, H<sub>2</sub>O and 30<sup>th</sup>.</p>
+<blockquote>A quotation: "The fog lifts. Here is the fleet."</blockquote>
+<ul><li>A list item</li><li>Another, with <a href="#">a link</a></li></ul>
+<ol><li>First</li><li>Second</li></ol>
+<dl><dt>Bay</dt><dd>Four ships, anchors under each.</dd><dt>Open Sea</dt><dd>Five ships, totals at the end.</dd></dl>
+<p><button>A button</button> <button disabled>Disabled</button></p>
+<hr>
+<details><summary>Details and summary</summary><p>Hidden until opened.</p></details>
+
+<table><caption>A table: averages per solved puzzle</caption>
+<thead><tr><th></th><th>Guesses</th><th>Hints</th><th>Your score</th></tr></thead>
+<tbody><tr><td>Bay</td><td>3.6</td><td>0.0</td><td>3.6</td></tr><tr><td>Open Sea</td><td>5.2</td><td>1.0</td><td>6.2</td></tr></tbody></table>
+<form onsubmit="return false">
+<fieldset><legend>A form</legend>
+<p><label>Name<br><input type="text" placeholder="Placeholder"></label></p>
+<p><label>Email<br><input type="email" value="karo@example.com"></label></p>
+<p><label>Number<br><input type="number" value="5"></label></p>
+<p><label>Choose<br><select><option>Bay</option><option>Open Sea</option></select></label></p>
+<p><label>Notes<br><textarea>Some text</textarea></label></p>
+<p><label><input type="checkbox" checked> A checkbox</label> &nbsp; <label><input type="radio" name="r3" checked> Radio</label> <label><input type="radio" name="r3"> Radio</label></p>
+<p><label>Range<br><input type="range" value="60"></label></p>
+<p><label>Disabled<br><input type="text" value="Can't change" disabled></label></p>
+<p><input type="submit" value="Submit"> <input type="reset" value="Reset"></p>
+</fieldset></form>
+<p><label>Progress <progress value="60" max="100"></progress></label></p>
+<p><label>Meter <meter value="0.4"></meter></label></p>
+<figure><svg viewBox="0 0 40 32" width="80" height="64" aria-hidden="true"><path d="M3 22 H37 L33 28 H7 Z" fill="currentColor"/></svg><figcaption>A figure and its caption</figcaption></figure>
+<pre>pre: a block of code
+  keeps its spaces</pre>
+<dialog open><h4>A dialog</h4><p>On its own paper, with <a href="#">a link</a>.</p><button>Got it</button></dialog>
+</div>
+</section>
+</main>
+</body>
+</html>

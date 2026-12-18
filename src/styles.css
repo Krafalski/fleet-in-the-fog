@@ -1,12 +1,13 @@
 /* Every stylesheet, in one place and one order.
    Layers decide which rule wins first (a later layer beats an earlier one); inside a layer, a later file wins a tie.
-   tokens: theme.css. base: the page. app: the shell. components: everything on a screen. dev: localhost tools.
-   bones: the plain lines shown while the layout is built.
-   The CSS rebuild (docs/CSS-REBUILD-PLAN.md) adds files here as it works inward. The old CSS is in docs/archive/css-v1. */
-@layer tokens, base, app, components, skin, dev, bones;
+   tokens: theme.css. elements: the page and every plain element, in this game's look (styles/elements.css).
+   app: the shell. components: everything on a screen. skin: the carried-over look. dev: localhost tools.
+   bones: the plain lines shown while the layout is built (off).
+   animations.css holds every animation, in the skin layers it came from. The plan: docs/CSS-REFACTOR.md. */
+@layer tokens, elements, app, components, skin, dev, bones;
 
 @import './theme.css';
-@import './styles/base.css';
+@import './styles/elements.css';  /* plain elements, under everything else (CSS refactor phase 4) */
 @import './app/app.css';
 @import './ui/ui.css';
 @import './screens/game/game.css';
@@ -20,5 +21,7 @@
 @import './screens/harbor-log/log.css';
 @import './styles/skin/carried.css';
 @import './styles/skin/parts.css';
+@import './styles/skin/ships.css';
+@import './styles/animations.css';
 @import './dev/dev.css';
 /* @import './styles/bones.css'; the plain lines, off now that the look is on */

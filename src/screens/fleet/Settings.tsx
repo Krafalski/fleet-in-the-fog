@@ -25,9 +25,9 @@ export function Settings() {
       </header>
       <InfoCard variant="look" art={<Scenery kind={isDark(look) ? 'lighthouse-striped-lit' : 'lighthouse-striped'} size={1.1} />}
         title="Harbor light"
-        line={look === 'auto' ? `Follows your device (now: ${isDark(look) ? 'dusk' : 'daytime'}).` : look === 'dark' ? 'Dusk: a steel-blue harbor.' : 'The daytime harbor.'}>
+        line={look === 'auto' ? `Follows your device (now: ${isDark(look) ? 'dusk' : 'daytime'}).` : look === 'dark' ? 'Dusk: a steel-blue harbor.' : look === 'storm' ? 'Stormy night: a dark harbor with a storm glow.' : 'The daytime harbor.'}>
         <PillGroup<Look> label="Harbor light" variant="segmented" value={look} onChange={setLook}
-          options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'auto', label: 'Auto' }]} />
+          options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dusk' }, { value: 'storm', label: 'Storm' }, { value: 'auto', label: 'Auto' }]} />
       </InfoCard>
       <InfoCard variant="switch" switchOn={descOn} lit={descOn}
         onClick={() => setDescriptions(descOn ? 'off' : 'on')}

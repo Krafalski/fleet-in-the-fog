@@ -1,0 +1,19 @@
+/* The six starter ships' colors come from theme.css (--ship-*), so a look can give the little fleet its own set.
+   Each rule picks out one of the art's own colors on one ship (src/art/Boat.tsx: data-kind) and points it at its
+   theme color. By day and at dusk the theme colors are the art's own, so nothing changes there. */
+@layer skin.parts {
+:is([data-kind="tug"], [data-kind="mailboat"]) [fill="#1F2A2A"] { fill: var(--ship-ink); }
+:is([data-kind="yacht"], [data-kind="junk"], [data-kind="fisher"]) [fill="#3E4A47"] { fill: var(--ship-slate); }
+:is([data-kind="yacht"], [data-kind="junk"], [data-kind="fisher"]) [stroke="#3E4A47"] { stroke: var(--ship-slate); }
+[data-kind="schooner"] [fill="#2F3B3A"] { fill: var(--ship-slate-deep); }
+[data-kind="schooner"] [stroke="#2F3B3A"] { stroke: var(--ship-slate-deep); }
+[data-kind="tug"] [fill="#2E4A6B"] { fill: var(--ship-tug); }
+[data-kind="tug"] [fill="#2D5C9C"] { fill: var(--ship-tug-trim); }
+[data-kind="yacht"] [fill="#DE5B8C"] { fill: var(--ship-yacht); }
+[data-kind="yacht"] [fill="#F4B9CD"] { fill: var(--ship-yacht-light); }
+[data-kind="schooner"] [fill="#24A158"] { fill: var(--ship-schooner); }
+[data-kind="schooner"] [fill="#A3E0B4"] { fill: var(--ship-schooner-light); }
+[data-kind="junk"] [fill="#7A4A9C"] { fill: var(--ship-junk); }
+[data-kind="mailboat"] [fill="#C93C2C"] { fill: var(--ship-mailboat); }
+[data-kind="fisher"] [fill="#EBB12A"] { fill: var(--ship-fisher); }
+}

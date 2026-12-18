@@ -20,6 +20,9 @@ of finding it all out again. Nothing in here is specific to this game.
 - **Best practices over shortcuts**, explained in plain words so she can defend each choice.
 - **Accessibility is not optional:** real buttons, labels, focus order, screen reader announcements, real tap sizes.
 - **Tests that prove it works**, plus a functional check of every screen after every change.
+- **CSS the way she likes it** (Dec 18): no BEM (too verbose, a class on everything). A few well-named component
+  classes, nesting inside them, base styles for plain elements, and themes that only swap a small set of variables.
+  Big changes go on their own branch, controlled, and checked pixel by pixel against a baseline.
 
 ## Communication
 - **Lead with the answer.** Short, clear, no filler. She often reads on her phone.

@@ -1,0 +1,118 @@
+/* Plain HTML elements, styled from the roles in theme.css (CSS refactor phase 3, Dec 18).
+   Every element on the kitchen-sink page (kitchen-sink.html) looks right here, by day and at dusk, on the page and
+   on a card. Loaded under all the game's CSS (phase 4). These are this game's own defaults, copied from how the game
+   draws things, not a general framework: nothing goes in here that the game does not already do.
+
+   Surfaces. The page and a card need different text colors at dusk (the page goes dark, cards stay pale), so each
+   surface sets the colors for whatever sits on it, and the elements below only ever use those:
+     --fg        text            --fg-quiet  quieter text        --fg-link  links
+   The page sets them on body; a card (.card) sets its own. Anything new placed on either surface is right by
+   default, in every theme. */
+@layer elements {
+
+/* ---------- the page basics (were styles/base.css) ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; } /* the one !important: hidden must always win */
+
+/* Read by screen readers, not shown. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Keyboard focus always shows. */
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+
+/* Players who ask their device for less motion get (almost) none. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; } }
+
+/* ---------- surfaces ---------- */
+:where(body) {
+  --fg: var(--text-on-page); --fg-quiet: var(--text-on-page-quiet); --fg-link: var(--page-link);
+  margin: 0; background: var(--page-bg); color: var(--fg);
+  font-family: var(--font-body); line-height: var(--lh-body); /* the browser's 16px, as the game has always had */
+}
+/* The paper grain over the whole page. */
+:where(body)::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--grain); background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22300%22%20height%3D%22300%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.85%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200.24%20%200%200%200%200%200.35%20%200%200%200%200%200.5%20%200%200%200%201%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22300%22%20height%3D%22300%22%20filter%3D%22url%28%23n%29%22/%3E%3C/svg%3E") repeat; }
+:where(.card) {
+  --fg: var(--text); --fg-quiet: var(--text-quiet); --fg-link: var(--link);
+  padding: var(--space-16); border-radius: var(--radius-l); background: var(--card); color: var(--fg);
+}
+
+/* ---------- text ---------- */
+:where(h1, h2, h3, h4, h5, h6) { margin: 0; font-family: var(--font-display); font-weight: var(--fw-medium); }
+:where(h1) { font-size: var(--fs-30); }
+:where(h2) { font-size: var(--fs-24); }
+:where(h3) { font-size: var(--fs-20); }
+:where(h4) { font-size: var(--fs-17); }
+:where(h5) { font-size: var(--fs-15); font-family: var(--font-body); font-weight: var(--fw-semibold); }
+:where(h6) { font-size: var(--fs-12); font-family: var(--font-body); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-l); text-transform: uppercase; color: var(--fg-quiet); }
+:where(p, ul, ol, figure) { margin: 0; }
+:where(dl, blockquote, pre, fieldset, details) { margin: 0 0 var(--space-12); }
+:where(a) { color: var(--fg-link); font-weight: var(--fw-semibold); text-decoration: underline 1.5px; }
+:where(strong, b) { font-weight: var(--fw-bold); }
+:where(mark) { padding: 0 var(--space-2); border-radius: var(--radius-s); background: color-mix(in srgb, var(--highlight) 45%, transparent); color: inherit; }
+:where(abbr[title]) { text-decoration: underline dotted; cursor: help; }
+:where(del) { color: var(--fg-quiet); }
+:where(ins) { text-decoration: underline var(--highlight) 2px; }
+:where(sub, sup) { font-size: var(--fs-11); line-height: 0; }
+:where(address) { font-style: normal; }
+:where(code, samp, pre) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+:where(code) { padding: 0 var(--space-4); border-radius: var(--radius-s); background: var(--sunken); color: var(--text); }
+/* A key label (the help screen's keyboard keys): a little raised keycap, in the body font. */
+:where(kbd) {
+  display: inline-block; min-width: 22px; padding: 1px var(--space-6); border: 1px solid var(--line-soft); border-bottom-width: 2px;
+  border-radius: var(--radius-s); background: var(--card-paper); color: var(--text);
+  font: inherit; font-size: var(--fs-13); text-align: center; box-shadow: inset 0 0 0 1px var(--line-soft);
+}
+:where(pre) { overflow-x: auto; padding: var(--space-12); border-radius: var(--radius-m); background: var(--sunken); color: var(--text); line-height: var(--lh-heading); }
+:where(blockquote) { padding-left: var(--space-12); border-left: 3px solid var(--line-strong); color: var(--fg-quiet); }
+:where(hr) { margin: var(--space-16) 0; border: 0; border-top: 1px solid var(--line); }
+:where(ul, ol) { padding: 0; list-style: none; } /* the game draws its own markers */
+:where(dt) { font-weight: var(--fw-semibold); }
+:where(dd) { margin: 0 0 var(--space-8); color: var(--fg-quiet); }
+:where(figcaption) { margin-top: var(--space-6); font-size: var(--fs-12); color: var(--fg-quiet); }
+:where(img, video) { max-width: 100%; height: auto; }
+
+/* ---------- tables ---------- */
+:where(table) { width: 100%; border-collapse: collapse; }
+:where(caption) { text-align: left; font-size: var(--fs-12); color: var(--fg-quiet); }
+:where(th) { padding: var(--space-6) var(--space-8); text-align: left; font-weight: var(--fw-semibold); }
+:where(td) { padding: var(--space-8); }
+
+/* ---------- forms ---------- */
+:where(fieldset) { padding: var(--space-12) var(--space-16); border: 1px solid var(--line); border-radius: var(--radius-m); }
+:where(legend) { padding: 0 var(--space-6); font-weight: var(--fw-semibold); }
+/* Fields are always pale, on any surface, so their text is always the card text. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+  box-sizing: border-box; min-height: 44px; padding: var(--space-8) var(--space-12); border: 1px solid var(--line-soft);
+  border-radius: var(--radius-m); background: var(--card-raised); color: var(--text); font: inherit;
+}
+:where(textarea) { min-height: 88px; line-height: var(--lh-body); }
+:where(input, select, textarea)::placeholder { color: var(--text-quiet); }
+:where(input, select, textarea):disabled { background: var(--disabled); opacity: 0.7; }
+:where(input[type="range"], progress, meter) { accent-color: var(--fill); }
+:where(input[type="checkbox"], input[type="radio"]) { width: 20px; height: 20px; }
+:where(progress, meter) { width: 100%; height: 10px; }
+/* Progress and meter bars: the fill color on a sunken track (Chromium and Safari ignore accent-color on a meter). */
+:where(progress, meter) { appearance: none; border: 0; border-radius: var(--radius-pill); background: var(--sunken); overflow: hidden; }
+:where(progress)::-webkit-progress-bar, :where(meter)::-webkit-meter-bar { border: 0; border-radius: var(--radius-pill); background: var(--sunken); }
+:where(progress)::-webkit-progress-value, :where(meter)::-webkit-meter-optimum-value { border-radius: var(--radius-pill); background: var(--fill); }
+:where(progress)::-moz-progress-bar, :where(meter)::-moz-meter-bar { border-radius: var(--radius-pill); background: var(--fill); }
+
+/* ---------- buttons ---------- */
+:where(button, input[type="button"], input[type="submit"], input[type="reset"]) {
+  /* The game's buttons start bare and each one draws itself (the bare-button lines most of them repeated now live here). */
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+:where(button:disabled, input:disabled) { cursor: default; }
+
+/* ---------- disclosure and dialogs ---------- */
+:where(details) { padding: var(--space-8) var(--space-12); border: 1px solid var(--line); border-radius: var(--radius-m); }
+:where(summary) { font-weight: var(--fw-semibold); cursor: pointer; }
+:where(details[open] > summary) { margin-bottom: var(--space-8); }
+:where(dialog) {
+  --fg: var(--text); --fg-quiet: var(--text-quiet); --fg-link: var(--link);
+  padding: var(--space-20); border: 0; border-radius: var(--radius-xl); background: var(--card-paper); color: var(--fg); box-shadow: var(--shadow-lift);
+}
+:where(dialog)::backdrop { background: var(--overlay); }
+
+}

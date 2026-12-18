@@ -28,7 +28,7 @@ const rect = (sel) => { const e = document.querySelector(sel); if (!e) return nu
     await pill('Difficulty', /^Practice/); await take('Practice Bay');
     await pill('Practice size', /^Open Sea/); await take('Practice Open Sea');
     await pill('Feedback', /^Totals/); await take('Practice, totals only');
-    for (const [lab, n] of [['Harbor log', 'Harbor log'], ['Your fleet', 'Fleet'], ['Help', 'Help']]) {
+    for (const [lab, n] of [['Harbor log', 'Harbor log'], ['Your fleet', 'Fleet'], ['How to play', 'Help']]) {
       await p.getByRole('button', { name: lab, exact: true }).first().click(); await p.waitForTimeout(600); await take(n); }
     for (const r of rows) if (!r.lined) { fails++; console.log(`FAIL ${size}: ${r.name}: the fog's spots are not over the board's spots`); }
     for (const r of rows) if (r.over.length) { fails++; console.log(`FAIL ${size}: ${r.name}: content spills out of`, r.over.join(', ')); }

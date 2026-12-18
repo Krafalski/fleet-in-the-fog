@@ -1,0 +1,697 @@
+/* Every animation in the game, in one place (CSS refactor phase 1, Dec 18; moved here by tools/move-animations.py).
+   Each layer keeps the order it had: skin.base, skin.app, skin.components, skin.parts (see styles/skin/carried.css).
+   Inside each layer: Animals, Boats and ships, Other, alphabetical by animation name (the animal moves of "Animals
+   come alive" keep their own blocks, alphabetical by animal); then rules that only pause or stop a move; then what
+   reduced motion changes.
+
+   Animals come alive: each rule starts with one :is(...) list of the places a move plays: the animal on its results
+   card (unless .is-still: a boat was won too; and the rescue dolphin, the day panel and the fog), and a won rare-sighting card in Your fleet while it is
+   tapped on (aria-pressed, a little easter egg). Edit by hand. */
+@layer skin.base, skin.app, skin.components, skin.parts;
+
+@layer skin.base {
+
+/* ======== Animals ======== */
+@keyframes rareFocus { 0%, 40% { box-shadow: 0 0 0 3px var(--highlight-deep), 0 0 18px var(--highlight-pale); } 100% { box-shadow: none; } }
+
+/* ======== Other ======== */
+@keyframes bannerIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+:where(.primary-btn).is-repeat { animation: shake 380ms ease; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
+
+/* ======== Reduced motion ======== */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes planeFade { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
+}
+
+}
+
+@layer skin.app {
+
+/* ======== Other ======== */
+.intro__cloud--left { animation: fogDrift 9s ease-in-out infinite; }
+.intro__cloud--right { animation: fogDrift 11s ease-in-out infinite reverse; }
+.intro { animation: introIn 300ms ease both; }
+@keyframes introIn { from { opacity: 0; } to { opacity: 1; } }
+
+}
+
+@layer skin.components {
+
+/* ======== Animals ======== */
+.fog-sighting { animation: sightingIn 700ms ease both; }
+@keyframes sightingIn { from { opacity: 0; filter: blur(6px); transform: translateX(-14px); } to { opacity: 1; filter: none; transform: none; } }
+.fog-card.is-leaving .fog-sighting { animation: sightingOut 700ms ease both; }
+@keyframes sightingOut { from { opacity: 1; filter: none; transform: none; } to { opacity: 0; filter: blur(6px); transform: translateX(14px); } }
+.win-card__animal { animation: winBob 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes winBob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-2deg); } }
+
+/* ======== Boats and ships ======== */
+:where(.row).is-current .slot__bob { animation: bob 2600ms ease-in-out infinite; animation-delay: calc(var(--i) * -450ms); }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-2px) rotate(1.5deg); } }
+.ghost-glow { animation: ghostBreath 4s ease-in-out infinite; }
+@keyframes ghostBreath { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+:where(.row).is-found .slot__bob { animation: hop 700ms ease-in-out 2; animation-delay: calc(900ms + var(--i) * 120ms); }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px) rotate(-3deg); } }
+.flyover__prop { animation: propSpinPlane 120ms linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes propSpinPlane { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.25); } }
+:where(.board).is-sailing .row .slot__bob { animation: sail-home 2.05s ease-in forwards; animation-delay: calc(var(--end-hold, 0ms) + var(--row, 0) * 70ms); }
+@keyframes sail-home {
+  0% { transform: none; }
+  12% { transform: scaleX(-1); }             
+  100% { transform: translateX(-110vw) scaleX(-1); }
+}
+.slot__boat { animation: sailIn 380ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes sailIn { from { opacity: 0; transform: translate(-16px, 1px); } to { opacity: 1; transform: translate(0, 1px); } }
+.earned__sail[data-sail="in-left"] { animation: sailInLeft 420ms ease-out both; }
+@keyframes sailInLeft { from { transform: translateX(-70px) rotate(-3deg); opacity: 0; } }
+.earned__sail[data-sail="in-right"] { animation: sailInRight 420ms ease-out both; }
+@keyframes sailInRight { from { transform: translateX(70px) rotate(3deg); opacity: 0; } }
+.earned__sail[data-sail="out-left"] { animation: sailOutLeft 320ms ease-in forwards; }
+@keyframes sailOutLeft { to { transform: translateX(-70px) rotate(-3deg); opacity: 0; } }
+.earned__sail[data-sail="out-right"] { animation: sailOutRight 320ms ease-in forwards; }
+@keyframes sailOutRight { to { transform: translateX(70px) rotate(3deg); opacity: 0; } }
+:where(.board).is-sinking .row .slot__bob { animation: sink-away 0.9s ease-in forwards; animation-delay: calc(var(--end-hold, 0ms) + var(--row, 0) * 60ms); }
+@keyframes sink-away {
+  0% { transform: none; opacity: 1; }
+  100% { transform: scale(0) translateY(10px); opacity: 0; }
+}
+
+/* ======== Other ======== */
+:where(.spot-anchor).is-revealing { animation: anchorDrop 320ms cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--i) * 140ms); }
+@keyframes anchorDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+.flyover__banner { animation: bannerWave 700ms ease-in-out infinite; transform-box: fill-box; transform-origin: right center; }
+@keyframes bannerWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+.icon-btn--beacon::before { animation: beacon 10s ease-in-out infinite 4s; }
+@keyframes beacon {
+  0%, 85%, 100% { opacity: 0; transform: scale(0.6); }
+  90% { opacity: 0.85; transform: scale(1); }
+}
+@keyframes compassFade { from { opacity: 0; } }
+.rules-card__compass.is-new { animation: compassGlow 1.6s ease-in-out 3; }
+@keyframes compassGlow { 50% { box-shadow: 0 0 0 2px var(--highlight), 0 0 26px var(--highlight); } }
+.rules-card__found { animation: compassNote 4.5s ease both; }
+@keyframes compassNote { 0% { opacity: 0; transform: translateY(8px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(4px); } }
+@keyframes compassNoteFade { 100% { opacity: 0; } }
+:where(.rules-card__roll).is-rolling { transform-origin: 50% 50%; animation: compassRoll 900ms cubic-bezier(.3,.7,.4,1.2) both; }
+@keyframes compassRoll {
+  0% { opacity: 0; transform: translateX(-24px) rotate(-270deg) scale(.5); }
+  65% { opacity: 1; transform: translateX(2px) rotate(10deg) scale(1.06); }
+  82% { transform: translateX(-1px) rotate(-4deg) scale(.98); }
+  100% { opacity: 1; transform: none; }
+}
+.note-flag { transform-origin: bottom center; animation: flag-rise 0.35s ease-out; }
+@keyframes flag-rise { from { transform: translateY(14px) scaleY(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fogDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+.fog-card .cloud--left { animation: fogDrift 9s ease-in-out infinite; }
+.fog-card .cloud--right { animation: fogDrift 11s ease-in-out infinite reverse; }
+@keyframes fogLeft { 0% { opacity: .78; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(-80%) scale(1.25); } }
+.fog-card .cloud--left.is-lifting { animation: fogLeft 2200ms ease-in forwards; }
+@keyframes fogRight { 0% { opacity: .78; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(80%) scale(1.25); } }
+.fog-card .cloud--right.is-lifting { animation: fogRight 2200ms ease-in forwards; }
+:where(.row).is-found { animation: foundGlow 1600ms ease 700ms both; }
+@keyframes foundGlow {
+  0%   { background: transparent; box-shadow: none; }
+  40%  { background: var(--highlight-pale); box-shadow: 0 0 0 2px var(--highlight), 0 0 22px var(--highlight-glow); }
+  100% { background: var(--highlight-pale); box-shadow: 0 0 0 2px var(--highlight), 0 0 14px var(--highlight-glow); }
+}
+.icon-btn--bob svg { animation: iconBob 9s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes iconBob {
+  0%, 80%, 100% { transform: translateY(0) rotate(0); }
+  85% { transform: translateY(-2.5px) rotate(-4deg); }
+  90% { transform: translateY(0) rotate(0); }
+  95% { transform: translateY(-1px) rotate(2deg); }
+}
+:where(.picker__btn).is-just-out { animation: lookout-out 0.7s ease-out; }
+@keyframes lookout-out {
+  0% { box-shadow: 0 0 0 3px var(--highlight), 0 0 16px var(--highlight-glow); background: var(--highlight-pale); }
+  60% { box-shadow: 0 0 0 3px var(--highlight), 0 0 16px var(--highlight-glow); }
+  100% { box-shadow: none; }
+}
+:where(.board).is-sailing .note-flag, :where(.board).is-sinking .note-flag, :where(.board).is-sailing .spot-marks, :where(.board).is-sinking .spot-marks, :where(.board).is-sailing .pegs, :where(.board).is-sinking .pegs { animation: marksOut 0.2s ease var(--end-hold, 0ms) forwards; }
+@keyframes marksOut { to { opacity: 0; } }
+:where(.row).is-missed { animation: missedFade 900ms ease 700ms both; }
+@keyframes missedFade { to { opacity: 0.6; } }
+:where(.rules-card__roll).is-rolling .compass__needle { transform-origin: 0 0; animation: needleSettle 900ms ease-out 650ms both; }
+@keyframes needleSettle { 0% { transform: rotate(-40deg); } 35% { transform: rotate(28deg); } 60% { transform: rotate(-14deg); } 80% { transform: rotate(6deg); } 100% { transform: rotate(0deg); } }
+.log__list[data-turn="next"] .day-row { animation: pageNext 860ms cubic-bezier(.2,.7,.3,1) both; }
+@keyframes pageNext { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+.log__list[data-turn="prev"] .day-row { animation: pagePrev 860ms cubic-bezier(.2,.7,.3,1) both; }
+@keyframes pagePrev { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+:where(.mini-anchor).is-revealing { animation: pegIn 240ms ease-out both; animation-delay: calc(var(--i) * 130ms); }
+@keyframes pegIn { from { opacity: 0; transform: scale(0.2); } 70% { transform: scale(1.25); } to { opacity: 1; transform: scale(1); } }
+.flyover__craft { animation-name: planeAcross; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes planeAcross { from { left: 0; transform: translateX(-100%); } to { left: 100%; transform: translateX(0); } }
+.flyover__plane { animation: planeBob 900ms ease-in-out infinite; transform-box: fill-box; }
+@keyframes planeBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+:where(.log__range).is-turning { animation: rangeFade 260ms ease-out both; }
+@keyframes rangeFade { from { opacity: 0.2; } to { opacity: 1; } }
+.row--extra { animation: row-in 0.3s ease-out; }
+@keyframes row-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+:where(.row).is-leaving { animation: rowOut 300ms ease forwards; }
+@keyframes rowOut { to { opacity: 0; transform: translateY(-4px); } }
+.fog-spot__shape { animation: shapeIn 1200ms ease both; }
+@keyframes shapeIn { from { opacity: 0; } to { opacity: 0.3; } }
+.fog-spot__shape--out { animation: shapeOut 1600ms ease both; }
+@keyframes shapeOut { from { opacity: 0.3; } to { opacity: 0; } }
+.repair--done svg { animation: shipIn 500ms ease both; }
+@keyframes shipIn { 0% { opacity: 0; transform: translateY(4px); } 100% { opacity: 1; transform: translateY(0); } }
+:where(.fog-card__fleet).is-revealing { animation: shipIn 900ms ease 250ms both; }
+.day-panel { animation: shipIn 500ms ease both; }
+:where(.row).is-current .sea__front { animation: swell 3400ms ease-in-out infinite; }
+@keyframes swell { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+
+/* ======== Pauses and stops ======== */
+.topbar__side--right .icon-btn--bob svg { animation-delay: 2.4s; }
+.topbar__side .icon-btn--bob + .icon-btn--bob svg { animation-delay: 2.4s; }
+.icon-btn[aria-current="page"] svg { animation: none; }
+.slot--dragging .slot__boat { animation: none; }
+:where(.day-panel).is-still { animation: none; }
+.log__list[data-turn="next"] .day-row:nth-child(2), .log__list[data-turn="prev"] .day-row:nth-child(2) { animation-delay: 15ms; }
+.log__list[data-turn="next"] .day-row:nth-child(3), .log__list[data-turn="prev"] .day-row:nth-child(3) { animation-delay: 30ms; }
+.log__list[data-turn="next"] .day-row:nth-child(4), .log__list[data-turn="prev"] .day-row:nth-child(4) { animation-delay: 45ms; }
+.log__list[data-turn="next"] .day-row:nth-child(5), .log__list[data-turn="prev"] .day-row:nth-child(5) { animation-delay: 60ms; }
+.log__list[data-turn="next"] .day-row:nth-child(6), .log__list[data-turn="prev"] .day-row:nth-child(6) { animation-delay: 75ms; }
+.log__list[data-turn="next"] .day-row:nth-child(7), .log__list[data-turn="prev"] .day-row:nth-child(7) { animation-delay: 90ms; }
+
+/* ======== Reduced motion ======== */
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn--bob svg, .icon-btn--beacon::before { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rules-card__compass.is-new { animation: none; }
+  .rules-card__found { animation: compassNoteFade 4.5s step-end both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.rules-card__roll).is-rolling { animation: compassFade 400ms ease both; }
+  :where(.rules-card__roll).is-rolling .compass__needle { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .repair--done svg { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fog-sighting, .fog-card.is-leaving .fog-sighting { animation-duration: 1ms; }
+  .fog-card__fleet { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win-card__animal { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-flag { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row--extra { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.board).is-sailing .row .slot__bob, :where(.board).is-sinking .row .slot__bob { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.row).is-leaving { animation: none; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flyover__craft { animation-name: planeFade; transform: translateX(-50%); }
+  .flyover__plane, .flyover__banner, .flyover__prop { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.picker__btn).is-just-out { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .earned__sail { animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .log__list[data-turn="next"] .day-row, .log__list[data-turn="prev"] .day-row, :where(.log__range).is-turning { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost-glow { animation: none; opacity: 1; }
+}
+
+}
+
+@layer skin.parts {
+
+/* ======== Animals ======== */
+.cp, .cp-pupils, .cp-tail, .cp-spout, .cp-drop, .cp-ball, .cp-body, .cp-wing, .cp-wing-far, .cp-tent, .cp-leg, .cp-hermit, .cp-flipper, .cp-ltail, .cp-fluke, .cp-arm, .cp-shell, .cp-view { transform-box: view-box; }
+.cp-pinch { transform-box: fill-box; transform-origin: 10% 100%; }
+.cp-ball, .cp-drop { opacity: 0; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) { overflow: visible; }
+:is(.earned__slot--animal.is-lit .earned__art > svg):has(:is(.cp--barnacle, .cp--dolphin, .cp--medic, .cp--seahorse, .cp--seal, .cp--turtle, .cp--octopus, .cp--shark, .cp--manta, .cp--beluga, .cp--whale, .cp--nautilus, .cp--crab, .cp--hermit, .cp--walrus, .cp--pinkwalrus, .cp--lobster, .cp--bluelobster, .cp--starfish, .cp--sanddollar)) { animation: none; }
+/* The container ship's lobster swan dives off the stern, splashes, stays under a moment, climbs back up behind the containers and goes again.
+   At rest it just sits on top, and the splash stays hidden. */
+.bp--splash { opacity: 0; }
+/* Albatross: two wing flaps, a glide riding the air, then two flaps again. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp--albatross { transform-origin: 20px 18px; animation: albatrossRide 5600ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-wing { transform-origin: 20.6px 17.6px; animation: albatrossFlap 5600ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-wing-far { transform-origin: 24px 17px; animation: albatrossFlap 5600ms ease-in-out infinite; }
+@keyframes albatrossFlap {
+  0%, 2%   { transform: none; }
+  7%       { transform: scaleY(-0.5); }
+  12%      { transform: none; }
+  17%      { transform: scaleY(-0.5); }
+  22%, 52% { transform: none; }
+  57%      { transform: scaleY(-0.5); }
+  62%      { transform: none; }
+  67%      { transform: scaleY(-0.5); }
+  72%, 100% { transform: none; }
+}
+@keyframes albatrossRide {
+  0%, 20%  { transform: none; }
+  30%      { transform: translateY(-1.5px) rotate(-3deg); }
+  40%      { transform: translateY(0.5px) rotate(2deg); }
+  50%, 70% { transform: none; }
+  80%      { transform: translateY(-1.5px) rotate(-3deg); }
+  90%      { transform: translateY(0.5px) rotate(2deg); }
+  100%     { transform: none; }
+}
+/* Barnacle: squeezes in against the hull, then stretches out. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp--barnacle { transform-origin: 3px 16px; animation: barnacleSqueeze 4000ms ease-in-out infinite; }
+@keyframes barnacleSqueeze {
+  0%, 30%  { transform: none; }
+  42%      { transform: scale(0.82, 1.08); }
+  56%      { transform: scale(1.12, 0.95); }
+  66%, 100% { transform: none; }
+}
+/* Beluga: a little breach in place, up out of the water and back down. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp--beluga { transform-origin: 20px 20px; animation: belugaBreach 5000ms ease-in-out infinite; }
+@keyframes belugaBreach {
+  0%, 52%  { transform: none; }
+  62%      { transform: translateY(-6px) rotate(-12deg); }
+  70%      { transform: translateY(-7px) rotate(2deg); }
+  80%      { transform: translateY(1px) rotate(6deg); }
+  88%, 100% { transform: none; }
+}
+/* Crab: its pincers clack like castanets, three taps and a stop, and it lifts one leg and sets it down. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-pinch { animation: crabClack 3000ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-leg { transform-origin: 27.4px 22.4px; animation: crabLeg 3000ms ease-in-out infinite; }
+@keyframes crabClack {
+  0%, 4%   { transform: none; }
+  8%       { transform: rotate(34deg); }
+  12%      { transform: none; }
+  16%      { transform: rotate(34deg); }
+  20%      { transform: none; }
+  24%      { transform: rotate(34deg); }
+  28%, 100% { transform: none; }
+}
+@keyframes crabLeg {
+  0%, 55%  { transform: none; }
+  62%, 70% { transform: rotate(-20deg) translateY(-0.6px); }
+  78%, 100% { transform: none; }
+}
+/* --- Swimming (shared): an animal turns slowly to and fro on its middle, with a little drift and tilt, as if moving
+   forward through the water. Each place below sets how strong it is with --swim-turn, --swim-drift and --swim-tilt
+   (and when it starts, --swim-delay). To make an animal swim somewhere new, add its selector to this list. --- */
+.earned__slot--animal.is-lit .earned__art > svg,
+.sighting.is-today > svg { transform-origin: 50% 50%; animation: creatureSwim 3200ms ease-in-out var(--swim-delay, 0ms) infinite; }
+@keyframes creatureSwim {
+  0%, 100% { transform: perspective(320px) rotateY(calc(var(--swim-turn) * -1)) translateX(calc(var(--swim-drift) * -1)) rotate(calc(var(--swim-tilt) * -1)); }
+  50%      { transform: perspective(320px) rotateY(var(--swim-turn)) translateX(var(--swim-drift)) rotate(var(--swim-tilt)); }
+}
+/* Dolphins (and the repair dolphin): the tail's two flukes dip toward each other and open again, and the body rocks
+   a touch on its middle. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) :is(.cp--dolphin, .cp--medic) { transform-origin: 22px 17px; animation: dolphinRock 3000ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-fluke { transform-origin: 10.6px 25.6px; animation: dolphinFlukeA 3000ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-fluke--b { animation-name: dolphinFlukeB; }
+@keyframes dolphinRock {
+  0%, 100% { transform: rotate(-2deg); }
+  50%      { transform: rotate(2deg); }
+}
+@keyframes dolphinFlukeA {
+  0%, 100% { transform: none; }
+  50%      { transform: rotate(14deg); }
+}
+@keyframes dolphinFlukeB {
+  0%, 100% { transform: none; }
+  50%      { transform: rotate(-14deg); }
+}
+/* Hermit crab: scuttles off to the right without its shell, which tips over; then it comes back in from the left,
+   lifts the shell up, settles in, and rests a moment before going again. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-hermit { animation: hermitWalk 9000ms linear infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-shell { transform-origin: 23px 27.5px; animation: hermitShell 9000ms ease-in-out infinite; }
+@keyframes hermitWalk {
+  0%, 10%  { transform: none; opacity: 1; }
+  14%      { transform: translateX(6px) translateY(-0.5px); }
+  18%      { transform: translateX(13px); }
+  22%      { transform: translateX(20px) translateY(-0.5px); }
+  28%      { transform: translateX(34px); opacity: 1; }
+  29%, 44% { transform: translateX(-30px); opacity: 0; }
+  45%      { transform: translateX(-30px); opacity: 1; }
+  52%      { transform: translateX(-20px) translateY(-0.5px); }
+  58%      { transform: translateX(-10px); }
+  64%      { transform: translateX(-3px) translateY(-0.5px); }
+  68%, 100% { transform: none; opacity: 1; }
+}
+@keyframes hermitShell {
+  0%, 24%  { transform: none; }
+  30%      { transform: translateY(1px) rotate(-14deg); }
+  33%, 64% { transform: translateY(1px) rotate(-11deg); }
+  70%      { transform: translateY(-1.5px) rotate(3deg); }
+  76%, 100% { transform: none; }
+}
+/* Lobsters: a simple swim, the tail flicking (they swim backwards that way). */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-ltail { transform-origin: 16.4px 16px; animation: lobsterSwim 2400ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) :is(.cp--lobster, .cp--bluelobster) { animation: lobsterScoot 2400ms ease-in-out infinite; }
+@keyframes lobsterSwim {
+  0%, 30%  { transform: none; }
+  40%      { transform: rotate(-12deg) scaleX(0.9); }
+  50%      { transform: rotate(8deg); }
+  60%, 100% { transform: none; }
+}
+@keyframes lobsterScoot {
+  0%, 35%  { transform: none; }
+  48%      { transform: translateX(-1.5px); }
+  70%, 100% { transform: none; }
+}
+/* Manta ray: swims a small circle round the middle of its picture, like on a string, tipping a wing toward you and
+   then away, as if swerving round something (a real 3D tilt is flattened inside an SVG, so the tip is drawn with a
+   squash and a lean). */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp--manta .cp-body { transform-origin: 20px 16px; animation: mantaCircle 6000ms linear infinite; }
+@keyframes mantaCircle {
+  0%   { transform: rotate(0deg) translateX(4px) rotate(0deg) scale(1, 1) skewX(0deg); }
+  25%  { transform: rotate(90deg) translateX(4px) rotate(-96deg) scale(1, 0.55) skewX(12deg); }
+  50%  { transform: rotate(180deg) translateX(4px) rotate(-180deg) scale(1, 1) skewX(0deg); }
+  75%  { transform: rotate(270deg) translateX(4px) rotate(-264deg) scale(1, 0.55) skewX(-12deg); }
+  100% { transform: rotate(360deg) translateX(4px) rotate(-360deg) scale(1, 1) skewX(0deg); }
+}
+/* Nautilus: its tentacles wave one after another, like jazz hands. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-tent { transform-origin: 30px 17.5px; animation: nautilusWave 3600ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-tent--2 { animation-delay: 150ms; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-tent--3 { animation-delay: 300ms; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-tent--4 { animation-delay: 450ms; }
+@keyframes nautilusWave {
+  0%, 40%  { transform: none; }
+  48%      { transform: rotate(-14deg); }
+  56%      { transform: rotate(12deg); }
+  64%      { transform: rotate(-8deg); }
+  72%, 100% { transform: none; }
+}
+/* Octopus: its eyes glance left, then right, checking out the scene. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-pupils { animation: octopusLook 5000ms ease-in-out infinite; }
+@keyframes octopusLook {
+  0%, 20%  { transform: none; }
+  26%, 42% { transform: translateX(-0.9px); }
+  50%, 66% { transform: translateX(0.9px) translateY(-0.2px); }
+  74%, 100% { transform: none; }
+}
+/* Sand dollar: a full turn, a pause, a full turn the other way, a pause. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp--sanddollar { transform-origin: 20px 17px; animation: sandDollarSpin 6500ms ease-in-out infinite; }
+@keyframes sandDollarSpin {
+  0%       { transform: none; }
+  20%, 50% { transform: rotate(360deg); }
+  70%, 100% { transform: rotate(0deg); }
+}
+/* Sea turtle: swims up to the surface, nibbles at it (fish food!), then slides back down, tail first, into place. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp--turtle { transform-origin: 21px 18px; animation: turtleNibble 6000ms ease-in-out infinite; }
+@keyframes turtleNibble {
+  0%, 30%  { transform: none; }
+  46%      { transform: translate(2px, -7px) rotate(-14deg); }
+  50%      { transform: translate(2.4px, -7.6px) rotate(-18deg); }
+  53%      { transform: translate(2px, -7px) rotate(-12deg); }
+  56%      { transform: translate(2.4px, -7.6px) rotate(-18deg); }
+  60%      { transform: translate(2px, -7px) rotate(-12deg); }
+  86%, 100% { transform: none; }
+}
+/* Seahorse: rises a little while turning all the way round (right, toward you, left, away, right again), then sinks
+   back slowly. The turn swaps between its four drawn views, each narrowing as it turns away and widening as the next
+   one turns in. */
+.cp-view--front, .cp-view--left, .cp-view--back { opacity: 0; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp--seahorse { animation: seahorseRise 6000ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-view { transform-origin: 20px 16px; animation: 6000ms linear infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-view--right { animation-name: seahorseRight; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-view--front { animation-name: seahorseFront; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-view--left { animation-name: seahorseLeft; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-view--back { animation-name: seahorseBack; }
+@keyframes seahorseRise {
+  0%, 34%  { transform: none; animation-timing-function: ease-out; }
+  58%      { transform: translateY(-5px); animation-timing-function: ease-in-out; }
+  95%, 100% { transform: none; }
+}
+@keyframes seahorseRight {
+  0%, 36%   { opacity: 1; transform: none; }
+  40%       { opacity: 1; transform: scaleX(0.2); }
+  40.1%, 55.9% { opacity: 0; transform: scaleX(0.2); }
+  56%       { opacity: 1; transform: scaleX(0.2); }
+  60%, 100% { opacity: 1; transform: none; }
+}
+@keyframes seahorseFront {
+  0%, 39.9% { opacity: 0; transform: scaleX(0.2); }
+  40%       { opacity: 1; transform: scaleX(0.2); }
+  42%       { opacity: 1; transform: none; }
+  44%       { opacity: 1; transform: scaleX(0.2); }
+  44.1%, 100% { opacity: 0; transform: scaleX(0.2); }
+}
+@keyframes seahorseLeft {
+  0%, 43.9% { opacity: 0; transform: scaleX(0.2); }
+  44%       { opacity: 1; transform: scaleX(0.2); }
+  48%       { opacity: 1; transform: none; }
+  52%       { opacity: 1; transform: scaleX(0.2); }
+  52.1%, 100% { opacity: 0; transform: scaleX(0.2); }
+}
+@keyframes seahorseBack {
+  0%, 51.9% { opacity: 0; transform: scaleX(0.2); }
+  52%       { opacity: 1; transform: scaleX(0.2); }
+  54%       { opacity: 1; transform: none; }
+  56%       { opacity: 1; transform: scaleX(0.2); }
+  56.1%, 100% { opacity: 0; transform: scaleX(0.2); }
+}
+/* Seal: a ball comes in from the front, bounces once on its nose, and the seal sends it back, like a game of catch. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp--seal { transform-origin: 20px 26px; animation: sealNod 6000ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-ball { transform-origin: 35.6px 6.6px; animation: sealBall 6000ms linear infinite; }
+@keyframes sealNod {
+  0%, 30%  { transform: none; }
+  33%      { transform: rotate(1.5deg); }
+  38%      { transform: none; }
+  42%      { transform: rotate(-5deg); }
+  52%, 100% { transform: none; }
+}
+@keyframes sealBall {
+  0%, 18%  { opacity: 0; transform: translate(20px, -16px) rotate(0deg); }
+  20%      { opacity: 1; transform: translate(20px, -16px) rotate(0deg); animation-timing-function: ease-in; }
+  32%      { transform: translate(0, 0) rotate(-200deg); }
+  36%      { transform: translate(0, 0) rotate(-220deg); animation-timing-function: ease-out; }
+  48%      { opacity: 1; transform: translate(14px, -16px) rotate(-60deg); }
+  54%, 100% { opacity: 0; transform: translate(22px, -12px) rotate(40deg); }
+}
+/* Shark: a Jaws-style lunge: it bunches up, stretches as it strikes forward, turning toward you, then cruises. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp--shark { transform-origin: 20px 18px; animation: sharkLunge 3600ms ease-in-out infinite; }
+@keyframes sharkLunge {
+  0%, 10%  { transform: none; }
+  22%      { transform: perspective(320px) translateX(-2px) rotateY(-16deg) scale(0.92, 1.06); }
+  32%      { transform: perspective(320px) translateX(4px) rotateY(14deg) rotate(1deg) scale(1.12, 0.92); }
+  42%      { transform: perspective(320px) translateX(-1px) rotateY(-10deg) scale(0.96, 1.03); }
+  52%      { transform: perspective(320px) translateX(2px) rotateY(8deg) scale(1.05, 0.97); }
+  64%, 100% { transform: none; }
+}
+/* Starfish: each arm curls in toward its body and straightens out again, one just after another, like a starfish
+   clinging to a round rock and letting go. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-arm, .cp-shell { transform-origin: 20px 17.5px; animation: starfishCling 6400ms ease-in-out infinite; }
+@keyframes starfishCling {
+  0%, 8%   { transform: none; }
+  24%, 54% { transform: rotate(var(--a)) scale(1, 0.55) rotate(calc(var(--a) * -1)); }
+  72%, 100% { transform: none; }
+}
+/* The hermit crab walks off the edge of its picture, not across the card. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg):has(.cp--hermit) { overflow: hidden; }
+/* The pink walrus and the blue lobster start a moment after the others, so pairs never move in step. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) :is(.cp--pinkwalrus, .cp--pinkwalrus .cp-flipper, .cp--bluelobster, .cp--bluelobster .cp-ltail) { animation-delay: 1300ms; }
+/* Walruses: rear up on the hind flippers and clap the front ones. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) :is(.cp--walrus, .cp--pinkwalrus) { transform-origin: 6px 27px; animation: walrusRear 5200ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-flipper { transform-origin: 23px 23px; animation: walrusClap 5200ms ease-in-out infinite; }
+@keyframes walrusRear {
+  0%, 28%  { transform: none; }
+  36%, 66% { transform: rotate(-24deg) translateY(-1px); }
+  76%, 100% { transform: none; }
+}
+@keyframes walrusClap {
+  0%, 38%  { transform: none; }
+  42%      { transform: rotate(-55deg); }
+  46%      { transform: none; }
+  50%      { transform: rotate(-55deg); }
+  54%      { transform: none; }
+  58%      { transform: rotate(-55deg); }
+  62%, 100% { transform: none; }
+}
+/* Whale: a wiggle of the tail, and a livelier spout: white dashes rush up it, and drops fly. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-tail { transform-origin: 9px 22px; animation: whaleTail 4000ms ease-in-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-spout { transform-origin: 24px 9.5px; animation: whaleSpout 4000ms ease-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-drop { animation: whaleDrop 4000ms ease-out infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-drop--b { animation-delay: 120ms; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-drop--c { animation-delay: 240ms; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) .cp-rush { animation: whaleRush 700ms linear infinite; }
+@keyframes whaleRush { to { stroke-dashoffset: -1.8; } }
+@keyframes whaleTail {
+  0%       { transform: none; }
+  12%      { transform: rotate(-10deg); }
+  26%      { transform: rotate(8deg); }
+  40%      { transform: rotate(-5deg); }
+  54%, 100% { transform: none; }
+}
+@keyframes whaleSpout {
+  0%, 50%  { transform: none; }
+  60%      { transform: scale(1.3, 1.8); }
+  70%      { transform: scale(0.9, 0.8); }
+  80%      { transform: scale(1.15, 1.4); }
+  92%, 100% { transform: none; }
+}
+@keyframes whaleDrop {
+  0%, 58%  { opacity: 0; transform: none; }
+  66%      { opacity: 1; transform: translateY(-3px); }
+  84%      { opacity: 0; transform: translateY(2px); }
+  100%     { opacity: 0; }
+}
+
+/* ======== Boats and ships ======== */
+/* --- Boats come alive: each boat's own moving parts (labeled in art/Boat.tsx) play only on the boat sailing onto
+   its results card (and the ghost ship after a loss) and on the boat picked in Your fleet. Everywhere else they hold still. --- */
+.bp, .bp-puff, .bp-halo { transform-box: view-box; }
+.bp-puff, .bp-halo { opacity: 0; }
+/* Puffs rise above the stack, past the top of the drawing: let them show there. */
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg { overflow: visible; }
+.earned__art.is-arriving > svg:not(.earned__wake) { transform-origin: 50% 100%; animation: boatArrive 900ms cubic-bezier(.2, .7, .3, 1) 250ms both; }
+@keyframes boatArrive {
+  0%   { transform: translateX(-150px) scale(1.22, 0.8); opacity: 0; }
+  12%  { opacity: 1; }
+  62%  { transform: translateX(8px) scale(1.14, 0.86); }
+  76%  { transform: translateX(0) scale(0.9, 1.1); }
+  88%  { transform: scale(1.04, 0.96); }
+  100% { transform: none; }
+}
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--bob          { animation: boatBob 2600ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--haunt        { animation: boatBob 2600ms ease-in-out infinite, ghostFlicker 3400ms steps(1, end) infinite; }
+@keyframes boatBob    { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.9px) rotate(-1deg); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--ride         { animation: boatRide 2200ms ease-in-out infinite; }
+/* The faster boats ride the waves: they dip a little and tilt, then settle back, never lifting above the water. */
+@keyframes boatRide   { 0%, 100% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(0.6px) rotate(-1.5deg); } 70% { transform: translateY(0.3px) rotate(0.8deg); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--flag         { animation: flagFlutter 900ms ease-in-out infinite alternate; }
+@keyframes flagFlutter { from { transform: skewY(0deg) scaleX(1); } to { transform: skewY(9deg) scaleX(0.88); } }
+/* The ghost ship fades in and out, unevenly, like something not quite there. */
+@keyframes ghostFlicker { 0% { opacity: 1; } 12% { opacity: 0.35; } 18% { opacity: 0.9; } 40% { opacity: 1; } 52% { opacity: 0.25; } 60% { opacity: 0.7; } 66% { opacity: 1; } 85% { opacity: 0.5; } 90% { opacity: 1; } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--ice          { animation: iceBreak 3200ms ease-in infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--ice-b        { animation: iceBreak 3200ms ease-in 250ms infinite; }
+/* The icebreaker's ice: the floes at its bow crack, tip and sink, then new ice drifts back in, again and again. */
+@keyframes iceBreak {
+  0%, 30%  { opacity: 1; transform: translateY(0) rotate(0deg); }
+  38%      { transform: translateY(0.3px) rotate(-12deg); }
+  60%      { opacity: 0; transform: translateY(3.5px) rotate(-28deg); }
+  80%      { opacity: 0; transform: translateY(0) rotate(0deg); }
+  100%     { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--rays         { animation: lampBlink 1800ms ease-in-out infinite; }
+@keyframes lampBlink  { 0%, 100% { opacity: 1; transform: scale(1.25); } 50% { opacity: 0; transform: scale(0.7); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp-halo          { animation: lampHalo 1800ms ease-in-out infinite; }
+@keyframes lampHalo   { 0%, 100% { opacity: 0.75; transform: scale(1.15); } 50% { opacity: 0; transform: scale(0.6); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--lobster { animation: lobsterDive 7000ms ease-in-out infinite; }
+@keyframes lobsterDive {
+  0%, 26%  { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  30%      { transform: translate(0, 0.6px) rotate(0deg); }
+  36%      { transform: translate(3px, -5px) rotate(15deg); animation-timing-function: ease-in; }
+  42%      { transform: translate(7px, -3px) rotate(75deg); }
+  48%      { transform: translate(10px, 10px) rotate(105deg); opacity: 1; }
+  52%      { transform: translate(9.5px, 18px) rotate(115deg); opacity: 1; }
+  54%      { transform: translate(9.6px, 21px) rotate(115deg); opacity: 0; }
+  55%      { transform: translate(-3px, 16px) rotate(-90deg); opacity: 0; }
+  70%      { transform: translate(-3px, 16px) rotate(-90deg); opacity: 1; }
+  84%      { transform: translate(-3px, -1px) rotate(-90deg); }
+  89%      { transform: translate(-1px, 0) rotate(0deg); }
+  100%     { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+}
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--splash  { animation: lobsterSplash 7000ms ease-out infinite; }
+@keyframes lobsterSplash {
+  0%, 51%  { opacity: 0; transform: scale(0.3); }
+  54%      { opacity: 1; transform: scale(1); }
+  62%      { opacity: 0; transform: scale(1.3) translateY(-1px); }
+  100%     { opacity: 0; }
+}
+.harbor__boat.is-next::before { animation: nextGlow 3600ms ease-in-out infinite; }
+@keyframes nextGlow {
+  0%, 100% { opacity: 0.35; transform: scale(0.92); }
+  50%      { opacity: 0.9;  transform: scale(1.04); }
+}
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--oar          { animation: oarPull 1800ms ease-in-out infinite; }
+@keyframes oarPull    { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--oar-r        { animation: oarPullR 1800ms ease-in-out infinite; }
+@keyframes oarPullR   { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(16deg); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--prop         { animation: propSpinSub 420ms linear infinite; }
+/* The submarine's propeller, seen from the side: its blades flatten and open again, fast, like it's spinning. */
+@keyframes propSpinSub { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.15); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--pole         { animation: rockPole 2800ms ease-in-out infinite; }
+@keyframes rockPole   { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--paddle       { animation: rockSmall 2200ms ease-in-out infinite; }
+@keyframes rockSmall  { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--kayak-paddle { animation: rockWide 2000ms ease-in-out infinite; }
+@keyframes rockWide   { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--billow       { animation: sailBillow 2800ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--billow-b     { animation: sailBillow 2800ms ease-in-out 500ms infinite; }
+@keyframes sailBillow { 0%, 100% { transform: scaleY(1) skewX(0deg); } 35% { transform: scaleY(1.1) skewX(-7deg); } 70% { transform: scaleY(0.96) skewX(3deg); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--sail         { animation: sailRipple 2600ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--sail-b       { animation: sailRipple 2600ms ease-in-out 450ms infinite; }
+@keyframes sailRipple { 0%, 100% { transform: scaleX(1) skewY(0deg); } 30% { transform: scaleX(0.8) skewY(-4deg); } 65% { transform: scaleX(1.08) skewY(2deg); } }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp-puff          { animation: stackPuff 2700ms ease-out infinite; }
+@keyframes stackPuff  {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  15%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-1.5px, -8px) scale(1.9); }
+}
+:root .harbor__boat[data-kind="submarine"][aria-pressed="true"]::after { animation: subLap 2800ms ease-in-out infinite; }
+@keyframes subLap {
+  0%, 100% { background-position: calc(50% - 5px) 0, center 4px; }
+  50%      { background-position: calc(50% + 5px) 0, center 4px; }
+}
+@keyframes wakeLap {
+  0%, 100% { transform: translateX(-10px) scaleX(1); opacity: 0.7; }
+  50%      { transform: translateX(-2px) scaleX(0.96); opacity: 0.5; }
+}
+.earned__wake { animation: wakeTrail 1100ms ease-out 250ms both, wakeLap 2600ms ease-in-out 1350ms infinite; }
+@keyframes wakeTrail {
+  0%   { transform: translateX(-120px) scaleX(0.3); opacity: 0; }
+  20%  { opacity: 0.9; }
+  60%  { transform: translateX(0) scaleX(1); opacity: 0.8; }
+  100% { transform: translateX(-10px) scaleX(1); opacity: 0.7; }
+}
+/* The harbor: the water laps under the boat you've picked (it opens on your newest boat, so that's what laps first). */
+.harbor__boat[aria-pressed="true"]::after { animation: waterlineLap 2800ms ease-in-out infinite; }
+@keyframes waterlineLap {
+  0%, 100% { transform: translateX(-50%) translateX(-5px) scaleX(1); }
+  50%      { transform: translateX(-50%) translateX(5px) scaleX(1.08); }
+}
+/* The next boat to earn: still grey, but its water laps like the newest boat's, and a soft glow behind it (sunlight
+   by day, moonlight at dusk) breathes in and out, so the eye finds what's coming into the harbor next. */
+.harbor__boat.is-next::after { animation: waterlineLap 2800ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg .bp--wheel        { animation: wheelTurn 4000ms linear infinite; }
+@keyframes wheelTurn  { to { transform: rotate(360deg); } }
+
+/* ======== Other ======== */
+.fog-card.is-lifting .fog-card__glow { animation: answerGlow 1600ms ease 2000ms both; }
+@keyframes answerGlow { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.fog-card .cloud.is-lifting { animation: cloudPartLeft 3400ms cubic-bezier(.4, .05, .35, 1) both; }
+@keyframes cloudPartLeft { 0% { opacity: .85; transform: none; } 45% { opacity: .7; } 100% { opacity: 0; transform: translate(-60%, -45%) scale(1.25); } }
+.fog-card .cloud--right.is-lifting, .fog-card .cloud--high-right.is-lifting { animation-name: cloudPartRight; }
+@keyframes cloudPartRight { 0% { opacity: .85; transform: none; } 45% { opacity: .7; } 100% { opacity: 0; transform: translate(60%, -45%) scale(1.25); } }
+.log__list[data-turn="next"] { animation: pageNext 860ms cubic-bezier(.2, .7, .3, 1) both; }
+.log__list[data-turn="prev"] { animation: pagePrev 860ms cubic-bezier(.2, .7, .3, 1) both; }
+:where(.fog-card__fleet).is-revealing { animation: shipIn 1200ms ease 1100ms both; }
+
+/* ======== Pauses and stops ======== */
+.fog-card .cloud--high-left.is-lifting, .fog-card .cloud--high-right.is-lifting { animation-duration: 3000ms; }
+.fog-card .cloud--left.is-lifting, .fog-card .cloud--right.is-lifting { animation-delay: 300ms; }
+/* Harbor log: turning the week slides the whole page in (paper, margin line and rows), not just the rows. */
+.log__list[data-turn] .day-row { animation: none; }
+
+/* ======== Reduced motion ======== */
+@media (prefers-reduced-motion: reduce) { .fog-card .cloud.is-lifting { animation: none; opacity: 0; } .fog-card.is-lifting .fog-card__glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .log__list[data-turn] { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cp, .cp-pupils, .cp-tail, .cp-spout, .cp-body, .cp-wing, .cp-wing-far, .cp-tent, .cp-leg, .cp-hermit, .cp-flipper, .cp-ltail, .cp-pinch, .cp-rush, .cp-fluke, .cp-arm, .cp-shell, .cp-view, :is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg) * { animation: none !important; }
+  .cp-ball, .cp-drop { opacity: 0; }
+  .cp-hermit { opacity: 1; }
+  .earned__slot--animal.is-lit .earned__art > svg, .sighting.is-today > svg,
+  .earned__art.is-arriving > svg, .earned__wake, .harbor__boat[aria-pressed="true"]::after,
+  .harbor__boat.is-next::after, .harbor__boat.is-next::before { animation: none; }
+  :is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]:is(.is-earned, .is-next)) svg :is(.bp, .bp-puff, .bp-halo) { animation: none; }
+  :root .harbor__boat[data-kind="submarine"][aria-pressed="true"]::after { animation: none; }
+  .earned__wake { display: none; }
+}
+
+}

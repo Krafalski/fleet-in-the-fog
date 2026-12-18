@@ -8,62 +8,62 @@
 #fleet-creatures, #fleet-boats { scroll-margin-top: 12px; }
 
 /* Every screen's head (Your fleet, Harbor log): the title and a line, then any links. */
-.screen-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 8px; text-align: center; }
-.screen-head h2 { font-size: 22px; line-height: 1.2; }
-.screen-head p { font-size: 14px; }
-.fleet__rules-link { position: relative; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.screen-head { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); padding-top: var(--space-8); text-align: center; }
+.screen-head h2 { font-size: var(--fs-20); line-height: var(--lh-heading); }
+.screen-head p { font-size: var(--fs-14); }
+.fleet__rules-link { position: relative; min-height: 32px; font-size: var(--fs-14); text-decoration: underline; text-underline-offset: 3px; }
 .fleet__rules-link::after { content: ''; position: absolute; inset: -6px -6px; }
 
-.fleet__section-head { display: flex; flex-direction: column; gap: 4px; padding: 8px 4px 0; }
-.fleet__section-head h2 { font-size: 20px; line-height: 1.25; }
-.fleet__section-head p { font-size: 13px; line-height: 1.4; }
-.fleet__key { display: flex; gap: 14px; margin-top: 4px; font-size: 12px; }
-.fleet__key span { display: flex; align-items: center; gap: 5px; }
-.fleet__key-dot { width: 16px; height: 16px; border-radius: 8px; }
-.fleet__counts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+.fleet__section-head { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-8) var(--space-4) 0; }
+.fleet__section-head h2 { font-size: var(--fs-20); line-height: var(--lh-heading); }
+.fleet__section-head p { font-size: var(--fs-13); line-height: var(--lh-body); }
+.fleet__key { display: flex; gap: var(--space-14); margin-top: var(--space-4); font-size: var(--fs-12); }
+.fleet__key span { display: flex; align-items: center; gap: var(--space-6); }
+.fleet__key-dot { width: 16px; height: 16px; border-radius: var(--radius-s); }
+.fleet__counts { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-14); font-size: var(--fs-13); }
 
 /* The averages: a small table, the numbers bigger than their labels. */
-.averages { width: 100%; border-collapse: collapse; font-size: 13px; }
-.averages caption { padding: 0 6px 6px; text-align: left; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
-.averages th, .averages td { padding: 8px; text-align: left; font-weight: 500; }
-.averages thead th { font-size: 11px; }
-.averages strong { font-size: 20px; }
-.averages__passed td { padding: 10px 8px; font-size: 13px; white-space: nowrap; }
-.averages__note { padding: 0 6px; font-size: 12px; }
+.averages { width: 100%; border-collapse: collapse; font-size: var(--fs-13); }
+.averages caption { padding: 0 var(--space-6) var(--space-6); text-align: left; font-size: var(--fs-11); letter-spacing: var(--tracking-l); text-transform: uppercase; }
+.averages th, .averages td { padding: var(--space-8); text-align: left; font-weight: var(--fw-medium); }
+.averages thead th { font-size: var(--fs-11); }
+.averages strong { font-size: var(--fs-20); }
+.averages__passed td { padding: var(--space-10) var(--space-8); font-size: var(--fs-13); white-space: nowrap; }
+.averages__note { padding: 0 var(--space-6); font-size: var(--fs-12); }
 
 /* Animal sightings: four across, each with its two counts (Bay, Open Sea) under it; the chosen one's note below. */
-.sightings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px; border-radius: 18px; }
-.sighting { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border: 0; border-radius: 14px; background: none; font: inherit; cursor: pointer; }
-.sighting__counts { display: flex; gap: 4px; }
-.sighting__count { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; font-style: normal; font-size: 11px; line-height: 20px; text-align: center; }
-.creature-note { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 56px 56px; align-items: center; gap: 10px; min-height: 76px; padding: 10px 12px; border-radius: 16px; }
+.sightings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); padding: var(--space-8); border-radius: var(--radius-xl); }
+.sighting { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-6) 0; border-radius: var(--radius-l); }
+.sighting__counts { display: flex; gap: var(--space-4); }
+.sighting__count { min-width: 20px; height: 20px; padding: 0 var(--space-6); border-radius: var(--radius-m); font-style: normal; font-size: var(--fs-11); line-height: 20px; text-align: center; }
+.creature-note { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 56px 56px; align-items: center; gap: var(--space-10); min-height: 76px; padding: var(--space-10) var(--space-12); border-radius: var(--radius-l); }
 /* Until one is picked, the note keeps its size (nothing moves when one is) and says what it's for. */
 .creature-note.is-empty > :not(.creature-note__hint) { visibility: hidden; }
-.creature-note__text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.35; }
-.creature-note__text strong { font-size: 18px; }
-.creature-note__count { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
-.creature-note__count .sighting__count { min-width: 34px; height: 34px; line-height: 34px; border-radius: 17px; font-size: 17px; }
-.creature-note__hint { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; }
+.creature-note__text { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--fs-13); line-height: var(--lh-heading); }
+.creature-note__text strong { font-size: var(--fs-17); }
+.creature-note__count { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); font-size: var(--fs-12); }
+.creature-note__count .sighting__count { min-width: 34px; height: 34px; line-height: 34px; border-radius: var(--radius-pill); font-size: var(--fs-17); }
+.creature-note__hint { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--fs-14); }
 
 /* The harbor: boats at fixed places on a 362px layout, centered (StreakFleet.tsx), so it is that tall. */
-.harbor { position: relative; overflow: hidden; height: 636px; container-type: inline-size; border-radius: 18px; }
-.harbor__boat { position: absolute; width: 76px; height: 66px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; }
+.harbor { position: relative; overflow: hidden; height: 636px; container-type: inline-size; border-radius: var(--radius-xl); }
+.harbor__boat { position: absolute; width: 76px; height: 66px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-l); }
 /* The chosen boat: its picture, name, how it's earned, and its looks to choose from. */
-.fleet__detail { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 16px; }
-.fleet__detail-top, .fleet__item { display: flex; align-items: center; gap: 14px; }
+.fleet__detail { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-14) var(--space-16); border-radius: var(--radius-l); }
+.fleet__detail-top, .fleet__item { display: flex; align-items: center; gap: var(--space-14); }
 .fleet__detail-top > div:last-child { flex: 1; min-width: 0; }
-.fleet__icon { flex: none; width: 62px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+.fleet__icon { flex: none; width: 62px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-l); }
 .fleet__icon--big { width: 80px; height: 70px; }
-.fleet__name { font-size: 18px; }
-.fleet__how, .fleet__note, .fleet__status, .fleet__tip { font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
-.fleet__years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 10px; }
+.fleet__name { font-size: var(--fs-17); }
+.fleet__how, .fleet__note, .fleet__status, .fleet__tip { font-size: var(--fs-13); line-height: var(--lh-body); overflow-wrap: anywhere; }
+.fleet__years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); padding-top: var(--space-10); }
 .fleet__years--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.fleet__years > * { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; cursor: pointer; }
-.fleet__years small { display: flex; flex-direction: column; font-size: 11px; line-height: 1.3; text-align: center; }
+.fleet__years > * { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4) 0; border-radius: var(--radius-m); font-size: var(--fs-12); }
+.fleet__years small { display: flex; flex-direction: column; font-size: var(--fs-11); line-height: var(--lh-heading); text-align: center; }
 /* Still to find: one card per animal or boat. */
-.fleet__list { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
-.fleet__item { padding: 10px 12px; border-radius: 14px; }
-.fleet__item-head { display: flex; flex-direction: column; gap: 2px; }
+.fleet__list { display: flex; flex-direction: column; gap: var(--space-8); }
+.fleet__item { padding: var(--space-10) var(--space-12); border-radius: var(--radius-l); }
+.fleet__item-head { display: flex; flex-direction: column; gap: var(--space-2); }
 /* Both compasses: the silver one shut and tucked behind, the gold one in front (same spots as the Reddit version). */
 .compass-stack { position: relative; width: 60px; height: 52px; flex: 0 0 60px; }
 .compass-stack > svg { position: absolute; }

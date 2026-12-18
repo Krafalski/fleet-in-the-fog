@@ -3,16 +3,16 @@
    Layer: components. */
 @layer components {
 
-.intro__card { align-items: center; text-align: center; gap: 14px; }
-.intro__date { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
-.intro__fog { position: relative; overflow: hidden; align-self: stretch; height: 84px; display: flex; align-items: center; justify-content: center; border-radius: 14px; }
-.intro__ghosts { display: flex; gap: 10px; }
+.intro__card { align-items: center; text-align: center; gap: var(--space-14); }
+.intro__date { font-size: var(--fs-12); letter-spacing: var(--tracking-l); text-transform: uppercase; }
+.intro__fog { position: relative; overflow: hidden; align-self: stretch; height: 84px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-l); }
+.intro__ghosts { display: flex; gap: var(--space-10); }
 .intro__cloud { position: absolute; top: 18px; height: 56px; width: 68%; z-index: 1; }
 .intro__cloud--left { left: -14%; }
 .intro__cloud--right { right: -14%; }
-.intro__streak { display: flex; align-items: center; justify-content: center; gap: 12px; }
-.intro__streak p { margin: 0; text-align: center; font-size: 15px; line-height: 1.4; }
+.intro__streak { display: flex; align-items: center; justify-content: center; gap: var(--space-12); }
+.intro__streak p { text-align: center; font-size: var(--fs-15); line-height: var(--lh-body); }
 .intro__play { align-self: stretch; }
 
-  .intro__next { color: var(--ink-muted); }
+  .intro__next { color: var(--text-quiet); }
 }
