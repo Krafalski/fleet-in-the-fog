@@ -26,6 +26,33 @@ export const SPARE_NAMES: Record<SpareKind, string> = {
 function Part({ k, o, children }: { k: string; o: [number, number]; children: ReactNode }) {
   return <g className={`bp bp--${k}`} style={{ transformOrigin: `${o[0]}px ${o[1]}px` }}>{children}</g>;
 }
+// The container ship's deckhand: a little red lobster on the top containers. When the ship comes alive it swan dives
+// off the stern, splashes, climbs back up behind the containers and does it again. Drawn behind the ship, so the hull
+// and containers hide the climb.
+function Lobster() {
+  return (
+    <>
+      <Part k="lobster" o={[28, 9]}>
+        <g transform="translate(28 10) scale(0.6) translate(-28 -10)">
+          <path d="M23.6 8.2 L22.2 6.8 L22.2 9.6 Z" fill="#8E2318" />
+          <ellipse cx="26.4" cy="8.3" rx="3" ry="1.4" fill="#C8382A" />
+          <path d="M25 7 V9.6 M26.6 6.9 V9.7" stroke="#8E2318" strokeWidth="0.5" />
+          <ellipse cx="29.6" cy="8" rx="1.4" ry="1.15" fill="#C8382A" />
+          <path d="M30 7.2 Q31 5.8 31.8 5.6" stroke="#C8382A" strokeWidth="0.9" strokeLinecap="round" fill="none" />
+          <ellipse cx="32.3" cy="5.4" rx="1.2" ry="0.75" fill="#C8382A" />
+          <path d="M25.2 9.4 L24.8 10.4 M27 9.5 L27 10.4 M28.6 9.2 L29 10.4" stroke="#8E2318" strokeWidth="0.55" strokeLinecap="round" />
+          <circle cx="30.3" cy="7.5" r="0.38" fill="#1F2A2A" />
+          <path d="M30.8 7.2 Q32.8 6.6 34 7.6" stroke="#8E2318" strokeWidth="0.4" strokeLinecap="round" fill="none" />
+        </g>
+      </Part>
+      <Part k="splash" o={[37.5, 28]}>
+        <circle cx="36" cy="26.6" r="0.8" fill="#FFFFFF" stroke="#7FA8BC" strokeWidth="0.4" />
+        <circle cx="37.6" cy="25.6" r="1" fill="#FFFFFF" stroke="#7FA8BC" strokeWidth="0.4" />
+        <circle cx="39.2" cy="26.6" r="0.8" fill="#FFFFFF" stroke="#7FA8BC" strokeWidth="0.4" />
+      </Part>
+    </>
+  );
+}
 // Smoke from each stack top: three puffs, one after another, that rise and fade (hidden until a boat comes alive).
 function Puffs({ at }: { at: [number, number][] }) {
   return (
@@ -87,7 +114,7 @@ const DRAWINGS: Record<BoatKind, ReactElement> = {
     <><Part k="ride" o={[20, 26]}><g transform="translate(40 0) scale(-1 1)"><rect x="11" y="4" width="2" height="8" fill="#1F2A2A" /><rect x="17" y="4" width="2" height="8" fill="#1F2A2A" /><rect x="9" y="11" width="14" height="5" fill="#F1E6CC" /><rect x="6" y="16" width="22" height="6" fill="#F1E6CC" /><rect x="9" y="17.5" width="2.5" height="2.5" fill="#2E4A6B" /><rect x="14" y="17.5" width="2.5" height="2.5" fill="#2E4A6B" /><rect x="19" y="17.5" width="2.5" height="2.5" fill="#2E4A6B" /><path d="M3 22 H37 L35 28 H5 Z" fill="#2E4A6B" /><circle cx="31" cy="21.5" r="6.5" fill="#B5543B" /><Part k="wheel" o={[31, 21.5]}><line x1="31" y1="15" x2="31" y2="28" stroke="#F1E6CC" strokeWidth="1" strokeLinecap="round" /><line x1="24.5" y1="21.5" x2="37.5" y2="21.5" stroke="#F1E6CC" strokeWidth="1" strokeLinecap="round" /><line x1="26.4" y1="16.9" x2="35.6" y2="26.1" stroke="#F1E6CC" strokeWidth="1" strokeLinecap="round" /><line x1="35.6" y1="16.9" x2="26.4" y2="26.1" stroke="#F1E6CC" strokeWidth="1" strokeLinecap="round" /></Part><circle cx="31" cy="21.5" r="1.5" fill="#F1E6CC" /><Puffs at={[[12, 3.5], [18, 3.5]]} /></g></Part></>
   ),
   cargo: (
-    <><Part k="bob" o={[20, 28]}><g transform="translate(40 0) scale(-1 1)"><rect x="28" y="8" width="7" height="12" fill="#F1E6CC" /><rect x="29.5" y="10" width="4" height="2.5" fill="#2E4A6B" /><rect x="8" y="10" width="6" height="5" fill="#2E4A6B" /><rect x="14" y="10" width="6" height="5" fill="#6B5577" /><rect x="5" y="15" width="6" height="5" fill="#B5543B" /><rect x="11" y="15" width="6" height="5" fill="#D9A441" /><rect x="17" y="15" width="6" height="5" fill="#3F6E68" /><rect x="23" y="15" width="4" height="5" fill="#B5543B" /><path d="M2 20 H38 L35 28 H5 Z" fill="#3E4A47" /><line x1="5" y1="26" x2="35" y2="26" stroke="#B5543B" strokeWidth="1.4" strokeLinecap="round" /></g></Part></>
+    <><Part k="bob" o={[20, 28]}><Lobster /><g transform="translate(40 0) scale(-1 1)"><rect x="28" y="8" width="7" height="12" fill="#F1E6CC" /><rect x="29.5" y="10" width="4" height="2.5" fill="#2E4A6B" /><rect x="8" y="10" width="6" height="5" fill="#2E4A6B" /><rect x="14" y="10" width="6" height="5" fill="#6B5577" /><rect x="5" y="15" width="6" height="5" fill="#B5543B" /><rect x="11" y="15" width="6" height="5" fill="#D9A441" /><rect x="17" y="15" width="6" height="5" fill="#3F6E68" /><rect x="23" y="15" width="4" height="5" fill="#B5543B" /><path d="M2 20 H38 L35 28 H5 Z" fill="#3E4A47" /><line x1="5" y1="26" x2="35" y2="26" stroke="#B5543B" strokeWidth="1.4" strokeLinecap="round" /></g></Part></>
   ),
   longship: (
     <><line x1="20" y1="3" x2="20" y2="22" stroke="#3E4A47" strokeWidth="1.5" strokeLinecap="round" /><Part k="billow" o={[20, 5]}><rect x="11" y="5" width="18" height="12" fill="#F1E6CC" /><rect x="14" y="5" width="3" height="12" fill="#B5543B" /><rect x="20" y="5" width="3" height="12" fill="#B5543B" /><rect x="26" y="5" width="3" height="12" fill="#B5543B" /></Part><path d="M3 13 Q4 22 10 22 H30 Q36 22 37 11 Q39 28 30 28 H10 Q2 28 3 13 Z" fill="#8A5A3C" /><circle cx="3.4" cy="12.5" r="1.6" fill="#8A5A3C" /><circle cx="36.8" cy="10.6" r="1.6" fill="#8A5A3C" /><circle cx="12" cy="25" r="1.7" fill="#D9A441" /><circle cx="17.5" cy="25" r="1.7" fill="#D9A441" /><circle cx="23" cy="25" r="1.7" fill="#D9A441" /><circle cx="28.5" cy="25" r="1.7" fill="#D9A441" /></>

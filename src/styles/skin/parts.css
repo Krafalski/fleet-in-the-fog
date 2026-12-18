@@ -185,9 +185,15 @@
    the top of its tower show. */
 :root .harbor__boat[data-kind="submarine"]::after { bottom: 6px; height: 34px; width: 74px;
   background: var(--harbor-waterline) no-repeat top center / 50px 8px, linear-gradient(var(--water), var(--water)) no-repeat center 4px / 74px calc(100% - 4px); }
-/* Picked, the sea fills the bottom of its tile, inside the border and its rounded corners. */
-:root .harbor__boat[data-kind="submarine"][aria-pressed="true"]::after { bottom: 0; height: 40px; width: 72px; border-radius: 0 0 12px 12px;
-  background: var(--harbor-waterline-picked) no-repeat top center / 50px 8px, linear-gradient(var(--water), var(--water)) no-repeat center 4px / 72px calc(100% - 4px); }
+/* Picked, the sea turns see-through so you can make out the whole submarine below the surface. The sea stays still
+   inside the tile's border; only the waves on top lap. */
+:root .harbor__boat[data-kind="submarine"][aria-pressed="true"]::after { bottom: 3px; height: 38px; width: 70px; border-radius: 0 0 11px 11px;
+  transform: translateX(-50%); animation: subLap 2800ms ease-in-out infinite;
+  background: var(--harbor-waterline-picked) no-repeat 50% 0 / 50px 8px, linear-gradient(var(--water-clear), var(--water-clear)) no-repeat center 4px / 70px calc(100% - 4px); }
+@keyframes subLap {
+  0%, 100% { background-position: calc(50% - 5px) 0, center 4px; }
+  50%      { background-position: calc(50% + 5px) 0, center 4px; }
+}
 .harbor__boat[data-kind="submarine"]::after { z-index: 1; }
 /* The chosen boat sits on a pale tile, where the usual waterline vanishes: draw it darker there. */
 :root .harbor__boat[aria-pressed="true"]::after { background-image: var(--harbor-waterline-picked); }
@@ -251,11 +257,37 @@
 }
 
 /* --- Reduce motion: everything above holds still; the wake isn't drawn at all. --- */
+/* The container ship's lobster swan dives off the stern, splashes, climbs back up behind the containers and goes again.
+   At rest it just sits on top, and the splash stays hidden. */
+.bp--splash { opacity: 0; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--lobster { animation: lobsterDive 7000ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--splash  { animation: lobsterSplash 7000ms ease-out infinite; }
+@keyframes lobsterDive {
+  0%, 26%  { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  30%      { transform: translate(0, 0.6px) rotate(0deg); }
+  36%      { transform: translate(3px, -5px) rotate(15deg); animation-timing-function: ease-in; }
+  42%      { transform: translate(7px, -3px) rotate(75deg); }
+  48%      { transform: translate(10px, 10px) rotate(105deg); opacity: 1; }
+  52%      { transform: translate(9.5px, 18px) rotate(115deg); opacity: 1; }
+  54%      { transform: translate(9.6px, 21px) rotate(115deg); opacity: 0; }
+  55%      { transform: translate(-3px, 16px) rotate(-90deg); opacity: 0; }
+  62%      { transform: translate(-3px, 16px) rotate(-90deg); opacity: 1; }
+  78%      { transform: translate(-3px, -1px) rotate(-90deg); }
+  84%      { transform: translate(-1px, 0) rotate(0deg); }
+  100%     { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+}
+@keyframes lobsterSplash {
+  0%, 51%  { opacity: 0; transform: scale(0.3); }
+  54%      { opacity: 1; transform: scale(1); }
+  62%      { opacity: 0; transform: scale(1.3) translateY(-1px); }
+  100%     { opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .earned__slot--animal.is-lit .earned__art > svg, .sighting.is-today > svg,
   .earned__art.is-arriving > svg, .earned__wake, .harbor__boat[aria-pressed="true"]::after,
   .harbor__boat.is-next::after, .harbor__boat.is-next::before { animation: none; }
   :is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg :is(.bp, .bp-puff, .bp-halo) { animation: none; }
+  :root .harbor__boat[data-kind="submarine"][aria-pressed="true"]::after { animation: none; }
   .earned__wake { display: none; }
 }
 
