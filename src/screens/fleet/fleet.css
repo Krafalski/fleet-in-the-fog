@@ -46,8 +46,8 @@
 .creature-note__hint { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; }
 
 /* The harbor: boats at fixed places on a 362px layout, centered (StreakFleet.tsx), so it is that tall. */
-.harbor { position: relative; overflow: hidden; height: 515px; border-radius: 18px; }
-.harbor__boat { position: absolute; width: 72px; height: 64px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; }
+.harbor { position: relative; overflow: hidden; height: 636px; container-type: inline-size; border-radius: 18px; }
+.harbor__boat { position: absolute; width: 76px; height: 66px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; }
 /* The chosen boat: its picture, name, how it's earned, and its looks to choose from. */
 .fleet__detail { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 16px; }
 .fleet__detail-top, .fleet__item { display: flex; align-items: center; gap: 14px; }

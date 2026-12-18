@@ -617,7 +617,7 @@
   :root :where(.creature-note).is-empty .creature-note__hint { border-color: var(--creature-hint-edge); }
   :root .sightings svg.creature--color { filter: var(--creature-glow); }
   :root .sightings svg.creature--locked { filter: var(--creature-locked-filter) !important; opacity: var(--creature-locked-opacity) !important; }
-  .harbor__boat::after { content: ''; position: absolute; left: 50%; bottom: 9px; width: 50px; height: 8px; transform: translateX(-50%); pointer-events: none; background: var(--harbor-waterline) no-repeat center / 50px 8px; }
+  .harbor__boat::after { content: ''; position: absolute; left: 50%; bottom: 10px; width: 50px; height: 8px; transform: translateX(-50%); pointer-events: none; background: var(--harbor-waterline) no-repeat center / 50px 8px; }
   @keyframes ghostBreath { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 }
 

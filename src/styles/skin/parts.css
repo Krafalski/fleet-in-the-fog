@@ -185,28 +185,31 @@
 :root .harbor__boat[aria-pressed="true"]::after { background-image: var(--harbor-waterline-picked); }
 
 /* --- Boats come alive: each boat's own moving parts (labeled in art/Boat.tsx) play only on the boat sailing onto
-   its results card and on the boat picked in Your fleet. Everywhere else they hold still. --- */
+   its results card (and the ghost ship after a loss) and on the boat picked in Your fleet. Everywhere else they hold still. --- */
 .bp, .bp-puff, .bp-halo { transform-box: view-box; }
 .bp-puff, .bp-halo { opacity: 0; }
 /* Puffs rise above the stack, past the top of the drawing: let them show there. */
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg { overflow: visible; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--oar          { animation: oarPull 1800ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--oar-r        { animation: oarPullR 1800ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--paddle       { animation: rockSmall 2200ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--kayak-paddle { animation: rockWide 2000ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--pole         { animation: rockPole 2800ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--sail         { animation: sailRipple 2600ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--sail-b       { animation: sailRipple 2600ms ease-in-out 450ms infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--billow       { animation: sailBillow 2800ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--billow-b     { animation: sailBillow 2800ms ease-in-out 500ms infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--flag         { animation: flagFlutter 900ms ease-in-out infinite alternate; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--rays         { animation: lampBlink 1800ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--wheel        { animation: wheelTurn 4000ms linear infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--bob          { animation: boatBob 2600ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--ride         { animation: boatRide 2200ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp--haunt        { animation: boatBob 2600ms ease-in-out infinite, ghostFlicker 3400ms steps(1, end) infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp-halo          { animation: lampHalo 1800ms ease-in-out infinite; }
-:is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg .bp-puff          { animation: stackPuff 2700ms ease-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg { overflow: visible; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--oar          { animation: oarPull 1800ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--oar-r        { animation: oarPullR 1800ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--paddle       { animation: rockSmall 2200ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--kayak-paddle { animation: rockWide 2000ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--pole         { animation: rockPole 2800ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--sail         { animation: sailRipple 2600ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--sail-b       { animation: sailRipple 2600ms ease-in-out 450ms infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--billow       { animation: sailBillow 2800ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--billow-b     { animation: sailBillow 2800ms ease-in-out 500ms infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--flag         { animation: flagFlutter 900ms ease-in-out infinite alternate; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--rays         { animation: lampBlink 1800ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--wheel        { animation: wheelTurn 4000ms linear infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--prop         { animation: propSpin 420ms linear infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--ice          { animation: iceBreak 3200ms ease-in infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--ice-b        { animation: iceBreak 3200ms ease-in 250ms infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--bob          { animation: boatBob 2600ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--ride         { animation: boatRide 2200ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp--haunt        { animation: boatBob 2600ms ease-in-out infinite, ghostFlicker 3400ms steps(1, end) infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp-halo          { animation: lampHalo 1800ms ease-in-out infinite; }
+:is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg .bp-puff          { animation: stackPuff 2700ms ease-out infinite; }
 @keyframes oarPull    { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
 @keyframes oarPullR   { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(16deg); } }
 @keyframes rockSmall  { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
@@ -222,6 +225,16 @@
 /* The ghost ship fades in and out, unevenly, like something not quite there. */
 @keyframes ghostFlicker { 0% { opacity: 1; } 12% { opacity: 0.35; } 18% { opacity: 0.9; } 40% { opacity: 1; } 52% { opacity: 0.25; } 60% { opacity: 0.7; } 66% { opacity: 1; } 85% { opacity: 0.5; } 90% { opacity: 1; } }
 @keyframes wheelTurn  { to { transform: rotate(360deg); } }
+/* The icebreaker's ice: the floes at its bow crack, tip and sink, then new ice drifts back in, again and again. */
+@keyframes iceBreak {
+  0%, 30%  { opacity: 1; transform: translateY(0) rotate(0deg); }
+  38%      { transform: translateY(0.3px) rotate(-12deg); }
+  60%      { opacity: 0; transform: translateY(3.5px) rotate(-28deg); }
+  80%      { opacity: 0; transform: translateY(0) rotate(0deg); }
+  100%     { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+/* The submarine's propeller, seen from the side: its blades flatten and open again, fast, like it's spinning. */
+@keyframes propSpin   { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.15); } }
 @keyframes boatBob    { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.9px) rotate(-1deg); } }
 @keyframes stackPuff  {
   0%   { opacity: 0; transform: translate(0, 0) scale(0.5); }
@@ -234,7 +247,7 @@
   .earned__slot--animal.is-lit .earned__art > svg, .sighting.is-today > svg,
   .earned__art.is-arriving > svg, .earned__wake, .harbor__boat[aria-pressed="true"]::after,
   .harbor__boat.is-next::after, .harbor__boat.is-next::before { animation: none; }
-  :is(.earned__sail, .harbor__boat[aria-pressed="true"]) svg :is(.bp, .bp-puff, .bp-halo) { animation: none; }
+  :is(.earned__sail, .earned__ghost, .harbor__boat[aria-pressed="true"]) svg :is(.bp, .bp-puff, .bp-halo) { animation: none; }
   .earned__wake { display: none; }
 }
 

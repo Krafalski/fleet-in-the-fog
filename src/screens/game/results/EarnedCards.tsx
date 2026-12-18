@@ -107,7 +107,7 @@ export function EarnedCards({ boxRef, minHeight, won, creature, sightedLine, rep
           </div>
         ) : ghost ? (
           <EarnedCard lit onOpen={() => onOpenFleet(ghost.kind)}
-            art={<Boat kind={ghost.kind as BadgeKind} look={ghost.look} size={ART_SIZE} />} title={ghost.name} line="Drifted in with the fog" />
+            art={<span className="earned__ghost"><Boat kind={ghost.kind as BadgeKind} look={ghost.look} size={ART_SIZE} /></span>} title={ghost.name} line="Drifted in with the fog" />
         ) : quiet ? (
           <EarnedCard onOpen={() => onOpenFleet(quiet.kind)}
             art={<Boat kind={quiet.kind as BadgeKind} look="locked" size={ART_SIZE} />} title={quiet.title} line={quiet.line} />

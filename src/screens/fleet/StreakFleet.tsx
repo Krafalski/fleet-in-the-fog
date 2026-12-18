@@ -11,30 +11,21 @@ import { cx } from '../../ui/cx';
 // Where each boat sits in the harbor (pixels from the top-left of the 362 x 430 panel).
 // These never change, so a player's fleet fills in the same way every time.
 // The boats are placed on a 362px-wide harbor; the harbor itself fills the column, with that layout centered in it.
+// The harbor: boats at 1.2× their old size, in staggered rows of 3 and 2 so each has room (Dec 17).
+// On a harbor narrower than HARBOR_W (small phones), the boats close up sideways so none are cut off.
 const HARBOR_W = 362;
 const HARBOR_SPOT: Record<string, { x: number; y: number }> = {
-  paper: { x: 150, y: 88 },
-  rowboat: { x: 50, y: 98 },
-  canoe: { x: 244, y: 103 },
-  raft: { x: 100, y: 7 },
-  gondola: { x: 142, y: 261 },
-  houseboat: { x: 58, y: 271 },
-  ferry: { x: 12, y: 16 },
-  lightship: { x: 280, y: 187 },
-  paddle: { x: 8, y: 180 },
-  cargo: { x: 104, y: 346 },
-  longship: { x: 184, y: 21 },
-  pirate: { x: 278, y: 10 },
-  icebreaker: { x: 190, y: 175 },
-  submarine: { x: 240, y: 275 },
-  kayak: { x: 96, y: 191 },      // day 2: right under the paper boat and rowboat
-  liner: { x: 188, y: 359 },
-  galleon: { x: 276, y: 350 },
-  ghost: { x: 14, y: 354 },
-  // The bottom row (3 boats, so the rows keep alternating 4, 3, 4, 3, 4, 3)
-  outrigger: { x: 52, y: 438 },
-  catamaran: { x: 146, y: 444 },
-  tallship: { x: 242, y: 436 },
+  // Staggered rows of 3 and 2, in the order the boats are earned (reading order), each nudged a little so the
+  // harbor looks moored, not gridded. The ghost ship rides alone at the bottom.
+  paper: { x: 19, y: 13 }, kayak: { x: 147, y: 12 }, rowboat: { x: 260, y: 13 },
+  canoe: { x: 89, y: 79 }, raft: { x: 199, y: 80 },
+  gondola: { x: 27, y: 149 }, outrigger: { x: 137, y: 147 }, houseboat: { x: 264, y: 149 },
+  catamaran: { x: 88, y: 216 }, ferry: { x: 200, y: 217 },
+  lightship: { x: 25, y: 283 }, paddle: { x: 142, y: 284 }, cargo: { x: 266, y: 285 },
+  longship: { x: 78, y: 352 }, pirate: { x: 205, y: 352 },
+  icebreaker: { x: 22, y: 419 }, submarine: { x: 149, y: 421 }, tallship: { x: 258, y: 420 },
+  liner: { x: 86, y: 489 }, galleon: { x: 203, y: 488 },
+  ghost: { x: 143, y: 556 },
 };
 
 export type Colorway = { look: BoatLook; label: string; earned: boolean; need?: string };
@@ -66,11 +57,11 @@ export function StreakFleet({ badges, next = null, streak, wins, picked, current
               type="button"
               className={cx('harbor__boat', badge.kind === next && 'is-next')}
               aria-pressed={badge.kind === picked}
-              style={{ left: `calc(50% - ${HARBOR_W / 2}px + ${spot.x}px)`, top: spot.y }}
+              style={{ left: `calc(50% - 38px + ${spot.x + 38 - HARBOR_W / 2} * min(1px, 100cqw / ${HARBOR_W}))`, top: spot.y }}
               onClick={() => onTapBoat(badge.kind)}
               aria-label={`${d.name}, ${d.how}, ${d.got ? 'earned' : badge.kind === next ? 'the next boat to earn' : 'not yet earned'}${unlocked(badge.kind) > 1 ? ', double tap to change its look' : ''}`}
             >
-              <Boat kind={badge.kind as BadgeKind} look={lookOf(badge.kind)} size={1.4} />
+              <Boat kind={badge.kind as BadgeKind} look={lookOf(badge.kind)} size={1.68} />
             </button>
           );
         })}
