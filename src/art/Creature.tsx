@@ -9,6 +9,21 @@ import { cx } from '../ui/cx';
 export type CreatureLook = 'color' | 'locked';
 
 
+// The starfish's body, drawn once per arm (see the starfish below).
+const STAR_BODY = (
+  <>
+        <path d="M20.0 4.5 L23.3 13.0 L32.1 14.5 L25.3 19.2 L26.9 28.5 L20.0 23.1 L12.4 28.0 L14.7 19.2 L7.6 13.5 L16.7 13.0 Z" fill="#B9581F" stroke="#B9581F" strokeWidth="3.6" strokeLinejoin="round" />
+        <path d="M20.0 4.5 L23.3 13.0 L32.1 14.5 L25.3 19.2 L26.9 28.5 L20.0 23.1 L12.4 28.0 L14.7 19.2 L7.6 13.5 L16.7 13.0 Z" fill="#E8833A" stroke="#E8833A" strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M20 17.5 L20.0 4.5 L23.3 13.0 Z M20 17.5 L32.1 14.5 L25.3 19.2 Z M20 17.5 L26.9 28.5 L20.0 23.1 Z M20 17.5 L12.4 28.0 L14.7 19.2 Z M20 17.5 L7.6 13.5 L16.7 13.0 Z" fill="#CF6B2B" fillOpacity="0.55" />
+        <path d="M20 17.5 L20.0 6.8 M20 17.5 L29.9 15.0 M20 17.5 L25.7 26.5 M20 17.5 L13.8 26.1 M20 17.5 L9.8 14.2" stroke="#F3A365" strokeWidth="0.9" strokeLinecap="round" fill="none" />
+        <circle cx="20.0" cy="12.9" r="0.9" fill="#F6C48A" /><circle cx="20.0" cy="9.4" r="0.8" fill="#F6C48A" /><circle cx="24.3" cy="16.1" r="0.9" fill="#F6C48A" /><circle cx="27.6" cy="15.1" r="0.8" fill="#F6C48A" /><circle cx="22.7" cy="21.2" r="0.9" fill="#F6C48A" /><circle cx="24.6" cy="24.2" r="0.8" fill="#F6C48A" /><circle cx="17.3" cy="21.2" r="0.9" fill="#F6C48A" /><circle cx="15.2" cy="24.0" r="0.8" fill="#F6C48A" /><circle cx="15.7" cy="16.1" r="0.9" fill="#F6C48A" /><circle cx="12.4" cy="15.1" r="0.8" fill="#F6C48A" />
+        <circle cx="20" cy="17.6" r="1.3" fill="#C9642A" />
+      
+  </>
+);
+// Each arm's direction (degrees), in drawing order: top, right, lower right, lower left, left.
+const STAR_ARMS = [180.0, -103.9, -32.1, 35.9, 107.9];
+
 const DRAWINGS: Record<CreatureKind, ReactElement> = {
   // Pink seahorse (Dec 3): round head + tapering snout with a nose bulb, crest bumps, fan fin, belly plates,
   // spiral tail. Scaled 7% so its tall, narrow shape carries the same weight as its neighbours.
@@ -19,7 +34,7 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
     <><path d="M3 28 Q5 22.5 13 22 H28 Q35 23 37 28 Z" fill="#3E4A47" /><path d="M10.8 20.2 Q7 19.6 3.8 17.6 Q4.4 20.6 6.6 22 Q4.4 23.3 3.4 25.4 Q7.6 25.2 11.6 23.7 Z" fill="#8A5A3C" /><circle cx="10.6" cy="21.9" r="1.9" fill="#8A5A3C" /><path d="M9 22 Q12 16 20 16 Q25 16 27 12 Q28 7 32 7 Q36 7.5 35.5 11 Q35 13 33 13.5 Q32 20 25 22.5 H12 Z" fill="#8A5A3C" /><path d="M27.5 13.5 Q30 15 33 13.5 Q32 20 25 22.5 H19 Q26 20 27.5 13.5 Z" fill="#E3B98F" /><path d="M22.6 19.2 Q26.6 21.4 28.4 25.8 Q23.4 25.6 19.4 22.4 Z" fill="#8A5A3C" /><circle cx="21.6" cy="21" r="1.7" fill="#8A5A3C" /><circle cx="32.6" cy="9.6" r="0.8" fill="#1F2A2A" /><circle cx="35.5" cy="10.6" r="0.8" fill="#1F2A2A" /><line x1="34.8" y1="11.8" x2="37.6" y2="11.4" stroke="#1F2A2A" strokeWidth="0.4" strokeLinecap="round" /><line x1="34.8" y1="12.2" x2="37.4" y2="12.8" stroke="#1F2A2A" strokeWidth="0.4" strokeLinecap="round" /><g className="cp-ball"><circle cx="35.6" cy="6.6" r="2.2" fill="#B5543B" /><path d="M33.6 5.8 Q35.6 7.4 37.6 5.8" fill="none" stroke="#FBF8EF" strokeWidth="0.9" /><path d="M35.6 4.4 V8.8" stroke="#E2B65A" strokeWidth="0.9" /></g></>
   ),
   dolphin: (
-    <><path d="M10.9 24.6 Q8 20.9 3.2 22.2 Q5 27.2 10 26.9 Q11.8 30.4 17.2 29.6 Q16.4 25.2 10.9 24.6 Z" fill="#3F6E68" /><circle cx="11" cy="24.6" r="1.2" fill="#3F6E68" /><path d="M21.6 10.6 Q19.6 6.8 14.2 6 Q16.8 9 16.5 12.9 Z" fill="#3F6E68" /><path d="M10.2 25 Q12 9 26 9 Q32 9 35 12.5 L39 14 L35 16 Q30 18 26 16.5 Q18.5 15.5 11.8 25.4 Z" fill="#3F6E68" /><path d="M35 16 Q30 18 26 16.5 Q20 15.8 15.5 21 Q21 13.5 28 14.5 Q32 15.2 35.5 14.2 L39 14 Z" fill="#9DBDB6" /><path d="M25 16 Q24.5 21 20.5 22.5 Q22.5 19 21.5 16 Z" fill="#3F6E68" /><circle cx="32" cy="12.6" r="0.8" fill="#F1E6CC" /></>
+    <><path className="cp-fluke" d="M10.9 24.6 Q8 20.9 3.2 22.2 Q5 27.2 10 26.9 Q10.6 25.6 10.9 24.6 Z" fill="#3F6E68" /><path className="cp-fluke cp-fluke--b" d="M10 26.9 Q11.8 30.4 17.2 29.6 Q16.4 25.2 10.9 24.6 Q10.6 25.6 10 26.9 Z" fill="#3F6E68" /><circle cx="11" cy="24.6" r="1.2" fill="#3F6E68" /><path d="M21.6 10.6 Q19.6 6.8 14.2 6 Q16.8 9 16.5 12.9 Z" fill="#3F6E68" /><path d="M10.2 25 Q12 9 26 9 Q32 9 35 12.5 L39 14 L35 16 Q30 18 26 16.5 Q18.5 15.5 11.8 25.4 Z" fill="#3F6E68" /><path d="M35 16 Q30 18 26 16.5 Q20 15.8 15.5 21 Q21 13.5 28 14.5 Q32 15.2 35.5 14.2 L39 14 Z" fill="#9DBDB6" /><path d="M25 16 Q24.5 21 20.5 22.5 Q22.5 19 21.5 16 Z" fill="#3F6E68" /><circle cx="32" cy="12.6" r="0.8" fill="#F1E6CC" /></>
   ),
   shark: (
     <><path d="M7.6 19.2 L0.8 10.4 Q7.4 13.2 10.8 17.2 Z" fill="#3E4A47" /><path d="M7.6 18.8 L1.8 26.2 Q8.2 24 11 20.6 Z" fill="#3E4A47" /><path d="M17.5 13.6 L21 5.5 Q23.5 10 25.5 13 Z" fill="#3E4A47" /><path d="M4 19 Q14 12 28 13 Q35 13.5 38 17 Q34 22 26 22.5 Q14 23 4 19 Z" fill="#3E4A47" /><path d="M12 21 Q24 21.5 33 18.5 Q36 17.8 38 17 Q34 22 26 22.5 Q18 23 12 21 Z" fill="#F1E6CC" /><path d="M22 21.8 L19.5 27 Q24 25 26.5 22 Z" fill="#3E4A47" /><circle cx="33" cy="15.8" r="0.9" fill="#F1E6CC" /><line x1="28" y1="15" x2="28" y2="18" stroke="#9DBDB6" strokeWidth="0.6" strokeLinecap="round" /><line x1="26.3" y1="15" x2="26.3" y2="18" stroke="#9DBDB6" strokeWidth="0.6" strokeLinecap="round" /><path d="M33.5 19.6 Q35.3 19.7 36.6 18.5" fill="none" stroke="#1F2A2A" strokeWidth="0.6" strokeLinecap="round" /></>
@@ -109,17 +124,16 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
     </>
   ),
   // A starfish, a little off-kilter: dark outline, a shaded side and a ridge down each arm, bumpy dots.
+  // A starfish, a little off-kilter: dark outline, a shaded side and a ridge down each arm, bumpy dots. Drawn once
+  // per arm, each copy clipped to its own arm, so each arm can curl in and straighten out on its own (like clinging to
+  // a round rock); --a is the arm's direction, for parts.css.
   starfish: (
-    <>
-      <g transform="rotate(8 20 17.5)">
-        <path d="M20.0 4.5 L23.3 13.0 L32.1 14.5 L25.3 19.2 L26.9 28.5 L20.0 23.1 L12.4 28.0 L14.7 19.2 L7.6 13.5 L16.7 13.0 Z" fill="#B9581F" stroke="#B9581F" strokeWidth="3.6" strokeLinejoin="round" />
-        <path d="M20.0 4.5 L23.3 13.0 L32.1 14.5 L25.3 19.2 L26.9 28.5 L20.0 23.1 L12.4 28.0 L14.7 19.2 L7.6 13.5 L16.7 13.0 Z" fill="#E8833A" stroke="#E8833A" strokeWidth="2.4" strokeLinejoin="round" />
-        <path d="M20 17.5 L20.0 4.5 L23.3 13.0 Z M20 17.5 L32.1 14.5 L25.3 19.2 Z M20 17.5 L26.9 28.5 L20.0 23.1 Z M20 17.5 L12.4 28.0 L14.7 19.2 Z M20 17.5 L7.6 13.5 L16.7 13.0 Z" fill="#CF6B2B" fillOpacity="0.55" />
-        <path d="M20 17.5 L20.0 6.8 M20 17.5 L29.9 15.0 M20 17.5 L25.7 26.5 M20 17.5 L13.8 26.1 M20 17.5 L9.8 14.2" stroke="#F3A365" strokeWidth="0.9" strokeLinecap="round" fill="none" />
-        <circle cx="20.0" cy="12.9" r="0.9" fill="#F6C48A" /><circle cx="20.0" cy="9.4" r="0.8" fill="#F6C48A" /><circle cx="24.3" cy="16.1" r="0.9" fill="#F6C48A" /><circle cx="27.6" cy="15.1" r="0.8" fill="#F6C48A" /><circle cx="22.7" cy="21.2" r="0.9" fill="#F6C48A" /><circle cx="24.6" cy="24.2" r="0.8" fill="#F6C48A" /><circle cx="17.3" cy="21.2" r="0.9" fill="#F6C48A" /><circle cx="15.2" cy="24.0" r="0.8" fill="#F6C48A" /><circle cx="15.7" cy="16.1" r="0.9" fill="#F6C48A" /><circle cx="12.4" cy="15.1" r="0.8" fill="#F6C48A" />
-        <circle cx="20" cy="17.6" r="1.3" fill="#C9642A" />
-      </g>
-    </>
+    <g transform="rotate(8 20 17.5)">
+      <defs><clipPath id="fog-star-arm-0"><path d="M20 17.5 L10.1 4.0 L20.0 -3.3 L29.9 4.0 Z" /></clipPath><clipPath id="fog-star-arm-1"><path d="M20 17.5 L29.9 4.0 L39.4 12.7 L35.9 22.6 Z" /></clipPath><clipPath id="fog-star-arm-2"><path d="M20 17.5 L35.9 22.6 L31.0 35.1 L20.0 34.3 Z" /></clipPath><clipPath id="fog-star-arm-3"><path d="M20 17.5 L20.0 34.3 L7.8 34.3 L4.1 22.6 Z" /></clipPath><clipPath id="fog-star-arm-4"><path d="M20 17.5 L4.1 22.6 L0.2 11.1 L10.1 4.0 Z" /></clipPath></defs>
+      {STAR_ARMS.map((angle, i) => (
+        <g key={i} className="cp-arm" clipPath={`url(#fog-star-arm-${i})`} style={{ '--a': `${angle}deg`, animationDelay: `${i * 90}ms` } as CSSProperties}>{STAR_BODY}</g>
+      ))}
+    </g>
   ),
   // A live sand dollar: a fuzzy pink-to-purple disc with its pale five-petal flower.
   sanddollar: (
@@ -233,10 +247,10 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
   ),
   // The back flipper mirrors the front one (Karo, Dec 17).
   turtle: (
-    <><path d="M10 19.5 L5 20 L10 21.5 Z" fill="#3F6E68" /><path d="M15.5 21.4 Q10 22.8 8 27 Q14.5 26.2 18 22.6 Z" fill="#3F6E68" /><path d="M31 17 Q33 13.3 36.5 14 Q39.2 15 38 17.8 Q36.5 19.8 32 19.8 Z" fill="#3F6E68" /><path d="M8 20 H33 Q30 23.8 21 23.8 Q11 23.8 8 20 Z" fill="#E3B98F" /><path d="M27 21.5 Q32.5 23 34.5 28 Q28 27 24 22.8 Z" fill="#3F6E68" /><path d="M9 20.3 Q10 9 21 9 Q31.5 9 32.5 20.3 Z" fill="#8A5A3C" /><path d="M15.5 10.3 L13.5 20 M21 9 V20 M26.5 10.3 L28.5 20 M10.3 15.5 Q21 13.5 31.7 15.5" fill="none" stroke="#E3B98F" strokeWidth="0.6" strokeLinecap="round" /><circle cx="36" cy="15.8" r="0.7" fill="#F1E6CC" /></>
+    <><path d="M10 19.5 L5 20 L10 21.5 Z" fill="#3F6E68" /><path d="M15.5 21.4 Q10 22.8 8 27 Q14.5 26.2 18 22.6 Z" fill="#3F6E68" /><path d="M31 17 Q33 13.3 36.5 14 Q39.2 15 38 17.8 Q36.5 19.8 32 19.8 Z" fill="#3F6E68" /><path className="cp-belly" d="M8 20 H33 Q30 23.8 21 23.8 Q11 23.8 8 20 Z" fill="#E3B98F" /><path d="M27 21.5 Q32.5 23 34.5 28 Q28 27 24 22.8 Z" fill="#3F6E68" /><path d="M9 20.3 Q10 9 21 9 Q31.5 9 32.5 20.3 Z" fill="#8A5A3C" /><path d="M15.5 10.3 L13.5 20 M21 9 V20 M26.5 10.3 L28.5 20 M10.3 15.5 Q21 13.5 31.7 15.5" fill="none" stroke="#E3B98F" strokeWidth="0.6" strokeLinecap="round" /><circle cx="36" cy="15.8" r="0.7" fill="#F1E6CC" /></>
   ),
   medic: (
-    <><path d="M10.9 24.6 Q8 20.9 3.2 22.2 Q5 27.2 10 26.9 Q11.8 30.4 17.2 29.6 Q16.4 25.2 10.9 24.6 Z" fill="#3F6E68" /><circle cx="11" cy="24.6" r="1.2" fill="#3F6E68" /><path d="M21.6 10.6 Q19.6 6.8 14.2 6 Q16.8 9 16.5 12.9 Z" fill="#3F6E68" /><path d="M10.2 25 Q12 9 26 9 Q32 9 35 12.5 L39 14 L35 16 Q30 18 26 16.5 Q18.5 15.5 11.8 25.4 Z" fill="#3F6E68" /><path d="M35 16 Q30 18 26 16.5 Q20 15.8 15.5 21 Q21 13.5 28 14.5 Q32 15.2 35.5 14.2 L39 14 Z" fill="#9DBDB6" /><path d="M25 16 Q24.5 21 20.5 22.5 Q22.5 19 21.5 16 Z" fill="#3F6E68" /><circle cx="32" cy="12.6" r="0.8" fill="#F1E6CC" /><g transform="rotate(9 27 9.6)"><path d="M27 9.6 L27.6 4.6 Q30.6 2.8 34 5.2 L34.2 10.6 Q30.5 8.6 27 9.6 Z" fill="#FBF8EF" stroke="#8FA09B" strokeWidth="0.6" strokeLinejoin="round" /><path d="M27.1 8.3 Q30.6 7 34.1 8.9" fill="none" stroke="#2E4A6B" strokeWidth="0.8" strokeLinecap="round" /><path d="M30.8 5.5 Q30 4.2 29.2 4.8 Q28.6 5.5 30.6 6.5 Q32.7 5.9 32.3 5 Q31.7 4.2 30.8 5.5 Z" fill="#B5543B" /></g><circle cx="21.4" cy="23" r="2.6" fill="none" stroke="#FBF8EF" strokeWidth="1.7" /><path d="M21.4 20.4 A2.6 2.6 0 0 1 24 23 M21.4 25.6 A2.6 2.6 0 0 1 18.8 23" fill="none" stroke="#B5543B" strokeWidth="1.7" /></>
+    <><path className="cp-fluke" d="M10.9 24.6 Q8 20.9 3.2 22.2 Q5 27.2 10 26.9 Q10.6 25.6 10.9 24.6 Z" fill="#3F6E68" /><path className="cp-fluke cp-fluke--b" d="M10 26.9 Q11.8 30.4 17.2 29.6 Q16.4 25.2 10.9 24.6 Q10.6 25.6 10 26.9 Z" fill="#3F6E68" /><circle cx="11" cy="24.6" r="1.2" fill="#3F6E68" /><path d="M21.6 10.6 Q19.6 6.8 14.2 6 Q16.8 9 16.5 12.9 Z" fill="#3F6E68" /><path d="M10.2 25 Q12 9 26 9 Q32 9 35 12.5 L39 14 L35 16 Q30 18 26 16.5 Q18.5 15.5 11.8 25.4 Z" fill="#3F6E68" /><path d="M35 16 Q30 18 26 16.5 Q20 15.8 15.5 21 Q21 13.5 28 14.5 Q32 15.2 35.5 14.2 L39 14 Z" fill="#9DBDB6" /><path d="M25 16 Q24.5 21 20.5 22.5 Q22.5 19 21.5 16 Z" fill="#3F6E68" /><circle cx="32" cy="12.6" r="0.8" fill="#F1E6CC" /><g transform="rotate(9 27 9.6)"><path d="M27 9.6 L27.6 4.6 Q30.6 2.8 34 5.2 L34.2 10.6 Q30.5 8.6 27 9.6 Z" fill="#FBF8EF" stroke="#8FA09B" strokeWidth="0.6" strokeLinejoin="round" /><path d="M27.1 8.3 Q30.6 7 34.1 8.9" fill="none" stroke="#2E4A6B" strokeWidth="0.8" strokeLinecap="round" /><path d="M30.8 5.5 Q30 4.2 29.2 4.8 Q28.6 5.5 30.6 6.5 Q32.7 5.9 32.3 5 Q31.7 4.2 30.8 5.5 Z" fill="#B5543B" /></g><circle cx="21.4" cy="23" r="2.6" fill="none" stroke="#FBF8EF" strokeWidth="1.7" /><path d="M21.4 20.4 A2.6 2.6 0 0 1 24 23 M21.4 25.6 A2.6 2.6 0 0 1 18.8 23" fill="none" stroke="#B5543B" strokeWidth="1.7" /></>
   ),
 };
 
