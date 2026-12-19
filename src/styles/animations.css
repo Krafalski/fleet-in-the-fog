@@ -514,7 +514,7 @@
   58%      { transform: rotate(-55deg); }
   62%, 100% { transform: none; }
 }
-/* Whale: a wiggle of the tail, and a livelier spout: white dashes rush up it, and drops fly. */ (The harbor whale too.)
+/* Whale: a wiggle of the tail, and a livelier spout: white dashes rush up it, and drops fly. (The harbor whale too.) */
 :is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg, .harbor-scene .animal--whale svg) .cp-tail { transform-origin: 9px 22px; animation: whaleTail 4000ms ease-in-out infinite; }
 :is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg, .harbor-scene .animal--whale svg) .cp-spout { transform-origin: 24px 9.5px; animation: whaleSpout 4000ms ease-out infinite; }
 :is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg, .harbor-scene .animal--whale svg) .cp-drop { animation: whaleDrop 4000ms ease-out infinite; }
