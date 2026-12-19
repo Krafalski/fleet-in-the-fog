@@ -65,7 +65,7 @@ export function App() {
   const pastDay = onBoard && !isPractice(mode) && dateKey !== today;
   const SCREEN_LINE = { help: 'How to play', log: 'Harbor log', fleet: 'Your fleet' } as const;
   const subtitle = !onBoard ? SCREEN_LINE[view as 'help' | 'log' | 'fleet'] : isPractice(mode) ? 'Practice waters' : formatDate(dateKey, !pastDay);
-  const onToday = pastDay ? () => { setDateKey(today); setMode(mode === 'hard' ? 'hard' : 'easy'); } : undefined;
+  const onToday = pastDay ? () => { setDateKey(today); setMode(mode === 'hard' || mode === 'hard-noon' ? 'hard' : 'easy'); } : undefined;
 
   return (
     <>

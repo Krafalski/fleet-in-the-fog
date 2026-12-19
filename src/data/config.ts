@@ -16,6 +16,10 @@ export const NEW_GAME_TIME = '00:00';
 // The Reddit version stays on UTC for players everywhere; see docs/LATER.md before carrying this over.
 export const NEW_GAME_ZONE = 'America/New_York';
 
+// A second board of each game at noon (12 hours after NEW_GAME_TIME), web only: Reddit keeps one a day.
+// The streak and the boats count days, so a second board is another chance, not more loot (docs/TWO-BOARDS-PLAN.md).
+export const NOON_BOARDS = true;
+
 // The most times one ship can appear in an answer, in every mode.
 // null = no limit (classic Mastermind: some days the whole fleet can be one boat). 2 is gentle, 3 allows surprises.
 export const MAX_REPEATS: number | null = null;

@@ -48,6 +48,8 @@ export type GameApi = {
   // What the harbor scene needs beyond progress (rules/harbor.ts): the sightings, whether a streak repair was used
   // today, and the past days won in this game from the Harbor log. Optional: older apis have no harbor.
   loadHarborFacts?(mode: DailyMode, today: string): Promise<HarborExtras>;
+  // Testing only (?seed=): hand out the boats the seeded days have reached. The local version only.
+  devAwardDue?(today: string): void;
   // Everyone's average for a day. Needs the server; the local version has nothing to offer.
   loadDayStats(dateKey: string, mode: Mode): Promise<DayStats | null>;
   // Post the player's note as a Reddit comment. Needs the server.

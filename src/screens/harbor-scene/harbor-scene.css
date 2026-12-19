@@ -4,13 +4,15 @@
    Layer: components. */
 @layer components {
 
-.harbor {
+.harbor-scene {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
 
   .drawing { display: block; width: 100%; height: 100%; }
+  /* Nobody looking (tab hidden, scrolled away): everything holds where it is until they're back. */
+  &[data-paused] * { animation-play-state: paused !important; }
 
   /* the gradients' stops */
   .sky-top { stop-color: var(--scene-sky-top); }
@@ -123,22 +125,46 @@
   }
 }
 
-/* The preview page: each frame in a box of its own shape, as big as fits. */
+/* Wide browsers (a desktop, an iPad on its side): the harbor breaks out of the game's narrow column to a wide
+   picture, so it picks its wide frame (useFrame.ts goes by the box's shape); the results stay a readable column,
+   centred over the water. Narrower browsers keep the tall, phone-shaped harbor. */
+@media (min-width: 900px) {
+  .harbor-results {
+    --wide: min(100vw - 48px, 1180px);
+    width: var(--wide);
+    height: min(100svh, calc(var(--wide) / 1.5));
+    margin-inline-start: calc(50% - var(--wide) / 2);
+
+    .harbor-results__sheet { inset-inline: calc(50% - 280px); max-height: 80%; }
+    /* The cards are a column down the middle, so the harbor needn't slide up: the lighthouse and pier stay beside it. */
+    &[data-sheet='up'] .harbor-results__stage { transform: none; }
+  }
+}
+
+/* The preview page: the frames side by side, centred, each shrinking to fit the window at its own shape (tall 390 x 844,
+   wide 780 x 520); one under the other on a narrow screen. */
 .harbor-preview {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
+  max-width: 1240px;
+  margin-inline: auto;
   padding: var(--space-12);
 
-  .harbor-preview__note { font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-on-page); }
+  .harbor-preview__note { font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-on-page); text-align: center; }
   .harbor-preview__note--warn { color: var(--danger); }
-  .harbor-preview__frames { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: flex-start; }
+  .harbor-preview__frames { display: flex; gap: var(--space-16); align-items: flex-start; justify-content: center; }
   .harbor-preview__frame {
+    min-width: 0;
     border-radius: var(--radius-xl);
     overflow: hidden;
     box-shadow: var(--shadow-card, none);
-    &[data-frame='tall'] { width: min(100%, 390px); aspect-ratio: 390 / 844; }
-    &[data-frame='wide'] { width: min(100%, 780px); aspect-ratio: 780 / 520; }
+    &[data-frame='tall'] { flex: 390 1 0; max-width: 390px; aspect-ratio: 390 / 844; }
+    &[data-frame='wide'] { flex: 780 1 0; max-width: 780px; aspect-ratio: 780 / 520; }
+  }
+  @media (max-width: 700px) {
+    .harbor-preview__frames { flex-direction: column; align-items: center; }
+    .harbor-preview__frame[data-frame] { width: 100%; flex: none; }
   }
 }
 

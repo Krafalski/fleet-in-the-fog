@@ -1,7 +1,8 @@
 // The harbor scene: a small painted harbor telling the story of a daily game (docs/HARBOR-PLAN.md).
 // Who is in it comes from the rules (rules/harbor.ts: the cast); where they go, from the layout table (layout.ts).
 // The drawing scales to fill its box; the sky and the sides give way first, the water and the land stay.
-import { useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { harborStory } from './harborStory';
 import { HarborBackdrop } from './HarborBackdrop';
 import { HarborFleet, PlacedBoat } from './HarborBoats';
 import { HarborAnimal, HarborShore, SealBallFlight } from './HarborAnimals';
@@ -21,9 +22,23 @@ export function HarborScene({ cast, frame: forced }: Props) {
   const stage = STAGES[frame];
   const boats = BOATS[frame];
   const whale = cast.kind === 'win' && cast.animal === 'whale'; // the big show: everything gets shoved aside
+  // Motion pauses while nobody can see it (the tab hidden, or the harbor scrolled out of view): saves battery.
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    let hidden = document.hidden, away = false;
+    const update = () => setPaused(hidden || away);
+    const onVisibility = () => { hidden = document.hidden; update(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    const watch = typeof IntersectionObserver !== 'undefined' && el
+      ? new IntersectionObserver(([e]) => { away = !e.isIntersecting; update(); }) : null;
+    if (watch && el) watch.observe(el);
+    return () => { document.removeEventListener('visibilitychange', onVisibility); watch?.disconnect(); };
+  }, []);
   return (
-    <div ref={box} className="harbor" data-frame={frame} data-cast={cast.kind} data-whale={whale || undefined}>
-      {/* The animals, the awards and the line read out to screen readers come in the next steps of the build. */}
+    <div ref={box} className="harbor-scene" data-frame={frame} data-cast={cast.kind} data-whale={whale || undefined} data-paused={paused || undefined}>
+      {/* Screen readers get the story in words; the drawing itself is hidden from them. */}
+      <p className="visually-hidden">{harborStory(cast)}</p>
       <svg className="drawing" viewBox={`0 0 ${stage.w} ${stage.h}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <HarborBackdrop stage={stage} />
         {cast.kind === 'loss' && (

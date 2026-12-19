@@ -12,7 +12,7 @@ const more = (n: number) => (n > 1 ? ` That's ${n} in your fleet.` : '');
 export function SightingNotes({ outcome, mode, trophyToday, onOpenFleet }: { outcome: Outcome | null; mode: DailyMode; trophyToday: boolean; onOpenFleet: (kind: string) => void }) {
   const notes: Note[] = [];
   if (outcome?.walrus !== undefined) {
-    const pink = mode === 'hard';
+    const pink = mode === 'hard' || mode === 'hard-noon';
     notes.push({ kind: pink ? 'pinkwalrus' : 'walrus', title: `${outcome.walrus > 1 ? 'Another' : 'A'} ${pink ? 'pink walrus' : 'walrus'}!`, line: `Phew. You found the fleet on the very last row.${more(outcome.walrus)}` });
   }
   if (outcome?.barnacle) notes.push({ kind: 'barnacle', title: 'A barnacle!', line: "For sticking with it, no matter what. It's in your fleet now." });

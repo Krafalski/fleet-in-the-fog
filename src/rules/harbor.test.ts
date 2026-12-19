@@ -64,14 +64,19 @@ describe('a win', () => {
     const all = STEPS.filter((s) => s.track === 'bay').map(stepKey);
     expect(harborScene(facts(looks(all, '2026-12-10', '2026-12-10:easy')))).toMatchObject({ next: null });
   });
-  test('only this game\'s moment awards, in scene order', () => {
+  test('this game\'s moment awards (and the day\'s crab and nautilus), in scene order', () => {
     const cast = harborScene(facts({ sightings: {
       crab: [{ game: GAME, on: TODAY }],
       albatross: [{ game: '2026-12-02:easy', on: '2026-12-02' }, { game: GAME, on: TODAY }],
       nautilus: [{ game: `${TODAY}:hard`, on: TODAY }],
       starfish: [{ game: null, on: '2026-11-01' }],
     } }));
-    expect(cast.awards).toEqual(['albatross', 'crab']);
+    expect(cast.awards).toEqual(['albatross', 'crab', 'nautilus']);
+  });
+  test('the crab and nautilus (about both games) show in both of that day\'s harbors; others only in their own', () => {
+    const sightings = { crab: [{ game: `${TODAY}:hard`, on: TODAY }], albatross: [{ game: `${TODAY}:hard`, on: TODAY }] };
+    expect(harborScene(facts({ sightings })).awards).toEqual(['crab']);
+    expect(harborScene(facts({ sightings, game: '2026-12-18:easy' })).awards).toEqual([]);
   });
 });
 

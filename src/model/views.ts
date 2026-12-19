@@ -1,6 +1,6 @@
 // Worked-out views: built from a player's saved records each time they're asked for, never saved themselves.
 // Types only. See docs/DATA-MODEL.md, Part 3 (E).
-import type { DailyMode, ExtraKind, Ship, Status } from './ids';
+import type { BaseMode, DailyMode, ExtraKind, Ship, Status } from './ids';
 import type { Feedback } from './game';
 import type { BoatLook, Ladder, Wins } from './fleet';
 import type { RepairStock } from './player';
@@ -63,10 +63,10 @@ export type Outcome = {
 export type Stats = {
   // average = guesses, hints = hints used, score = guesses + hints; each averaged per solved puzzle.
   // played: finished games (won + lost), for the Safe passage rate. Optional so older servers still fit.
-  you: Record<DailyMode, { average: number | null; hints: number | null; score: number | null; solved: number; played?: number }>;
-  everyone: Record<DailyMode, number | null>; // everyone's average score
+  you: Record<BaseMode, { average: number | null; hints: number | null; score: number | null; solved: number; played?: number }>;
+  everyone: Record<BaseMode, number | null>; // everyone's average score
   // sightings.easy[3] = how many Easy puzzles were won with a score of 3. 8 also holds anything above 8.
-  sightings: Record<DailyMode, Record<number, number>>;
+  sightings: Record<BaseMode, Record<number, number>>;
 };
 
 // What the spyglass would do right now, without using it.

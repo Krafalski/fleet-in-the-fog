@@ -8,8 +8,8 @@
 //   saves to the server. The game logic is the same for both.
 // - An old save is moved to the new layout the first time it's opened (data/migrate.ts). The old keys are kept.
 import { addDays } from '../rules/dates';
-import { BADGES, ghostFor } from '../rules/badges';
-import { LAUNCH_DATE, MODES, SPYGLASS_COST, isPractice, isWin, nextHint, puzzleForDate, score, scoreSpots, spyglassSpot } from '../rules/game';
+import { BADGES, ghostFor, trackFor } from '../rules/badges';
+import { LAUNCH_DATE, MODES, SPYGLASS_COST, isPractice, otherGameOf, isWin, nextHint, puzzleForDate, score, scoreSpots, spyglassSpot } from '../rules/game';
 import { boardRows, newGame, totalGuesses } from '../rules/reducer';
 import { ARCHIVE_WINS_NEEDED, awardsDue, goldenLeft, progressOf, repairState, resultScore, statsOf, streakOf } from '../rules/progress';
 import { alwaysPlane, answerTrial, testGame } from '../dev/flags';
@@ -72,7 +72,7 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
   }
 
   // The spyglass works in Hard, and in Practice with totals only (Easy already shows every spot).
-  const spyglassAllowed = (state: GameState) => state.status === 'playing' && !state.perSpot && (state.mode === 'hard' || isPractice(state.mode));
+  const spyglassAllowed = (state: GameState) => state.status === 'playing' && !state.perSpot && (state.mode === 'hard' || state.mode === 'hard-noon' || isPractice(state.mode));
   // Golden ones are only spent on a daily game's first try: Practice and Replays always cost points.
   const spendsGolden = (state: GameState) => !isPractice(state.mode) && state.rounds === 1;
 
@@ -128,7 +128,7 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       // ...and on the very first guess of the game: a lobster.
       let lobster: number | undefined;
       if (albatross && state.guesses.length === 0 && !(state.tries ?? []).length) {
-        lobster = sight(state.mode === 'hard' ? 'bluelobster' : 'lobster', gameOf(state), todayKey());
+        lobster = sight(trackFor(state.mode as DailyMode) === 'sea' ? 'bluelobster' : 'lobster', gameOf(state), todayKey());
       }
       return { feedback, status, answer: status === 'playing' ? null : code, albatross, lobster };
     },
@@ -188,7 +188,7 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       const streak = streakOf(rec, today);
       const newBadges = award(rec, today, state.status === 'lost' ? [ghostFor(state.mode as DailyMode)] : [], key);
       const won = state.status === 'won';
-      const other = rec.results[`${state.dateKey}:${state.mode === 'easy' ? 'hard' : 'easy'}`];
+      const other = rec.results[`${state.dateKey}:${otherGameOf(state.mode as DailyMode)}`]; // the same board in the other game
       // Both games of the same puzzle day won with the same score: a nautilus.
       const nautilus = won && other?.status === 'won' && resultScore(other) === resultScore(result) ? sight('nautilus', key, today) : undefined;
       // Both won, and the Bay took more guesses than the Open Sea: a crab (guesses only, so a hint can't buy one).
@@ -196,12 +196,12 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       const crab = won && bay?.status === 'won' && sea?.status === 'won' && bay.guesses > sea.guesses ? sight('crab', key, today) : undefined;
       // A win on the very last row of the first try: a walrus (phew).
       const walrus = won && !tries.length && state.guesses.length === MODES[state.mode].maxGuesses
-        ? sight(state.mode === 'hard' ? 'pinkwalrus' : 'walrus', key, today) : undefined;
+        ? sight(trackFor(state.mode as DailyMode) === 'sea' ? 'pinkwalrus' : 'walrus', key, today) : undefined;
       // The fifth past-day win in this game: a starfish (Bay) or a sand dollar (Open Sea). Once ever.
       let starfish: boolean | undefined, sanddollar: boolean | undefined;
       if (won && today !== state.dateKey) {
-        const kind = state.mode === 'hard' ? 'sanddollar' : 'starfish';
-        const pastWins = Object.values(rec.results).filter((r) => r.mode === state.mode && r.status === 'won' && r.playedOn !== r.dateKey).length;
+        const kind = trackFor(state.mode as DailyMode) === 'sea' ? 'sanddollar' : 'starfish';
+        const pastWins = Object.values(rec.results).filter((r) => trackFor(r.mode) === trackFor(state.mode as DailyMode) && r.status === 'won' && r.playedOn !== r.dateKey).length;
         if (pastWins >= ARCHIVE_WINS_NEEDED && count(kind) === 0) {
           sight(kind, key, today);
           if (kind === 'starfish') starfish = true; else sanddollar = true;
@@ -217,7 +217,8 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
 
     async loadDay(dateKey) {
       const { results } = record();
-      return { easy: results[`${dateKey}:easy`], hard: results[`${dateKey}:hard`] };
+      return { easy: results[`${dateKey}:easy`], hard: results[`${dateKey}:hard`],
+        'easy-noon': results[`${dateKey}:easy-noon`], 'hard-noon': results[`${dateKey}:hard-noon`] };
     },
 
     async nextUnplayed(mode, today) {
@@ -256,12 +257,18 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       setSails(store, kind, look);
     },
 
+    // Testing (?seed=): hand out every boat the seeded days have reached, dated the day each was reached, without
+    // waiting for today's win.
+    devAwardDue(today) {
+      award(record(), today);
+    },
+
     async loadHarborFacts(mode, today) {
       const rec = record();
       return {
         sightings: rec.sightings,
         repairedToday: rec.repairs.some((r) => r.on === today),
-        logWins: Object.values(rec.results).filter((r) => r.mode === mode && r.status === 'won' && r.playedOn !== r.dateKey).length,
+        logWins: Object.values(rec.results).filter((r) => trackFor(r.mode) === trackFor(mode) && r.status === 'won' && r.playedOn !== r.dateKey).length,
       };
     },
 

@@ -42,6 +42,9 @@ Ground rules (Karo):
    Auto; the old "Dark" label is now "Dusk"). The parts were drafted with `tools/draft-theme.py --write` (it maps each
    day color into the storm palette and writes between the START/END markers), then the misses were tuned by hand in
    the "tuned by hand" list above the draft: the draft skips any name already there, so rerunning it is safe.
+   The little fleet has its own night set in storm (Karo, Dec 18): jewel tones on harbor-gray #626C79 hulls. The six
+   starter ships' colors are theme names (`--ship-*`), pointed at by `styles/skin/ships.css` via the art's own colors
+   and `data-kind` on the ship's svg; by day and at dusk they are the art's colors.
    Hand-tuned so far: the playing row, the tray and the strip behind the ship buttons, the fog card (one dark bar, like dusk), the test board, and the Harbor log ledger. Storm does not inherit
    from dusk. Pictures: `LOOKS=storm node visual-check.js`.
 4. **Base under the game** (a lower CSS layer), then delete the old rules it now covers, a few at a time, comparing.
@@ -97,6 +100,11 @@ Ground rules (Karo):
    6. **Stormy night:** 43 part colors are still the tool's first draft, unreviewed.
    7. **Small:** the hidden game heading picks up the heading font (never drawn; it is style-diff's one standing
       difference). One-time tools (`move-animations.py`, `strip-bare-button.py`) could move to `tools/once/`.
+   **Karo's proposed nesting order (Dec 18): outside in**, as in the Dec 6 rebuild: the page and app shell (top bar,
+   screen frame), then each screen's containers and their sizes and places, then the components inside, and the board
+   last. Each step folds a component's look (from the skin files) and layout into one nested block, deletes what it
+   replaces, and runs the comparison on the states that show it. Goal: good, maintainable code to showcase, with the
+   upkeep done up front so later work costs fewer tokens and less chaos. To confirm in the strategy session.
 6. **Strategy session** (the junior devs asking the senior dev), then **nesting**, one screen at a time.
 7. **Final comparison** against the baseline, then polish.
 

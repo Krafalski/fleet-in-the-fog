@@ -32,7 +32,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   const txt = (p, s) => p.$eval(s, e => e.textContent.trim()).catch(() => null);
 
   // ---------- game: Bay (answer Y P R G) ----------
-  let p = await page('?answer=YPRG');
+  let p = await page('?answer=YPRG&harbor-win=old'); // the old win cards (the harbor has its own checks: W)
   await tap(inGroup(p, 'Difficulty', /^Bay/), 300);
   ok('G1 heading names the game', (await txt(p, 'h2.visually-hidden')) === "Today's fleet, Bay");
   await keys(p, 'cc'); ok('G2 typing places ships', (await p.$$eval('.row.is-current .slot__boat', a => a.length)) === 2);
@@ -101,11 +101,10 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   await clear(p); await log(p, 'yprg'); await p.waitForTimeout(7500);
   ok('G29 last-row win: walrus card on the results, a real button', !!(await p.$('button.info-card--sighting')) && /walrus/i.test(await txt(p, 'button.info-card--sighting') || ''));
 
-  // ---------- several boats on one day: the boat card flips ----------
-  p = await page('?test&fresh&seed=29'); await log(p, 'pppp'); await p.waitForTimeout(7500);
+  // ---------- one boat per win (the boat ladder, Dec 19): seeded days bring their own boats on their own days ----------
+  p = await page('?test&fresh&seed=29&harbor-win=old'); await log(p, 'pppp'); await p.waitForTimeout(7500);
   const boat1 = await txt(p, '.earned__open strong');
-  await tap(btn(p, 'Next', { exact: true }), 900);
-  ok('G30 several new boats: Next flips to another', !!boat1 && (await txt(p, '.earned__open strong')) !== boat1, `${boat1} → ${await txt(p, '.earned__open strong')}`);
+  ok('G30 the 30th day: just the Houseboat on the card, no flipping', /Houseboat/.test(boat1 || '') && !(await p.$('.earned__flip button')), boat1);
 
   // ---------- Practice ----------
   p = await page('?fresh');
@@ -134,13 +133,15 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   let pages = 1; while (!(await p.$eval('[aria-label="Previous week"]', e => e.disabled)) && pages < 30) { await tap(btn(p, 'Previous week', { exact: true }), 250); pages++; }
   ok('A3 number of pages, launch week to this week', pages === 5, `${pages} pages, first: ${await txt(p, '.log__range')}`);
   const before = await p.$$eval('.day-row__note', a => a.map(e => e.textContent));
-  ok('A4 days before launch say "Before launch"', before.filter(t => t === 'Before launch').length === 4, before.join(','));
+  // 4 days before launch, each with its noon row too (the noon boards, web only)
+  ok('A4 days before launch say "Before launch"', before.filter(t => t === 'Before launch').length === 8, before.join(','));
   await tap(btn(p, 'This week'), 500);
   ok('A5 This week jumps back', await p.$eval('[aria-label="Next week"]', e => e.disabled));
   const solved = await p.$$eval('.day-game--won', a => a.length);
   ok('A6 seeded days show as solved', solved >= 3, `${solved} solved`);
+  const allRows = await p.$$eval('.day-row', a => a.length);
   await tap(inGroup(p, 'Show', /^Unsolved/), 400);
-  ok('A7 Unsolved hides finished days', (await p.$$eval('.day-row', a => a.length)) < 7);
+  ok('A7 Unsolved hides finished days', (await p.$$eval('.day-row', a => a.length)) < allRows);
   await tap(inGroup(p, 'Show', /^All/), 300);
   await tap(btn(p, /: Solved/), 700);
   ok('A8 picking a day opens that game', !!(await p.$('.day-panel')) || !!(await p.$('.play-area')));
@@ -198,7 +199,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   ok('R2 repair: streak is back', /Streak repaired/.test(await p.textContent('main')));
 
   // ---------- opened from a results card: the fleet jumps to that section ----------
-  p = await page('?answer=YPRG&fresh');
+  p = await page('?answer=YPRG&fresh&harbor-win=old');
   await tap(inGroup(p, 'Difficulty', /^Bay/), 300);
   await log(p, 'yprg'); await p.waitForTimeout(7000);
   await tap(p.locator('button.earned__slot--animal').first(), 1000);
@@ -206,6 +207,17 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   ok('J1 animal card opens the fleet at Animal sightings', headTop !== null && headTop >= -5 && headTop < 120 && await p.evaluate(() => scrollY > 0), `top ${headTop}`);
 
   // ---------- How to play + nav ----------
+  // ---------- the harbor win screen (the default) ----------
+  p = await page('?answer=YPRG'); await tap(inGroup(p, 'Difficulty', /^Bay/), 300);
+  await log(p, 'yprg'); await p.waitForTimeout(6000);
+  ok('W1 a win opens the harbor', !!(await p.$('.harbor-results .harbor-scene')));
+  ok('W2 the harbor tells its story to screen readers', /sails into the harbor/.test(await txt(p, '.harbor-scene .visually-hidden') || ''), await txt(p, '.harbor-scene .visually-hidden'));
+  await p.waitForTimeout(4500);
+  ok('W3 the results roll up by themselves', (await p.getAttribute('.harbor-results', 'data-sheet')) === 'up');
+  ok('W4 then focus is on the result heading', await p.evaluate(() => document.activeElement.tagName === 'H2'));
+  await tap(p.locator('.harbor-results__handle'), 1200);
+  ok('W5 the handle puts the results away', (await p.getAttribute('.harbor-results', 'data-sheet')) === 'down');
+  await p.close();
   p = await page('?fresh');
   await tap(btn(p, 'How to play', { exact: true }), 500);
   ok('H1 Help opens', /How to play/.test(await txt(p, 'main h2')));

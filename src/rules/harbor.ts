@@ -17,6 +17,9 @@ export const HARBOR_AWARDS: SightingKind[] = [
 ];
 // (The starfish and sand dollar stay in the awards list, for the words; the scene draws them as the shore.)
 
+// Awards earned by a day's two games together: the crab (the Bay took more guesses) and the nautilus (the same score).
+const BOTH_GAMES: SightingKind[] = ['crab', 'nautilus'];
+
 export type HarborCast =
   | {
       kind: 'win';
@@ -65,7 +68,10 @@ export type HarborFacts = {
 };
 
 export function harborScene(f: HarborFacts): HarborCast {
-  const awards = HARBOR_AWARDS.filter((kind) => (f.sightings[kind] ?? []).some((s) => s.game === f.game));
+  // The crab and the nautilus are about both games of a day, so they show in both of that day's harbors.
+  const day = f.game.split(':')[0];
+  const ours = (kind: SightingKind, s: Sighting) => s.game === f.game || (BOTH_GAMES.includes(kind) && s.game?.split(':')[0] === day);
+  const awards = HARBOR_AWARDS.filter((kind) => (f.sightings[kind] ?? []).some((s) => ours(kind, s)));
   const track = trackFor(f.mode);
 
   if (!f.won) {
@@ -94,7 +100,7 @@ export function harborScene(f: HarborFacts): HarborCast {
 }
 
 export function shoreFor(f: Pick<HarborFacts, 'mode' | 'game' | 'sightings' | 'logWins'>): Shore | null {
-  const kind = f.mode === 'hard' ? 'sanddollar' : 'starfish';
+  const kind = trackFor(f.mode) === 'sea' ? 'sanddollar' : 'starfish';
   const found = f.sightings[kind] ?? [];
   if (found.some((s) => s.game === f.game)) return { kind, show: 'parade', count: 5 };
   if (found.length > 0) return { kind, show: 'resident', count: 1 };

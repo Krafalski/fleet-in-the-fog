@@ -3,7 +3,7 @@
 //
 //   ?test               test game: burgundy board, every answer is all junks, saved separately
 //   ?fresh              wipe everything saved first (streaks, boats, repairs, games), like Reset all
-//   ?seed=30            pretend you solved the last 30 days (1 = yesterday), then win today for real
+//   ?seed=30            pretend you solved the last 30 days (1 = yesterday); the boats they reached arrive at once
 //   &skip=1,2           with seed: leave these days out, counted back from today (1 = yesterday)
 //   &mode=hard          with seed: which games to seed: easy (the default), hard, or all for both
 //   ?add-golden-spyglass=3  add 3 golden (free) spyglasses
@@ -20,7 +20,7 @@
 //
 // They work together, in this order: fresh, restart-today, add-golden-spyglass, add-repairs / add-long-repairs, add-rare, then seed. Example: ?test&fresh&seed=5&skip=1,2
 // After they run, fresh/seed/skip/mode are taken off the address (test stays), so a reload doesn't seed again.
-import { STORE, addGoldenSpyglasses, addRepairs, devAddSighting, devSeedResult, devSightingSlots, resetAll, resetToday } from '../data/api';
+import { STORE, api, addGoldenSpyglasses, addRepairs, devAddSighting, devSeedResult, devSightingSlots, resetAll, resetToday } from '../data/api';
 import { sightingSlot } from '../data/record';
 import { addDays } from '../rules/dates';
 import { MODES, puzzleForDate } from '../rules/game';
@@ -129,11 +129,12 @@ function run() {
     const skip = parseDays(urlParams.get('skip'));
     let count = 0;
     for (const mode of modes) count = seedDays(todayKey(), n, skip, mode);
+    api.devAwardDue?.(todayKey()); // the boats those days reached arrive now, each dated the day it was reached
     notes.push(`seeded ${count} ${modes.join(' and ')} ${count === 1 ? 'day' : 'days'}${skip.length ? ` (skipped ${skip.join(', ')})` : ''}`);
   }
   if (!notes.length) return;
   devUrlNote = notes.join(', ');
-  console.info(`[Fleet in the Fog] ${devUrlNote} in "${STORE}". Now win today.`);
+  console.info(`[Fleet in the Fog] ${devUrlNote} in "${STORE}".`);
   // Take the one-time add-ons off the address, so a reload doesn't do them again.
   const keep = new URLSearchParams(window.location.search);
   for (const name of ['fresh', 'restart-today', 'add-golden-spyglass', 'add-repairs', 'add-long-repairs', 'add-rare', 'seed', 'skip', 'mode']) keep.delete(name);

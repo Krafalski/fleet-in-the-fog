@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MOST_GUESSES_TRACKED } from '../../../data/api';
 import { BADGES, STEPS, ghostFor, stepKey, trackFor } from '../../../rules/badges';
 import { nextBoatCard, stepLabel } from '../../../rules/boatCards';
-import { MODES, gameScore } from '../../../rules/game';
+import { MODES, gameScore, otherGameOf } from '../../../rules/game';
 import { totalGuesses } from '../../../rules/reducer';
 import { RepairCard } from '../../../game-pieces/RepairCard';
 import { formatDate } from '../../../rules/dates';
@@ -65,7 +65,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   // The board on screen can be a Replay, which may end differently from the game that counts.
   const playedAgain = state.rounds > 1 || (counted !== undefined && state.rounds > (counted.rounds ?? 1));
 
-  const other: DailyMode = state.mode === 'easy' ? 'hard' : 'easy';
+  const other: DailyMode = otherGameOf(state.mode as DailyMode); // the same board in the other game
   const otherPlayed = day !== null && day[other] !== undefined;
 
   // Spot 1: the creature for this score (guesses + hints). The seahorse covers 8 and up. Greyed out on a loss.
@@ -90,7 +90,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   // Nothing new today: the next look in this track, greyed, and what it still needs (rules/boatCards.ts).
   const quiet = nextBoatCard(track, looksEarned, progress.ladder);
   const trophyToday = !!earnedOn && trophy === earnedOn;
-  // The new win screen, while it's being built (?harbor-win, docs/HARBOR-PLAN.md): the harbor plays, then these
+  // The win screen (docs/HARBOR-PLAN.md; the old one: ?harbor-win=old): the harbor plays, then these
   // results roll up over it. On a loss, only once the fleet is shown (the harbor would give the answer away).
   const harborCast = useHarborCast({ state, won, points, progress, sightings, today, reload: outcome });
   const inHarbor = harborWin && !!harborCast && (won || state.status === 'lost' && state.revealed);
@@ -128,7 +128,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
         repair={offer || repairDone ? <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repairDone?.streak} earned={repairDone?.boats} /> : null}
         steps={won ? steps : []} stepLabel={stepLabel}
         animalStill={won && steps.length > 0 && !firstSighting}
-        ghost={ghostToday && ghost ? { kind: ghost.kind, name: ghost.name, look: state.mode === 'hard' ? 'night' : 'color' } : null}
+        ghost={ghostToday && ghost ? { kind: ghost.kind, name: ghost.name, look: trackFor(state.mode as DailyMode) === 'sea' ? 'night' : 'color' } : null}
         quiet={quiet}
         onOpenFleet={onOpenFleet} />
       )}
@@ -155,7 +155,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
         <div className="day-panel__group">
           <h3 className="day-panel__label">Next</h3>
           {!otherPlayed && (state.dateKey === today || !(next && next !== 'all' && onPlayDay && next.mode === state.mode)) ? (
-            <button type="button" className="primary-btn" onClick={() => onMode(other)}>{other === 'hard' ? 'Head out to the Open Sea →' : 'Back to the Bay →'}</button>
+            <button type="button" className="primary-btn" onClick={() => onMode(other)}>{trackFor(other) === 'sea' ? 'Head out to the Open Sea →' : 'Back to the Bay →'}</button>
           ) : next === 'all' ? (
             <p className="day-panel__all">You've sailed every day in the log! ⚓ A new fleet comes in tomorrow.</p>
           ) : next && onPlayDay ? (
@@ -176,7 +176,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
       <div className="day-panel__group">
         <h3 className="day-panel__label">Keep playing</h3>
         {/* Practice opens in the size just played; it never counts. */}
-        <KeepPlaying variant="panel" first={{ label: 'Practice', icon: <SailboatShape />, onClick: () => onMode(state.mode === 'hard' ? 'practice-hard' : 'practice-easy') }}
+        <KeepPlaying variant="panel" first={{ label: 'Practice', icon: <SailboatShape />, onClick: () => onMode(trackFor(state.mode as DailyMode) === 'sea' ? 'practice-hard' : 'practice-easy') }}
           onOpenLog={onOpenLog} onOpenFleet={() => onOpenFleet()} />
       </div>
 

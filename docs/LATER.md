@@ -2,7 +2,7 @@
 
 Things we decided to do, but not yet. Newest first. Take items off when they're done.
 
-## Testing docs (Karo, Dec 18): later
+## Testing docs (Karo, Dec 18): DONE Dec 19 (only ?answer= works outside localhost; starred in TESTING.md)
 - Check which test add-ons (?test, ?fresh, ?seed, ?add-rare…) work only on localhost and which work in other places
   too (TEST_HOSTS in src/data/config.ts). We think only one works elsewhere. Make docs/TESTING.md say so plainly,
   with a star on the ones that work outside localhost.
@@ -54,6 +54,9 @@ Reddit only (not a web bug)
 - **Code review:** once the next batch is done, review all of it: the boat and animal animations, the harbor, the rewards
   rules and the results cards. Keep it tidy and consistent.
 
+- **Seahorse head clipped on desktop only (Karo, Dec 18):** its rise cuts the head off under a border on the
+  desktop browser (likely Safari); fine on the iPad. Low priority; not reproduced in Chromium.
+
 ## Ideas (Karo, Dec 17 late): notes only, not now
 - **Wave lines on grey ships** look bluer or darker than the ship and stand out. (Dec 18: made fainter on boats not
   earned yet; check it on the iPad.)
@@ -72,16 +75,24 @@ Reddit only (not a web bug)
   nautilus (tentacles wave one by one), crab (castanet clacks, a leg lifts), hermit crab (out of its shell, walks off,
   back in, rests, off again), walruses (rear up and clap), lobsters (tail-flick swim), starfish (unfurl and zip back),
   sand dollar (turn, pause, turn back). Barnacle stays put. To see the rare ones on localhost: ?test&add-rare=all.
+- **DONE Dec 19:** the hermit crab now exits left and comes back from the right.
 - **Hermit crab direction (Karo, Dec 18):** it faces left, so it should exit to the left and drop the shell, then come
   back in from the right and pick the shell up (now it's the other way round).
+- **DONE Dec 18 (after Karo's review): the temporary preview is gone.** Animal sightings in Your fleet stay still; each
+  animal moves on its results card. A won rare-sighting card toggles its move with a tap (InfoCard `pressed`,
+  aria-pressed). Original notes:
 - **Rare sightings after the review (Karo, Dec 18):** a rare sighting plays its move when you first get it. In Your
   fleet, tapping a won rare-sighting card turns its move on, and tapping again turns it off, as a little easter egg.
   Not won yet: no move and no toggle. This replaces the temporary preview for the rare sightings.
+- **DONE Dec 18 (Karo decided): when a boat is won too, the animal on the win screen stays still, unless it's the
+  first time that animal has been sighted** (ResultsPanel: firstSighting from the fleet's sighting counts; is-still).
+  Earlier notes:
 - **When animals move on the win screen (undecided):** only showing it the first time was ruled out, because you
   might miss it. Options: (a) the animal moves only when no boat was won that day; (b) the boat moves first, and the
   animal starts a few seconds later.
 
 ## Rewards rethink (Karo, Dec 17 night): talking it through, nothing changed yet
+- **Dec 18: the plan is in docs/REWARDS-PLAN.md** (questions for Karo first, then its own branch).
 - **The flaw:** after a broken streak, wins keep counting while the 30-day streak rebuilds, so two boats can land on
   back-to-back days (boat B on day 30 of the new streak, boat C the next day).
 - **Karo's direction so far:**
@@ -101,6 +112,8 @@ Reddit only (not a web bug)
   - Your best streak shows on both versions (Reddit and web). The leaderboard line is Reddit only; the web version
     leaves its space blank.
   - When month 2 ends, each leftover repair becomes 1 golden spyglass, up to 2.
+- **DONE Dec 19:** "Harbor score" on the results card is now "Everyone today" ("Everyone" on past days); the fleet's
+  averages table has a "You" heading over Guesses / Hints / Score and "Everyone" on its own.
 - **Harbor averages are unclear:** on the results card, the "Harbor score" is everyone's average for the day; in the
   fleet view the numbers are your own. Make the difference obvious (e.g. "Everyone today" vs "You").
 

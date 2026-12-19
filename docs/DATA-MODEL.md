@@ -59,9 +59,9 @@ These names appear everywhere. Each has exactly one format.
 | Repeats | `MAX_REPEATS` | `data/config.ts` | How often one ship may appear in an answer (null = any). |
 | Creatures | `CREATURE_NAMES`, `CREATURE_LADDER`, `creatureForScore()` | `rules/creatures.ts` | Which animal a winning score brings (1 = whale … 8+ = seahorse). |
 | Boats | `BADGES: Badge[]` | `rules/badges.ts` | 21 boats: name, how it's earned, the streak days, a note. |
-| Boat looks | `STEPS: Step[]`, `STREAK_CAP`, `DAYS_PER_YEAR` | `rules/badges.ts` | Each boat's 4 looks (Bay, Open Sea, gold, jewel) and what each needs. |
+| Boat looks | `STEPS: Step[]`, `STREAK_MONTHS`, `STREAK_CAP`, `WINS_PER_BOAT`, `SEA_LAG`, `LAST_STREAK_BOAT` | `rules/badges.ts` | Each boat's 4 looks (Bay, Open Sea, gold, jewel), earned in order on the ladder (Dec 19): streak boats in the first 60 days played, then each 30 daily wins after the one before. |
 | Rare sightings | `ExtraKind`, `EXTRA_CARDS`, plus albatross / nautilus / crab / hermit | `data/api.ts`, `screens/fleet/RareSightings.tsx` | What each one is and how to find it (see Part 4, #5). |
-| Repairs | `FIRST_REPAIR_DAYS`, `DAYS_PER_REPAIR`, … | `rules/repairs.ts` | When repairs are earned, how many days each mends. |
+| Repairs | `REPAIR_DAYS`, `REPAIRS_UNTIL` | `rules/repairs.ts` | Days 4, 25 and 40, one day each; they retire after 60 days played, and every unused one becomes a golden Spyglass. |
 | Spyglass | `SPYGLASS_COST`, `GOLDEN_PER_BOAT` | `rules/game.ts` | +2 when paid; 2 golden ones per new boat. |
 | Keep trying | `KEEP_TRYING_ROWS` | `rules/reducer.ts` | 10 more rows. |
 | Plane | `PLANE_FLIGHTS` | `data/api.ts` | It flies 3 times in all (every board together), then stops by itself and the card shows Off. |
@@ -162,8 +162,10 @@ type PlaneFlights = Partial<Record<PlaneBoard, number>>;          // fog:planeFl
 |---|---|---|---|
 | Streak | `number` | results (same-day wins) + repairs mended | results, fleet, spyglass note |
 | Wins | `Wins = Record<Track, number>` | results (same-day wins) | boats, fleet |
-| Repair stock, next repair, repair offer | `RepairStock`, `number`, `RepairOffer \| null` | results + repairs used/added | results, fleet |
-| Golden Spyglasses left | `number` | boats earned + spyglass saved | tray, fleet |
+| Repair stock, next repair, repair offer, repairs done | `RepairStock`, `number \| null`, `RepairOffer \| null`, `boolean` | results + repairs used/added | results, fleet |
+| The ladder | `Ladder` (wins, streak, days played, looks earned, wins when the newest look came) | results + looks | boat cards (results, fleet) |
+| Best streak | `number` | results + repairs mended | fleet |
+| Golden Spyglasses left | `number` | boats earned + repairs left over at day 60 + spyglass saved | tray, fleet |
 | Progress | `Progress` | all of C | results, fleet |
 | Stats | `Stats` (averages, safe passage, sightings by score) | results | fleet |
 | Outcome | `Outcome` (streak, new boats, rare sightings this game) | a game just recorded | results |

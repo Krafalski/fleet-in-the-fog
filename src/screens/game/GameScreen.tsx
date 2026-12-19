@@ -11,11 +11,12 @@ import { ResultsPanel } from './results/ResultsPanel';
 import { FogCard } from './FogCard';
 import { WavesShape } from '../../art/icons';
 import { ShipPicker } from './tray/ShipPicker';
-import { MODES, isPractice } from '../../rules/game';
+import { MODES, NOON_ON, atNoon, baseOf, isNoon, isPractice } from '../../rules/game';
 import { alreadyGuessed, canLogGuess, newGame, reducer, totalGuesses } from '../../rules/reducer';
 import type { Action } from '../../rules/reducer';
 import { testGame } from '../../dev/flags';
 import { ModeSwitch } from './ModeSwitch';
+import { BoardSwitch } from './BoardSwitch';
 import { PracticeSwitches } from './PracticeSwitches';
 import { Legend } from './Legend';
 import { ScoreTile } from './ScoreTile';
@@ -42,7 +43,7 @@ import { useDialogOpen } from '../../ui/Dialog';
 import { cx } from '../../ui/cx';
 
 // Boats shrink a little as rows get longer.
-const BOAT_SIZE: Record<Mode, number> = { easy: 1.25, hard: 0.95, 'practice-easy': 1.25, 'practice-hard': 0.95 };
+const BOAT_SIZE: Record<Mode, number> = { easy: 1.25, hard: 0.95, 'easy-noon': 1.25, 'hard-noon': 0.95, 'practice-easy': 1.25, 'practice-hard': 0.95 };
 // How long "Already played" stays on the Log guess button.
 const ALREADY_PLAYED_MS = 2000;
 
@@ -186,14 +187,15 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
       <p className="visually-hidden" role="status">{rowNote(state)}</p>
 
       {/* The head of the game: which game, how its marks work, and the key to them. */}
-      <div className="game__head">
-        <ModeSwitch mode={mode} onMode={onMode} onPractice={() => onMode(loadPrefs().practice)} />
+      <div className={cx('game__head', NOON_ON && 'game__head--noon')}>
+        <ModeSwitch mode={mode} onMode={(m) => onMode(atNoon(m, isNoon(mode)))} onPractice={() => onMode(loadPrefs().practice)} />
+        {NOON_ON && !practice && <BoardSwitch noon={isNoon(mode)} dateKey={dateKey} onNoon={(noon) => onMode(atNoon(baseOf(mode as DailyMode), noon))} />}
         {practice ? (
           <PracticeSwitches perSpot={state.perSpot} size={mode as PracticeMode}
             onPerSpot={(perSpot) => dispatch({ type: 'SET_PER_SPOT', perSpot })} onSize={openPractice} />
         ) : (
           <Description className="mode-line">
-            {mode === 'easy'
+            {baseOf(mode as DailyMode) === 'easy'
               ? 'Bay (easy): an anchor under each ship tells you about that ship. Ships can repeat.'
               : 'Open Sea (hard): the anchors at the end of each row count how many are right. Ships can repeat.'}
           </Description>

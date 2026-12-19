@@ -18,6 +18,8 @@ for f in glob.glob(f'{SRC}/**/*.css', recursive=True):
         if m.group(1) == m.group(2): bad.append(f'{name}: {m.group(1)} points at itself')
     if name in ('theme.css', 'styles.css'): continue
     text = re.sub(r'url\("data:[^"]*"\)', 'url()', text)
+    # [fill="#3E4A47"] picks out a color the art draws (src/styles/skin/ships.css); it names a color, it doesn't use one.
+    text = re.sub(r'\[(fill|stroke)="#[0-9A-Fa-f]{3,8}"\]', '[]', text)
     for m in re.finditer(r'#[0-9A-Fa-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|(?<![\w-])(white|black)(?![\w-])', text):
         bad.append(f'{name}: raw color {m.group(0)} (name it in theme.css)')
     if '[data-look' in text: bad.append(f'{name}: a [data-look] rule (dark values go in theme.css)')

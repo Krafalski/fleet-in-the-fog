@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../data/api';
 import { addDays, formatDate, weekStart } from '../../rules/dates';
-import { LAUNCH_DATE, MODE_LIST } from '../../rules/game';
+import { LAUNCH_DATE, MODE_LIST, NOON_ON, noonOpen } from '../../rules/game';
 import { DayRow } from './DayRow';
 import type { DayCard, Day } from './DayRow';
 import { PillGroup } from '../../ui/PillGroup';
@@ -42,17 +42,21 @@ export function HarborLogScreen({ today, onPick }: Props) {
   }, [week]);
 
   const cards = days
-    .map((dateKey) => {
+    // Each day; with the noon boards on, a second row for them under it (one that hasn't opened yet says so).
+    .flatMap((dateKey) => (NOON_ON ? [{ dateKey, noon: false }, { dateKey, noon: true }] : [{ dateKey, noon: false }]))
+    .map(({ dateKey, noon }) => {
       const day = page.results[dateKey];
       const future = dateKey > today;
       const tooEarly = dateKey < LAUNCH_DATE;
-      const playable = !future && !tooEarly;
+      const notYet = noon && !future && !noonOpen(dateKey);
+      const playable = !future && !tooEarly && !notYet;
       const kind: DayCard['kind'] = !playable ? 'none' : dateKey === today ? 'today' : 'open';
-      const note = future ? 'Coming soon' : tooEarly ? 'Before launch' : null;
+      const note = future ? 'Coming soon' : tooEarly ? 'Before launch' : notYet ? 'Opens at noon' : null;
+      const modes = noon ? MODE_LIST.map((m) => `${m}-noon` as const) : MODE_LIST;
       // "Unsolved": a day with a game you haven't finished yet. A game that slipped away is final (only the first
       // result counts), so it doesn't keep a day here forever.
-      const toPlay = MODE_LIST.some((m) => day?.[m] === undefined);
-      return { dateKey, day, kind, note, playable, toPlay };
+      const toPlay = modes.some((m) => day?.[m] === undefined);
+      return { dateKey, day, kind, note, playable, toPlay, modes, noon };
     })
     .filter((card) => !onlyUnsolved || (card.playable && card.toPlay));
 
@@ -82,7 +86,7 @@ export function HarborLogScreen({ today, onPick }: Props) {
       {/* One row per day, with its own Bay and Open Sea buttons: tap exactly the game you want. */}
       <div key={page.week} className="log__list" data-turn={turn || undefined}>
         {cards.map((card) => (
-          <DayRow key={card.dateKey} card={card} onPick={onPick} />
+          <DayRow key={`${card.dateKey}${card.noon ? ':noon' : ''}`} card={card} onPick={onPick} />
         ))}
       </div>
       {cards.length === 0 && <p className="log__empty">All clear this week. Every fleet found.</p>}

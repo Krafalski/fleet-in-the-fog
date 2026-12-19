@@ -62,6 +62,6 @@ export const testGame = urlParams.has('test');
 export const alwaysPlane = urlParams.has('plane');
 
 // ---------- the harbor win screen ----------
-// ?harbor-win shows the new win screen (the harbor scene with the results rolling up over it, docs/HARBOR-PLAN.md)
-// while it's being built. Works on any address, like ?answer=: it only changes what's drawn, never what's saved.
-export const harborWin = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('harbor-win');
+// The win screen is the harbor scene with the results rolling up over it (docs/HARBOR-PLAN.md). The old one (the
+// win cards) is kept for comparing: ?harbor-win=old, on any address. It only changes what's drawn, never what's saved.
+export const harborWin = !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('harbor-win') === 'old');

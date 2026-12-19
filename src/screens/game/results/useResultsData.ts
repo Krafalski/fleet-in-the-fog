@@ -3,7 +3,7 @@
 import type { Ladder } from '../../../rules/badges';
 import { useEffect, useState } from 'react';
 import { api } from '../../../data/api';
-import { LAUNCH_DATE } from '../../../rules/game';
+import { LAUNCH_DATE, otherGameOf } from '../../../rules/game';
 import type { DailyMode } from '../../../model/ids';
 import type { GameState } from '../../../model/game';
 import type { Wins } from '../../../model/fleet';
@@ -38,7 +38,7 @@ export function useResultsData(state: GameState, outcome: Outcome | null, today:
     if (state.status !== 'won') return;
     let live = true;
     const here = state.mode as DailyMode;
-    const there: DailyMode = here === 'easy' ? 'hard' : 'easy';
+    const there: DailyMode = otherGameOf(here);
     const usable = (d: string | null, m: DailyMode) => d && !(d === state.dateKey && m === here) ? d : null;
     (async () => {
       const a = usable(await api.nextUnplayed(here, today), here);

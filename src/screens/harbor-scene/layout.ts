@@ -47,13 +47,13 @@ export const STAGES: Record<Frame, Stage> = {
     w: 390, h: 844,
     horizon: 318, near: 400, sand: 742,
     sun: { x: 277, y: 155, r: 27 },
-    lighthouse: { x: 1, base: 334, scale: 1.4, beam: { to: 400, spread: 48 } },  // half off the left edge, to give the rest more room
-    cliff: { right: 116, top: 322 },
+    lighthouse: { x: 1, base: 300, scale: 1.4, beam: { to: 400, spread: 48 } },  // half off the left edge, to give the rest more room
+    cliff: { right: 116, top: 288 },  // its grass well above the far water, as in the wide frame
     rock: { left: -10, right: 138, top: 362 },
     steps: {
       // The first flight runs off the left edge.
-      flights: [{ from: [100, 396], to: [-4, 372], n: 8 }, { from: [10, 364], to: [18, 340], n: 4 }],
-      door: { x: 14, y: 334 },
+      flights: [{ from: [100, 396], to: [-4, 372], n: 8 }, { from: [10, 364], to: [18, 306], n: 7 }],
+      door: { x: 14, y: 300 },
     },
     pier: { x: 96, w: 150, posts: [124, 176, 236], ladder: 102 },
   },
@@ -163,7 +163,7 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     // (streak dolphins); the rescue dolphin ('medic') comes alone.
     dolphin: { at: { x: 0, y: 300 }, swim: { from: 800, to: -320, seconds: 30, start: 0.4 }, facing: 'left',
       members: [{ dx: 0, dy: 0, size: 2.4 }, { dx: 92, dy: 18, size: 2.2 }, { dx: 180, dy: 4, size: 2.3 }] },
-    medic: { at: { x: 0, y: 300 }, swim: { from: 800, to: -140, seconds: 30, start: 0 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.4 }],
+    medic: { at: { x: 0, y: 300 }, swim: { from: 800, to: -140, seconds: 13, start: 0 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.4 }],
       drop: { x: 282, y: 314 } },
     seahorse: { at: { x: 0, y: 352 }, swim: { from: -300, to: 790, seconds: 52, start: 0.3 }, members: school(5, 58, 26, 1.45) },
   },
@@ -177,7 +177,7 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     beluga: { at: { x: 0, y: 440 }, swim: { from: -120, to: 410, seconds: 28, start: 0.35 }, members: [{ dx: 0, dy: 0, size: 2.8 }], surface: 80, rings: true },
     dolphin: { at: { x: 0, y: 400 }, swim: { from: 400, to: -260, seconds: 20, start: 0.4 }, facing: 'left',
       members: [{ dx: 0, dy: 0, size: 2 }, { dx: 76, dy: 16, size: 1.85 }, { dx: 148, dy: 4, size: 1.95 }] },
-    medic: { at: { x: 0, y: 400 }, swim: { from: 400, to: -100, seconds: 20, start: 0 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2 }],
+    medic: { at: { x: 0, y: 400 }, swim: { from: 400, to: -100, seconds: 8, start: 0 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2 }],
       drop: { x: 176, y: 412 } },
     seahorse: { at: { x: 0, y: 600 }, swim: { from: -200, to: 400, seconds: 30, start: 0.35 }, members: school(4, 46, 18, 1.4) },
   },
@@ -190,8 +190,8 @@ export const AWARDS: Record<Frame, Partial<Record<SightingKind, AnimalPlace>>> =
     // The albatross gliding across the sky.
     albatross: { at: { x: 0, y: 64 }, swim: { from: -120, to: 800, seconds: 40, start: 0.55 }, members: [{ dx: 0, dy: 0, size: 2.5 }] },
     // The walruses lounging on the pier, behind your boat (Bay: grey, Open Sea: pink).
-    walrus: { at: { x: 186, y: 254 }, members: [{ dx: 0, dy: 0, size: 1.55 }] },
-    pinkwalrus: { at: { x: 300, y: 256 }, members: [{ dx: 0, dy: 0, size: 1.45 }] },
+    walrus: { at: { x: 186, y: 259 }, members: [{ dx: 0, dy: 0, size: 1.55 }] },
+    pinkwalrus: { at: { x: 300, y: 261 }, members: [{ dx: 0, dy: 0, size: 1.45 }] },
     // The barnacle clinging to the last pier post.
     barnacle: { at: { x: 355, y: 310 }, members: [{ dx: 0, dy: 0, size: 0.65 }] },
     // The crab on the seal's rock; when the seal is there, on the pier instead.
@@ -205,8 +205,8 @@ export const AWARDS: Record<Frame, Partial<Record<SightingKind, AnimalPlace>>> =
   },
   tall: {
     albatross: { at: { x: 0, y: 160 }, swim: { from: -110, to: 400, seconds: 26, start: 0.55 }, members: [{ dx: 0, dy: 0, size: 2.3 }] },
-    walrus: { at: { x: 92, y: 352 }, members: [{ dx: 0, dy: 0, size: 1.35 }] },
-    pinkwalrus: { at: { x: 196, y: 354 }, members: [{ dx: 0, dy: 0, size: 1.25 }] },
+    walrus: { at: { x: 92, y: 356 }, members: [{ dx: 0, dy: 0, size: 1.35 }] },
+    pinkwalrus: { at: { x: 196, y: 358 }, members: [{ dx: 0, dy: 0, size: 1.25 }] },
     barnacle: { at: { x: 229, y: 406 }, members: [{ dx: 0, dy: 0, size: 0.55 }] },
     crab: { at: { x: 40, y: 374 }, members: [{ dx: 0, dy: 0, size: 0.85 }], ifSeal: { x: 98, y: 371 } },
     nautilus: { at: { x: 0, y: 590 }, swim: { from: -70, to: 400, seconds: 50, start: 0.7 }, members: [{ dx: 0, dy: 0, size: 1.6 }] },

@@ -11,6 +11,9 @@ Start with `../AGENTS.md` (the rules, the checks, the glossary). Then:
 | `REFACTOR-STRATEGY.md` | How the data refactor was planned and tested. |
 | `CSS-INVENTORY.md` | Every color and size the CSS uses, and the proposed roles and merges (phase 2). |
 | `CSS-REFACTOR.md` | The CSS refactor (Dec 18, `css-refactor` branch): plan, phases, the baseline, and the checks. |
+| `REWARDS-PLAN.md` | The new boat rules (Dec 17 decisions): the plan, with questions for Karo first. Its own branch. |
+| `HARBOR-PLAN.md` | The harbor scene: a new win screen painted from today's win. The plan, the preview page, mockups in `harbor/`. |
+| `TWO-BOARDS-PLAN.md` | A second board at noon, web only, behind a switch (NOON_BOARDS). Built Dec 19. |
 | `REBUILD-PLAN.md` | The skeleton rebuild (HTML first, CSS last). Its CSS notes are still to do. |
 | `CSS-REBUILD-PLAN.md` | The Dec 6 CSS rebuild plan, now replaced by the CSS refactor. Kept for its notes. |
 | `LATER.md` | Agreed work that's waiting its turn. |

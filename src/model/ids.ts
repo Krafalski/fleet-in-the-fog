@@ -12,7 +12,10 @@ export type StepKey = string;
 // ---------- the games ----------
 
 // The two daily puzzles, named for their difficulty (players see "Bay" and "Open Sea").
-export type DailyMode = 'easy' | 'hard';
+// The daily games: the Bay ('easy') and the Open Sea ('hard'), and, on the web, a second board of each at noon
+// (docs/TWO-BOARDS-PLAN.md). BaseMode is the game itself, whichever board.
+export type BaseMode = 'easy' | 'hard';
+export type DailyMode = BaseMode | 'easy-noon' | 'hard-noon';
 // Practice comes in both sizes; it's never recorded.
 export type PracticeMode = 'practice-easy' | 'practice-hard';
 export type Mode = DailyMode | PracticeMode;

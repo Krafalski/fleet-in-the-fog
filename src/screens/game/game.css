@@ -9,6 +9,9 @@
 /* A fixed height while there's a board, so the board always starts at the same place. On the results (no board)
    the head is only as tall as its words, so the fleet and the results sit snugly under it. */
 .screen.game:has(> .play-area) > .game__head { height: var(--head-h); }
+/* The Morning / Noon fleet switch (the noon boards, web only) is one more row: the head grows by it, in Practice too
+   (which has no switch), so the board never moves when you change games. */
+.screen.game:has(> .play-area) > .game__head--noon { height: calc(var(--head-h) + var(--board-switch-h)); }
 /* The hint line under the pills (daily games): at most two lines. */
 .mode-line { font-size: var(--fs-12); line-height: var(--lh-body); text-align: center; }
 /* Practice's two choices, in its place: side by side, wrapping on a narrow phone. */
@@ -72,6 +75,7 @@
   /* Wide only while there's a board beside the tray; the results read as one snug column, like the other screens. */
   .screen.game:has(> .play-area) { max-width: var(--screen-w-wide); }
   .screen.game:has(> .play-area) > .game__head { height: var(--head-h-wide); }
+  .screen.game:has(> .play-area) > .game__head--noon { height: calc(var(--head-h-wide) + var(--board-switch-h)); }
   .screen.game:has(> .play-area) {
     display: grid; grid-template-columns: var(--tray-w) minmax(0, 1fr); align-items: start; column-gap: var(--space-24);
     grid-template-areas: "head head" "tray fog" "tray board";

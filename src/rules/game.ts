@@ -1,15 +1,34 @@
 // Pure game rules. No React, no Reddit, no storage.
 // Everything here is a plain function, so it is easy to test and moves to the server unchanged.
-import { MAX_REPEATS, NEW_GAME_TIME, NEW_GAME_ZONE } from '../data/config';
+import { MAX_REPEATS, NEW_GAME_TIME, NEW_GAME_ZONE, NOON_BOARDS } from '../data/config';
 import { addDays } from './dates';
 import { testGame, trialAnswers } from '../dev/flags';
-import type { Ship, DailyMode, PracticeMode, Mode, Spot } from '../model/ids';
+import type { Ship, BaseMode, DailyMode, PracticeMode, Mode, Spot } from '../model/ids';
 import type { Feedback, Puzzle } from '../model/game';
 
 export const SHIP_COUNT = 6;
 
 export const isPractice = (mode: Mode): mode is PracticeMode => mode.startsWith('practice');
-export const MODE_LIST: DailyMode[] = ['easy', 'hard'];
+export const MODE_LIST: BaseMode[] = ['easy', 'hard'];
+
+// ---------- the noon boards (web only: NOON_BOARDS) ----------
+// Each game has a second daily board at noon: 'easy-noon', 'hard-noon'. Same rules, its own fleet.
+export const NOON_ON = NOON_BOARDS;
+export const isNoon = (mode: Mode): boolean => mode === 'easy-noon' || mode === 'hard-noon';
+// The game a board belongs to: the Bay or the Open Sea.
+export const baseOf = (mode: DailyMode): BaseMode => (mode === 'hard' || mode === 'hard-noon' ? 'hard' : 'easy');
+// The same board time in the other game (Bay <-> Open Sea), and the other board of the same game.
+export const otherGameOf = (mode: DailyMode): DailyMode =>
+  ({ easy: 'hard', hard: 'easy', 'easy-noon': 'hard-noon', 'hard-noon': 'easy-noon' } as const)[mode];
+export const atNoon = (mode: BaseMode, noon: boolean): DailyMode => (noon ? `${mode}-noon` : mode);
+// Every daily board there is: both games, and their noon boards when they're on.
+export const DAILY_LIST: DailyMode[] = NOON_ON ? ['easy', 'hard', 'easy-noon', 'hard-noon'] : ['easy', 'hard'];
+// Is that day's noon board open yet? Past days always; today, from noon (12 hours after the day's start).
+export function noonOpen(dateKey: string, now: Date = new Date()): boolean {
+  const [h, m] = NEW_GAME_TIME.split(':').map(Number);
+  const noonStart = `${String((h + 12) % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  return dateKeyFor(now, noonStart) >= dateKey;
+}
 
 // slots = spots in a row. ships = how many kinds of ship are in play (all six in every mode for now).
 // perSpot = feedback marks sit under each ship (true) or are only totals at the end of the row (false).
@@ -18,6 +37,8 @@ export const MODES: Record<Mode, { slots: number; ships: number; maxGuesses: num
   easy: { slots: 4, ships: 6, maxGuesses: 6, perSpot: true, label: 'Bay' },
   hard: { slots: 5, ships: 6, maxGuesses: 10, perSpot: false, label: 'Open Sea' },
   // Practice starts with marks under each ship (training wheels); its toggle can switch to totals.
+  'easy-noon': { slots: 4, ships: 6, maxGuesses: 6, perSpot: true, label: 'Bay' },
+  'hard-noon': { slots: 5, ships: 6, maxGuesses: 10, perSpot: false, label: 'Open Sea' },
   'practice-easy': { slots: 4, ships: 6, maxGuesses: 6, perSpot: true, label: 'Practice' },
   'practice-hard': { slots: 5, ships: 6, maxGuesses: 10, perSpot: true, label: 'Practice' },
 };

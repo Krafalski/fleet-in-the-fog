@@ -22,6 +22,12 @@
 //                      G schooner, B tug, C yacht). Default: 4 in the Bay, 5 in the Open Sea
 //   &look=storm        light, dusk or storm (default: the player's own)
 //   &frame=wide        just one frame (default: both, tall and wide)
+//   &cycle=boats       step through every boat at the pier (this game's looks), one after another
+//   &cycle=animals     step through every animal (and the dolphins), one after another
+//   &timer=3           seconds on each step of a cycle (default 4)
+//   &kitchen-sink      every rare sighting at once (the moment awards, and the starfish or sand dollar parade)
+//
+// ?harbor-win with &cycle or &kitchen-sink opens this page too (?harbor-win=&cycle=boats&timer=3).
 //
 // Example: ?harbor=seahorse,albatross,gondola&look=storm
 import { BADGES, STEPS, trackSteps, stepKey } from '../../rules/badges';
@@ -34,8 +40,11 @@ import type { Step } from '../../model/fleet';
 import type { SightingKind } from '../../model/player';
 
 export type PreviewLook = 'light' | 'dusk' | 'storm';
+export type Cycle = 'boats' | 'animals';
 export type Preview = {
   cast: HarborCast;
+  cycle: Cycle | null;      // step through every boat or animal
+  timer: number;            // seconds per step
   look: PreviewLook | null; // null: leave the player's own look
   frames: Frame[];
   notes: string[];          // names the page didn't know, and anything it left out
@@ -58,7 +67,8 @@ const asBoat = (st: Step | null): HarborBoat | null => (st ? { kind: st.kind, lo
 
 export function readPreview(search: string): Preview | null {
   const q = new URLSearchParams(search);
-  if (!q.has('harbor')) return null;
+  const fromWin = q.has('harbor-win') && (q.has('cycle') || q.has('kitchen-sink'));
+  if (!q.has('harbor') && !fromWin) return null;
   const notes: string[] = [];
   const track: Track = q.get('game') === 'sea' ? 'sea' : 'bay';
   const names = (q.get('harbor') ?? '').split(/[,\s]+/).filter(Boolean);
@@ -79,6 +89,7 @@ export function readPreview(search: string): Preview | null {
     else if (BOAT_KINDS.has(name.split(':')[0])) pierText ??= name;
     else notes.push(`${name}: not a name the harbor knows`);
   }
+  if (q.has('kitchen-sink')) HARBOR_AWARDS.forEach((k) => awards.add(k));
   const awardList = HARBOR_AWARDS.filter((k) => awards.has(k));
 
   let cast: HarborCast;
@@ -104,7 +115,36 @@ export function readPreview(search: string): Preview | null {
   if (lookText && !look) notes.push(`look=${lookText}: light, dusk or storm`);
   const frameText = q.get('frame');
   const frames: Frame[] = frameText === 'wide' || frameText === 'tall' ? [frameText] : ['tall', 'wide'];
-  return { cast, look, frames, notes };
+  const cycleText = q.get('cycle');
+  const cycle: Cycle | null = cycleText === 'boats' || cycleText === 'animals' ? cycleText : null;
+  if (cycleText && !cycle) notes.push(`cycle=${cycleText}: boats or animals`);
+  const timer = Number(q.get('timer')) > 0 ? Number(q.get('timer')) : 4;
+  return { cast, look, frames, notes, cycle, timer };
+}
+
+// ---------- cycling (&cycle=boats / animals) ----------
+
+// What each step of a cycle shows, by name, in order.
+export function cycleSteps(cycle: Cycle, track: Track): string[] {
+  return cycle === 'boats'
+    ? trackSteps(track).filter((st) => st.year === 1).map((st) => st.kind)
+    : [...CREATURE_LADDER].reverse().map((c): string => c.kind).concat(['dolphin', 'rescue-dolphin']);
+}
+
+// The cast for step i of a cycle: the preview's own cast, with that boat at the pier (and the next in the fog), or
+// that animal (or the dolphins).
+export function cycleCast(base: HarborCast, cycle: Cycle, i: number, track: Track): HarborCast {
+  if (base.kind !== 'win') return base;
+  const steps = cycleSteps(cycle, track);
+  const name = steps[i % steps.length];
+  if (cycle === 'boats') {
+    const all = trackSteps(track).filter((st) => st.year === 1);
+    const at = all.findIndex((st) => st.kind === name);
+    return { ...base, pier: asBoat(all[at]), next: asBoat(all[at + 1] ?? null), arriving: base.arriving }; // &sail-in: each sails in
+  }
+  if (name === 'dolphin') return { ...base, animal: null, dolphins: { kind: 'dolphin', count: 3 } };
+  if (name === 'rescue-dolphin') return { ...base, animal: null, dolphins: { kind: 'medic', count: 1 } };
+  return { ...base, animal: name as CreatureKind, dolphins: null };
 }
 
 // &fleet=5 or &fleet=YPRGB -> ship numbers. Default: 4 in the Bay, 5 in the Open Sea.
@@ -122,7 +162,7 @@ function readFleet(text: string | null, track: Track): Ship[] {
 function readShore(q: URLSearchParams, track: Track, awards: SightingKind[]) {
   const kind = track === 'sea' ? 'sanddollar' : 'starfish';
   const game = 'preview';
-  const sightings = awards.includes(kind) ? { [kind]: [{ game, on: '' }] }
+  const sightings = awards.includes(kind) || q.has('kitchen-sink') ? { [kind]: [{ game, on: '' }] }
     : q.get('shore') === 'resident' ? { [kind]: [{ game: 'before', on: '' }] } : {};
   return shoreFor({ mode: track === 'sea' ? 'hard' : 'easy', game, sightings, logWins: Number(q.get('log')) || 0 });
 }

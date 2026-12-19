@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { readPreview } from './previewUrl';
+import { cycleCast, cycleSteps, readPreview } from './previewUrl';
 
 describe('the ?harbor= preview address', () => {
   test('no ?harbor: no preview', () => {
@@ -35,6 +35,22 @@ describe('the ?harbor= preview address', () => {
     expect(readPreview('?harbor=sand-dollar&game=sea')!.cast).toMatchObject({ shore: { kind: 'sanddollar', show: 'parade', count: 5 } });
     expect(readPreview('?harbor=&shore=resident')!.cast).toMatchObject({ shore: { kind: 'starfish', show: 'resident' } });
     expect(readPreview('?harbor=seal')!.cast).toMatchObject({ shore: null });
+  });
+  test('cycling: every boat or every animal, a few seconds each', () => {
+    expect(readPreview('?harbor=&cycle=boats&timer=3')).toMatchObject({ cycle: 'boats', timer: 3 });
+    expect(readPreview('?harbor-win=&cycle=animals')).toMatchObject({ cycle: 'animals', timer: 4 });
+    expect(readPreview('?harbor-win')).toBeNull(); // the real win screen, not this page
+    expect(cycleSteps('boats', 'bay')[0]).toBe('paper');
+    expect(cycleSteps('animals', 'bay').slice(0, 2)).toEqual(['whale', 'beluga']);
+    const base = readPreview('?harbor=&cycle=boats')!.cast;
+    expect(cycleCast(base, 'boats', 3, 'bay')).toMatchObject({ pier: { kind: 'canoe' }, next: { kind: 'raft' } });
+    expect(cycleCast(base, 'animals', 0, 'bay')).toMatchObject({ animal: 'whale' });
+    expect(cycleCast(base, 'animals', 8, 'bay')).toMatchObject({ animal: null, dolphins: { kind: 'dolphin', count: 3 } });
+  });
+  test('&kitchen-sink: every rare sighting', () => {
+    const cast = readPreview('?harbor-win=&kitchen-sink')!.cast;
+    expect(cast.awards.length).toBe(11);
+    expect(cast).toMatchObject({ shore: { show: 'parade' } });
   });
   test('dolphins', () => {
     expect(readPreview('?harbor=dolphin&dolphins=3')!.cast).toMatchObject({ dolphins: { kind: 'dolphin', count: 3 } });

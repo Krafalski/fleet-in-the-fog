@@ -96,6 +96,7 @@
      Content must fit inside (the steadiness check fails if it doesn't). */
   --topbar-h: 64px;
   --head-h: 164px;         /* phone: pills, the hint line (or Practice's switches, one row), the legend */
+  --board-switch-h: 60px;  /* the Morning / Noon fleet switch under the pills (the noon boards, web only) */
   --head-h-wide: 136px;    /* wide screens: the same, with more room per line */
   --fog-line-h: 80px;      /* the fog card (its label and the hidden spots), with the score in it */
   /* ---------- the bones look (plain lines while the layout is built; goes when styling starts) ---------- */

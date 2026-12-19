@@ -2,7 +2,7 @@
 // and looks they've reached, and the views the screens show (Progress, Stats). Pure functions: no saving, no clock,
 // no page. The save code (data/) reads a PlayerRecord, then asks these what it means.
 import { BADGES, STEPS, TRACKS, computeStreak, longestStreak, stepKey, stepsDue, trackFor, type Ladder } from './badges';
-import { GOLDEN_PER_BOAT, MODE_LIST, gameScore } from './game';
+import { GOLDEN_PER_BOAT, MODE_LIST, baseOf, gameScore } from './game';
 import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairsEarned, repairsRetired } from './repairs';
 import { creatureForScore } from './creatures';
 import type { CreatureKind, ExtraKind } from '../model/ids';
@@ -40,11 +40,12 @@ export function streakOf(record: PlayerRecord, today: string): number {
   return computeStreak(solvedDays(record.results), today, mendedDays(record));
 }
 
-// Same-day daily wins in each game, counted forever (they never reset when a streak breaks).
+// Same-day daily wins in each game, counted forever (they never reset when a streak breaks). Days, not boards: a
+// day with both its midnight and noon board won is one win (docs/TWO-BOARDS-PLAN.md).
 export function winsOf(results: Record<string, DayResult>): Wins {
-  const wins: Wins = { bay: 0, sea: 0 };
-  for (const r of Object.values(results)) if (r.status === 'won' && r.playedOn === r.dateKey) wins[trackFor(r.mode)]++;
-  return wins;
+  const days = { bay: new Set<string>(), sea: new Set<string>() };
+  for (const r of Object.values(results)) if (r.status === 'won' && r.playedOn === r.dateKey) days[trackFor(r.mode)].add(r.dateKey);
+  return { bay: days.bay.size, sea: days.sea.size };
 }
 
 // Days played: days with a puzzle finished on its own day, win or lose. (Repairs and the streak months go by these.)
@@ -57,7 +58,7 @@ export function daysPlayedOf(results: Record<string, DayResult>): number {
 // saves need nothing new).
 export function ladderOf(record: PlayerRecord, streak: number): Ladder {
   const sameDay = Object.values(record.results).filter((r) => r.status === 'won' && r.playedOn === r.dateKey);
-  const winsBy = (track: string, day: string) => sameDay.filter((r) => trackFor(r.mode) === track && r.dateKey <= day).length;
+  const winsBy = (track: string, day: string) => new Set(sameDay.filter((r) => trackFor(r.mode) === track && r.dateKey <= day).map((r) => r.dateKey)).size;
   const base: Wins = { bay: 0, sea: 0 };
   for (const track of TRACKS) {
     for (const st of STEPS) {
@@ -242,7 +243,8 @@ export function statsOf(record: PlayerRecord): Stats {
     sightings: { easy: {}, hard: {} },
   };
   for (const mode of MODE_LIST) {
-    const solved = results.filter((r) => r.mode === mode && r.status === 'won');
+    // Both boards of a game (midnight and noon) count in its averages.
+    const solved = results.filter((r) => baseOf(r.mode) === mode && r.status === 'won');
     if (solved.length) {
       const sum = solved.reduce((total, r) => total + r.guesses, 0);
       // Hints = everything that helped: Lookouts (+1 each) and spyglass points (+2 for a paid one).
@@ -251,7 +253,7 @@ export function statsOf(record: PlayerRecord): Stats {
       const n = solved.length;
       stats.you[mode] = { average: sum / n, hints: hints / n, score: scores / n, solved: n };
     }
-    stats.you[mode].played = results.filter((r) => r.mode === mode && (r.status === 'won' || r.status === 'lost')).length;
+    stats.you[mode].played = results.filter((r) => baseOf(r.mode) === mode && (r.status === 'won' || r.status === 'lost')).length;
     for (const r of solved) {
       const bucket = Math.min(resultScore(r), MOST_GUESSES_TRACKED);
       stats.sightings[mode][bucket] = (stats.sightings[mode][bucket] ?? 0) + 1;

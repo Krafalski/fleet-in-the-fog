@@ -1,6 +1,6 @@
 // The badge boats and the streak rules. Plain data and functions, no React.
 import { addDays } from './dates';
-import type { Track } from '../model/ids';
+import type { DailyMode, Track } from '../model/ids';
 import type { Badge, Ladder, StepLook, Step } from '../model/fleet';
 export type { Ladder };
 
@@ -35,7 +35,7 @@ export const MYSTERY_BADGE = 'ghost';
 // The ghost ship has two looks: the light one comes with a Bay loss, the dark one with an Open Sea loss.
 // Both live in the same harbor spot; the player picks which one shows.
 export const GHOST_DARK = 'ghostDark';
-export const ghostFor = (mode: 'easy' | 'hard') => (mode === 'hard' ? GHOST_DARK : MYSTERY_BADGE);
+export const ghostFor = (mode: DailyMode) => (mode === 'hard' || mode === 'hard-noon' ? GHOST_DARK : MYSTERY_BADGE);
 
 // ---------- Two tracks: every boat has a Bay look and an Open Sea look, in two years ----------
 // Year 1: the Bay look is the boat's own colors, the Open Sea look is the same boat in inverse colors.
@@ -49,7 +49,8 @@ export const ghostFor = (mode: 'easy' | 'hard') => (mode === 'hard' ? GHOST_DARK
 // Only daily wins count (played on their own day): the Harbor log has its own rewards. (docs/REWARDS-PLAN.md)
 export const TRACKS: Track[] = ['bay', 'sea'];
 export const TRACK_NAME: Record<Track, string> = { bay: 'Bay', sea: 'Open Sea' };
-export const trackFor = (mode: 'easy' | 'hard'): Track => (mode === 'hard' ? 'sea' : 'bay');
+// Either board of a game (midnight or noon) is the same track.
+export const trackFor = (mode: DailyMode): Track => (mode === 'hard' || mode === 'hard-noon' ? 'sea' : 'bay');
 export const STREAK_MONTHS = 60;  // days played that count as the streak months
 export const STREAK_CAP = 30;     // the longest streak a look asks for
 export const WINS_PER_BOAT = 30;  // after the streak months: daily wins in a game from one look to the next

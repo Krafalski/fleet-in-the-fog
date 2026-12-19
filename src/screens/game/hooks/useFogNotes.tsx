@@ -36,16 +36,17 @@ export function useFogNotes(state: GameState, over: boolean) {
   const [tipSeen, setTipSeen] = useState(() => prefs.notesTip);
   const markTipSeen = () => { setTipSeen(true); savePrefs({ ...loadPrefs(), notesTip: true }); };
   const anyFlag = Object.keys(state.notes ?? {}).length > 0;
+  const sea = state.mode === 'hard' || state.mode === 'hard-noon'; // an Open Sea board (either one)
   useEffect(() => { if (anyFlag && !tipSeen) markTipSeen(); }, [anyFlag, tipSeen]); // eslint-disable-line react-hooks/exhaustive-deps
   const showTip = !tipSeen && descriptionsShown(prefs) && !state.perSpot && state.guesses.length > 0 && !over;
 
   const albatrossNote = albatross === null ? null : (
     <>
       {lobster !== null
-        ? <Creature kind={state.mode === 'hard' ? 'bluelobster' : 'lobster'} size={0.85} />
+        ? <Creature kind={sea ? 'bluelobster' : 'lobster'} size={0.85} />
         : <Scenery kind="albatross" size={0.85} />}
       {lobster !== null
-        ? <p><strong>{lobster > 1 ? 'Another' : 'A'} {state.mode === 'hard' ? 'blue' : 'red'} lobster!</strong> Every ship right, every spot wrong, on your very first guess.{lobster > 1 ? ` That's ${lobster} in your fleet.` : " It's in your fleet now."}</p>
+        ? <p><strong>{lobster > 1 ? 'Another' : 'A'} {sea ? 'blue' : 'red'} lobster!</strong> Every ship right, every spot wrong, on your very first guess.{lobster > 1 ? ` That's ${lobster} in your fleet.` : " It's in your fleet now."}</p>
         : albatross === 0
         ? <p><strong>An albatross!</strong> Every ship right, every spot wrong. Practice ones are just for fun.</p>
         : albatross === 1

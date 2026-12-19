@@ -396,7 +396,7 @@ export const localApi: GameApi = {
 
   async loadDay(dateKey) {
     const results = read<Record<string, DayResult>>(RESULTS_KEY, {});
-    return { easy: results[`${dateKey}:easy`], hard: results[`${dateKey}:hard`] };
+    return { easy: results[`${dateKey}:easy`], hard: results[`${dateKey}:hard`], 'easy-noon': undefined, 'hard-noon': undefined }; // v1 saves had no noon boards
   },
 
   async nextUnplayed(mode, today) {

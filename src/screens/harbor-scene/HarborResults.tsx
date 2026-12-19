@@ -24,6 +24,11 @@ export function HarborResults({ cast, peek, children }: Props) {
     return () => window.clearTimeout(t);
   }, [reduced]);
 
+  // When the results roll up, focus moves to their heading, so a screen reader announces the result.
+  useEffect(() => {
+    if (up) box.current?.querySelector<HTMLElement>('.harbor-results__cards h2')?.focus({ preventScroll: true });
+  }, [up]);
+
   // Swipe on the handle: up opens, down closes; a tap toggles.
   const startY = useRef<number | null>(null);
   // The handle keeps the pointer while it's down, so a swipe that leaves the handle still ends here.

@@ -8,7 +8,8 @@ import type { GameState } from '../../model/game';
 // "Today's fleet, Bay", "Practice fleet, Open Sea", "Bay fleet, Nov 30, 2026". The top bar already shows the date.
 export function gameHeading(mode: Mode, dateKey: string, today: string): string {
   if (mode === 'practice-easy' || mode === 'practice-hard') return `Practice fleet, ${mode === 'practice-easy' ? 'Bay' : 'Open Sea'}`;
-  return dateKey === today ? `Today's fleet, ${MODES[mode].label}` : `${MODES[mode].label} fleet, ${formatDate(dateKey)}`;
+  const noon = mode === 'easy-noon' || mode === 'hard-noon' ? 'noon ' : '';
+  return dateKey === today ? `Today's ${noon}fleet, ${MODES[mode].label}` : `${MODES[mode].label} ${noon}fleet, ${formatDate(dateKey)}`;
 }
 
 // The words for each Bay mark. One list, so the row read-out and the marks under the ships always agree.
