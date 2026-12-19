@@ -1,6 +1,6 @@
 // Worked-out views: built from a player's saved records each time they're asked for, never saved themselves.
 // Types only. See docs/DATA-MODEL.md, Part 3 (E).
-import type { BaseMode, DailyMode, ExtraKind, Ship, Status } from './ids';
+import type { BaseMode, ExtraKind, Ship, Status } from './ids';
 import type { Feedback } from './game';
 import type { BoatLook, Ladder, Wins } from './fleet';
 import type { RepairStock } from './player';

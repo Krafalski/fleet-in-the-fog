@@ -43,7 +43,7 @@ type Props = {
 
 export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet, onReveal, onKeepTrying, onPlayDay, onShowGuesses, still }: Props) {
   const { next, day, progress, everyone, sightings, repairDone, repairStreak } = useResultsData(state, outcome, today);
-  const { streak, badges, looksEarned, looksEarnedBy, wins, trophy, repairs, offer } = progress;
+  const { streak, badges, looksEarned, looksEarnedBy, trophy, repairs, offer } = progress;
 
   // After a repair the card stays put and says it worked, instead of swapping for another card (which jumped):
   // keep the cards' height, so the page doesn't shift.
