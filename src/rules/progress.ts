@@ -1,9 +1,9 @@
 // Everything worked out from a player's saved facts: streak, wins, repairs in hand, golden Spyglasses left, the boats
 // and looks they've reached, and the views the screens show (Progress, Stats). Pure functions: no saving, no clock,
 // no page. The save code (data/) reads a PlayerRecord, then asks these what it means.
-import { BADGES, STEPS, computeStreak, stepKey, stepsReady, trackFor } from './badges';
+import { BADGES, STEPS, TRACKS, computeStreak, longestStreak, stepKey, stepsDue, trackFor, type Ladder } from './badges';
 import { GOLDEN_PER_BOAT, MODE_LIST, gameScore } from './game';
-import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairsEarned } from './repairs';
+import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairsEarned, repairsRetired } from './repairs';
 import { creatureForScore } from './creatures';
 import type { CreatureKind, ExtraKind } from '../model/ids';
 import type { Wins } from '../model/fleet';
@@ -47,19 +47,41 @@ export function winsOf(results: Record<string, DayResult>): Wins {
   return wins;
 }
 
+// Days played: days with a puzzle finished on its own day, win or lose. (Repairs and the streak months go by these.)
+export function daysPlayedOf(results: Record<string, DayResult>): number {
+  return new Set(Object.values(results).filter((r) => r.playedOn === r.dateKey).map((r) => r.dateKey)).size;
+}
+
+// Where the player stands on the boat ladder (rules/badges.ts): wins, streak, days played, the looks earned, and the
+// daily wins each game had when its newest look arrived (worked out from the results and the looks' dates, so older
+// saves need nothing new).
+export function ladderOf(record: PlayerRecord, streak: number): Ladder {
+  const sameDay = Object.values(record.results).filter((r) => r.status === 'won' && r.playedOn === r.dateKey);
+  const winsBy = (track: string, day: string) => sameDay.filter((r) => trackFor(r.mode) === track && r.dateKey <= day).length;
+  const base: Wins = { bay: 0, sea: 0 };
+  for (const track of TRACKS) {
+    for (const st of STEPS) {
+      const look = record.looks[stepKey(st)];
+      if (st.track === track && look) base[track] = Math.max(base[track], winsBy(track, look.on));
+    }
+  }
+  return { wins: winsOf(record.results), streak, daysPlayed: daysPlayedOf(record.results), earned: record.looks, base };
+}
+
 // ---------- stores ----------
 
 // Repairs in hand, how long until the next one, and whether a broken streak can be mended right now.
 // `bonus`: extra repairs every test game starts with (dev only; 0 in real games).
 export function repairState(record: PlayerRecord, today: string, bonus: RepairStock = { ones: 0, threes: 0 }) {
   const { results } = record;
-  // Any puzzle finished on its own day counts as a day played, win or lose.
-  const daysPlayed = new Set(Object.values(results).filter((r) => r.playedOn === r.dateKey).map((r) => r.dateKey)).size;
+  const daysPlayed = daysPlayedOf(results);
+  const retired = repairsRetired(daysPlayed);
   const earned = repairsEarned(daysPlayed);
   const used = record.repairs.reduce((sum, r) => ({ ones: sum.ones + r.cost.ones, threes: sum.threes + r.cost.threes }), { ones: 0, threes: 0 });
-  const repairs: RepairStock = {
-    ones: earned.ones + bonus.ones + record.added.ones - used.ones,
-    threes: earned.threes + bonus.threes + record.added.threes - used.threes,
+  // After the streak months there are none to use (the unused ones became golden Spyglasses: goldenLeft).
+  const repairs: RepairStock = retired ? { ones: 0, threes: 0 } : {
+    ones: Math.max(0, earned.ones + bonus.ones + record.added.ones - used.ones),
+    threes: Math.max(0, earned.threes + bonus.threes + record.added.threes - used.threes),
   };
   const solved = solvedDays(results);
   const mended = mendedDays(record);
@@ -70,13 +92,25 @@ export function repairState(record: PlayerRecord, today: string, bonus: RepairSt
     : null;
   // Found once = ever had one (earned, given, or already used), so it stays found after the last is spent.
   const everFound = earned.ones + earned.threes + bonus.ones + bonus.threes + record.added.ones + record.added.threes > 0;
-  return { repairs, nextRepairIn: daysToNextRepair(daysPlayed), offer, gap, everFound };
+  return { repairs, nextRepairIn: daysToNextRepair(daysPlayed), offer, gap, everFound, retired };
 }
 
-// Golden Spyglasses: 2 with every streak boat (not the mystery boat), plus any added for testing, minus those used.
+// When the streak months end, every repair left unused becomes a golden Spyglass. Worked out from the save,
+// so nothing new is stored. Test-game bonus repairs don't count.
+export function leftoverSpyglasses(record: PlayerRecord): number {
+  const daysPlayed = daysPlayedOf(record.results);
+  if (!repairsRetired(daysPlayed)) return 0;
+  const earned = repairsEarned(daysPlayed);
+  const had = earned.ones + earned.threes + record.added.ones + record.added.threes;
+  const used = record.repairs.reduce((sum, r) => sum + r.cost.ones + r.cost.threes, 0);
+  return Math.max(0, had - used);
+}
+
+// Golden Spyglasses: 2 with every streak boat (not the mystery boat), plus the repairs left over when the streak
+// months ended, plus any added for testing, minus those used.
 export function goldenLeft(record: PlayerRecord): number {
   const boats = BADGES.filter((b) => b.days !== null && record.boats[b.kind]).length;
-  return Math.max(0, boats * GOLDEN_PER_BOAT + record.added.spyglasses - record.golden.length);
+  return Math.max(0, boats * GOLDEN_PER_BOAT + leftoverSpyglasses(record) + record.added.spyglasses - record.golden.length);
 }
 
 // ---------- boats and looks ----------
@@ -88,25 +122,72 @@ export type Awards = {
   record: PlayerRecord; // the record with these added (dated `today`, earned by `by`)
 };
 
-// Every boat look the player's wins and streak have reached but they don't have yet, plus `extra` boats (the ghost
-// ships). Works out what to award; saving it is up to the caller.
+// Every boat look now due on the ladder (rules/badges.ts: stepsDue), plus `extra` boats (the ghost ships).
+// Works out what to award; saving it is up to the caller.
+// The ladder is path-dependent (each look after the streak months counts 30 wins from the one before), so this
+// catches up day by day: every played day after the newest saved look, in order, awards what was due that day,
+// dated that day. In real play that's just today; with seeded test days (or a gap in a save) it's the whole way.
+// Looks found on a past day have no game (`by` ''); today's carry `by`.
 export function awardsDue(record: PlayerRecord, streak: number, today: string, extra: string[] = [], by = ''): Awards {
   const looks = { ...record.looks };
   const boats = { ...record.boats };
   const newLooks: string[] = [];
   const newBoats: string[] = [];
-  for (const step of stepsReady(winsOf(record.results), streak)) {
+  const award = (step: (typeof STEPS)[number], on: string, game: string) => {
     const key = stepKey(step);
-    if (looks[key]) continue;
-    looks[key] = { on: today, by };
+    looks[key] = { on, by: game };
     newLooks.push(key);
-    if (!boats[step.kind]) { boats[step.kind] = today; newBoats.push(step.kind); }
+    if (!boats[step.kind]) { boats[step.kind] = on; newBoats.push(step.kind); }
+  };
+
+  // Running counts, oldest day first: daily wins per game, and days played (win or lose).
+  const sameDay = Object.values(record.results).filter((r) => r.playedOn === r.dateKey && r.dateKey <= today);
+  const days = [...new Set([...sameDay.map((r) => r.dateKey), today])].sort();
+  const winsOn = new Map<string, Wins>();
+  for (const r of sameDay) {
+    if (r.status !== 'won') continue;
+    const w = winsOn.get(r.dateKey) ?? { bay: 0, sea: 0 };
+    w[trackFor(r.mode)]++;
+    winsOn.set(r.dateKey, w);
   }
+  const playedOn = new Set(sameDay.map((r) => r.dateKey));
+  const solved = solvedDays(record.results);
+  const mended = mendedDays(record);
+  const newestSaved = Object.values(record.looks).map((l) => l.on).sort().pop() ?? '';
+
+  const wins: Wins = { bay: 0, sea: 0 };
+  const winsAt = new Map<string, Wins>();
+  let daysPlayed = 0;
+  for (const day of days) {
+    const w = winsOn.get(day);
+    if (w) { wins.bay += w.bay; wins.sea += w.sea; }
+    if (playedOn.has(day)) daysPlayed++;
+    winsAt.set(day, { ...wins });
+    if (day < newestSaved) continue; // looks up to here are already decided (and saved)
+    // The wins each game had when its newest look arrived.
+    const base: Wins = { bay: 0, sea: 0 };
+    for (const st of STEPS) {
+      const look = looks[stepKey(st)];
+      if (!look) continue;
+      const then = winsAt.get(look.on) ?? winsAtOrBefore(winsAt, look.on);
+      base[st.track] = Math.max(base[st.track], then[st.track]);
+    }
+    const streakThen = day === today ? streak : computeStreak(solved, day, mended);
+    for (const step of stepsDue({ wins: { ...wins }, streak: streakThen, daysPlayed, earned: looks, base })) award(step, day, day === today ? by : '');
+  }
+
   for (const kind of extra) if (!boats[kind]) { boats[kind] = today; newBoats.push(kind); }
   const admiral = !record.admiral && STEPS.every((st) => looks[stepKey(st)]);
   // Ladder order, so the biggest one comes last.
   newBoats.sort((a, b) => BADGES.findIndex((x) => x.kind === a) - BADGES.findIndex((x) => x.kind === b));
   return { looks: newLooks, boats: newBoats, admiral, record: { ...record, looks, boats, admiral: admiral ? today : record.admiral } };
+}
+
+// The running wins on the last counted day on or before `day` (a look dated a day with no game of its own).
+function winsAtOrBefore(winsAt: Map<string, Wins>, day: string): Wins {
+  let best: Wins = { bay: 0, sea: 0 };
+  for (const [d, w] of winsAt) if (d <= day) best = w;
+  return best;
 }
 
 // ---------- sightings ----------
@@ -123,11 +204,12 @@ export function sightingSummary(list: Sighting[]): { first: string | null; count
 export function progressOf(saved: PlayerRecord, today: string, bonus?: RepairStock): Progress {
   const streak = streakOf(saved, today);
   const record = awardsDue(saved, streak, today).record;
-  const { repairs, nextRepairIn, offer, everFound: repairFound } = repairState(record, today, bonus);
+  const { repairs, nextRepairIn, offer, everFound: repairFound, retired: repairsDone } = repairState(record, today, bonus);
   const s = record.sightings;
   const sum = (k: SightingKind) => sightingSummary(s[k]);
   return {
     streak,
+    bestStreak: Math.max(streak, longestStreak(solvedDays(record.results), mendedDays(record))),
     badges: { ...record.boats },
     looksEarned: Object.fromEntries(Object.entries(record.looks).map(([k, v]) => [k, v.on])),
     looksEarnedBy: Object.fromEntries(Object.entries(record.looks).map(([k, v]) => [k, v.by])),
@@ -145,7 +227,9 @@ export function progressOf(saved: PlayerRecord, today: string, bonus?: RepairSto
     repairs,
     nextRepairIn,
     repairFound,
+    repairsDone,
     repairOffer: offer,
+    ladder: ladderOf(record, streak),
   };
 }
 

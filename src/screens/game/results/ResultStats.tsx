@@ -13,7 +13,8 @@ export function ResultStats({ won, points, guesses, hints, streak, everyone, isT
         <div><strong>{guesses}</strong><span>{guesses === 1 ? 'Guess' : 'Guesses'}</span></div>
         <div><strong>{hints}</strong><span>{hints === 1 ? 'Hint' : 'Hints'}</span></div>
         <div><strong>{streak ?? '–'}</strong><span>Day streak</span></div>
-        <div><strong>{harborScore}</strong><span>Harbor score</span></div>
+        {/* Everyone's average winning score on this board: "today" for today's, plain "Everyone" for a past day. */}
+        <div><strong>{harborScore}</strong><span>{isToday ? 'Everyone today' : 'Everyone'}</span></div>
         {/* How many players found this board's fleet. Shows once the server sends a won count. */}
         {everyone && everyone.won !== undefined && everyone.players > 0 && (
           <p className="stats__harbor">

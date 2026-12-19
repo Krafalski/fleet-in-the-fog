@@ -1,37 +1,47 @@
 import { describe, expect, test } from 'vitest';
 import { boatList, newestBoat, nextHarborBoat, nextBoatCard, nextNewBoat, stepLabel, stepName, withArticle } from './boatCards';
-import { BADGES, STEPS, stepKey } from './badges';
+import { BADGES, STEPS, stepKey, type Ladder } from './badges';
+import type { Wins } from '../model/fleet';
 
 const earned = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, '2026-12-01']));
+// Where a player stands: wins, streak, days played, looks earned, and wins when the newest look came (rules/badges.ts).
+const at = (looks: Record<string, string>, wins: Wins, streak: number, daysPlayed: number, base: Wins = { bay: 0, sea: 0 }): Ladder =>
+  ({ wins, streak, daysPlayed, earned: looks, base });
+const streakBoats = STEPS.filter((s) => s.track === 'bay' && s.need <= 30).map(stepKey);
 
 describe('the boat card when nothing new came today', () => {
-  test('a new player: the paper boat is next', () => {
-    expect(nextBoatCard('bay', {}, { bay: 0, sea: 0 }, 0)).toEqual({ kind: 'paper', title: 'Next up: Paper boat', line: '0/1 day streak' });
+  test('a new player: the paper boat is next, on the first win', () => {
+    expect(nextBoatCard('bay', {}, at({}, { bay: 0, sea: 0 }, 0, 0))).toEqual({ kind: 'paper', title: 'Next up: Paper boat', line: '0/1 Bay win' });
   });
   test('the streak is further from done: show the streak', () => {
-    const card = nextBoatCard('bay', earned(['paper:color', 'kayak:color', 'rowboat:color']), { bay: 3, sea: 0 }, 1)!;
+    const looks = earned(['paper:color', 'kayak:color', 'rowboat:color']);
+    const card = nextBoatCard('bay', looks, at(looks, { bay: 3, sea: 0 }, 1, 3))!;
     expect(card.title).toBe('Next up: Canoe');
     expect(card.line).toBe('1/7 day streak');
   });
   test('the wins are further from done: show the wins, named by game', () => {
-    expect(nextBoatCard('sea', {}, { bay: 9, sea: 0 }, 5)!.line).toBe('0/1 Open Sea win');
-    const all1 = STEPS.filter((s) => s.track === 'bay' && s.need <= 30).map(stepKey);
-    expect(nextBoatCard('bay', earned(all1), { bay: 38, sea: 0 }, 30)!.line).toBe('38/45 Bay wins');
+    expect(nextBoatCard('sea', {}, at({}, { bay: 9, sea: 0 }, 5, 9))!.line).toBe('0/1 Open Sea win');
+    const looks = earned(streakBoats);
+    expect(nextBoatCard('bay', looks, at(looks, { bay: 38, sea: 0 }, 30, 38))!.line).toBe('38/45 Bay wins');
   });
-  test('past the first month the streak asks for 30 days at most', () => {
-    const all1 = STEPS.filter((s) => s.track === 'bay' && s.need <= 30).map(stepKey);
-    expect(nextBoatCard('bay', earned(all1), { bay: 44, sea: 0 }, 5)!.line).toBe('5/30 day streak');
+  test('the Catamaran asks for 30 days in a row at most', () => {
+    const looks = earned(streakBoats);
+    expect(nextBoatCard('bay', looks, at(looks, { bay: 44, sea: 0 }, 5, 44))!.line).toBe('5/30 day streak');
   });
-  test('the streak not loaded yet: "Almost there"', () => {
-    expect(nextBoatCard('bay', {}, { bay: 0, sea: 0 }, null)!.line).toBe('Almost there');
+  test('after the streak months: just the wins, 30 after the newest boat', () => {
+    const looks = earned([...streakBoats, 'catamaran:color']);
+    expect(nextBoatCard('bay', looks, at(looks, { bay: 62, sea: 0 }, 2, 70, { bay: 45, sea: 0 }))!.line).toBe('62/75 Bay wins');
+  });
+  test('not loaded yet: "Almost there"', () => {
+    expect(nextBoatCard('bay', {}, null)!.line).toBe('Almost there');
   });
   test('year 2 looks name their colors', () => {
-    const year1 = STEPS.filter((s) => s.track === 'bay' && s.year === 1).map(stepKey);
-    expect(nextBoatCard('bay', earned(year1), { bay: 360, sea: 0 }, 30)!.title).toBe('Next up: Paper boat in gold');
+    const looks = earned(STEPS.filter((s) => s.track === 'bay' && s.year === 1).map(stepKey));
+    expect(nextBoatCard('bay', looks, at(looks, { bay: 380, sea: 0 }, 30, 380, { bay: 375, sea: 0 }))!.title).toBe('Next up: Paper boat in gold');
   });
   test('every look in the track: the last boat, and "Every … look, both years"', () => {
-    const all = STEPS.filter((s) => s.track === 'sea').map(stepKey);
-    const card = nextBoatCard('sea', earned(all), { bay: 0, sea: 720 }, 30)!;
+    const looks = earned(STEPS.filter((s) => s.track === 'sea').map(stepKey));
+    const card = nextBoatCard('sea', looks, at(looks, { bay: 0, sea: 980 }, 30, 980))!;
     expect(card.line).toBe('Every Open Sea look, both years');
     expect(card.title.startsWith('Next up')).toBe(false);
   });
@@ -41,7 +51,7 @@ describe('a boat look\'s label', () => {
   test('year 1 says how it is earned; year 2 says its colors', () => {
     const paperBay = STEPS.find((s) => s.kind === 'paper' && s.track === 'bay' && s.year === 1)!;
     const paperSea2 = STEPS.find((s) => s.kind === 'paper' && s.track === 'sea' && s.year === 2)!;
-    expect(stepLabel(paperBay)).toBe('Bay · First solved day');
+    expect(stepLabel(paperBay)).toBe('Bay · First win');
     expect(stepLabel(paperSea2)).toBe('Open Sea · jewel tones');
   });
 });

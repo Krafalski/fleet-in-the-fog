@@ -1,20 +1,20 @@
 // The words on the results panel's boat card: what a boat look is called, and, when nothing new came today,
 // the next boat being worked toward and what it still needs. Pure: given the fleet, here are the words.
-import { BADGES, STEPS, TRACK_NAME, stepKey, stepToGo, streakNeed } from './badges';
+import { BADGES, STEPS, TRACK_NAME, stepHow, stepKey, stepNeeds, stepToGo, trackSteps, type Ladder } from './badges';
 import type { Track } from '../model/ids';
-import type { Step, Wins } from '../model/fleet';
+import type { Step } from '../model/fleet';
 
 // 'Bay · 7 days in a row' (year 1: how the boat is earned) or 'Open Sea · gold' (year 2: its colors).
 export function stepLabel(step: Step): string {
-  if (step.year === 1) return `${TRACK_NAME[step.track]} · ${BADGES.find((b) => b.kind === step.kind)!.how}`;
+  if (step.year === 1) return `${TRACK_NAME[step.track]} · ${stepHow(step)}`;
   return `${TRACK_NAME[step.track]} · ${step.look === 'gold' ? 'gold' : 'jewel tones'}`;
 }
 
 // The boat being worked toward in this track, greyed on the card, with what it still needs. Once every look in
 // the track is in, the last one, with "Every … look". null only if the track has no boats at all.
-// streak null = not loaded yet: the needs line waits ("Almost there").
-export function nextBoatCard(track: Track, looksEarned: Record<string, string>, wins: Wins, streak: number | null): { kind: string; title: string; line: string } | null {
-  const inTrack = STEPS.filter((st) => st.track === track);
+// ladder null = not loaded yet: the needs line waits ("Almost there").
+export function nextBoatCard(track: Track, looksEarned: Record<string, string>, ladder: Ladder | null): { kind: string; title: string; line: string } | null {
+  const inTrack = trackSteps(track);
   const next = inTrack.find((st) => !looksEarned[stepKey(st)]);
   const last = [...inTrack].reverse().find((st) => looksEarned[stepKey(st)]);
   const shown = next ?? last;
@@ -22,11 +22,12 @@ export function nextBoatCard(track: Track, looksEarned: Record<string, string>, 
   const name = TRACK_NAME[track];
   if (!next) return { kind: shown.kind, title: shown.name, line: `Every ${name} look, both years` };
   const colors = next.year === 2 ? (next.look === 'gold' ? ' in gold' : ' in jewel tones') : '';
-  // One short line: whichever is further from done, the streak ("5/30 day streak") or the wins ("38/45 Bay wins").
-  const toGo = streak !== null ? stepToGo(next, wins, streak) : null;
-  const needs = !toGo || (toGo.wins === 0 && toGo.days === 0) ? 'Almost there'
-    : toGo.days >= toGo.wins ? `${streak}/${streakNeed(next)} day streak`
-    : `${wins[track]}/${next.need} ${name} ${next.need === 1 ? 'win' : 'wins'}`;
+  // One short line: whichever is further from done, the streak ("5/30 day streak") or the wins ("38/75 Bay wins").
+  const toGo = ladder ? stepToGo(next, ladder) : null;
+  const need = ladder ? stepNeeds(next, ladder) : null;
+  const needs = !ladder || !toGo || !need || (toGo.wins === 0 && toGo.days === 0) ? 'Almost there'
+    : toGo.days >= toGo.wins ? `${ladder.streak}/${need.days} day streak`
+    : `${ladder.wins[track]}/${need.wins} ${name} ${need.wins === 1 ? 'win' : 'wins'}`;
   return { kind: next.kind, title: `Next up: ${next.name}${colors}`, line: needs };
 }
 

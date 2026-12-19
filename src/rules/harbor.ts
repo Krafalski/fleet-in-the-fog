@@ -1,0 +1,117 @@
+// The harbor scene: who is in the harbor after a daily game. Rules only: the cast, worked out from facts the game
+// already keeps (the result, the looks earned, the sightings). Where each one goes and how it moves is the scene's
+// business (screens/harbor). See docs/HARBOR-PLAN.md.
+import { BADGES, STREAK_MONTHS, stepKey, trackFor, trackSteps } from './badges';
+import { addDays } from './dates';
+import { creatureForScore } from './creatures';
+import type { BoatLook } from '../model/fleet';
+import type { CreatureKind, DailyMode, Ship } from '../model/ids';
+import type { Sighting, SightingKind } from '../model/player';
+
+// A boat as the harbor draws it: which boat, in which look.
+export type HarborBoat = { kind: string; look: BoatLook };
+
+// The moment awards a game can bring, in the order the scene lists them (sky first, then down to the sand).
+export const HARBOR_AWARDS: SightingKind[] = [
+  'albatross', 'walrus', 'pinkwalrus', 'barnacle', 'crab', 'nautilus', 'hermit', 'lobster', 'bluelobster', 'starfish', 'sanddollar',
+];
+// (The starfish and sand dollar stay in the awards list, for the words; the scene draws them as the shore.)
+
+export type HarborCast =
+  | {
+      kind: 'win';
+      fleet: Ship[];               // the ships just found, out on the horizon
+      animal: CreatureKind | null; // today's sighting, for the score (null only on the preview page)
+      sighted: number;             // how many times that animal has been sighted, this win included: the scene shows
+                                   // that many, up to the most it has room for (layout.ts)
+      awards: SightingKind[];      // the moment awards this game brought
+      pier: HarborBoat | null;     // the newest boat in this game's track (null: none earned yet)
+      arriving: boolean;           // the pier boat was earned by this game, today: it sails in
+      next: HarborBoat | null;     // the next boat, a gray ghost in the fog (null: every look is in)
+      dolphins: Dolphins | null;   // swimming the other way, with the ships (dolphinsToday)
+      shore: Shore | null;         // the starfish (Bay) or sand dollar (Open Sea) on the sand (shoreFor)
+    }
+  | {
+      kind: 'loss';
+      ghost: HarborBoat;           // the ghost ship, the star of a loss
+      awards: SightingKind[];      // usually none (an albatross spotted before the loss still shows)
+    };
+
+// Dolphins: the rescue dolphin ('medic') on the day a streak repair is used, or streak dolphins after the streak
+// months. Both swim right to left, with the ships, unlike every other animal.
+export type Dolphins = { kind: 'medic' | 'dolphin'; count: number };
+
+// The starfish (Bay) or sand dollar (Open Sea), Karo's easter egg: pale shadows on the sand while working toward it
+// (one per Harbor log win so far, 1 to 4); all five swimming across, in color, the day the 5th brings it; and one
+// sitting on the sand for good after that.
+export type Shore = { kind: 'starfish' | 'sanddollar'; show: 'shadows' | 'parade' | 'resident'; count: number };
+
+// What the rules need to know about one finished daily game (Bay or Open Sea, today's or from the Harbor log).
+export type HarborFacts = {
+  game: string;                              // the game: '2026-12-19:easy'
+  mode: DailyMode;
+  today: string;
+  won: boolean;
+  score: number;                             // guesses + hints (+ spyglass points)
+  sighted: number;                           // wins with this score so far, both games, this one included
+  answer: Ship[];                            // the fleet
+  looksEarned: Record<string, string>;       // stepKey -> the day it was earned
+  looksEarnedBy: Record<string, string>;     // stepKey -> the game that earned it
+  sightings: Partial<Record<SightingKind, Sighting[]>>;
+  streak: number;                            // days in a row, now (today's included)
+  daysPlayed: number;                        // days with a puzzle finished on its own day
+  repairedToday: boolean;                    // a streak repair was used today
+  logWins: number;                           // past days won in this game (Bay or Open Sea) from the Harbor log
+};
+
+export function harborScene(f: HarborFacts): HarborCast {
+  const awards = HARBOR_AWARDS.filter((kind) => (f.sightings[kind] ?? []).some((s) => s.game === f.game));
+  const track = trackFor(f.mode);
+
+  if (!f.won) {
+    const ghost = BADGES.find((b) => b.days === null)!;
+    return { kind: 'loss', ghost: { kind: ghost.kind, look: track === 'sea' ? 'night' : 'color' }, awards };
+  }
+
+  const steps = trackSteps(track);
+  // A look this game brought (biggest first, if ever more than one), else the newest one earned in this track.
+  const broughtNow = [...steps].reverse().find((st) => f.looksEarnedBy[stepKey(st)] === f.game);
+  const newest = broughtNow ?? [...steps].reverse().find((st) => f.looksEarned[stepKey(st)]);
+  const next = steps.find((st) => !f.looksEarned[stepKey(st)]);
+  return {
+    kind: 'win',
+    fleet: f.answer,
+    animal: creatureForScore(f.score),
+    sighted: Math.max(1, f.sighted),
+    awards,
+    pier: newest ? { kind: newest.kind, look: newest.look } : null,
+    // The boat sails in all day on the day it's won (rewatch as often as you like); after that it's docked.
+    arriving: !!broughtNow && f.looksEarned[stepKey(broughtNow)] === f.today,
+    next: next ? { kind: next.kind, look: next.look } : null,
+    dolphins: f.game.startsWith(f.today) ? dolphinsToday(f) : null, // today's games only (both harbors)
+    shore: shoreFor(f),
+  };
+}
+
+export function shoreFor(f: Pick<HarborFacts, 'mode' | 'game' | 'sightings' | 'logWins'>): Shore | null {
+  const kind = f.mode === 'hard' ? 'sanddollar' : 'starfish';
+  const found = f.sightings[kind] ?? [];
+  if (found.some((s) => s.game === f.game)) return { kind, show: 'parade', count: 5 };
+  if (found.length > 0) return { kind, show: 'resident', count: 1 };
+  return f.logWins > 0 ? { kind, show: 'shadows', count: Math.min(4, f.logWins) } : null;
+}
+
+// The dolphins due today (Karo, Dec 19).
+//   In the streak months (the first 60 days played): the rescue dolphin on a day a streak repair is used.
+//   After them (repairs retired): streak dolphins at every 10 days in a row: 1 at 10, 2 at 20, 3 at 30, then round
+//   again (1 at 40 ...). Never on a day a boat comes (in either game): then they come on the next day without one.
+export function dolphinsToday(f: Pick<HarborFacts, 'today' | 'streak' | 'daysPlayed' | 'repairedToday' | 'looksEarned'>): Dolphins | null {
+  if (f.daysPlayed <= STREAK_MONTHS) return f.repairedToday ? { kind: 'medic', count: 1 } : null;
+  const boatDays = new Set(Object.values(f.looksEarned));
+  const late = f.streak % 10;          // days since the last 10s mark
+  const mark = f.streak - late;
+  if (mark < 10 || boatDays.has(f.today)) return null;
+  // Every day from the mark up to yesterday must have brought a boat; otherwise the dolphins already came.
+  for (let back = late; back >= 1; back--) if (!boatDays.has(addDays(f.today, -back))) return null;
+  return { kind: 'dolphin', count: ((mark / 10 - 1) % 3) + 1 };
+}

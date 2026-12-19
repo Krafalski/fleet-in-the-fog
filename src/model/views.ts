@@ -2,7 +2,7 @@
 // Types only. See docs/DATA-MODEL.md, Part 3 (E).
 import type { DailyMode, ExtraKind, Ship, Status } from './ids';
 import type { Feedback } from './game';
-import type { BoatLook, Wins } from './fleet';
+import type { BoatLook, Ladder, Wins } from './fleet';
 import type { RepairStock } from './player';
 
 // albatross: set when this guess was an albatross; the number is how many the player has sighted, this one included.
@@ -12,6 +12,7 @@ export type GuessResult = { feedback: Feedback; status: Status; answer: Ship[] |
 
 export type Progress = {
   streak: number;
+  bestStreak: number;                  // the longest streak ever (bragging rights)
   badges: Record<string, string>;      // badge kind -> day first earned
   // Each boat's looks (Bay / Open Sea, year 1 / year 2), keyed 'canoe:sea' -> the day it was earned.
   looksEarned: Record<string, string>;
@@ -35,9 +36,11 @@ export type Progress = {
   goldenSpyglasses: number;            // golden (free) spyglasses ready to use
   looks: Record<string, BoatLook>;     // badge kind -> the colorway the player chose to show
   repairs: RepairStock;                // streak repairs the player has, ready to use
-  nextRepairIn: number;                // days of play until the next repair is earned
+  nextRepairIn: number | null;         // days of play until the next repair is earned (null: no more are coming)
   repairFound: boolean;                // the player has had a streak repair at least once (it's no longer 'still to find')
+  repairsDone: boolean;                // the streak months are over: repairs retired (leftovers became golden Spyglasses)
   repairOffer: RepairOffer | null;     // set when a broken streak can be mended right now
+  ladder: Ladder;                      // where the player stands on the boat ladder (rules/badges.ts), for the boat cards
 };
 
 // A streak that can be mended: how many days were missed, what it costs, and the streak the player gets back.

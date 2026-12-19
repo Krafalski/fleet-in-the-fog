@@ -1,4 +1,4 @@
-// Averages per solved puzzle (guesses, hints, your score, everyone's), and Safe passage: how often you found the fleet.
+// Averages per solved puzzle (yours: guesses, hints, score; and everyone's score), and Safe passage: how often you found the fleet.
 import { MODES, MODE_LIST } from '../../rules/game';
 import type { Stats } from '../../model/views';
 import { Description } from '../../game-pieces/Description';
@@ -11,7 +11,9 @@ export function Averages({ stats }: { stats: Stats }) {
       <table className="averages">
         <caption>Averages per solved puzzle</caption>
         <thead>
-          <tr><td /><th scope="col">Guesses</th><th scope="col">Hints</th><th scope="col">Your score</th><th scope="col">Everyone</th></tr>
+          {/* Two header rows, so it's plain which numbers are yours and which are everyone's. */}
+          <tr><td /><th scope="colgroup" colSpan={3} className="averages__group">You</th><th scope="col" rowSpan={2}>Everyone</th></tr>
+          <tr><td /><th scope="col">Guesses</th><th scope="col">Hints</th><th scope="col">Score</th></tr>
         </thead>
         <tbody>
           {MODE_LIST.map((mode) => (

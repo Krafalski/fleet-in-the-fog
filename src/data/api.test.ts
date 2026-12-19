@@ -17,6 +17,7 @@ Object.defineProperty(storage, 'length', { get: () => Object.keys(storage).lengt
 
 import { api, devSeedResult, resetToday } from './api';
 import { addDays } from '../rules/dates';
+import { BADGES } from '../rules/badges';
 import { newGame } from '../rules/reducer';
 import { MODES, puzzleForDate } from '../rules/game';
 import { answerLine, parseDays, seedDays } from '../dev/devUrl';
@@ -62,13 +63,24 @@ describe('streak boats', () => {
     expect(out.newBadges).toEqual(['paper', 'kayak', 'rowboat']);
   });
 
-  test('359 seeded days and a win: all 20 streak boats, but no ghost ship', async () => {
-    seed(359);
+  test('359 seeded days and a win: all 20 streak boats, the Golden galleon today (a full year), but no ghost ship', async () => {
+    seed(359); // streak boats to the Catamaran (45), then every 30 wins (the Ferry at 75 …), and the galleon on day 360
     await winToday();
     const { badges } = await progress();
     expect(Object.keys(badges).length).toBe(20);
     expect(badges.galleon).toBe(TODAY);
+    expect(badges.paper).toBe(addDays(TODAY, -359)); // each boat dated the day it was reached
     expect(badges.ghost === undefined).toBe(true);
+  });
+
+  test('after the Catamaran, a boat every 30 wins: the Ferry on win 75, not 74', async () => {
+    seed(73);
+    await winToday();
+    expect((await progress()).badges.ferry === undefined).toBe(true);
+    storage.clear();
+    seed(74);
+    await winToday();
+    expect((await progress()).badges.ferry).toBe(TODAY);
   });
 
   test('a loss earns the ghost ship and does not add to the streak', async () => {
@@ -124,22 +136,21 @@ describe('two tracks: Bay and Open Sea looks', () => {
     expect(looksEarned['canoe:sea']).toBe(undefined as unknown as string);
   });
 
-  test('after the first month only a 30-day streak is needed: 219 wins, a break, then 31 days', async () => {
-    seed(220, [31]);
+  test('after the streak months no streak is needed: a break 10 days ago, and the Longship comes on win 195', async () => {
+    seed(195, [10]); // 194 seeded wins and today's: the 195th
     const out = await winToday();
-    expect(out.streak).toBe(31);
+    expect(out.streak).toBe(10);
     const looks = await looksOf();
-    expect(looks['longship:color']).toBe(TODAY);   // 180 wins
-    expect(looks['pirate:color']).toBe(TODAY);     // 210 wins
-    expect(looks['icebreaker:color']).toBe(undefined as unknown as string); // 240 wins: not yet
+    expect(looks['longship:color']).toBe(TODAY);
+    expect(looks['pirate:color']).toBe(undefined as unknown as string); // 30 more wins first
   });
 
-  test('a short streak holds the next look back even with plenty of wins', async () => {
-    seed(220, [10]); // a break 10 days ago: streak of 10 with today
+  test('in the streak months a short streak holds the next boat back, even with plenty of wins', async () => {
+    seed(20, [10]); // 20 wins, a break 10 days ago: a 10-day streak today
     await winToday();
     const looks = await looksOf();
-    expect(looks['raft:color']).toBe(TODAY);       // 10 wins, 10-day streak
-    expect(looks['gondola:color']).toBe(undefined as unknown as string); // 14-day streak needed
+    expect(looks['raft:color'] !== undefined).toBe(true);                  // 10 days in a row, before the break
+    expect(looks['gondola:color']).toBe(undefined as unknown as string);  // needs 14 days in a row
   });
 
   test('earned looks stay after the streak breaks, and wins never reset', async () => {
@@ -148,7 +159,7 @@ describe('two tracks: Bay and Open Sea looks', () => {
     for (const k of Object.keys(storage)) if (k.startsWith('fog:v2:result:')) storage.removeItem(k); // every result gone
     const { streak, looksEarned } = await api.loadProgress(TODAY);
     expect(streak).toBe(0);
-    expect(looksEarned['houseboat:color']).toBe(TODAY);
+    expect(looksEarned['houseboat:color']).toBe(addDays(TODAY, -11)); // reached on day 30 of the 41
   });
 
   test('past days played later count for nothing here', async () => {
@@ -156,19 +167,29 @@ describe('two tracks: Bay and Open Sea looks', () => {
     expect((await api.loadProgress(TODAY)).wins).toEqual({ bay: 0, sea: 0 });
   });
 
-  test('year 2: 400 Bay days gives gold up to the houseboat (390), not the catamaran (405)', async () => {
-    seed(399);
+  test('year 2 follows on, 30 wins apart: the gold Paper boat on Bay win 390, the gold Kayak not yet', async () => {
+    seed(389);
     await winToday();
     const looks = await looksOf();
+    expect(looks['galleon:color'] !== undefined).toBe(true);
     expect(looks['paper:gold']).toBe(TODAY);
-    expect(looks['houseboat:gold']).toBe(TODAY);
-    expect(looks['catamaran:gold']).toBe(undefined as unknown as string);
+    expect(looks['kayak:gold']).toBe(undefined as unknown as string);
     expect(Object.keys(looks).some((k) => k.endsWith(':jewel'))).toBe(false);
+  });
+
+  test('the Open Sea runs a day behind the Bay: the Bay Canoe on win 7, the Open Sea one on win 8', async () => {
+    seed(6);
+    seed(6, [], 'hard');
+    await winToday('easy');
+    await winToday('hard');
+    const looks = await looksOf();
+    expect(looks['canoe:color']).toBe(TODAY);
+    expect(looks['canoe:sea']).toBe(undefined as unknown as string);
   });
 
   test('a win card only lists the looks its own game earned', async () => {
     seed(6);
-    seed(6, [], 'hard');
+    seed(7, [], 'hard');
     await winToday('easy');
     await winToday('hard');
     const { looksEarnedBy } = await api.loadProgress(TODAY);
@@ -188,16 +209,16 @@ describe('two tracks: Bay and Open Sea looks', () => {
 });
 
 describe('the Fleet Admiral cup', () => {
-  test('720 Bay wins but 719 Open Sea: not yet', async () => {
-    seed(719);
-    seed(719, [], 'hard');
+  test('961 Bay wins but 960 Open Sea: not yet', async () => {
+    seed(960);
+    seed(959, [], 'hard');
     await winToday('easy');
     expect((await api.loadProgress(TODAY)).trophy).toBe(null);
   });
 
-  test('720 wins in each game: earned today, every boat in all four looks', async () => {
-    seed(719);
-    seed(719, [], 'hard');
+  test('961 wins in each game (the jewel Golden galleon comes on Open Sea win 961): earned today, every boat in all four looks', async () => {
+    seed(960);
+    seed(960, [], 'hard');
     await winToday('easy');
     await winToday('hard');
     const { trophy, looksEarned } = await api.loadProgress(TODAY);
@@ -218,11 +239,22 @@ describe('streak repairs', () => {
   });
 
   test('missed yesterday and the day before: a repair is offered for 2 days', async () => {
-    seed(70, [1, 2]); // 68 days played: repairs from days 4, 25 and 52, each mends 1 day
+    seed(50, [1, 2]); // 48 days played: repairs from days 4, 25 and 40, each mends 1 day
     const { repairOffer, repairs } = await api.loadProgress(TODAY);
     expect(repairs.ones).toBe(3);
     expect(repairOffer!.missedDays).toBe(2);
-    expect(repairOffer!.streakAfter).toBe(68);
+    expect(repairOffer!.streakAfter).toBe(48);
+  });
+
+  test('after 60 days played, repairs retire: none to use, no offer, and every unused one became a golden Spyglass', async () => {
+    seed(70, [1, 2]); // 68 days played, all 3 repairs unused
+    const p = await api.loadProgress(TODAY);
+    expect(p.repairs).toEqual({ ones: 0, threes: 0 });
+    expect(p.repairOffer).toBe(null);
+    expect(p.repairsDone).toBe(true);
+    expect(p.nextRepairIn).toBe(null);
+    const streakBoats = BADGES.filter((b) => b.days !== null && p.badges[b.kind]).length;
+    expect(p.goldenSpyglasses).toBe(streakBoats * 2 + 3);
   });
 
   test('only one repair for a 2-day gap: no offer', async () => {
@@ -242,15 +274,18 @@ describe('Reset today (dev bar)', () => {
   test('win, reset, win again: the same boats come back, nothing doubled', async () => {
     seed(2);
     const first = await winToday();
+    expect(first.newBadges).toEqual(['paper', 'kayak', 'rowboat']); // the Paper boat and Kayak dated the seeded days
     resetToday(TODAY);
-    expect((await progress()).badges.rowboat === undefined).toBe(true);
+    const after = (await progress()).badges;
+    expect(after.rowboat === undefined).toBe(true);                // today's comes back off
+    expect(!!after.paper && !!after.kayak).toBe(true);             // the earlier days' stay
     const again = await winToday();
-    expect(again.newBadges).toEqual(first.newBadges);
+    expect(again.newBadges).toEqual(['rowboat']);
   });
 
   test('reset also takes back looks and the cup earned today', async () => {
-    seed(719);
-    seed(719, [], 'hard');
+    seed(960);
+    seed(960, [], 'hard');
     await winToday('easy');
     await winToday('hard');
     resetToday(TODAY);

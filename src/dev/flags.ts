@@ -60,3 +60,8 @@ export const testGame = urlParams.has('test');
 // ?plane (or ?plane=true) while testing: the "No match" banner plane flies on every no-match first guess,
 // ignoring the 3-flight limit, and those flights aren't counted.
 export const alwaysPlane = urlParams.has('plane');
+
+// ---------- the harbor win screen ----------
+// ?harbor-win shows the new win screen (the harbor scene with the results rolling up over it, docs/HARBOR-PLAN.md)
+// while it's being built. Works on any address, like ?answer=: it only changes what's drawn, never what's saved.
+export const harborWin = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('harbor-win');

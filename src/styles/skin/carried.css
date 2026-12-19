@@ -127,7 +127,7 @@
   .cloud { border-radius: var(--radius-round); background: var(--cloud); filter: blur(12px); }
 
   .fog-card { background: var(--fog-card-bg); border-radius: var(--radius-xl); }
-  .fog-card__label { font-weight: var(--fw-medium); color: var(--text-quiet-on-page); }
+  .fog-card__label { font-weight: var(--fw-medium); color: var(--fog-card-label); }
   .fog-spot { border-radius: var(--radius-l); background: var(--fog-spot); box-shadow: 0 0 14px 6px var(--fog-glow); }
   :where(.fog-spot).is-shown { background: var(--highlight-pale); box-shadow: var(--ring-highlight); }
   .fog-spot__shape { filter: grayscale(1) blur(0.4px); opacity: 0.3; }

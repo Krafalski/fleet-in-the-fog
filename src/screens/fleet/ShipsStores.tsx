@@ -8,18 +8,22 @@ import type { RepairStock } from '../../model/player';
 import type { RepairDone, RepairOffer } from '../../model/views';
 import { Description } from '../../game-pieces/Description';
 
-type Props = { repairs: RepairStock; offer: RepairOffer | null; nextRepairIn?: number; onUseRepair: () => void;
-  repairDone?: RepairDone | null; golden: number; showSpyglass: boolean };
+type Props = { repairs: RepairStock; offer: RepairOffer | null; nextRepairIn?: number | null; onUseRepair: () => void;
+  repairDone?: RepairDone | null; golden: number; showSpyglass: boolean; repairsDone?: boolean };
 
-export function ShipsStores({ repairs, offer, nextRepairIn, onUseRepair, repairDone, golden, showSpyglass }: Props) {
+// After the first 60 days played, repairs retire (rules/repairs.ts): their card goes, and any left became golden Spyglasses.
+export function ShipsStores({ repairs, offer, nextRepairIn, onUseRepair, repairDone, golden, showSpyglass, repairsDone = false }: Props) {
   return (
     <>
       <header id="fleet-stores" className="fleet__section-head">
         <h2>Ship's stores</h2>
-        <Description>Helpers you carry with you: repairs for a missed day, and Spyglasses for the Open Sea.</Description>
+        <Description>{repairsDone ? 'Helpers you carry with you: Spyglasses for the Open Sea.'
+          : 'Helpers you carry with you: repairs for a missed day, and Spyglasses for the Open Sea.'}</Description>
       </header>
-      <RepairCard repairs={repairs} offer={offer} nextRepairIn={nextRepairIn} wide onUse={onUseRepair}
-        repairedTo={repairDone ? repairDone.streak : undefined} earned={repairDone?.boats} />
+      {!repairsDone && (
+        <RepairCard repairs={repairs} offer={offer} nextRepairIn={nextRepairIn} wide onUse={onUseRepair}
+          repairedTo={repairDone ? repairDone.streak : undefined} earned={repairDone?.boats} />
+      )}
       {showSpyglass && (
         <InfoCard variant="spyglass" lit={golden > 0} art={<Spyglass size={1.3} />}
           title={golden > 0 ? `Golden Spyglass · ${golden} left` : 'Spyglass'}

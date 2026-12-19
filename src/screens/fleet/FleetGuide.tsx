@@ -27,16 +27,18 @@ export function FleetGuide({ today, onClose, onFound }: { today: string; onClose
                 <span className="rules-card__icon"><Boat kind="canoe" size={0.9} /></span>
                 <div>
                   <h3>Boats</h3>
-                  <p>Win either daily game to grow your streak and earn boats. New boats arrive on days 1, 2, 3, 7, 10, 14, 21, and 30, then about once a month.</p>
-                  <p>Each boat has a Bay look and an Open Sea look. To unlock a look, meet that boat’s win requirement in that game and its streak requirement. Streak requirements never exceed 30 days. Once you have both looks, tap the boat to choose which one sails in your harbor.</p>
-                  <p>If your streak breaks, you keep your boats and win totals. Build another 30-day streak to continue collecting. After a full year of wins, you can earn gold Bay boats and jewel-toned Open Sea boats.</p>
+                  <p>Win a daily game to earn boats. Your first 60 days are streak days: new boats arrive on days 1, 2, 3, 7, 10, 14, 21, 30 and 45 in a row.</p>
+                  <p>After that, the streak is for bragging rights. Each new boat comes 30 wins after the one before it, in that game, so a missed day just means it waits for you. Wins on the day itself count; the Harbor log has rewards of its own.</p>
+                  <p>Each boat has a Bay look and an Open Sea look, earned in their own games (the Open Sea's streak boats come a day after the Bay's). Once you have both, tap the boat to choose which one sails in your harbor.</p>
+                  <p>The Golden galleon marks a full year. After it, the boats come back in gold for the Bay and jewel tones for the Open Sea.</p>
                 </div>
               </section>
               <section>
                 <span className="rules-card__icon"><Creature kind="dolphin" size={0.9} /></span>
                 <div>
                   <h3>Streak repairs</h3>
-                  <p>Repairs protect your streak when you miss a day. You earn them after 4, 25, and 52 total days played, then every 30 days after that. They are based on total days played—not your current streak—so you can keep earning them after a break. Later repairs can cover up to three missed days.</p>
+                  <p>Repairs protect your streak in your first 60 days. You earn one after 4, 25 and 40 days played, and each mends one missed day.</p>
+                  <p>After 60 days the streak no longer holds boats back, so repairs retire. Each one you haven't used becomes a golden Spyglass.</p>
                 </div>
               </section>
               <section>

@@ -19,6 +19,7 @@
 @import './app/welcome.css';
 @import './screens/fleet/fleet.css';
 @import './screens/harbor-log/log.css';
+@import './screens/harbor-scene/harbor-scene.css';
 @import './styles/skin/carried.css';
 @import './styles/skin/parts.css';
 @import './styles/skin/ships.css';

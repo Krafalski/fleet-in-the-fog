@@ -1,0 +1,145 @@
+/* The harbor scene (the new win screen, docs/HARBOR-PLAN.md) and its ?harbor= preview page.
+   Written in the new style: one block per component, nested; colors are theme roles only (--scene-*, theme.css).
+   The drawing's parts are SVG shapes: their colors go on as fill (and stop-color in the gradients).
+   Layer: components. */
+@layer components {
+
+.harbor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  .drawing { display: block; width: 100%; height: 100%; }
+
+  /* the gradients' stops */
+  .sky-top { stop-color: var(--scene-sky-top); }
+  .sky-low { stop-color: var(--scene-sky-low); }
+  .sky-horizon { stop-color: var(--scene-sky-horizon); }
+  .water-far { stop-color: var(--scene-water-far); }
+  .water-top { stop-color: var(--scene-water-top); }
+  .water-mid { stop-color: var(--scene-water-mid); }
+  .water-deep { stop-color: var(--scene-water-deep); }
+  .fog { stop-color: var(--scene-fog); }
+  .glow { stop-color: var(--scene-glow); }
+  .beam { stop-color: var(--scene-beam); }
+  /* the clear ends fade the same color out (fading to "transparent" would go grey on the way) */
+  .fog-clear { stop-color: var(--scene-fog); stop-opacity: 0; }
+  .glow-clear { stop-color: var(--scene-glow); stop-opacity: 0; }
+  .beam-clear { stop-color: var(--scene-beam); stop-opacity: 0; }
+
+  /* the shapes */
+  .sun { fill: var(--scene-sun); }
+  .sand { fill: var(--scene-sand); }
+  .wave { fill: var(--scene-wave); }
+  .rock { fill: var(--scene-rock); }
+  .rock-front { fill: var(--scene-rock-front); }
+  .grass { fill: var(--scene-grass); }
+  .wood, .ladder { fill: var(--scene-wood); }
+  .steps { fill: var(--scene-stone); stroke: var(--scene-stone-edge); stroke-width: 0.8; }
+  .door { fill: var(--scene-door); }
+  .tower { fill: var(--scene-tower); }
+  .stripe { fill: var(--scene-stripe); }
+  .lantern { fill: var(--scene-lantern); }
+  .lamp { fill: var(--scene-lamp); }
+
+  /* the starfish / sand dollar shadows: pale cream ghosts of the real thing, on the sand */
+  .shadows { opacity: var(--scene-shadow-opacity); filter: grayscale(1) sepia(0.7) brightness(var(--scene-shadow-lift)); }
+
+  /* Hull contrast: a soft light edge round every boat, so a hull close to the water's color (the Canoe's dark green
+     at dusk) still stands clear of it. Its color is a theme role per look. */
+  :is(.pier-boat, .fleet-ship) > .shove > .move > svg {
+    filter: drop-shadow(0 0 0.6px var(--scene-hull-edge)) drop-shadow(0 0 0.6px var(--scene-hull-edge));
+  }
+
+  /* the seal's own little rock (in his drawing) takes the harbor rock's color, so he's just lying on the rock */
+  .animal--seal [fill="#3E4A47"] { fill: var(--scene-rock-front); }
+
+  /* the beluga's bubble rings */
+  .ring { fill: none; stroke: var(--scene-bubble); stroke-width: 2.2; }
+
+  /* the next boat: grayed here (not the game's "locked" look, which is too faint out in the fog), half lost in it */
+  .next-boat { opacity: var(--scene-next-boat-opacity); filter: grayscale(1) brightness(var(--scene-next-boat-lift)) blur(0.3px); }
+}
+
+/* The harbor win screen (HarborResults.tsx): the scene fills the screen; the results sheet waits at the bottom
+   (just its handle and a one-line summary), rolls up like credits after a few seconds, and swipes down again.
+   When it's up, the harbor slides up with it so the lighthouse, the fleet and the pier stay in view. */
+.harbor-results {
+  --peek: 76px;                       /* how much of the sheet shows when it's down */
+  --roll: 0.9s cubic-bezier(0.2, 0.7, 0.3, 1);
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+
+  .harbor-results__stage { position: absolute; inset: 0; transition: transform var(--roll); }
+  &[data-sheet='up'] .harbor-results__stage { transform: translateY(-16%); }
+
+  .harbor-results__sheet {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    max-height: 72%;
+    transform: translateY(calc(100% - var(--peek)));
+    transition: transform var(--roll);
+  }
+  &[data-sheet='up'] .harbor-results__sheet { transform: translateY(0); }
+
+  .harbor-results__handle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-10) 0 var(--space-12);
+    touch-action: none;               /* the swipe is ours, not the page's scroll */
+  }
+  .harbor-results__grip { width: 44px; height: 5px; border-radius: 3px; background: var(--scene-grip); box-shadow: var(--shadow-card); }
+  .harbor-results__peek {
+    padding: var(--space-6) var(--space-14);
+    border-radius: var(--radius-l);
+    background: var(--card);
+    color: var(--text);
+    font-size: var(--fs-14);
+    font-weight: var(--fw-semibold);
+    box-shadow: var(--shadow-card);
+  }
+  &[data-sheet='up'] .harbor-results__peek { visibility: hidden; }
+
+  /* The results themselves: a clear background, so the harbor shows between the cards; each part on its own card.
+     The text colors are the cards' (not the page's), since every part sits on a card here. */
+  .harbor-results__cards {
+    overflow-y: auto;
+    padding: 0 var(--space-12) var(--space-16);
+    --board-final-bg: transparent;
+    --text-on-page: var(--text);
+    --text-muted-on-page: var(--text-quiet);
+    --text-on-page-quiet: var(--text-quiet);
+
+    .day-panel { padding-top: 0; }
+    .day-panel > * { border-radius: var(--radius-l); background: var(--card); box-shadow: var(--shadow-card); }
+    .day-panel > :is(h2, p, .day-panel__group) { padding: var(--space-10) var(--space-12); }
+  }
+}
+
+/* The preview page: each frame in a box of its own shape, as big as fits. */
+.harbor-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12);
+
+  .harbor-preview__note { font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-on-page); }
+  .harbor-preview__note--warn { color: var(--danger); }
+  .harbor-preview__frames { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: flex-start; }
+  .harbor-preview__frame {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-card, none);
+    &[data-frame='tall'] { width: min(100%, 390px); aspect-ratio: 390 / 844; }
+    &[data-frame='wide'] { width: min(100%, 780px); aspect-ratio: 780 / 520; }
+  }
+}
+
+}

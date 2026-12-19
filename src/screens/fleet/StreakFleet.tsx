@@ -31,21 +31,21 @@ const HARBOR_SPOT: Record<string, { x: number; y: number }> = {
 export type Colorway = { look: BoatLook; label: string; earned: boolean; need?: string };
 
 type Props = {
-  badges: Badge[]; next?: string | null; streak: number; wins: Wins;
+  badges: Badge[]; next?: string | null; streak: number; bestStreak?: number; wins: Wins;
   picked: string; current: Badge; detail: BoatDetail; colorways: Colorway[];
   describe: (badge: Badge) => BoatDetail; lookOf: (kind: string) => BoatLook; unlocked: (kind: string) => number;
   onTapBoat: (kind: string) => void; onChooseLook: (kind: string, look: BoatLook) => void;
   scrollHere?: boolean; // opened at a boat: jump so this section's heading is at the top
 };
 
-export function StreakFleet({ badges, next = null, streak, wins, picked, current, detail, colorways, describe, lookOf, unlocked, onTapBoat, onChooseLook, scrollHere = false }: Props) {
+export function StreakFleet({ badges, next = null, streak, bestStreak = 0, wins, picked, current, detail, colorways, describe, lookOf, unlocked, onTapBoat, onChooseLook, scrollHere = false }: Props) {
   const headRef = useScrollTo<HTMLElement>(scrollHere);
   return (
     <>
       <header ref={headRef} id="fleet-boats" className="fleet__section-head">
         <h2>Streak fleet</h2>
-        <Description>Every boat comes in a Bay look and an Open Sea look. Each one needs wins in that game and a streak.</Description>
-        <p className="fleet__counts"><span>Days at sea: <b>{streak}</b></span><span>Bay wins: <b>{wins.bay}</b></span><span>Open Sea wins: <b>{wins.sea}</b></span></p>
+        <Description>Every boat comes in a Bay look and an Open Sea look, each earned with wins in that game.</Description>
+        <p className="fleet__counts"><span>Days at sea: <b>{streak}</b></span>{bestStreak > streak && <span>Best: <b>{bestStreak}</b></span>}<span>Bay wins: <b>{wins.bay}</b></span><span>Open Sea wins: <b>{wins.sea}</b></span></p>
       </header>
       <div className="harbor">
         {badges.map((badge) => {

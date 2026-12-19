@@ -1,0 +1,63 @@
+// The harbor scene: a small painted harbor telling the story of a daily game (docs/HARBOR-PLAN.md).
+// Who is in it comes from the rules (rules/harbor.ts: the cast); where they go, from the layout table (layout.ts).
+// The drawing scales to fill its box; the sky and the sides give way first, the water and the land stay.
+import { useRef, type CSSProperties } from 'react';
+import { HarborBackdrop } from './HarborBackdrop';
+import { HarborFleet, PlacedBoat } from './HarborBoats';
+import { HarborAnimal, HarborShore, SealBallFlight } from './HarborAnimals';
+import { ANIMALS, AWARDS, BOATS, SHORE, STAGES, type Frame } from './layout';
+import { useFrame } from './useFrame';
+import type { BoatKind } from '../../art/Boat';
+import type { HarborCast } from '../../rules/harbor';
+
+type Props = {
+  cast: HarborCast;
+  frame?: Frame; // the preview page picks one; elsewhere it follows the box's shape
+};
+
+export function HarborScene({ cast, frame: forced }: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  const frame = useFrame(box, forced);
+  const stage = STAGES[frame];
+  const boats = BOATS[frame];
+  const whale = cast.kind === 'win' && cast.animal === 'whale'; // the big show: everything gets shoved aside
+  return (
+    <div ref={box} className="harbor" data-frame={frame} data-cast={cast.kind} data-whale={whale || undefined}>
+      {/* The animals, the awards and the line read out to screen readers come in the next steps of the build. */}
+      <svg className="drawing" viewBox={`0 0 ${stage.w} ${stage.h}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <HarborBackdrop stage={stage} />
+        {cast.kind === 'loss' && (
+          <>
+            {cast.awards.map((k) => AWARDS[frame][k] && <HarborAnimal key={k} kind={k === 'albatross' ? 'albatross' : k} place={AWARDS[frame][k]!} />)}
+            {/* The ghost ship, the star of a loss, haunting the empty harbor (styles/animations.css: the haunting). */}
+            <g className="haunting" style={{ '--right': `${boats.ghost.right}px`, '--left': `${boats.ghost.left}px`, '--up': `${-boats.ghost.up}px` } as CSSProperties}>
+              <PlacedBoat kind="ghost" look={cast.ghost.look} spot={boats.ghost.spot} className="ghost-ship" />
+            </g>
+          </>
+        )}
+        {cast.kind === 'win' && (
+          <>
+            {cast.next && <PlacedBoat kind={cast.next.kind as BoatKind} look={cast.next.look} spot={boats.next} className="next-boat" />}
+            <HarborFleet fleet={cast.fleet} spots={boats.fleet} shoves={whale ? boats.whale.fleet : undefined} />
+            {cast.shore && <HarborShore shore={cast.shore} places={SHORE[frame]} />}
+            {cast.awards.map((k) => {
+              const place = AWARDS[frame][k];
+              if (!place) return null;
+              // Some make room for the seal on his rock (the crab moves onto the pier).
+              const spot = cast.animal === 'seal' && place.ifSeal ? { ...place, at: place.ifSeal } : place;
+              return <HarborAnimal key={k} kind={k === 'albatross' ? 'albatross' : k} place={spot} />;
+            })}
+            {cast.animal && ANIMALS[frame][cast.animal] && <HarborAnimal kind={cast.animal} place={ANIMALS[frame][cast.animal]!} count={cast.sighted} />}
+            {cast.animal === 'seal' && ANIMALS[frame].seal && <SealBallFlight place={ANIMALS[frame].seal!} stage={stage} />}
+            {cast.pier && <PlacedBoat kind={cast.pier.kind as BoatKind} look={cast.pier.look} spot={boats.pier}
+              className={cast.arriving ? 'pier-boat is-arriving' : 'pier-boat'} from={stage.w - boats.pier.x + 20}
+              shove={whale ? boats.whale.pier : undefined} />}
+            {/* The dolphins swim in front of the boats. */}
+            {cast.dolphins && ANIMALS[frame][cast.dolphins.kind] &&
+              <HarborAnimal kind={cast.dolphins.kind} place={ANIMALS[frame][cast.dolphins.kind]!} count={cast.dolphins.count} />}
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}

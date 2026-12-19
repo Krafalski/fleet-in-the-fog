@@ -27,6 +27,7 @@
 .averages caption { padding: 0 var(--space-6) var(--space-6); text-align: left; font-size: var(--fs-11); letter-spacing: var(--tracking-l); text-transform: uppercase; }
 .averages th, .averages td { padding: var(--space-8); text-align: left; font-weight: var(--fw-medium); }
 .averages thead th { font-size: var(--fs-11); }
+.averages__group { padding-bottom: var(--space-2); border-bottom: 1px solid var(--line-soft); } /* "You", over its three columns */
 .averages strong { font-size: var(--fs-20); }
 .averages__passed td { padding: var(--space-10) var(--space-8); font-size: var(--fs-13); white-space: nowrap; }
 .averages__note { padding: 0 var(--space-6); font-size: var(--fs-12); }

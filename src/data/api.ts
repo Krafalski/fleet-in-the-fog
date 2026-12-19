@@ -64,8 +64,9 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
   // Saves every boat look, boat and cup the record has reached; returns the new boats, biggest last.
   function award(rec: PlayerRecord, today: string, extra: string[] = [], by = ''): string[] {
     const due = awardsDue(rec, streakOf(rec, today), today, extra, by);
-    for (const key of due.looks) saveLook(store, key, today, by);
-    const newBoats = due.boats.filter((kind) => saveBoat(store, kind, today));
+    // Each dated the day it was reached (usually today; earlier when catching up over seeded test days).
+    for (const key of due.looks) saveLook(store, key, due.record.looks[key].on, due.record.looks[key].by);
+    const newBoats = due.boats.filter((kind) => saveBoat(store, kind, due.record.boats[kind]));
     if (due.admiral) saveAdmiral(store, today);
     return newBoats;
   }
@@ -253,6 +254,15 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
 
     async saveBoatLook(kind, look) {
       setSails(store, kind, look);
+    },
+
+    async loadHarborFacts(mode, today) {
+      const rec = record();
+      return {
+        sightings: rec.sightings,
+        repairedToday: rec.repairs.some((r) => r.on === today),
+        logWins: Object.values(rec.results).filter((r) => r.mode === mode && r.status === 'won' && r.playedOn !== r.dateKey).length,
+      };
     },
 
     async loadDayStats() {

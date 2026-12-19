@@ -15,14 +15,23 @@
 // The server runs puzzleForDate() and score(), saves to Redis, and sends back only the feedback.
 // Nothing else in the app has to change.
 import { addDays } from '../../rules/dates';
-import { BADGES, STEPS, computeStreak, ghostFor, stepKey, stepsReady, trackFor } from '../../rules/badges';
+import { BADGES, LOOK_FOR, TRACKS, computeStreak, ghostFor, stepKey, trackFor } from '../../rules/badges';
+
+// The old boat rules (before Dec 19), frozen here with the rest of v1: every look needs that many wins in its game
+// and a streak of that many days, never more than 30. (The game now uses the ladder in rules/badges.ts.)
+const STEPS: Step[] = TRACKS.flatMap((track) => ([1, 2] as const).flatMap((year) =>
+  BADGES.filter((b) => b.days !== null).map((b) => ({
+    kind: b.kind, name: b.name, track, year, look: LOOK_FOR[track][year - 1], need: b.days! + (year - 1) * 360,
+  }))))
+  .sort((a, b) => a.need - b.need || (a.track === b.track ? 0 : a.track === 'bay' ? -1 : 1));
+const stepsReady = (wins: Wins, streak: number) => STEPS.filter((s) => wins[s.track] >= s.need && streak >= Math.min(s.need, 30));
 import { GOLDEN_PER_BOAT, LAUNCH_DATE, MODES, MODE_LIST, SPYGLASS_COST, dateKeyFor, gameScore, isPractice, isWin, nextHint, puzzleForDate, score, scoreSpots, spyglassSpot } from '../../rules/game';
 import { boardRows, newGame, totalGuesses } from '../../rules/reducer';
 import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairsEarned } from '../../rules/repairs';
 import { alwaysPlane, answerTrial, testGame } from '../../dev/flags';
 import type { DailyMode, Mode, Status, ExtraKind } from '../../model/ids';
 import type { Feedback, GameState } from '../../model/game';
-import type { Wins, BoatLook } from '../../model/fleet';
+import type { Wins, BoatLook, Step } from '../../model/fleet';
 import type { RepairStock, DayResult, RepairsUsed, SpyglassSaved, PlaneBoard, PlaneChoice } from '../../model/player';
 import type { Progress, RepairOffer, Stats } from '../../model/views';
 import type { GameApi } from '../../model/gameApi';
@@ -457,7 +466,11 @@ export const localApi: GameApi = {
       repairs,
       nextRepairIn,
       repairFound,
+      repairsDone: false, // v1 kept repairs coming forever
+      bestStreak: 0,      // v1 had no best streak
       repairOffer: offer,
+      // v1 had no boat ladder (added Dec 19): an empty one, so it still fits the Progress type. Tests set it aside.
+      ladder: { wins: { bay: 0, sea: 0 }, streak: 0, daysPlayed: 0, earned: {}, base: { bay: 0, sea: 0 } },
     };
   },
 

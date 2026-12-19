@@ -45,7 +45,7 @@
 
 /* The fog line: the card, its words, the score. */
 .fog-card { background: var(--fog-card-bg); border-radius: var(--radius-xl); }
-.fog-card__label { font-weight: var(--fw-medium); color: var(--text-quiet-on-page); }
+.fog-card__label { font-weight: var(--fw-medium); color: var(--fog-card-label); }
 :where(.fog-card) .is-quiet { visibility: hidden; }
 /* Away from the game board nothing needs to hold still, so a quiet description takes no room there (no empty gaps
    under the headings in Your fleet and the Harbor log). The game screen keeps the space so the board never moves. */

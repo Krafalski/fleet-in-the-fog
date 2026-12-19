@@ -1,19 +1,22 @@
 import { describe, expect, test } from 'vitest';
 import { computeStreak } from './badges';
-import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairCount, repairsEarned } from './repairs';
+import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairCount, repairsEarned, repairsRetired } from './repairs';
 
 const days = (...list: string[]) => new Set(list.map((d) => `2026-11-${d}`));
 
 describe('earning repairs', () => {
-  test('days 4, 25 and 52, then 75, 105…; the first three are one-day, later ones three-day', () => {
+  test('days 4, 25 and 40 in the streak months, one-day each; none after', () => {
     expect(repairsEarned(3)).toEqual({ ones: 0, threes: 0 });
     expect(repairsEarned(4)).toEqual({ ones: 1, threes: 0 });
     expect(repairsEarned(24)).toEqual({ ones: 1, threes: 0 });
     expect(repairsEarned(25)).toEqual({ ones: 2, threes: 0 });
-    expect(repairsEarned(52)).toEqual({ ones: 3, threes: 0 });
-    expect(repairsEarned(74)).toEqual({ ones: 3, threes: 0 });
-    expect(repairsEarned(75)).toEqual({ ones: 3, threes: 1 });
-    expect(repairsEarned(165)).toEqual({ ones: 3, threes: 4 });
+    expect(repairsEarned(40)).toEqual({ ones: 3, threes: 0 });
+    expect(repairsEarned(365)).toEqual({ ones: 3, threes: 0 });
+  });
+
+  test('repairs retire after 60 days played', () => {
+    expect(repairsRetired(60)).toBe(false);
+    expect(repairsRetired(61)).toBe(true);
   });
 
   test('never on the same day as a streak boat', async () => {
@@ -21,13 +24,12 @@ describe('earning repairs', () => {
     for (const b of BADGES) if (b.days !== null && b.days > 1) expect(repairCount(b.days)).toBe(repairCount(b.days - 1));
   });
 
-  test('days to the next repair', () => {
+  test('days to the next repair, and none once the last has come', () => {
     expect(daysToNextRepair(0)).toBe(4);
     expect(daysToNextRepair(4)).toBe(21);
-    expect(daysToNextRepair(25)).toBe(27);
-    expect(daysToNextRepair(52)).toBe(23);
-    expect(daysToNextRepair(75)).toBe(30);
-    expect(daysToNextRepair(100)).toBe(5);
+    expect(daysToNextRepair(25)).toBe(15);
+    expect(daysToNextRepair(40)).toBe(null);
+    expect(daysToNextRepair(100)).toBe(null);
   });
 
   test('how many days a pile of repairs can mend', () => {

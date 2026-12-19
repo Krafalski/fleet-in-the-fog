@@ -26,8 +26,8 @@ import { addDays } from '../rules/dates';
 import { MODES, puzzleForDate } from '../rules/game';
 import { todayKey } from '../data/today';
 import { answerTrial, inTestPlace, urlParams } from './flags';
+import { KIND_FOR, RARE_NAMES, type RareName } from './sightingNames';
 import type { DailyMode } from '../model/ids';
-import type { SightingKind } from '../model/player';
 
 // What happened, for the Dev bar to show. Empty when nothing ran.
 export let devUrlNote = '';
@@ -53,12 +53,6 @@ export function seedDays(today: string, n: number, skip: number[], mode: DailyMo
 }
 
 // Rare sightings for testing (?add-rare=...). Each award is dated a day further back than the ones already there.
-const RARE_NAMES = ['albatross', 'nautilus', 'crab', 'hermit-crab', 'barnacle', 'starfish', 'sand-dollar', 'red-lobster', 'blue-lobster', 'walrus', 'pink-walrus'] as const;
-type RareName = (typeof RARE_NAMES)[number];
-const KIND_FOR: Record<RareName, SightingKind> = {
-  albatross: 'albatross', nautilus: 'nautilus', crab: 'crab', 'hermit-crab': 'hermit', barnacle: 'barnacle', starfish: 'starfish',
-  'sand-dollar': 'sanddollar', 'red-lobster': 'lobster', 'blue-lobster': 'bluelobster', walrus: 'walrus', 'pink-walrus': 'pinkwalrus',
-};
 const MODE_FOR: Partial<Record<RareName, DailyMode>> = { 'sand-dollar': 'hard', 'blue-lobster': 'hard', 'pink-walrus': 'hard' };
 
 export function pickRare(asked: string): RareName[] {

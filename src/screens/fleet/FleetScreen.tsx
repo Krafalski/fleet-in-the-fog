@@ -109,7 +109,7 @@ export function FleetScreen({ today, focus }: Props) {
         <>
           {trophy && trophyCard}
           <AnimalSightings sightings={sightings} today={todaySighted} initial={focusAnimal ? focus : null} scrollHere={focusAnimal && loaded} />
-          <StreakFleet badges={BADGES} next={nextHarborBoat(progress.badges)} streak={progress.streak} wins={progress.wins} picked={picked} current={current}
+          <StreakFleet badges={BADGES} next={nextHarborBoat(progress.badges)} streak={progress.streak} bestStreak={progress.bestStreak} wins={progress.wins} picked={picked} current={current}
             detail={boats.describe(current)} colorways={boats.colorways(current)}
             describe={boats.describe} lookOf={boats.lookOf} unlocked={boats.unlocked} onTapBoat={tapBoat} onChooseLook={chooseLook}
             scrollHere={focusIsBoat && loaded} />
@@ -119,7 +119,8 @@ export function FleetScreen({ today, focus }: Props) {
       {/* Still to find lists only what hasn't been found: the stores show there until the first streak repair. */}
       {(!showAll || !progress.repairFound) && (
         <ShipsStores repairs={progress.repairs} offer={progress.repairOffer} nextRepairIn={loaded ? progress.nextRepairIn : undefined}
-          onUseRepair={repairStreak} repairDone={repairDone} golden={progress.goldenSpyglasses} showSpyglass={!showAll} />
+          onUseRepair={repairStreak} repairDone={repairDone} golden={progress.goldenSpyglasses} showSpyglass={!showAll}
+          repairsDone={progress.repairsDone} />
       )}
       {!showAll && <RareSightings items={rareItemsFrom(progress)} compass={progress.compass} silverCompass={progress.silverCompass}
         focus={focusIsRare && loaded ? focus : null} />}

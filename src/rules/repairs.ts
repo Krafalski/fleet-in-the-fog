@@ -1,39 +1,36 @@
 // Streak repair rules. Plain functions, no React and no storage.
 //
-// - Repairs come on days played 4, 25 and 52, then 75, 105, 135… (every 30 days, halfway between the monthly boats),
-//   so they fill the gaps between boats and never land on the same day as one.
-// - The first three repairs ever earned mend one missed day each. Every repair after that mends up to three.
+// - Repairs are for the streak months only (the first 60 days played, rules/badges.ts): one on days played 4, 25 and
+//   40, each mending one missed day. After day 60 the streak no longer holds boats back, so repairs retire, and every
+//   one left unused becomes a golden Spyglass. (docs/REWARDS-PLAN.md)
+// - Older saves and test add-ons may hold three-day repairs; they still mend up to three days until then.
 // - Repairs can be combined to mend a longer gap, but the whole gap has to be covered.
 // - A mended day does not add to the streak. The streak picks up where it was before the gap.
 import { addDays } from './dates';
 import type { RepairStock } from '../model/player';
 
-export const FIRST_REPAIR_DAYS = [4, 25, 52]; // in the gaps between the early boats (3–7, 21–30, 45–60)
-export const MONTHLY_REPAIR_FROM = 75;         // then one every 30 days from here
-export const DAYS_PER_REPAIR = 30;
-export const SMALL_REPAIRS = 3;     // how many of the first repairs are the one-day kind
-export const BIG_REPAIR_DAYS = 3;   // days a later repair can mend
+export const REPAIR_DAYS = [4, 25, 40]; // days played that bring a one-day repair, in the streak months
+export const REPAIRS_UNTIL = 60;         // days played: after this, repairs retire (the streak months end)
+export const BIG_REPAIR_DAYS = 3;        // days an older three-day repair can mend
 
-// Every repair a player has earned so far, used or not.
+// Every repair a player has earned so far, used or not (all one-day repairs).
 export function repairsEarned(daysPlayed: number): RepairStock {
-  const earned = repairCount(daysPlayed);
-  return { ones: Math.min(earned, SMALL_REPAIRS), threes: Math.max(0, earned - SMALL_REPAIRS) };
+  return { ones: repairCount(daysPlayed), threes: 0 };
 }
 
 // How many repairs `daysPlayed` days have earned.
 export function repairCount(daysPlayed: number): number {
-  const early = FIRST_REPAIR_DAYS.filter((d) => daysPlayed >= d).length;
-  const monthly = daysPlayed >= MONTHLY_REPAIR_FROM ? Math.floor((daysPlayed - MONTHLY_REPAIR_FROM) / DAYS_PER_REPAIR) + 1 : 0;
-  return early + monthly;
+  return REPAIR_DAYS.filter((d) => daysPlayed >= d).length;
 }
 
-// How many more days of play until the next repair.
-export function daysToNextRepair(daysPlayed: number): number {
-  const early = FIRST_REPAIR_DAYS.find((d) => d > daysPlayed);
-  if (early !== undefined) return early - daysPlayed;
-  if (daysPlayed < MONTHLY_REPAIR_FROM) return MONTHLY_REPAIR_FROM - daysPlayed;
-  return DAYS_PER_REPAIR - ((daysPlayed - MONTHLY_REPAIR_FROM) % DAYS_PER_REPAIR);
+// How many more days of play until the next repair, or null when no more are coming.
+export function daysToNextRepair(daysPlayed: number): number | null {
+  const next = REPAIR_DAYS.find((d) => d > daysPlayed);
+  return next === undefined ? null : next - daysPlayed;
 }
+
+// Repairs are over once the streak months end.
+export const repairsRetired = (daysPlayed: number) => daysPlayed > REPAIRS_UNTIL;
 
 // The most days a pile of repairs can mend.
 export function daysCovered(stock: RepairStock): number {

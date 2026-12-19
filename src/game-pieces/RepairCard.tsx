@@ -21,7 +21,7 @@ export function stockText(stock: RepairStock): string {
 type Props = {
   repairs: RepairStock;
   offer: RepairOffer | null;
-  nextRepairIn?: number;   // days of play until the next repair; shown on the fleet screen
+  nextRepairIn?: number | null; // days of play until the next repair; shown on the fleet screen (null: no more coming)
   wide?: boolean;          // fleet screen layout: dolphin on the left, text beside it
   onUse: () => void;
   repairedTo?: number | null; // right after a repair: the streak it was mended to
@@ -54,7 +54,7 @@ export function RepairCard({ repairs, offer, nextRepairIn, wide = false, onUse, 
         ) : (
           <p>You have: {stockText(repairs)}</p>
         )}
-        {nextRepairIn !== undefined && <p>Next one in {plural(nextRepairIn, 'day')} of play</p>}
+        {typeof nextRepairIn === 'number' && <p>Next one in {plural(nextRepairIn, 'day')} of play</p>}
         {offer && <button type="button" className="primary-btn primary-btn--small" onClick={onUse}>Repair streak</button>}
       </div>
     </div>

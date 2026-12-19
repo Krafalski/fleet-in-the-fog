@@ -2,7 +2,7 @@
 // sails in, what a boat is called and what it needs. The mystery (ghost) boat keeps its secret until it's earned.
 import { GEM_NAME, GEM_OF } from '../../art/Boat';
 import { showAllColorways } from '../../data/config';
-import { GHOST_DARK, MYSTERY_BADGE, STEPS, TRACK_NAME, stepKey, stepToGo, streakNeed } from '../../rules/badges';
+import { GHOST_DARK, MYSTERY_BADGE, STEPS, STREAK_MONTHS, TRACK_NAME, WINS_PER_BOAT, YEAR_BOAT, isStreakStep, stepKey, stepNeeds, stepToGo } from '../../rules/badges';
 import { formatDate } from '../../rules/dates';
 import type { BoatDetail } from './fleetTypes';
 import type { Colorway } from './StreakFleet';
@@ -21,7 +21,7 @@ const LOOK_LABEL = (kind: string, look: BoatLook) =>
 // Older saves called the inverse colors 'year2'.
 const savedLook = (look: BoatLook | undefined): BoatLook | undefined => (look === 'year2' ? 'sea' : look);
 
-export function boatLooks({ badges: earned, looksEarned, looks, wins, streak }: Progress) {
+export function boatLooks({ badges: earned, looksEarned, looks, ladder }: Progress) {
   const ghostLooks = GHOST_LOOKS.filter((g) => showAllColorways || earned[g.key]);
   // The looks a boat can show right now.
   const looksFor = (kind: string): { look: BoatLook; label: string }[] => (kind === MYSTERY_BADGE
@@ -47,10 +47,14 @@ export function boatLooks({ badges: earned, looksEarned, looks, wins, streak }: 
   const describe = (badge: Badge): BoatDetail => {
     const got = Boolean(earnedOn(badge.kind));
     const secret = badge.kind === MYSTERY_BADGE && !got;
-    // Streak boats: what each look asks for. In the first month the streak matches the wins; after that it's 30 days.
+    // What the boat asks for, in general (each look's own line says how far along it is): the first win, a streak in
+    // the first 60 days played, or 30 daily wins after the boat before it.
+    const bayStep = STEPS.find((s) => s.kind === badge.kind && s.look === 'color')!;
     const how = badge.days === null ? badge.how
-      : badge.days === 1 ? '1 win in one game (Bay or Open Sea)'
-      : `${badge.days} wins in one game (Bay or Open Sea) and ${Math.min(badge.days, 30)} days in a row`;
+      : badge.days === 1 ? 'Your first win in a game (Bay or Open Sea)'
+      : isStreakStep(bayStep) ? `${badge.how}, in your first ${STREAK_MONTHS} days`
+      : badge.kind === YEAR_BOAT ? `A full year: ${bayStep.need} wins in a game`
+      : `${WINS_PER_BOAT} wins in a game after the boat before it`;
     return {
       got,
       name: secret ? 'Mystery boat' : badge.name,
@@ -59,13 +63,15 @@ export function boatLooks({ badges: earned, looksEarned, looks, wins, streak }: 
       status: got ? `Earned ${formatDate(earnedOn(badge.kind)!, false)}` : 'Not yet in your harbor',
     };
   };
-  // What one look still needs, in words: "5 of 7 Bay wins · 7 days in a row ✓".
+  // What one look still needs, in words: "5 of 7 Bay wins · 7 days in a row ✓", or (no streak needed) "62 of 75 Bay wins".
   const needText = (st: Step) => {
-    const toGo = stepToGo(st, wins, streak);
+    const need = stepNeeds(st, ladder);
+    const toGo = stepToGo(st, ladder);
+    const have = ladder.wins[st.track];
     const winWord = (n: number) => `${TRACK_NAME[st.track]} ${n === 1 ? 'win' : 'wins'}`;
-    const winsPart = toGo.wins > 0 ? `${wins[st.track]} of ${st.need} ${winWord(st.need)}` : `${st.need} ${winWord(st.need)} ✓`;
-    const days = streakNeed(st);
-    const streakPart = toGo.days > 0 ? `${days} days in a row (now ${streak})` : `${days} days in a row ✓`;
+    const winsPart = toGo.wins > 0 ? `${have} of ${need.wins} ${winWord(need.wins)}` : `${need.wins} ${winWord(need.wins)} ✓`;
+    if (need.days === 0) return winsPart;
+    const streakPart = toGo.days > 0 ? `${need.days} days in a row (now ${ladder.streak})` : `${need.days} days in a row ✓`;
     return `${winsPart} · ${streakPart}`;
   };
   // Every look of a boat, for its card: earned ones can be picked, the rest say what they still need.

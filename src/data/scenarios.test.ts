@@ -27,7 +27,7 @@ beforeEach(() => storage.clear());
 const canon = (v: unknown): string => JSON.stringify(v, (_k, x) =>
   x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x);
 
-// The decided differences (docs/DATA-MODEL.md, Part 7), taken out before comparing:
+// The decided differences (docs/DATA-MODEL.md, Part 7, and the boat ladder of Dec 19), taken out before comparing:
 // - looksEarnedBy: v1 left out looks with no game, v2 lists them with ''. Both read as "no game".
 // - first-sighting dates on past days: v1 showed the puzzle day for the nautilus, crab, hermit crab and the
 //   lobster/walrus/starfish family; v2 shows the day it happened. Same-day play gives the same date.
@@ -37,6 +37,14 @@ const canon = (v: unknown): string => JSON.stringify(v, (_k, x) =>
 function decided(out: unknown, pastDays: boolean): unknown {
   if (!out || typeof out !== 'object' || !('looksEarnedBy' in out)) return out;
   const p = JSON.parse(JSON.stringify(out));
+  // The boat ladder (Dec 19, docs/REWARDS-PLAN.md): the Open Sea's streak boats now come a day after the Bay's, so
+  // only the Bay looks are compared here (the Open Sea ladder is tested in rules/badges.test.ts); v2 also reports
+  // where the player stands on the ladder.
+  delete p.ladder;
+  delete p.repairsDone; delete p.bestStreak; // v2 only (Dec 19): repairs retire after the streak months; the best streak
+  for (const field of ['looksEarned', 'looksEarnedBy']) {
+    p[field] = Object.fromEntries(Object.entries(p[field] as Record<string, string>).filter(([key]) => !/:(sea|jewel)$/.test(key)));
+  }
   p.looksEarnedBy = Object.fromEntries(Object.entries(p.looksEarnedBy as Record<string, string>).filter(([, by]) => by !== ''));
   for (const k of ['lobster', 'bluelobster']) delete (p.extras as Record<string, { first?: string | null }>)[k].first;
   if (pastDays) {

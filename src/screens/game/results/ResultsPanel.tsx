@@ -23,6 +23,9 @@ import type { GameState } from '../../../model/game';
 import type { Step } from '../../../model/fleet';
 import type { Outcome } from '../../../model/views';
 import { cx } from '../../../ui/cx';
+import { harborWin } from '../../../dev/flags';
+import { HarborResults } from '../../harbor-scene/HarborResults';
+import { useHarborCast } from '../../harbor-scene/useHarborCast';
 
 type Props = {
   state: GameState;          // the finished game
@@ -72,7 +75,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   const firstSighting = !sightings || (sightings[Math.min(points, MOST_GUESSES_TRACKED)] ?? 0) <= 1;
 
   // Spot 2: a boat look earned with this game, if there was one. Each boat has a Bay look and an Open Sea look,
-  // in year 1 and year 2 (see game/badges.ts); a look needs that many wins in its game and a streak (up to 30 days).
+  // in year 1 and year 2, earned in order on the ladder (rules/badges.ts).
   // Otherwise it shows the last look earned in this game's track, greyed out, with what the next one needs.
   const earnedOn = counted?.playedOn;
   const track = trackFor(state.mode as DailyMode);
@@ -85,14 +88,18 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   const ghostToday = counted?.status === 'lost' && !!earnedOn && badges[ghostFor(state.mode as DailyMode)] === earnedOn;
   const ghost = BADGES.find((b) => b.days === null);
   // Nothing new today: the next look in this track, greyed, and what it still needs (rules/boatCards.ts).
-  const quiet = nextBoatCard(track, looksEarned, wins, streak);
+  const quiet = nextBoatCard(track, looksEarned, progress.ladder);
   const trophyToday = !!earnedOn && trophy === earnedOn;
+  // The new win screen, while it's being built (?harbor-win, docs/HARBOR-PLAN.md): the harbor plays, then these
+  // results roll up over it. On a loss, only once the fleet is shown (the harbor would give the answer away).
+  const harborCast = useHarborCast({ state, won, points, progress, sightings, today, reload: outcome });
+  const inHarbor = harborWin && !!harborCast && (won || state.status === 'lost' && state.revealed);
   // A game that just ended: move focus to the heading, so screen readers announce the result (there's no popup
   // on daily games). A day opened already finished ("still") leaves focus alone.
   const headRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (!still) headRef.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return (
+  const panel = (
     <section className={cx('day-panel', still && 'is-still')} aria-live="polite">
       {/* After a Replay the board on screen and the game that counts can end differently: say both, plainly. */}
       {playedAgain ? (
@@ -112,7 +119,11 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
       <ResultStats won={won} points={points} guesses={guesses} hints={hints + spyPoints} streak={streak} everyone={everyone} isToday={state.dateKey === today} />
 
 
-      <EarnedCards boxRef={earnedRef} minHeight={repairDone ? earnedHeight : undefined}
+      {/* In the harbor, the scene shows what was earned; only the repair offer stays, as a card. */}
+      {inHarbor ? (offer || repairDone) && (
+        <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repairDone?.streak} earned={repairDone?.boats} />
+      ) : (
+        <EarnedCards boxRef={earnedRef} minHeight={repairDone ? earnedHeight : undefined}
         won={won} creature={creature} sightedLine={`Sighted in ${points}${points > MOST_GUESSES_TRACKED ? ` (${MOST_GUESSES_TRACKED} or more)` : ''}`}
         repair={offer || repairDone ? <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repairDone?.streak} earned={repairDone?.boats} /> : null}
         steps={won ? steps : []} stepLabel={stepLabel}
@@ -120,6 +131,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
         ghost={ghostToday && ghost ? { kind: ghost.kind, name: ghost.name, look: state.mode === 'hard' ? 'night' : 'color' } : null}
         quiet={quiet}
         onOpenFleet={onOpenFleet} />
+      )}
 
 
       <SightingNotes outcome={outcome} mode={state.mode as DailyMode} trophyToday={trophyToday} onOpenFleet={onOpenFleet} />
@@ -177,4 +189,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
       }} />
     </section>
   );
+  if (!inHarbor || !harborCast) return panel;
+  const peek = won ? `Fleet found · Score ${points}` : 'The fleet slipped away';
+  return <HarborResults cast={harborCast} peek={peek}>{panel}</HarborResults>;
 }

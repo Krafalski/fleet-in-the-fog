@@ -3,7 +3,7 @@
 import type { DailyMode, Mode, Ship } from './ids';
 import type { GameState } from './game';
 import type { BoatLook } from './fleet';
-import type { DayResult } from './player';
+import type { DayResult, Sighting, SightingKind } from './player';
 import type { DayStats } from './community';
 import type { GuessResult, Outcome, Progress, SpyglassCheck, SpyglassUse, Stats } from './views';
 
@@ -45,8 +45,13 @@ export type GameApi = {
   // The compass: found once, by keeping "How to build your fleet" open for a few seconds. True the first time.
   findCompass(today: string, metal?: 'gold' | 'silver'): Promise<boolean>; // gold: How to build your fleet; silver: How to play
   hasCompass?(metal: 'gold' | 'silver'): boolean; // synchronous check, so a rules card knows on its first draw
+  // What the harbor scene needs beyond progress (rules/harbor.ts): the sightings, whether a streak repair was used
+  // today, and the past days won in this game from the Harbor log. Optional: older apis have no harbor.
+  loadHarborFacts?(mode: DailyMode, today: string): Promise<HarborExtras>;
   // Everyone's average for a day. Needs the server; the local version has nothing to offer.
   loadDayStats(dateKey: string, mode: Mode): Promise<DayStats | null>;
   // Post the player's note as a Reddit comment. Needs the server.
   postComment(dateKey: string, text: string): Promise<void>;
 };
+
+export type HarborExtras = { sightings: Partial<Record<SightingKind, Sighting[]>>; repairedToday: boolean; logWins: number };

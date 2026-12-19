@@ -1,5 +1,6 @@
 // Everything the results panel loads: the day's two games, the player's fleet progress, everyone's numbers,
 // and the next day to offer. Reloads when the result has been saved (`outcome`) and after a repair.
+import type { Ladder } from '../../../rules/badges';
 import { useEffect, useState } from 'react';
 import { api } from '../../../data/api';
 import { LAUNCH_DATE } from '../../../rules/game';
@@ -21,11 +22,12 @@ export type ResultsProgress = {
   trophy: string | null;
   repairs: RepairStock;
   offer: RepairOffer | null;
+  ladder: Ladder | null;                 // where the player stands on the boat ladder (null until loaded)
 };
 
 const EMPTY: ResultsProgress = {
   streak: null, badges: {}, looksEarned: {}, looksEarnedBy: {}, wins: { bay: 0, sea: 0 },
-  trophy: null, repairs: { ones: 0, threes: 0 }, offer: null,
+  trophy: null, repairs: { ones: 0, threes: 0 }, offer: null, ladder: null,
 };
 
 export function useResultsData(state: GameState, outcome: Outcome | null, today: string) {
@@ -62,7 +64,7 @@ export function useResultsData(state: GameState, outcome: Outcome | null, today:
     api.loadProgress(today).then((p) => {
       if (cancelled) return;
       setProgress({ streak: p.streak, badges: p.badges, looksEarned: p.looksEarned, looksEarnedBy: p.looksEarnedBy,
-        wins: p.wins, trophy: p.trophy, repairs: p.repairs, offer: p.repairOffer });
+        wins: p.wins, trophy: p.trophy, repairs: p.repairs, offer: p.repairOffer, ladder: p.ladder });
     });
     api.loadDayStats(state.dateKey, state.mode).then((s) => { if (!cancelled) setEveryone(s); });
     api.loadStats().then((s) => {
