@@ -229,18 +229,18 @@ describe('keep trying after a loss', () => {
   function lostBay(): GameState {
     const row = [0, 0, 0, 0] as Ship[];
     const feedback = { exact: 0, near: 0, spots: ['none', 'none', 'none', 'none'] } as unknown as GameState['feedback'][number];
-    return { ...newGame('2027-06-15', 'easy'), status: 'lost', guesses: Array(6).fill(row), feedback: Array(6).fill(feedback), notes: { '0:1': 'no' } };
+    return { ...newGame('2027-06-15', 'easy'), status: 'lost', guesses: Array(5).fill(row), feedback: Array(5).fill(feedback), notes: { '0:1': 'no' } };
   }
 
   test('adds 10 rows under the old ones and keeps guesses and flags', () => {
     const s = reducer(lostBay(), { type: 'KEEP_TRYING' });
     expect(s.status).toBe('playing');
-    expect(s.guesses.length).toBe(6);
+    expect(s.guesses.length).toBe(5);
     expect(s.notes['0:1']).toBe('no');
-    expect(s.tries).toEqual([6]);
-    expect(boardRows(s)).toBe(16);
-    expect(tryOfRow(s, 5)).toBe(0);
-    expect(tryOfRow(s, 6)).toBe(1);
+    expect(s.tries).toEqual([5]);
+    expect(boardRows(s)).toBe(15);
+    expect(tryOfRow(s, 4)).toBe(0);
+    expect(tryOfRow(s, 5)).toBe(1);
   });
 
   test('with "Carry correct ships to the next row" on, the new row starts with the last row\'s right-spot ships', () => {
@@ -256,8 +256,8 @@ describe('keep trying after a loss', () => {
     let s = reducer(lostBay(), { type: 'KEEP_TRYING' });
     s = { ...s, status: 'lost', guesses: [...s.guesses, ...Array(10).fill(s.guesses[0])] };
     s = reducer(s, { type: 'KEEP_TRYING' });
-    expect(s.tries).toEqual([6, 16]);
-    expect(boardRows(s)).toBe(26);
+    expect(s.tries).toEqual([5, 15]);
+    expect(boardRows(s)).toBe(25);
   });
 
   test('not after the fleet was revealed, and not on a win', () => {

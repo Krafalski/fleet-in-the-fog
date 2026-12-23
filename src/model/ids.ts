@@ -38,7 +38,9 @@ export type ShipKind = 'fisher' | 'junk' | 'mailboat' | 'schooner' | 'tug' | 'ya
 export type BadgeKind = 'paper' | 'rowboat' | 'canoe' | 'raft' | 'gondola' | 'houseboat' | 'ferry' | 'lightship' | 'paddle' | 'cargo' | 'longship' | 'pirate' | 'icebreaker' | 'submarine' | 'tallship' | 'liner' | 'galleon' | 'ghost' | 'kayak' | 'outrigger' | 'catamaran';
 
 // Every sea creature: the ladder of score sightings, the rare ones, and a few spares (rules/creatures.ts).
-export type CreatureKind = 'seal' | 'dolphin' | 'shark' | 'whale' | 'manta' | 'octopus' | 'nautilus' | 'squid' | 'beluga' | 'nessie' | 'turtle' | 'medic' | 'crab' | 'hermit' | 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus' | 'seahorse';
+export type CreatureKind = 'seal' | 'dolphin' | 'shark' | 'whale' | 'manta' | 'octopus' | 'nautilus' | 'squid' | 'beluga' | 'nessie' | 'turtle' | 'medic' | 'crab' | 'hermit' | 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus' | 'seahorse'
+  // Added Dec 22 (rules/sightings.ts):
+  | 'babyturtle' | 'sailfish' | 'narwhal' | 'jellyfish' | 'dumbo' | 'anglerfish' | 'sunfish' | 'seadragon' | 'whaleshark' | 'humpback';
 
 // The newer rare sightings, saved together today (see docs/DATA-MODEL.md, Part 3, C4):
 // the barnacle (lost the first Keep trying too, once), the starfish and sand dollar (5 Bay / 5 Open Sea wins from

@@ -68,6 +68,8 @@ describe('moving a real save', () => {
     // dates that are now the day it happened. Same-day play (this save) gives the same dates.
     for (const p of [before.progress, after.progress]) p.looksEarnedBy = Object.fromEntries(Object.entries(p.looksEarnedBy).filter(([, by]) => by !== ''));
     for (const p of [before.progress, after.progress]) { delete p.ladder; delete p.repairsDone; delete p.bestStreak; } // the boat ladder (Dec 19): v1 had none; the boats themselves must match
+    // The sightings ladders (Dec 22): v1 bucketed every score from 8 up together; each game now has its own top spot.
+    for (const v of [before, after]) delete v.stats.sightings;
     expect(canon(after)).toBe(canon(before));
   });
 

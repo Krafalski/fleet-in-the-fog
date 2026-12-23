@@ -24,6 +24,10 @@
 //   &frame=wide        just one frame (default: both, tall and wide)
 //   &cycle=boats       step through every boat at the pier (this game's looks), one after another
 //   &cycle=animals     step through every animal (and the dolphins), one after another
+//   &cycle=visitors    step through every weekday visitor, one after another
+//   &visitor=sunfish   the day's visitor, swimming the other way (seal, seadragon, sunfish, whaleshark, humpback;
+//                      day: today's). Default: none
+//   &parrot            the share parrot on the grass by the lighthouse (as after Copy result)
 //   &timer=3           seconds on each step of a cycle (default 4)
 //   &kitchen-sink      every rare sighting at once (the moment awards, and the starfish or sand dollar parade)
 //
@@ -31,7 +35,8 @@
 //
 // Example: ?harbor=seahorse,albatross,gondola&look=storm
 import { BADGES, STEPS, trackSteps, stepKey } from '../../rules/badges';
-import { CREATURE_LADDER } from '../../rules/creatures';
+import { ALL_SIGHTED, VISITORS, ladderOf, visitorFor } from '../../rules/sightings';
+import { todayKey } from '../../data/today';
 import { KIND_FOR, RARE_NAMES } from '../../dev/sightingNames';
 import { HARBOR_AWARDS, shoreFor, type Dolphins, type HarborBoat, type HarborCast } from '../../rules/harbor';
 import type { Frame } from './layout';
@@ -40,7 +45,7 @@ import type { Step } from '../../model/fleet';
 import type { SightingKind } from '../../model/player';
 
 export type PreviewLook = 'light' | 'dusk' | 'storm';
-export type Cycle = 'boats' | 'animals';
+export type Cycle = 'boats' | 'animals' | 'visitors';
 export type Preview = {
   cast: HarborCast;
   cycle: Cycle | null;      // step through every boat or animal
@@ -48,12 +53,14 @@ export type Preview = {
   look: PreviewLook | null; // null: leave the player's own look
   frames: Frame[];
   notes: string[];          // names the page didn't know, and anything it left out
+  parrot: boolean;          // &parrot: the share parrot perches by the lighthouse
 };
 
-// The animals a win can bring, by the names people type (the ladder's own kinds work too: manta, turtle).
+// The animals a win (or a visit) can bring, by the names people type (the kinds themselves work too: manta, turtle).
 const ANIMALS: Record<string, CreatureKind> = {
-  ...Object.fromEntries(CREATURE_LADDER.map((c) => [c.kind, c.kind])),
-  'manta-ray': 'manta', 'sea-turtle': 'turtle',
+  ...Object.fromEntries(ALL_SIGHTED.map((k) => [k, k])),
+  'manta-ray': 'manta', 'sea-turtle': 'turtle', 'baby-turtle': 'babyturtle', 'dumbo-octopus': 'dumbo',
+  'sea-dragon': 'seadragon', 'leafy-sea-dragon': 'seadragon', 'whale-shark': 'whaleshark', 'jelly': 'jellyfish',
 };
 const LETTERS = 'YPRGBC'; // ship numbers by color letter, as in ?answer=
 const BOAT_KINDS = new Set(BADGES.filter((b) => b.days !== null).map((b) => b.kind));
@@ -104,9 +111,9 @@ export function readPreview(search: string): Preview | null {
     const nextStep = nextText ? boatStep(nextText, track) : after;
     if (nextText && !nextStep) notes.push(`${nextText}: not a boat look the harbor knows`);
     cast = {
-      kind: 'win', fleet: readFleet(q.get('fleet'), track), animal, sighted: Math.max(1, Math.floor(Number(q.get('count')) || 1)), awards: awardList,
+      kind: 'win', harbor: track === 'sea' ? 'hard' : 'easy', fleet: readFleet(q.get('fleet'), track), animal, sighted: Math.max(1, Math.floor(Number(q.get('count')) || 1)), awards: awardList,
       pier: asBoat(pierStep), arriving: q.has('sail-in') && !!pierStep, next: asBoat(nextStep), dolphins,
-      shore: readShore(q, track, awardList),
+      shore: readShore(q, track, awardList), visitor: readVisitor(q.get('visitor'), notes),
     };
   }
 
@@ -116,19 +123,20 @@ export function readPreview(search: string): Preview | null {
   const frameText = q.get('frame');
   const frames: Frame[] = frameText === 'wide' || frameText === 'tall' ? [frameText] : ['tall', 'wide'];
   const cycleText = q.get('cycle');
-  const cycle: Cycle | null = cycleText === 'boats' || cycleText === 'animals' ? cycleText : null;
-  if (cycleText && !cycle) notes.push(`cycle=${cycleText}: boats or animals`);
+  const cycle: Cycle | null = cycleText === 'boats' || cycleText === 'animals' || cycleText === 'visitors' ? cycleText : null;
+  if (cycleText && !cycle) notes.push(`cycle=${cycleText}: boats, animals or visitors`);
   const timer = Number(q.get('timer')) > 0 ? Number(q.get('timer')) : 4;
-  return { cast, look, frames, notes, cycle, timer };
+  return { cast, look, frames, notes, cycle, timer, parrot: q.has('parrot') };
 }
 
 // ---------- cycling (&cycle=boats / animals) ----------
 
 // What each step of a cycle shows, by name, in order.
 export function cycleSteps(cycle: Cycle, track: Track): string[] {
+  if (cycle === 'visitors') return [...new Set(Object.values(VISITORS).flat())];
   return cycle === 'boats'
     ? trackSteps(track).filter((st) => st.year === 1).map((st) => st.kind)
-    : [...CREATURE_LADDER].reverse().map((c): string => c.kind).concat(['dolphin', 'rescue-dolphin']);
+    : ladderOf(track === 'sea' ? 'hard' : 'easy').map((c): string => c.kind).concat(['dolphin', 'rescue-dolphin']);
 }
 
 // The cast for step i of a cycle: the preview's own cast, with that boat at the pier (and the next in the fog), or
@@ -142,9 +150,19 @@ export function cycleCast(base: HarborCast, cycle: Cycle, i: number, track: Trac
     const at = all.findIndex((st) => st.kind === name);
     return { ...base, pier: asBoat(all[at]), next: asBoat(all[at + 1] ?? null), arriving: base.arriving }; // &sail-in: each sails in
   }
+  if (cycle === 'visitors') return { ...base, visitor: name as CreatureKind };
   if (name === 'dolphin') return { ...base, animal: null, dolphins: { kind: 'dolphin', count: 3 } };
   if (name === 'rescue-dolphin') return { ...base, animal: null, dolphins: { kind: 'medic', count: 1 } };
   return { ...base, animal: name as CreatureKind, dolphins: null };
+}
+
+// &visitor=sunfish -> the visitor (day: today's).
+function readVisitor(text: string | null, notes: string[]): CreatureKind | null {
+  if (!text) return null;
+  if (text === 'day') return visitorFor(todayKey());
+  const kind = ANIMALS[text];
+  if (!kind || !Object.values(VISITORS).flat().includes(kind)) { notes.push(`visitor=${text}: seal, seadragon, sunfish, whaleshark or humpback`); return null; }
+  return kind;
 }
 
 // &fleet=5 or &fleet=YPRGB -> ship numbers. Default: 4 in the Bay, 5 in the Open Sea.

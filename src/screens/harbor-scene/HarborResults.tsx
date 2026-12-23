@@ -9,9 +9,10 @@ import type { HarborCast } from '../../rules/harbor';
 const ROLL_AFTER = 4000; // ms the harbor plays before the results roll up
 const SWIPE = 30;        // px a drag must travel to count as a swipe
 
-type Props = { cast: HarborCast; peek: ReactNode; children: ReactNode };
+// parrot: the result was copied to share (the parrot perches by the lighthouse).
+type Props = { cast: HarborCast; peek: ReactNode; children: ReactNode; parrot?: boolean };
 
-export function HarborResults({ cast, peek, children }: Props) {
+export function HarborResults({ cast, peek, children, parrot = false }: Props) {
   const box = useRef<HTMLElement>(null);
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [up, setUp] = useState(!!reduced);
@@ -43,7 +44,7 @@ export function HarborResults({ cast, peek, children }: Props) {
 
   return (
     <section ref={box} className="harbor-results" data-sheet={up ? 'up' : 'down'} aria-label="Today's harbor">
-      <div className="harbor-results__stage"><HarborScene cast={cast} /></div>
+      <div className="harbor-results__stage"><HarborScene cast={cast} parrot={parrot} /></div>
       <div className="harbor-results__sheet">
         <button type="button" className="harbor-results__handle" aria-expanded={up}
           onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { startY.current = null; }}

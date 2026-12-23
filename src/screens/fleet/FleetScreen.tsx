@@ -8,9 +8,9 @@ import { InfoCard } from '../../ui/InfoCard';
 import { PillGroup } from '../../ui/PillGroup';
 import { BADGES, TROPHY_STEPS } from '../../rules/badges';
 import { newestBoat, nextHarborBoat } from '../../rules/boatCards';
-import { CREATURE_LADDER, CREATURE_NAMES } from '../../rules/creatures';
+import { creatureName } from '../../rules/creatures';
+import { ladderOf } from '../../rules/sightings';
 import { formatDate } from '../../rules/dates';
-import { MOST_GUESSES_TRACKED } from '../../data/api';
 import { useFleetData } from './hooks/useFleetData';
 import { boatLooks } from './boatLooks';
 import { FleetGuide } from './FleetGuide';
@@ -67,13 +67,11 @@ export function FleetScreen({ today, focus }: Props) {
   }
   const current = BADGES.find((b) => b.kind === picked) ?? BADGES[0];
 
-  // One animal per winning score (guesses + hints). The seahorse also covers anything above 8.
-  const sightings: Sighting[] = CREATURE_LADDER.map(({ score, kind }) => {
-    const easy = stats.sightings.easy[score] ?? 0;
-    const hard = stats.sightings.hard[score] ?? 0;
-    const how = score >= MOST_GUESSES_TRACKED ? `Score ${score} or more` : `Score ${score}`;
-    return { kind, name: CREATURE_NAMES[kind], how, easy, hard, got: easy + hard > 0 };
-  });
+  // One animal per winning score (guesses + hints), on each game's own ladder (rules/sightings.ts).
+  const sightings: Sighting[] = (['easy', 'hard'] as const).flatMap((harbor) => ladderOf(harbor).map(({ score, kind, orMore }) => {
+    const count = stats.sightings[harbor][score] ?? 0;
+    return { id: `${harbor}-${kind}`, kind, harbor, name: creatureName(kind, harbor), how: orMore ? `Score ${score} or more` : `Score ${score}`, count, got: count > 0 };
+  }));
 
   // The Fleet Admiral cup: at the top of the harbor once earned, last on the screen until then.
   const { trophy } = progress;

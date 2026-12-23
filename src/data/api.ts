@@ -26,7 +26,7 @@ import type { Feedback, GameState } from '../model/game';
 import type { DayResult, PlaneBoard, PlaneChoice, PlayerRecord, RepairStock, Sighting, SightingKind } from '../model/player';
 import type { GameApi } from '../model/gameApi';
 
-export { MOST_GUESSES_TRACKED, ARCHIVE_WINS_NEEDED, EXTRA_KINDS, resultScore } from '../rules/progress';
+export { ARCHIVE_WINS_NEEDED, EXTRA_KINDS, resultScore } from '../rules/progress';
 
 // Test games get their own storage, so flipping testGame never mixes them with real games.
 // ?answer=... trial games (dev/flags) get a save of their own too, wiped on every page load in devUrl.ts.

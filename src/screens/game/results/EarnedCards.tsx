@@ -6,10 +6,10 @@ import type { ReactNode, RefObject } from 'react';
 import { cx } from '../../../ui/cx';
 import { Boat } from '../../../art/Boat';
 import { Creature } from '../../../art/Creature';
-import { CREATURE_NAMES } from '../../../rules/creatures';
+import { creatureName } from '../../../rules/creatures';
 import { stepKey } from '../../../rules/badges';
 import { EarnedCard, EarnedText } from './EarnedCard';
-import type { CreatureKind, BadgeKind } from '../../../model/ids';
+import type { BaseMode, CreatureKind, BadgeKind } from '../../../model/ids';
 import type { Step, BoatLook } from '../../../model/fleet';
 
 // The animals (and boats) are the stars of the results, so they're drawn big: 2.8× (112px wide). The picture box in
@@ -28,6 +28,7 @@ type Props = {
   won: boolean;
   animalStill?: boolean;            // a boat was won too: the animal stays still (see ResultsPanel)
   creature: CreatureKind;
+  harbor: BaseMode;                 // which game: the Open Sea draws some animals its own way
   sightedLine: string;
   repair: ReactNode;                // the repair card, when there is one
   steps: Step[];                    // boat looks this game earned, biggest first
@@ -37,7 +38,7 @@ type Props = {
   onOpenFleet: (kind: string) => void;
 };
 
-export function EarnedCards({ boxRef, minHeight, won, animalStill = false, creature, sightedLine, repair, steps, stepLabel, ghost, quiet, onOpenFleet }: Props) {
+export function EarnedCards({ boxRef, minHeight, won, animalStill = false, creature, harbor, sightedLine, repair, steps, stepLabel, ghost, quiet, onOpenFleet }: Props) {
   // More than one step on the same day (a new boat and new colors, say): flip through them, biggest first.
   const [stepAt, setStepAt] = useState(0);
   const newStep = steps[Math.min(stepAt, steps.length - 1)];   // the one on the card
@@ -78,8 +79,8 @@ export function EarnedCards({ boxRef, minHeight, won, animalStill = false, creat
   return (
     <div className="earned" ref={boxRef} style={minHeight ? { minHeight } : undefined}>
         <EarnedCard variant="animal" lit={won} still={animalStill} onOpen={() => onOpenFleet(creature)}
-          art={<Creature kind={creature} look={won ? 'color' : 'locked'} size={ART_SIZE} />}
-          title={won ? CREATURE_NAMES[creature] : 'No sighting'}
+          art={<Creature kind={creature} harbor={harbor} look={won ? 'color' : 'locked'} size={ART_SIZE} />}
+          title={won ? creatureName(creature, harbor) : 'No sighting'}
           line={won ? sightedLine : 'An animal shows up when you solve it'} />
         {repair ? repair : newStep ? (
           <div className="earned__slot earned__slot--tap is-lit"

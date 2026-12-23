@@ -184,7 +184,7 @@ describe('rows', () => {
     // Switched from Totals with 6 guesses used and still playing: keep 8 so the game isn't stuck.
     expect(rowsFor('practice-easy', true, 6, true)).toBe(8);
     expect(rowsFor('practice-easy', true, 7)).toBe(8);
-    expect(rowsFor('easy', false, 0)).toBe(6);
+    expect(rowsFor('easy', false, 0)).toBe(5); // the daily Bay: 5 rows (Dec 22)
     expect(rowsFor('practice-hard', true, 0)).toBe(10);
   });
 });

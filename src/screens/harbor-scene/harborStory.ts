@@ -19,6 +19,10 @@ const ANIMAL_LINE: Record<string, string> = {
   shark: 'A shark cruises through.', octopus: 'An octopus pushes along the sand.', turtle: 'A sea turtle swims up to nibble the surface.',
   seal: 'A seal bops his ball up to the lighthouse.', seahorse: 'Seahorses drift by.',
 };
+const VISITOR_LINE: Record<string, string> = {
+  seal: 'A seal visits, bopping his ball up to the lighthouse.', seadragon: 'A leafy sea dragon drifts the other way.',
+  sunfish: 'A sunfish paddles the other way.', whaleshark: 'A whale shark glides the other way.', humpback: 'A humpback whale swims the other way.',
+};
 
 export function harborStory(cast: HarborCast): string {
   const lines: string[] = [];
@@ -27,7 +31,8 @@ export function harborStory(cast: HarborCast): string {
   } else {
     lines.push(cast.fleet.length ? `Today's fleet heads home on the horizon.` : '');
     if (cast.pier) lines.push(cast.arriving ? `Your ${boatName(cast.pier.kind)} sails into the harbor.` : `Your ${boatName(cast.pier.kind)} is at the pier.`);
-    if (cast.animal) lines.push(cast.animal === 'seahorse' && cast.sighted > 1 ? `${cast.sighted} seahorses drift by.` : ANIMAL_LINE[cast.animal] ?? `${a(CREATURE_NAMES[cast.animal])} swims by.`);
+    if (cast.animal) lines.push(cast.animal === 'seahorse' && cast.sighted > 1 ? `${cast.sighted} seahorses drift by.` : ANIMAL_LINE[cast.animal] ?? `${a(CREATURE_NAMES[cast.animal].toLowerCase())} swims by.`);
+    if (cast.visitor && cast.visitor !== cast.animal) lines.push(VISITOR_LINE[cast.visitor] ?? `${a(CREATURE_NAMES[cast.visitor].toLowerCase())} visits.`);
     if (cast.dolphins) lines.push(cast.dolphins.kind === 'medic' ? 'The rescue dolphin brings your boat a life ring.'
       : cast.dolphins.count === 1 ? 'A dolphin swims by.' : `${cast.dolphins.count} dolphins swim by.`);
     if (cast.shore) {

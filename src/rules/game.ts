@@ -34,10 +34,10 @@ export function noonOpen(dateKey: string, now: Date = new Date()): boolean {
 // perSpot = feedback marks sit under each ship (true) or are only totals at the end of the row (false).
 // Practice lets the player switch perSpot with a toggle; this is only its starting value.
 export const MODES: Record<Mode, { slots: number; ships: number; maxGuesses: number; perSpot: boolean; label: string }> = {
-  easy: { slots: 4, ships: 6, maxGuesses: 6, perSpot: true, label: 'Bay' },
+  easy: { slots: 4, ships: 6, maxGuesses: 5, perSpot: true, label: 'Bay' }, // 5 rows: with 6 you couldn't lose (Dec 22)
   hard: { slots: 5, ships: 6, maxGuesses: 10, perSpot: false, label: 'Open Sea' },
   // Practice starts with marks under each ship (training wheels); its toggle can switch to totals.
-  'easy-noon': { slots: 4, ships: 6, maxGuesses: 6, perSpot: true, label: 'Bay' },
+  'easy-noon': { slots: 4, ships: 6, maxGuesses: 5, perSpot: true, label: 'Bay' },
   'hard-noon': { slots: 5, ships: 6, maxGuesses: 10, perSpot: false, label: 'Open Sea' },
   'practice-easy': { slots: 4, ships: 6, maxGuesses: 6, perSpot: true, label: 'Practice' },
   'practice-hard': { slots: 5, ships: 6, maxGuesses: 10, perSpot: true, label: 'Practice' },

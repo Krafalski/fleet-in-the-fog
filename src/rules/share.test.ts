@@ -17,11 +17,11 @@ describe('share', () => {
       rows: [{ exact: 1, near: 0, spots: ['exact', 'miss', 'miss', 'miss'] }, { exact: 4, near: 0, spots: ['exact', 'exact', 'exact', 'exact'] }],
       perSpot: true,
     });
-    expect(text).toBe('Fleet in the Fog · Nov 17 · Bay\nSolved in 2/6 · Manta ray sighted\n⬛🟦🟦🟦\n🚢🚢🚢🚢\nStreak: 5 days');
+    expect(text).toBe('Fleet in the Fog · Nov 17 · Bay\nSolved in 2/5 · Manta ray sighted\n⬛🟦🟦🟦\n🚢🚢🚢🚢\nStreak: 5 days');
   });
   test('hints show next to the guesses, with the score', () => {
     const text = shareText({ dateKey: '2026-11-17', mode: 'easy', won: true, guesses: 4, hints: 1, creature: 'Octopus', streak: null, rows: null, perSpot: true });
-    expect(text).toBe('Fleet in the Fog · Nov 17 · Bay\nSolved in 4/6 + 1 lookout · Score 5 · Octopus sighted');
+    expect(text).toBe('Fleet in the Fog · Nov 17 · Bay\nSolved in 4/5 + 1 lookout · Score 5 · Octopus sighted');
   });
   test('spyglasses show too, and their points count in the score', () => {
     const text = shareText({ dateKey: '2026-11-17', mode: 'hard', won: true, guesses: 5, hints: 0, spyglasses: 1, spyPoints: 2, creature: 'Turtle', streak: null, rows: null, perSpot: false });

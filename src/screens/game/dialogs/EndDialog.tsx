@@ -3,7 +3,7 @@
 import { Dialog } from '../../../ui/Dialog';
 import { Creature } from '../../../art/Creature';
 import { BinocularsIcon, SpyglassLineIcon } from '../../../art/icons';
-import { creatureForScore } from '../../../rules/creatures';
+import { harborOf, sightingFor } from '../../../rules/sightings';
 import { gameScore } from '../../../rules/game';
 import { solvedLine } from '../../../rules/share';
 import type { GameState } from '../../../model/game';
@@ -64,7 +64,7 @@ function PracticeWin({ state, onNewGame }: { state: GameState; onNewGame: () => 
     <div className="win-card">
       <h2 className="win-card__title">Fleet found!</h2>
       <div className="win-card__sight">
-        <span className="win-card__animal"><Creature kind={creatureForScore(points)} size={2.1} /></span>
+        <span className="win-card__animal"><Creature kind={sightingFor(points, harborOf(state.mode))} harbor={harborOf(state.mode)} size={2.1} /></span>
         <div className="win-card__pill-space">
           <div className="win-card__pill">
             <strong>Solved in {guesses}</strong>

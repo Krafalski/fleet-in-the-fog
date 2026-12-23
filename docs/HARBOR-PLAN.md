@@ -106,7 +106,7 @@ on her phone and iPad). It only draws a picture and never saves anything; easy t
    **Working Dec 19** behind `?harbor-win` (any address): the harbor fills the screen and plays; after 4 seconds the
    results roll up over it (each part on its own card, the harbor showing between); swipe or tap the handle to
    hide or show them. The cast comes from the real game (useHarborCast + api.loadHarborFacts). The old win cards
-   are replaced; the repair offer stays as a card. Browsers 900px wide or more (desktop, iPad sideways): the harbor
+   are replaced; the repair offer stays as a card. Browsers 600px wide or more (desktop, any iPad): the harbor
    breaks out of the game's column to a wide picture (so it takes the wide frame) and the results are a column down
    the middle (harbor-scene.css, the @media rule). The top bar stays where it is: the harbor scrolls it off screen, and scrolling up brings it back (Karo, Dec 19).
 7. The whale day (its own step). **Done Dec 19**: it rises in the middle, spouting; the fleet splits (two left, the

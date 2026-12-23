@@ -6,11 +6,13 @@ import { Creature, LifeRing, SealBall } from '../../art/Creature';
 import { Scenery } from '../../art/Scenery';
 import type { AnimalPlace, ShorePlaces, Stage } from './layout';
 import type { Shore } from '../../rules/harbor';
-import type { CreatureKind } from '../../model/ids';
+import type { BaseMode, CreatureKind } from '../../model/ids';
 
 // count: how many have been sighted; that many come, up to the place's members.
 // kind: an animal, or a moment award ('albatross' is drawn with the scenery, the rest are creatures).
-export function HarborAnimal({ kind, place, count = 1 }: { kind: CreatureKind | 'albatross'; place: AnimalPlace; count?: number }) {
+// harbor: which game's harbor (the Open Sea draws some animals its own way).
+export function HarborAnimal({ kind, place, count = 1, harbor = 'easy' }:
+  { kind: CreatureKind | 'albatross'; place: AnimalPlace; count?: number; harbor?: BaseMode }) {
   const { at, swim, members, surface, rings, facing, drop, deep } = place;
   // The rescue dolphin's life ring: when (in its first pass) the ring on the dolphin reaches the drop spot.
   // The ring sits 18.6 units in from the dolphin's left edge (21.4 in its drawing, mirrored).
@@ -19,6 +21,9 @@ export function HarborAnimal({ kind, place, count = 1 }: { kind: CreatureKind | 
   const swimStyle = swim && ({
     '--from': `${swim.from}px`, '--to': `${swim.to}px`, '--seconds': `${swim.seconds}s`,
     '--start': `${-swim.start * swim.seconds}s`,
+    // With reduced motion it rests a third of the way along its path: animals on the left, visitors and dolphins
+    // (who swim the other way) on the right, so they don't pile up at one edge.
+    '--rest': `${swim.from + (swim.to - swim.from) * 0.3}px`,
   } as CSSProperties);
   return (
     <g className={`animal animal--${kind}`} transform={`translate(${at.x} ${at.y})`}
@@ -28,10 +33,10 @@ export function HarborAnimal({ kind, place, count = 1 }: { kind: CreatureKind | 
         {members.slice(0, Math.max(1, count)).map((m, i) => (
           <g key={i} transform={`translate(${m.dx} ${m.dy})`}>
             <g className="trip">
-              <g className="move" style={m.tint ? ({ filter: `hue-rotate(${m.tint}deg) saturate(${m.bright ?? 1}) brightness(${m.lift ?? 1})` } as CSSProperties) : undefined}>
+              <g className="move">
                 {facing === 'left'
-                  ? <g transform={`translate(${40 * m.size} 0) scale(-1 1)`}>{draw(kind, m.size)}</g>
-                  : draw(kind, m.size)}
+                  ? <g transform={`translate(${40 * m.size} 0) scale(-1 1)`}>{draw(kind, m.size, harbor, m.shade)}</g>
+                  : draw(kind, m.size, harbor, m.shade)}
               </g>
             </g>
           </g>
@@ -51,8 +56,8 @@ export function HarborAnimal({ kind, place, count = 1 }: { kind: CreatureKind | 
   );
 }
 
-const draw = (kind: CreatureKind | 'albatross', size: number) =>
-  kind === 'albatross' ? <Scenery kind="albatross" size={size} /> : <Creature kind={kind} size={size} />;
+const draw = (kind: CreatureKind | 'albatross', size: number, harbor: BaseMode = 'easy', shade = 0) =>
+  kind === 'albatross' ? <Scenery kind="albatross" size={size} /> : <Creature kind={kind} size={size} harbor={harbor} shade={shade} />;
 
 // The seal's ball: it drops from the lighthouse lamp onto his nose, he bops it back up, and it vanishes into the lamp
 // again. Placed at its spot on his nose; --lx, --ly say how far away the lamp is (styles/animations.css).

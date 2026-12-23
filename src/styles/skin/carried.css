@@ -427,6 +427,13 @@
   .averages strong { font-family: var(--font-display); font-weight: var(--fw-medium); }
   .averages span { color: var(--text-strong); }
   .sightings { border-radius: var(--radius-xl); background: var(--water); }
+  /* The Open Sea's animals swim in the harbor scene's deeper water (its colors follow the look: day, dusk, storm). */
+  /* The Open Sea beluga's bubble ring stays on its win card and in the harbor; in the grid it read as a halo. */
+  .sightings .cp-bubble { display: none; }
+  .sightings--sea { background: linear-gradient(var(--scene-water-mid), var(--scene-water-deep)); }
+  /* On the dark water: the counts and the not-yet-sighted ghosts go pale, so they still read. */
+  :root .sightings.sightings--sea svg.creature--locked { filter: grayscale(1) brightness(2.2) !important; opacity: 0.4 !important; }
+  .sightings--sea .sighting__counts .sighting__count--sea { background: var(--card-paper); color: var(--text-strong); }
   .harbor { border-radius: var(--radius-xl); background: var(--water); }
   .harbor__boat { border: 2px solid transparent; border-radius: var(--radius-l); }
   .harbor__boat[aria-pressed="true"] { background: var(--picked); border-color: var(--highlight-deep); }

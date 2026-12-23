@@ -3,9 +3,10 @@
 // business (screens/harbor). See docs/HARBOR-PLAN.md.
 import { BADGES, STREAK_MONTHS, stepKey, trackFor, trackSteps } from './badges';
 import { addDays } from './dates';
-import { creatureForScore } from './creatures';
+import { sightingFor, visitorFor } from './sightings';
+import { baseOf } from './game';
 import type { BoatLook } from '../model/fleet';
-import type { CreatureKind, DailyMode, Ship } from '../model/ids';
+import type { BaseMode, CreatureKind, DailyMode, Ship } from '../model/ids';
 import type { Sighting, SightingKind } from '../model/player';
 
 // A boat as the harbor draws it: which boat, in which look.
@@ -23,6 +24,7 @@ const BOTH_GAMES: SightingKind[] = ['crab', 'nautilus'];
 export type HarborCast =
   | {
       kind: 'win';
+      harbor: BaseMode;            // which game's harbor: the Open Sea draws some animals its own way
       fleet: Ship[];               // the ships just found, out on the horizon
       animal: CreatureKind | null; // today's sighting, for the score (null only on the preview page)
       sighted: number;             // how many times that animal has been sighted, this win included: the scene shows
@@ -33,6 +35,7 @@ export type HarborCast =
       next: HarborBoat | null;     // the next boat, a gray ghost in the fog (null: every look is in)
       dolphins: Dolphins | null;   // swimming the other way, with the ships (dolphinsToday)
       shore: Shore | null;         // the starfish (Bay) or sand dollar (Open Sea) on the sand (shoreFor)
+      visitor: CreatureKind | null; // the day's visitor (rules/sightings.ts), swimming the other way (null: none)
     }
   | {
       kind: 'loss';
@@ -86,8 +89,9 @@ export function harborScene(f: HarborFacts): HarborCast {
   const next = steps.find((st) => !f.looksEarned[stepKey(st)]);
   return {
     kind: 'win',
+    harbor: baseOf(f.mode),
     fleet: f.answer,
-    animal: creatureForScore(f.score),
+    animal: sightingFor(f.score, baseOf(f.mode)),
     sighted: Math.max(1, f.sighted),
     awards,
     pier: newest ? { kind: newest.kind, look: newest.look } : null,
@@ -96,6 +100,7 @@ export function harborScene(f: HarborFacts): HarborCast {
     next: next ? { kind: next.kind, look: next.look } : null,
     dolphins: f.game.startsWith(f.today) ? dolphinsToday(f) : null, // today's games only (both harbors)
     shore: shoreFor(f),
+    visitor: visitorFor(f.game.split(':')[0]),
   };
 }
 

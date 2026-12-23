@@ -46,7 +46,7 @@
   .lamp { fill: var(--scene-lamp); }
 
   /* the starfish / sand dollar shadows: pale cream ghosts of the real thing, on the sand */
-  .shadows { opacity: var(--scene-shadow-opacity); filter: grayscale(1) sepia(0.7) brightness(var(--scene-shadow-lift)); }
+  .shadows { opacity: var(--scene-shadow-opacity); filter: var(--scene-shadow-filter); }
 
   /* Hull contrast: a soft light edge round every boat, so a hull close to the water's color (the Canoe's dark green
      at dusk) still stands clear of it. Its color is a theme role per look. */
@@ -60,8 +60,8 @@
   /* the beluga's bubble rings */
   .ring { fill: none; stroke: var(--scene-bubble); stroke-width: 2.2; }
 
-  /* the next boat: grayed here (not the game's "locked" look, which is too faint out in the fog), half lost in it */
-  .next-boat { opacity: var(--scene-next-boat-opacity); filter: grayscale(1) brightness(var(--scene-next-boat-lift)) blur(0.3px); }
+  /* the next boat (SVG filters, SceneFilters.tsx, as Safari skips CSS ones here): grayed here (not the game's "locked" look, which is too faint out in the fog), half lost in it */
+  .next-boat { opacity: var(--scene-next-boat-opacity); filter: var(--scene-next-boat-filter); }
 }
 
 /* The harbor win screen (HarborResults.tsx): the scene fills the screen; the results sheet waits at the bottom
@@ -125,10 +125,10 @@
   }
 }
 
-/* Wide browsers (a desktop, an iPad on its side): the harbor breaks out of the game's narrow column to a wide
+/* Wider than a phone (a desktop, an iPad either way up): the harbor breaks out of the game's narrow column to a wide
    picture, so it picks its wide frame (useFrame.ts goes by the box's shape); the results stay a readable column,
    centred over the water. Narrower browsers keep the tall, phone-shaped harbor. */
-@media (min-width: 900px) {
+@media (min-width: 600px) {
   .harbor-results {
     --wide: min(100vw - 48px, 1180px);
     width: var(--wide);

@@ -83,7 +83,7 @@ export type BoatPlaces = {
 export const BOATS: Record<Frame, BoatPlaces> = {
   wide: {
     pier: { x: 212, y: 320, size: 3.25 },
-    next: { x: 724, y: 291, size: 0.85 },
+    next: { x: 724, y: 287, size: 0.85 }, // sits a little higher than the fleet: its hull on the water, not in it
     fleet: [430, 480, 530, 580, 630, 680].map((x) => ({ x, y: 291, size: 1.05 })),
     whale: {
       fleet: [{ dx: -280, dy: 2, r: -14 }, { dx: -250, dy: 4, r: -10 }, { dx: 130, dy: 2, r: 16 }, { dx: 110, dy: 4, r: 12 }, { dx: 80, dy: 2, r: 10 }, { dx: 60, dy: 2, r: 8 }],
@@ -93,7 +93,7 @@ export const BOATS: Record<Frame, BoatPlaces> = {
   },
   tall: {
     pier: { x: 112, y: 416, size: 3 },
-    next: { x: 352, y: 321, size: 0.6 },
+    next: { x: 352, y: 318, size: 0.6 },
     // Staggered on the far water: back, front, back, front ... (further ones higher and smaller).
     fleet: [
       { x: 180, y: 323, size: 0.78 }, { x: 212, y: 343, size: 0.95 }, { x: 248, y: 323, size: 0.78 },
@@ -112,10 +112,10 @@ export const BOATS: Record<Frame, BoatPlaces> = {
 // Where today's animal goes. An animal is a group of one or more (a school): the group sits at `at` (the top left
 // of its first member), and, if it swims, the whole group swims across from `from` to `to` (how far left or right
 // of where it sits) in `seconds`, starting `start` of the way through (so it's already in view when the harbor
-// opens). Each member is placed from the group's corner (dx, dy), at its own size; `tint` turns its colors around
-// the color wheel (degrees), `bright` makes them richer and `lift` lighter (1 = as drawn), so a school isn't all
+// opens). Each member is placed from the group's corner (dx, dy), at its own size; `shade` picks its colors where
+// the drawing has more than one set (the Open Sea's seahorses: art/Creature.tsx), so a school isn't all
 // one color.
-export type Member = { dx: number; dy: number; size: number; tint?: number; bright?: number; lift?: number };
+export type Member = { dx: number; dy: number; size: number; shade?: number };
 export type AnimalPlace = {
   at: { x: number; y: number };
   swim?: { from: number; to: number; seconds: number; start: number };
@@ -135,10 +135,9 @@ export type AnimalPlace = {
 
 // More than one of an animal: the more times it's been sighted, the more come, one per member, up to all of them
 // (docs/HARBOR-PLAN.md). The members are the spots, in the order they arrive.
-// The first seahorse is pink; the next ones turn yellow, purple and blue.
-const TINTS: { tint: number; bright?: number; lift?: number }[] = [{ tint: 0 }, { tint: 78, bright: 1.8, lift: 1.35 }, { tint: -60 }, { tint: -150 }];
+// A school: each member takes the next shade (pink seahorses in the Bay; in the Open Sea, a color each).
 const school = (n: number, gap: number, rise: number, size: number): Member[] =>
-  TINTS.slice(0, n).map((t, i) => ({ dx: i * gap, dy: (i % 2) * rise, size, ...t }));
+  Array.from({ length: n }, (_, i) => ({ dx: i * gap, dy: (i % 2) * rise, size, shade: i }));
 
 export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> = {
   wide: {
@@ -165,6 +164,15 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
       members: [{ dx: 0, dy: 0, size: 2.4 }, { dx: 92, dy: 18, size: 2.2 }, { dx: 180, dy: 4, size: 2.3 }] },
     medic: { at: { x: 0, y: 300 }, swim: { from: 800, to: -140, seconds: 13, start: 0 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.4 }],
       drop: { x: 282, y: 314 } },
+    // The Dec 22 animals, each at its own depth and speed. The squid is drawn pointing left: mirrored ('facing'), it
+    // goes pointed end first, the way it jets.
+    babyturtle: { at: { x: 0, y: 330 }, swim: { from: -100, to: 790, seconds: 52, start: 0.3 }, members: [{ dx: 0, dy: 0, size: 2.2 }], surface: 30 },
+    dumbo: { at: { x: 0, y: 372 }, swim: { from: -110, to: 790, seconds: 60, start: 0.45 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
+    narwhal: { at: { x: 0, y: 318 }, swim: { from: -140, to: 800, seconds: 38, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 3 }] },
+    sailfish: { at: { x: 0, y: 322 }, swim: { from: -140, to: 800, seconds: 22, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 3 }] },
+    squid: { at: { x: 0, y: 352 }, swim: { from: -120, to: 800, seconds: 40, start: 0.45 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.6 }] },
+    jellyfish: { at: { x: 0, y: 322 }, swim: { from: -110, to: 790, seconds: 74, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
+    anglerfish: { at: { x: 0, y: 380 }, swim: { from: -120, to: 790, seconds: 62, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
     seahorse: { at: { x: 0, y: 352 }, swim: { from: -300, to: 790, seconds: 52, start: 0.3 }, members: school(5, 58, 26, 1.45) },
   },
   tall: {
@@ -179,9 +187,53 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
       members: [{ dx: 0, dy: 0, size: 2 }, { dx: 76, dy: 16, size: 1.85 }, { dx: 148, dy: 4, size: 1.95 }] },
     medic: { at: { x: 0, y: 400 }, swim: { from: 400, to: -100, seconds: 8, start: 0 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2 }],
       drop: { x: 176, y: 412 } },
+    babyturtle: { at: { x: 0, y: 450 }, swim: { from: -90, to: 400, seconds: 32, start: 0.3 }, members: [{ dx: 0, dy: 0, size: 2 }], surface: 30 },
+    dumbo: { at: { x: 0, y: 640 }, swim: { from: -100, to: 400, seconds: 38, start: 0.45 }, members: [{ dx: 0, dy: 0, size: 2.2 }] },
+    narwhal: { at: { x: 0, y: 446 }, swim: { from: -120, to: 410, seconds: 24, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
+    sailfish: { at: { x: 0, y: 470 }, swim: { from: -120, to: 410, seconds: 15, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
+    squid: { at: { x: 0, y: 560 }, swim: { from: -110, to: 410, seconds: 26, start: 0.45 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.4 }] },
+    jellyfish: { at: { x: 0, y: 450 }, swim: { from: -100, to: 400, seconds: 46, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 2.2 }] },
+    anglerfish: { at: { x: 0, y: 650 }, swim: { from: -110, to: 400, seconds: 40, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
     seahorse: { at: { x: 0, y: 600 }, swim: { from: -200, to: 400, seconds: 30, start: 0.35 }, members: school(4, 46, 18, 1.4) },
   },
 };
+// Animals without a place of their own yet (the Dec 22 newcomers): one plain lane through the middle of the water,
+// a slow swim across with the shared gentle bob. Give an animal its own line in ANIMALS when it gets its own show.
+const NEWCOMER: Record<Frame, AnimalPlace> = {
+  wide: { at: { x: 0, y: 340 }, swim: { from: -140, to: 800, seconds: 46, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 3 }] },
+  tall: { at: { x: 0, y: 500 }, swim: { from: -120, to: 410, seconds: 30, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
+};
+export const animalPlace = (frame: Frame, kind: CreatureKind): AnimalPlace => ANIMALS[frame][kind] ?? NEWCOMER[frame];
+
+// The share parrot (rules/sightings.ts: SHARE_PARROT): once you copy your result, it flies in and perches on the
+// grass by the lighthouse. Where its drawing goes (its corner: its feet land on the grass), and its size.
+export const PARROT: Record<Frame, { x: number; y: number; size: number }> = {
+  wide: { x: 112, y: 203, size: 1.6 },
+  tall: { x: 58, y: 254, size: 1.4 },
+};
+
+// The day's visitor (rules/sightings.ts) swims the other way from the day's animal, right to left, and passes it
+// above or below: if the animal keeps to the upper water, the visitor goes deep, and the other way round. Each one's
+// size and how long a crossing takes; its depth comes from the water (STAGES: near, sand). The seal doesn't swim:
+// he takes his rock (ANIMALS.seal).
+const VISITOR_SWIM: Partial<Record<CreatureKind, { size: number; seconds: number }>> = {
+  seadragon: { size: 2.2, seconds: 70 }, sunfish: { size: 2.6, seconds: 64 },
+  whaleshark: { size: 3, seconds: 76 }, humpback: { size: 3.2, seconds: 66 },
+};
+export function visitorPlace(frame: Frame, kind: CreatureKind, animal: AnimalPlace | null): AnimalPlace | null {
+  if (kind === 'seal') return ANIMALS[frame].seal ?? null;
+  const swim = VISITOR_SWIM[kind] ?? { size: 2.6, seconds: 60 };
+  const { w, near, sand } = STAGES[frame];
+  const size = frame === 'tall' ? swim.size * 0.85 : swim.size;
+  // Drawings fill about 5 to 28 of their 32 units: keep that inside the water.
+  const high = near + 6 * size; // just below the boats at the pier
+  const low = sand - 29 * size - 0.15 * (sand - near); // well clear of the sand: about midway down
+  const animalMiddle = animal ? animal.at.y + 16 * animal.members[0].size : sand; // no animal: the visitor swims high
+  const y = animalMiddle < (near + sand) / 2 ? low : high;
+  const seconds = frame === 'tall' ? swim.seconds * 0.6 : swim.seconds;
+  return { at: { x: 0, y }, swim: { from: w + 20, to: -44 * size, seconds, start: 0.55 }, facing: 'left', members: [{ dx: 0, dy: 0, size }] };
+}
+
 
 // ---------- the moment awards ----------
 // The rare sightings a game brought (rules/harbor.ts: HARBOR_AWARDS), placed like the animals. Simple moves only.

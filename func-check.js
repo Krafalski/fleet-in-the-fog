@@ -86,18 +86,18 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   ok('G25 Spyglass locks a spot', (await score(p)) >= s1, `score ${s1} → ${await score(p)}`);
   ok('G26 totals marks, read out as totals', /right spot, \d wrong spot$/.test(await txt(p, '[role=status].visually-hidden')));
 
-  // ---------- loss (Bay, 6 rows) ----------
+  // ---------- loss (Bay, 5 rows) ----------
   p = await page('?answer=YPRG'); await tap(inGroup(p, 'Difficulty', /^Bay/), 300);
-  for (const g of ['bbbb', 'cccc', 'gggg', 'rrrr', 'pppp', 'yyyy']) { await clear(p); await log(p, g); }
+  for (const g of ['bbbb', 'cccc', 'gggg', 'rrrr', 'pppp']) { await clear(p); await log(p, g); }
   await p.waitForTimeout(6000);
   ok('G27 loss: results say it slipped away', /slipped away/i.test(await p.textContent('main')));
   ok('G28 loss: Keep trying offered', !!(await p.$('text=Keep trying')));
   await tap(btn(p, 'Keep trying'), 600);
-  ok('G31 Keep trying: back to playing with 10 more rows', !!(await p.$('.play-area')) && (await p.$$('.board .row')).length >= 16, `${(await p.$$('.board .row')).length} rows`);
+  ok('G31 Keep trying: back to playing with 10 more rows', !!(await p.$('.play-area')) && (await p.$$('.board .row')).length >= 15, `${(await p.$$('.board .row')).length} rows`);
 
   // ---------- a rare sighting on the results: win on the very last row (walrus) ----------
   p = await page('?answer=YPRG'); await tap(inGroup(p, 'Difficulty', /^Bay/), 300);
-  for (const g of ['bbbb', 'cccc', 'gggg', 'rrrr', 'pppp']) { await clear(p); await log(p, g); }
+  for (const g of ['bbbb', 'cccc', 'gggg', 'rrrr']) { await clear(p); await log(p, g); }
   await clear(p); await log(p, 'yprg'); await p.waitForTimeout(7500);
   ok('G29 last-row win: walrus card on the results, a real button', !!(await p.$('button.info-card--sighting')) && /walrus/i.test(await txt(p, 'button.info-card--sighting') || ''));
 

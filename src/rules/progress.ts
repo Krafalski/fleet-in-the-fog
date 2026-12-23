@@ -4,13 +4,12 @@
 import { BADGES, STEPS, TRACKS, computeStreak, longestStreak, stepKey, stepsDue, trackFor, type Ladder } from './badges';
 import { GOLDEN_PER_BOAT, MODE_LIST, baseOf, gameScore } from './game';
 import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairsEarned, repairsRetired } from './repairs';
-import { creatureForScore } from './creatures';
+import { sightingBucket, sightingFor } from './sightings';
 import type { CreatureKind, ExtraKind } from '../model/ids';
 import type { Wins } from '../model/fleet';
 import type { DayResult, PlayerRecord, RepairStock, Sighting, SightingKind } from '../model/player';
 import type { Progress, RepairOffer, Stats } from '../model/views';
 
-export const MOST_GUESSES_TRACKED = 8; // the highest score with its own creature (the seal)
 export const ARCHIVE_WINS_NEEDED = 5;   // past-day wins in one game for the starfish (Bay) or sand dollar (Open Sea)
 export const EXTRA_KINDS: ExtraKind[] = ['barnacle', 'starfish', 'sanddollar', 'lobster', 'bluelobster', 'walrus', 'pinkwalrus'];
 export const SIGHTING_KINDS: SightingKind[] = ['albatross', 'nautilus', 'crab', 'hermit', ...EXTRA_KINDS];
@@ -18,7 +17,7 @@ export const SIGHTING_KINDS: SightingKind[] = ['albatross', 'nautilus', 'crab', 
 // A saved result's score. Results saved before hints were recorded count as 0 hints.
 // The animal a day's game brought: a win sights the creature for its score; a loss (or no game) brings none.
 export const sightingOf = (r: DayResult | undefined): CreatureKind | undefined =>
-  r && r.status === 'won' ? creatureForScore(resultScore(r)) : undefined;
+  r && r.status === 'won' ? sightingFor(resultScore(r), baseOf(r.mode)) : undefined;
 
 export const resultScore = (r: DayResult) => gameScore(r.guesses, r.hints ?? 0, r.spyglassPoints ?? 0);
 
@@ -255,7 +254,7 @@ export function statsOf(record: PlayerRecord): Stats {
     }
     stats.you[mode].played = results.filter((r) => baseOf(r.mode) === mode && (r.status === 'won' || r.status === 'lost')).length;
     for (const r of solved) {
-      const bucket = Math.min(resultScore(r), MOST_GUESSES_TRACKED);
+      const bucket = sightingBucket(resultScore(r), mode);
       stats.sightings[mode][bucket] = (stats.sightings[mode][bucket] ?? 0) + 1;
     }
   }

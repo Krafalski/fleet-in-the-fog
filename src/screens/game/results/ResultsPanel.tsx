@@ -3,14 +3,15 @@
 // only when a streak (or the mystery boat) was earned with this game. When a broken streak can be
 // mended, the boat spot shows the rescue dolphin's offer instead.
 import { useEffect, useRef, useState } from 'react';
-import { MOST_GUESSES_TRACKED } from '../../../data/api';
+import { loadPrefs } from '../../../data/prefs';
 import { BADGES, STEPS, ghostFor, stepKey, trackFor } from '../../../rules/badges';
 import { nextBoatCard, stepLabel } from '../../../rules/boatCards';
 import { MODES, gameScore, otherGameOf } from '../../../rules/game';
 import { totalGuesses } from '../../../rules/reducer';
 import { RepairCard } from '../../../game-pieces/RepairCard';
 import { formatDate } from '../../../rules/dates';
-import { CREATURE_NAMES, creatureForScore } from '../../../rules/creatures';
+import { creatureName } from '../../../rules/creatures';
+import { harborOf, sightingBucket, sightingFor, topScore } from '../../../rules/sightings';
 import { SailboatShape } from '../../../art/icons';
 import { ResultStats } from './ResultStats';
 import { SightingNotes } from './SightingNotes';
@@ -68,11 +69,18 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   const other: DailyMode = otherGameOf(state.mode as DailyMode); // the same board in the other game
   const otherPlayed = day !== null && day[other] !== undefined;
 
-  // Spot 1: the creature for this score (guesses + hints). The seahorse covers 8 and up. Greyed out on a loss.
-  const creature = creatureForScore(points);
+  // Spot 1: the creature for this score (guesses + hints), from this game's ladder (rules/sightings.ts). Greyed out
+  // on a loss.
+  const harbor = harborOf(state.mode);
+  // Copied to share (this board): the harbor's parrot perches by the lighthouse. The share key's saved board
+  // remembers it across visits.
+  const boardId = `${state.dateKey}:${state.mode}`;
+  const [shared, setShared] = useState(() => loadPrefs().shareKeyFor === boardId);
+  const creature = sightingFor(points, harbor);
+  const top = topScore(harbor);
   // The animal moves on its card, except when a boat steals the show: then it stays still, unless it's the first
   // time this animal has ever been sighted (both are worth seeing). Counts include this win once it's saved.
-  const firstSighting = !sightings || (sightings[Math.min(points, MOST_GUESSES_TRACKED)] ?? 0) <= 1;
+  const firstSighting = !sightings || (sightings[sightingBucket(points, harbor)] ?? 0) <= 1;
 
   // Spot 2: a boat look earned with this game, if there was one. Each boat has a Bay look and an Open Sea look,
   // in year 1 and year 2, earned in order on the ladder (rules/badges.ts).
@@ -124,7 +132,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
         <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repairDone?.streak} earned={repairDone?.boats} />
       ) : (
         <EarnedCards boxRef={earnedRef} minHeight={repairDone ? earnedHeight : undefined}
-        won={won} creature={creature} sightedLine={`Sighted in ${points}${points > MOST_GUESSES_TRACKED ? ` (${MOST_GUESSES_TRACKED} or more)` : ''}`}
+        won={won} creature={creature} harbor={harbor} sightedLine={`Sighted in ${points}${points > top ? ` (${top} or more)` : ''}`}
         repair={offer || repairDone ? <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repairDone?.streak} earned={repairDone?.boats} /> : null}
         steps={won ? steps : []} stepLabel={stepLabel}
         animalStill={won && steps.length > 0 && !firstSighting}
@@ -180,9 +188,9 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
           onOpenLog={onOpenLog} onOpenFleet={() => onOpenFleet()} />
       </div>
 
-      <ThisGame boardId={`${state.dateKey}:${state.mode}`} onShowGuesses={onShowGuesses} share={{
+      <ThisGame boardId={boardId} onShowGuesses={onShowGuesses} onCopied={() => setShared(true)} share={{
         dateKey: state.dateKey, mode: state.mode, won, guesses, hints, spyglasses, spyPoints,
-        creature: won ? CREATURE_NAMES[creature] : null,
+        creature: won ? creatureName(creature, harbor) : null,
         streak,
         rows: state.rounds > 1 ? null : state.feedback, // a replay's board isn't the game that counts
         perSpot: state.perSpot,
@@ -191,5 +199,5 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   );
   if (!inHarbor || !harborCast) return panel;
   const peek = won ? `Fleet found · Score ${points}` : 'The fleet slipped away';
-  return <HarborResults cast={harborCast} peek={peek}>{panel}</HarborResults>;
+  return <HarborResults cast={harborCast} peek={peek} parrot={shared}>{panel}</HarborResults>;
 }

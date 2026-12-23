@@ -239,7 +239,7 @@
 .cp-pinch { transform-box: fill-box; transform-origin: 10% 100%; }
 .cp-ball, .cp-drop { opacity: 0; }
 :is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg) { overflow: visible; }
-:is(.earned__slot--animal.is-lit .earned__art > svg, .sighting.is-today > svg):has(:is(.cp--barnacle, .cp--dolphin, .cp--medic, .cp--seahorse, .cp--seal, .cp--turtle, .cp--octopus, .cp--shark, .cp--manta, .cp--beluga, .cp--whale, .cp--nautilus, .cp--crab, .cp--hermit, .cp--walrus, .cp--pinkwalrus, .cp--lobster, .cp--bluelobster, .cp--starfish, .cp--sanddollar)) { animation: none; }
+:is(.earned__slot--animal.is-lit .earned__art > svg, .sighting.is-today > svg):has(:is(.cp--barnacle, .cp--dolphin, .cp--medic, .cp--seahorse, .cp--seal, .cp--turtle, .cp--octopus, .cp--shark, .cp--manta, .cp--beluga, .cp--whale, .cp--nautilus, .cp--crab, .cp--hermit, .cp--walrus, .cp--pinkwalrus, .cp--lobster, .cp--bluelobster, .cp--starfish, .cp--sanddollar, .cp--jellyfish, .cp--squid, .cp--dumbo)) { animation: none; }
 /* The container ship's lobster swan dives off the stern, splashes, stays under a moment, climbs back up behind the containers and goes again.
    At rest it just sits on top, and the splash stays hidden. */
 .bp--splash { opacity: 0; }
@@ -698,6 +698,30 @@
 
 }
 
+/* Squish and propel (Dec 22): the jellyfish, the squid and the Dumbo octopus squeeze, burst forward, then coast.
+   Quick squeeze, fast burst, long slow coast: the timing is what sells it. On their cards they pulse in place; in
+   the harbor (below) the burst adds to their swim. The jellyfish's bell narrows and it rises; the squid darts
+   toward its pointed end; the Dumbo octopus hops with a flap. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg) :is(.cp--jellyfish, .cp--squid, .cp--dumbo) { transform-box: view-box; transform-origin: 50% 50%; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg) .cp--jellyfish { animation: jellyPulse 2400ms cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg) .cp--squid { animation: squidDart 2200ms cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg) .cp--dumbo { animation: dumboHop 2600ms cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+@keyframes jellyPulse {
+  0%, 100% { transform: none; }
+  16% { transform: translateY(0.6px) scale(0.86, 1.08); }
+  32% { transform: translateY(-3px) scale(1.05, 0.95); }
+}
+@keyframes squidDart {
+  0%, 100% { transform: none; }
+  14% { transform: translateX(1px) scale(1.08, 0.9); }
+  28% { transform: translateX(-4px) scale(0.94, 1.04); }
+}
+@keyframes dumboHop {
+  0%, 100% { transform: none; }
+  20% { transform: translateY(1px) scale(1.08, 0.9); }
+  38% { transform: translateY(-3px) scale(0.96, 1.05); }
+}
+
 /* ======== The harbor scene (the new win screen, docs/HARBOR-PLAN.md) ========
    In the components layer, with the scene (screens/harbor-scene). Each actor has its own block, so tuning one never
    touches another; the simple moves several share (bob, rock) are written once. Every actor's moving part is its
@@ -724,6 +748,17 @@
 /* Animals that swim across: the whole group (a school) crosses together, then comes round again. */
 @keyframes harborSwim { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
 .harbor-scene .swim { animation: harborSwim var(--seconds) linear var(--start) infinite; }
+/* Squish and propel in the harbor: the burst moves them on faster than their swim, then they coast (the .move
+   offset eases back while .swim carries on, so they seem to slow). */
+.harbor-scene :is(.animal--jellyfish, .animal--squid, .animal--dumbo) .move { transform-origin: 50% 50%; }
+.harbor-scene .animal--jellyfish .move { animation: harborJelly 2600ms cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+.harbor-scene .animal--squid .move { animation: harborDart 2400ms cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+.harbor-scene .animal--dumbo .move { animation: harborHop 2800ms cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+@keyframes harborJelly { 0%, 100% { transform: none; } 16% { transform: translateY(2px) scale(0.86, 1.08); } 34% { transform: translateY(-14px) scale(1.05, 0.95); } }
+@keyframes harborDart { 0%, 100% { transform: none; } 14% { transform: scale(1.08, 0.9); } 30% { transform: translateX(18px) scale(0.94, 1.04); } }
+@keyframes harborHop { 0%, 100% { transform: none; } 20% { transform: translateY(2px) scale(1.08, 0.9); } 40% { transform: translate(8px, -10px) scale(0.96, 1.05); } }
+
+@media (prefers-reduced-motion: reduce) { .harbor-scene .swim { animation: none !important; transform: translateX(var(--rest)); } }
 
 /* The seahorses: each bobs up and down on its own, out of step with the others. */
 .harbor-scene .animal--seahorse .move { --bob: -5px; animation: harborBob 2.6s ease-in-out infinite; }
@@ -942,3 +977,20 @@
 }
 
 }
+
+/* The share parrot: once the result is copied, it flies in from the sky and lands on the grass by the lighthouse,
+   then shifts about on its perch. (Its place: harbor-scene/layout.ts, PARROT.) */
+@layer components {
+  .harbor-scene .parrot .move { animation: harborParrotIn 1800ms cubic-bezier(0.2, 0.7, 0.3, 1) both, harborParrotPerch 3600ms ease-in-out 1800ms infinite; }
+}
+@keyframes harborParrotIn {
+  0% { transform: translate(300px, -180px) rotate(-14deg); }
+  70% { transform: translate(-6px, -10px) rotate(4deg); }
+  100% { transform: none; }
+}
+@keyframes harborParrotPerch {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-1.5px) rotate(-3deg); }
+  60% { transform: rotate(2deg); }
+}
+

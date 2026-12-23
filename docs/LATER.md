@@ -2,6 +2,70 @@
 
 Things we decided to do, but not yet. Newest first. Take items off when they're done.
 
+## Running tab: fix Mon/Tue (Karo, Dec 19). Until then, only bugs that stop play get fixed
+- **Fixed Dec 22:** the stray text by row 1 was the anchor legend, covered on wide screens whenever the Morning /
+  Noon switch made the head taller (every game, not only replays): the head's grid row now grows with it.
+- **Replay, iPad (Chrome, ~1180 wide), Noon fleet:** a stray bit of text ("…ight …") peeks out between the key
+  panel and the fog card by row 1. It's probably the mode description line ("Bay (easy): an anchor under each ship
+  tells you…") under the taller noon head, half covered by the panel. Check the head height with the board switch
+  in replay too.
+- **Question to answer (Karo, Dec 21):** when and where do the albatross and the red and blue lobsters show up now
+  while playing? The plane flies over during a game; these should turn up during the game too. Lots changed (the
+  harbor, two boards), so check every rare sighting's trigger and where it appears: in the game, on the win screen,
+  in the harbor.
+- **Next piece, planning (Karo, Dec 22): separate animals for the Bay and the Open Sea** (builds on the Dec 21 note below)
+  - Whale (1) and beluga (2) stay in both, but the Open Sea ones look a little different (other colors; maybe the
+    Open Sea beluga blows a rainbow ring).
+  - Bay wins are mostly 3 or 4, so pick the best animals for those spots. 5 and 6 get slightly different animals,
+    maybe the seahorse at 5. The Bay keeps pink seahorses; the Open Sea seahorses come in many colors.
+  - Cut the Bay from 6 rows to 5: with 6 you can't lose (five one-ship rows show every spot, so row 6 always wins).
+  - Karo, later Dec 22: take the manta out of the Bay. Open Sea gets interesting fish, other sharks, deep-sea
+    creatures people love to see (mid-water swimmers, not bottom ones like crabs). Open Sea wins mostly land 4–9,
+    rarely 10. The last-row animal should go with the walrus (Bay) / pink walrus (Open Sea) theme. The Bay seal
+    sits on the rock.
+  - Claude's sketch (Dec 22 chat): Bay = whale, beluga, sea otter, octopus, seal (last row, with the walrus),
+    turtle, pink seahorse. Open Sea = blue whale, rainbow-ring beluga, manta, hammerhead, whale shark, sunfish,
+    sailfish, jellyfish, many-color seahorses; narwhal on the last row with the pink walrus (Arctic pair).
+  - Karo's picks (Dec 22, after the mockups in docs/mockups/animals-2026-12-22.html): Bay = whale, beluga,
+    octopus, seal on the rock, pink seahorse (last row); the baby turtle replaces the sea turtle (maybe 6th). Theme:
+    baby animals in the Bay, more serious ones in the Open Sea (seahorses aside). Loved: Dumbo octopus, rainbow-ring
+    beluga, baby turtle. Round 2 fixed the anglerfish, narwhal tusk, whale-shark eye, sea dragon, and gave the
+    rainbow spout one color per jet. Round 4: the spout and beluga ring are iridescent (pastel shell / soap-bubble
+    colors: pink, gold, mint, sky, lavender), so they read as whimsy, not a flag. A squid could come back too.
+  - Art rule (Dec 22, from the big seahorse test): wherever two parts meet (necks, fin roots), either draw them as
+    one continuous outline, or add a bridge shape behind them (filled, no outline). Watch strokes: two outlined
+    shapes overlapping leave a seam line.
+  - **Karo's plan (Dec 22 evening):**
+    - Bay (5 rows, cut the 6th): 1 whale, 2 beluga, 3 octopus, 4 pink seahorse, 5 baby turtle.
+    - Open Sea: 1 whale, 2 beluga, 3 manta, 4 squid, 5 shark, 6 sailfish (she wrote "5" twice), 7 narwhal,
+      8 glowing jellyfish, 9 turtle (the old sea turtle), 10 seahorse (many colors).
+    - Dumbo octopus visits the Bay if the Open Sea is unplayed; anglerfish visits the Open Sea if the Bay is unplayed.
+    - Visitors in both harbors by weekday: seal Sat + Sun; leafy sea dragon Mon + Thu; sunfish Tue + Fri;
+      humpback or whale shark Wed.
+    - Open questions: scores past the last animal (hints push Bay past 5, Open Sea past 10); when "unplayed" is
+      judged; humpback vs whale shark on Wednesdays; weekday from the puzzle's date; harbor room; saved badges.
+  - **Step 1 built (Dec 22, branch `sightings`):** rules/sightings.ts holds the ladders, the beyond animals (Bay:
+    Dumbo, Open Sea: anglerfish), the weekday visitors (Wed = whale shark for now) and the share parrot (blue macaw).
+    New drawings in art/Creature.tsx; the Open Sea draws the whale, beluga and seahorses its own way (`harbor` prop).
+    Daily Bay is 5 rows. Your fleet shows a placeholder: a Bay row and an Open Sea row. New animals use the shared
+    bob, and in the harbor a plain middle lane (layout.ts NEWCOMER). Next: 2 the real fleet view, 3 visitors in the
+    harbor, 4 the parrot on share.
+  - Dec 22: narwhal and shark swapped (narwhal 5, shark 7: the narwhal is rarer). Animation idea for later: the
+    jellyfish, squid and Dumbo octopus move by squish-and-propel (squeeze, burst forward, coast).
+  - **Steps 3 and 4 built (Dec 22):** visitors swim right to left, above or below the day's animal (layout.ts:
+    visitorPlace); the seal takes his rock. Wednesdays alternate whale shark / humpback (new drawing). The blue
+    macaw flies to the lighthouse grass after Copy result (remembered per board). New animals have their own depth
+    and speed (layout.ts ANIMALS). With reduced motion, swimmers rest a third of the way along their path (animals
+    left, visitors right). Squish-and-propel built for the jellyfish, squid, Dumbo octopus (cards and harbor).
+  - Not yet: practice or play against an AI.
+- **Idea, undecided (Karo, Dec 21):** make the Bay and Open Sea harbors look different. Maybe the lighthouse colors
+  and some animals' colors; maybe different animals for each; maybe more animals. Right now the animals only go up
+  to 8 guesses, so a win in more than 8 always gets the seahorse. Just a note for now.
+- **Keep:** Karo loves the gray look for a replay that doesn't count (styles/skin/carried.css, `.is-replay`). Don't lose
+  it in the CSS refactor.
+- **Harbor, Safari:** check on the iPad that the next boat and the sand shadows now show gray (they use SVG filters
+  since Dec 19, because Safari ignores CSS filters inside the drawing).
+
 ## Testing docs (Karo, Dec 18): DONE Dec 19 (only ?answer= works outside localhost; starred in TESTING.md)
 - Check which test add-ons (?test, ?fresh, ?seed, ?add-rare…) work only on localhost and which work in other places
   too (TEST_HOSTS in src/data/config.ts). We think only one works elsewhere. Make docs/TESTING.md say so plainly,

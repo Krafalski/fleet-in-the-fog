@@ -65,7 +65,8 @@ export type Stats = {
   // played: finished games (won + lost), for the Safe passage rate. Optional so older servers still fit.
   you: Record<BaseMode, { average: number | null; hints: number | null; score: number | null; solved: number; played?: number }>;
   everyone: Record<BaseMode, number | null>; // everyone's average score
-  // sightings.easy[3] = how many Easy puzzles were won with a score of 3. 8 also holds anything above 8.
+  // sightings.easy[3] = how many Bay puzzles were won with a score of 3. The top spot (rules/sightings.ts: topScore)
+  // also holds every score above it.
   sightings: Record<BaseMode, Record<number, number>>;
 };
 

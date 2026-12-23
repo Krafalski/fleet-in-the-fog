@@ -33,7 +33,7 @@ export function HarborPreview({ preview }: { preview: Preview }) {
       <div className="harbor-preview__frames">
         {frames.map((f) => (
           <div key={f} className="harbor-preview__frame" data-frame={f}>
-            <HarborScene key={step} cast={cast} frame={f} />
+            <HarborScene key={step} cast={cast} frame={f} parrot={preview.parrot} />
           </div>
         ))}
       </div>

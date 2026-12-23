@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { visitorFor } from './sightings';
 import { dolphinsToday, harborScene, shoreFor, type HarborFacts } from './harbor';
 import { addDays } from './dates';
 import { STEPS, stepKey } from './badges';
@@ -24,10 +25,13 @@ describe('a win', () => {
     if (cast.kind !== 'win') return;
     expect(cast.fleet).toEqual([0, 1, 2, 3]);
     expect(cast.animal).toBe('whale');
-    expect(harborScene(facts({ score: 12 }))).toMatchObject({ animal: 'seahorse' });
+    expect(harborScene(facts({ score: 12 }))).toMatchObject({ animal: 'dumbo' }); // past the Bay's last row
   });
   test('how many times the animal has been sighted (at least this once)', () => {
-    expect(harborScene(facts({ score: 9, sighted: 3 }))).toMatchObject({ animal: 'seahorse', sighted: 3 });
+    expect(harborScene(facts({ score: 4, sighted: 3 }))).toMatchObject({ animal: 'seahorse', sighted: 3 });
+  });
+  test('the day\'s visitor, by the puzzle\'s weekday', () => {
+    expect(harborScene(facts())).toMatchObject({ visitor: visitorFor(GAME.split(':')[0]) });
     expect(harborScene(facts({ sighted: 0 }))).toMatchObject({ sighted: 1 });
   });
   test('the first win: the paper boat sails in, the kayak waits in the fog', () => {

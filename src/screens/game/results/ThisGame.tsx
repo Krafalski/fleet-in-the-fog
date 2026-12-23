@@ -5,9 +5,10 @@ import { loadPrefs, savePrefs } from '../../../data/prefs';
 import { SHARE_MARKS, shareText } from '../../../rules/share';
 import { Description } from '../../../game-pieces/Description';
 
-type Props = { boardId: string; share: Parameters<typeof shareText>[0]; onShowGuesses?: () => void };
+// onCopied: the result was copied (the harbor's parrot flies in).
+type Props = { boardId: string; share: Parameters<typeof shareText>[0]; onShowGuesses?: () => void; onCopied?: () => void };
 
-export function ThisGame({ boardId, share, onShowGuesses }: Props) {
+export function ThisGame({ boardId, share, onShowGuesses, onCopied }: Props) {
   const [copied, setCopied] = useState(false);
   const [keyShown, setKeyShown] = useState(() => loadPrefs().shareKeyFor === boardId);
   async function copyResult() {
@@ -25,6 +26,7 @@ export function ThisGame({ boardId, share, onShowGuesses }: Props) {
       box.remove();
     }
     setCopied(true);
+    onCopied?.();
     window.setTimeout(() => setCopied(false), 2000);
   }
   return (

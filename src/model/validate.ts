@@ -35,6 +35,7 @@ export const CREATURE_KINDS: Record<CreatureKind, true> = {
   seal: true, dolphin: true, shark: true, whale: true, manta: true, octopus: true, nautilus: true, squid: true, beluga: true,
   nessie: true, turtle: true, medic: true, crab: true, hermit: true, barnacle: true, starfish: true, sanddollar: true,
   lobster: true, bluelobster: true, walrus: true, pinkwalrus: true, seahorse: true,
+  babyturtle: true, sailfish: true, narwhal: true, jellyfish: true, dumbo: true, anglerfish: true, sunfish: true, seadragon: true, whaleshark: true, humpback: true,
 };
 const SHIPS = 6; // ships are numbers 0-5
 

@@ -82,6 +82,9 @@
     /* The head and the fog line keep their own heights; a tall tray only makes the board's row longer. */
     grid-template-rows: var(--head-h-wide) var(--fog-line-h) auto;
   }
+  /* With the Morning / Noon switch the head is taller: its grid row grows to match, or the tray and the fog card
+     ride up over the head's last line (the description legend). */
+  .screen.game:has(> .play-area):has(> .game__head--noon) { grid-template-rows: calc(var(--head-h-wide) + var(--board-switch-h)) var(--fog-line-h) auto; }
   .screen.game:has(> .play-area) > .game__head { grid-area: head; }
   .screen.game:has(> .play-area) > .fog-line { grid-area: fog; }
   .screen.game > .play-area { display: contents; }

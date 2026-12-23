@@ -45,7 +45,7 @@ describe('the ?harbor= preview address', () => {
     const base = readPreview('?harbor=&cycle=boats')!.cast;
     expect(cycleCast(base, 'boats', 3, 'bay')).toMatchObject({ pier: { kind: 'canoe' }, next: { kind: 'raft' } });
     expect(cycleCast(base, 'animals', 0, 'bay')).toMatchObject({ animal: 'whale' });
-    expect(cycleCast(base, 'animals', 8, 'bay')).toMatchObject({ animal: null, dolphins: { kind: 'dolphin', count: 3 } });
+    expect(cycleCast(base, 'animals', 6, 'bay')).toMatchObject({ animal: null, dolphins: { kind: 'dolphin', count: 3 } });
   });
   test('&kitchen-sink: every rare sighting', () => {
     const cast = readPreview('?harbor-win=&kitchen-sink')!.cast;
@@ -64,11 +64,11 @@ describe('the ?harbor= preview address', () => {
     expect(readPreview('?harbor')!.cast).toMatchObject({ kind: 'win', animal: null, awards: [], pier: null, next: null });
   });
   test('what it doesn\'t know, it says', () => {
-    const p = readPreview('?harbor=whale,seal,squid&boat=canoe:purple&look=fog')!;
+    const p = readPreview('?harbor=whale,seal,kraken&boat=canoe:purple&look=fog')!;
     expect(p.cast).toMatchObject({ animal: 'whale', pier: null });
     expect(p.notes).toEqual([
       'seal: one animal at a time (a win brings one), so whale stays',
-      'squid: not a name the harbor knows',
+      'kraken: not a name the harbor knows',
       'canoe:purple: not a boat look the harbor knows',
       'look=fog: light, dusk or storm',
     ]);
