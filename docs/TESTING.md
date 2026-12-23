@@ -265,7 +265,9 @@ motion from the start. The full list also sits at the top of `src/screens/harbor
 | `&cycle=visitors` | Steps through every weekday visitor (seal, sea dragon, sunfish, whale shark, humpback) |
 | `&visitor=sunfish` | The day's visitor, swimming the other way: `seal`, `seadragon`, `sunfish`, `whaleshark`, `humpback`, or `day` for today's |
 | `&parrot` | The share parrot on the grass by the lighthouse (as after Copy result) |
-| `&timer=3` | Seconds on each step of a cycle (default 4) |
+
+Every option and its values are also listed on the preview page itself, under the wide frame (**Options**).
+| `&timer=3` | Seconds on each step of a cycle (default 10) |
 | `&kitchen-sink` | Every rare sighting at once: all the moment awards, and the starfish (or sand dollar) parade |
 
 **Examples**
@@ -279,9 +281,9 @@ motion from the start. The full list also sits at the top of `src/screens/harbor
 | `?harbor=&log=3&game=sea` | Three pale sand dollars: working toward the Open Sea's |
 | `?harbor=ghost&look=storm` | A loss: the ghost ship haunting the harbor |
 | `?harbor-win=&cycle=boats&timer=3` | Every boat at the pier, 3 seconds each (the step's name shows above) |
-| `?harbor-win=&cycle=animals` | Every animal, 4 seconds each (the whale's show replays each time) |
+| `?harbor-win=&cycle=animals` | Every animal, 10 seconds each (the whale's show replays each time) |
 | `?harbor=jellyfish&game=sea&visitor=sunfish&parrot` | The Open Sea jellyfish, the sunfish passing below it the other way, and the parrot |
-| `?harbor-win=&cycle=visitors&game=sea` | Every weekday visitor in the Open Sea, 4 seconds each |
+| `?harbor-win=&cycle=visitors&game=sea` | Every weekday visitor in the Open Sea, 10 seconds each |
 | `?harbor-win=&kitchen-sink` | Every rare sighting at once |
 | `?harbor=seal&kitchen-sink&cycle=boats&look=dusk` | They combine: every boat in turn, with the seal and every rare sighting, at dusk |
 

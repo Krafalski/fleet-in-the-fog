@@ -57,10 +57,34 @@ Things we decided to do, but not yet. Newest first. Take items off when they're 
     macaw flies to the lighthouse grass after Copy result (remembered per board). New animals have their own depth
     and speed (layout.ts ANIMALS). With reduced motion, swimmers rest a third of the way along their path (animals
     left, visitors right). Squish-and-propel built for the jellyfish, squid, Dumbo octopus (cards and harbor).
+  - Dec 22 late (built): the whale shark swims back-to-us (top view) the whole way in the harbor (a roll and a
+    true morph were tried; neither gave the illusion); the humpback waves his flippers; the sunfish sunbathes
+    (rises, flops flat on his side at the surface, rights himself). Visitors now: Mon pufferfish (puffs up, spines out,
+    shrinks back), Tue/Fri sunfish, Wed humpback, Thu sea dragon, Sat whale shark, Sun seal.
+  - **Idea (Karo, Dec 22): the one-year ending.** After a year of winning, the win harbor becomes the kitchen sink:
+    every rare sighting at once, both walruses waving. "Such a cool ending to the game." It comes back every 365 days
+    (Karo, Dec 22). The day after, the Fleet Admiral
+    trophy sinks to the sand at the bottom of the harbor and sits there forevermore. Once won, tapping the sunken trophy
+    toggles the harbor between the kitchen sink and that day's regular view. When built, add test addresses
+    for each (e.g. a `&trophy` preview option for the sunken trophy), so it can be seen without seeding 960 days.
+  - **Later experiment (Karo, Dec 22): make the Dumbo octopus even cuter,** from her reference photo: a rounder
+    dome head, ear fins set high and flared out like little elephant ears, small widely spaced black eyes, a soft
+    peachy-orange body, and webbed arm tips that curl up at the ends.
   - Not yet: practice or play against an AI.
 - **Idea, undecided (Karo, Dec 21):** make the Bay and Open Sea harbors look different. Maybe the lighthouse colors
   and some animals' colors; maybe different animals for each; maybe more animals. Right now the animals only go up
   to 8 guesses, so a win in more than 8 always gets the seahorse. Just a note for now.
+- **Harbor preview Options box, dusk look:** the values (dd) are nearly invisible: pale text on the light card.
+  Use a text color that pairs with --card-paper in every look (harbor-scene.css, .harbor-preview__options).
+- **Done Dec 22: tidied the repo's top level and refreshed the README** (checks in tools/checks/, one-off scripts
+  in tools/one-off/, kitchen sink in dev/, old notes in docs/archive/, references in docs/reference/). The plan was: Too many loose files at the root. Move the check scripts
+  (func-check.js, steady-check.js, review-check.js, visual-check.js, visual-diff.py, css-check.py, style-diff*.{js,sh},
+  console-streak-testing.js) into a tools/ or checks/ folder; notes (NEXT-UPDATES.md, SWEEP-CHANGE-NOTE.md, TESTING.md)
+  into docs/; reference files (docs/reference/reddit-api.reference.ts, sample-user.json, kitchen-sink.html) into docs/reference or
+  dev/. Keep only what the build needs at the root (index.html, package*.json, tsconfig*, eslint, vite config,
+  README, License). Update every path that points at them (README, AGENTS.md, TESTING.md, the scripts themselves).
+  Then refresh the README: what the game is now (the web game with two boards a day, the harbor win screen, the
+  Bay and Open Sea animals, weekday visitors), how to run and test it, and where things live after the tidy.
 - **Keep:** Karo loves the gray look for a replay that doesn't count (styles/skin/carried.css, `.is-replay`). Don't lose
   it in the CSS refactor.
 - **Harbor, Safari:** check on the iPad that the next boat and the sand shadows now show gray (they use SVG filters

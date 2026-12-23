@@ -30,8 +30,8 @@ Ground rules (Karo):
      exact where they fit a fixed box), `--shadow-card`, `--shadow-lift`, `--ring-line`, `--ring-highlight`,
      `--ring-highlight-inset`, `--glow-highlight`.
    - The sizes moved a few pixels on purpose (before/after pictures sent Dec 18); the "things never move" check passes.
-3. **Kitchen-sink page** (built Dec 18, waiting for Karo's review): `kitchen-sink.html` in the project folder (open it
-   on the dev server at /kitchen-sink.html) shows every plain HTML element, by day and at dusk, on the page and on a
+3. **Kitchen-sink page** (built Dec 18, waiting for Karo's review): `dev/kitchen-sink.html` in the project folder (open it
+   on the dev server at /dev/kitchen-sink.html) shows every plain HTML element, by day and at dusk, on the page and on a
    card. Its styles are `src/styles/elements.css` (layer `elements`), from the roles only. The idea that fixes the
    dusk bugs for good: **each surface sets the text colors for what sits on it** (`--fg`, `--fg-quiet`, `--fg-link`):
    the page sets the on-page colors, a card (`.card`) and a dialog set the on-card ones, and elements only use `--fg*`.
@@ -46,7 +46,7 @@ Ground rules (Karo):
    starter ships' colors are theme names (`--ship-*`), pointed at by `styles/skin/ships.css` via the art's own colors
    and `data-kind` on the ship's svg; by day and at dusk they are the art's colors.
    Hand-tuned so far: the playing row, the tray and the strip behind the ship buttons, the fog card (one dark bar, like dusk), the test board, and the Harbor log ledger. Storm does not inherit
-   from dusk. Pictures: `LOOKS=storm node visual-check.js`.
+   from dusk. Pictures: `LOOKS=storm node tools/checks/visual-check.js`.
 4. **Base under the game** (a lower CSS layer), then delete the old rules it now covers, a few at a time, comparing.
    Step 1 done (Dec 18): `styles/elements.css` is loaded as the `elements` layer, under everything. Karo's call: the
    base is **this game's look, not a general framework**, so wherever it leaked into the game it was changed to match
@@ -120,9 +120,9 @@ Ground rules (Karo):
   picture can hide. Its typing now waits for each guess to be logged, so both builds play the same game.
 
 ## The check after every step
-1. `python3 css-check.py` (colors only in theme.css; every brace closed).
-2. Pictures: `OUT=…/after ROOT=<new build> node visual-check.js`, then `python3 visual-diff.py <before> <after>`.
-3. Computed styles: baseline build in /tmp/rb/outHEAD, new build in /tmp/rb/out, `bash style-diff-all.sh`. It reads
+1. `python3 tools/checks/css-check.py` (colors only in theme.css; every brace closed).
+2. Pictures: `OUT=…/after ROOT=<new build> node tools/checks/visual-check.js`, then `python3 tools/checks/visual-diff.py <before> <after>`.
+3. Computed styles: baseline build in /tmp/rb/outHEAD, new build in /tmp/rb/out, `bash tools/checks/style-diff-all.sh`. It reads
    every element and its ::before / ::after. With `ANIM=1` it runs with motion on and compares only how things
    animate (animation-*, transform-origin, transform-box). The pictures and the plain run hold motion still.
 4. The tests and `func-check.js`.

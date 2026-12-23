@@ -6,7 +6,7 @@ How Karo likes to work, on this project and any other: `docs/WORKING-TOGETHER.md
 ## What this is
 A daily ship-guessing puzzle for Reddit, like Mastermind at sea. It's a React 19 + Vite + TypeScript web app, and the same game runs inside a Devvit app (Reddit) with a Hono server and Redis.
 - **Web version:** this repo. Saves in localStorage. Every change is made and tested here first.
-- **Reddit version:** a separate Devvit project. It copies the game files and swaps `data/api.ts` for its own `reddit-api.ts`. A copy is kept here as `reddit-api.reference.ts` for reading only.
+- **Reddit version:** a separate Devvit project. It copies the game files and swaps `data/api.ts` for its own `reddit-api.ts`. A copy is kept here as `docs/reference/reddit-api.reference.ts` for reading only.
 
 ## Rules that never bend
 1. **Don't touch Devvit (the Reddit app or its server) until Karo says so.** Contest judging runs until Dec 16, 2026,
@@ -33,9 +33,10 @@ A daily ship-guessing puzzle for Reddit, like Mastermind at sea. It's a React 19
 ## Checks (run all of them, every step)
 - Types: `tsc --noEmit` (strict, no unused locals or parameters).
 - Unit tests: `npm run test` (vitest). The rules, data, model and migration tests live next to their files.
+- All the check scripts live in `tools/checks/` (one-off refactor scripts in `tools/one-off/`).
 - Functional checks: `func-check.js` (Playwright) runs every screen like a player would. Elements are found by role and
   name, the way a screen reader finds them, so restyling doesn't break the checks. Build first, then
-  `ROOT=<build folder> node func-check.js`.
+  `ROOT=<build folder> node tools/checks/func-check.js`.
 - HTML and accessibility checks: run on the 12 main states. Expect 0 problems.
 - Address add-ons for trying things by hand (`?test`, `?fresh`, `?seed=30`, `?add-rare=all`…): `docs/TESTING.md`.
 
@@ -106,7 +107,7 @@ screens/      one folder per screen: game/ (board, tray, dialogs, results, hooks
   Colors are always theme.css parts.
 - **Board columns:** the fog line and every board row share `--board-cols` (row number · ships · totals) and
   `--slot-w`, set once in screens/game/board/board.css. Change sizes there, never per screen width.
-- Checks for any CSS change: `python3 css-check.py` (raw colors, dark rules, unclosed or stray braces), and
+- Checks for any CSS change: `python3 tools/checks/css-check.py` (raw colors, dark rules, unclosed or stray braces), and
   `visual-check.js` (68 pictures: 17 states × phone/desktop × day/dusk; `LOOKS=storm` or `LOOKS=light,dark,storm` for the Stormy night look) compared with `visual-diff.py` (changes a person
   can't see are ignored), and `style-diff-all.sh` / `style-diff.js` (every element's computed style, old build vs new,
   10 states × day/dusk × phone/desktop) when a change is meant to be invisible. A run that can't finish says

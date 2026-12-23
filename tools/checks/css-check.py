@@ -4,7 +4,7 @@
 # - every { has its }: the browser build forgives a stray brace, but Vite's dev server stops (Dec 18)
 # - no variable points at itself (--a: var(--a) makes it empty, silently) (Dec 18)
 import re, glob, sys, os
-SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src')
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src')  # this file lives in tools/checks/
 bad = []
 for f in glob.glob(f'{SRC}/**/*.css', recursive=True):
     name = os.path.relpath(f, SRC)
