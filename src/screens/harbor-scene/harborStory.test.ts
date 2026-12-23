@@ -3,8 +3,8 @@ import { harborStory } from './harborStory';
 import type { HarborCast } from '../../rules/harbor';
 
 const win = (over: Partial<Extract<HarborCast, { kind: 'win' }>> = {}): HarborCast => ({
-  kind: 'win', fleet: [0, 1, 2, 3], animal: 'seal', sighted: 1, awards: [], pier: { kind: 'canoe', look: 'color' },
-  arriving: true, next: { kind: 'raft', look: 'color' }, dolphins: null, shore: null, ...over,
+  kind: 'win', harbor: 'easy', fleet: [0, 1, 2, 3], animal: 'seal', sighted: 1, awards: [], pier: { kind: 'canoe', look: 'color' },
+  arriving: true, next: { kind: 'raft', look: 'color' }, dolphins: null, shore: null, visitor: null, ...over,
 });
 
 describe('the harbor in words', () => {
