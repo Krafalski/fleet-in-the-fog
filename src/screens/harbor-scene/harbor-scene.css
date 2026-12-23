@@ -37,7 +37,11 @@
   .rock { fill: var(--scene-rock); }
   .rock-front { fill: var(--scene-rock-front); }
   .grass { fill: var(--scene-grass); }
-  .wood, .ladder { fill: var(--scene-wood); }
+  /* Animals may spill past their drawing's frame (the whale's spout shoots up past it). */
+  svg.creature { overflow: visible; }
+  .wood, .rung-shadow { fill: var(--scene-wood); }
+  /* The ladder stands in front of the deck: a lighter wood, each rung with a shadow under it, so it reads apart. */
+  .ladder { fill: var(--scene-ladder); }
   .steps { fill: var(--scene-stone); stroke: var(--scene-stone-edge); stroke-width: 0.8; }
   .door { fill: var(--scene-door); }
   .tower { fill: var(--scene-tower); }
@@ -59,6 +63,11 @@
 
   /* the beluga's bubble rings */
   .ring { fill: none; stroke: var(--scene-bubble); stroke-width: 2.2; }
+  .ring .shell-1 { stroke: var(--scene-shell-1); stroke-width: 1.4; }
+  .ring .shell-2 { stroke: var(--scene-shell-2); stroke-width: 1.4; }
+  .ring .shell-3 { stroke: var(--scene-shell-3); stroke-width: 1.4; }
+  /* The Open Sea beluga's drawn ring is for its card; in the harbor it blows real ones (it read as a halo). */
+  .cp-bubble { display: none; }
 
   /* the next boat (SVG filters, SceneFilters.tsx, as Safari skips CSS ones here): grayed here (not the game's "locked" look, which is too faint out in the fog), half lost in it */
   .next-boat { opacity: var(--scene-next-boat-opacity); filter: var(--scene-next-boat-filter); }
@@ -162,7 +171,25 @@
     &[data-frame='tall'] { flex: 390 1 0; max-width: 390px; aspect-ratio: 390 / 844; }
     &[data-frame='wide'] { flex: 780 1 0; max-width: 780px; aspect-ratio: 780 / 520; }
   }
+  /* The options list: in the bottom right, under the wide frame (the tall frame spans both rows). On a phone, last. */
+  .harbor-preview__frames:has(> [data-frame='tall'] ~ [data-frame='wide']) {
+    display: grid; grid-template-columns: minmax(0, 390fr) minmax(0, 780fr); align-items: start;
+    > [data-frame='tall'] { grid-row: span 2; max-width: none; }
+    > [data-frame='wide'] { max-width: none; }
+  }
+  .harbor-preview__options {
+    padding: var(--space-10) var(--space-12); border-radius: var(--radius-l);
+    background: var(--card-paper); box-shadow: var(--shadow-card, none);
+    font-size: var(--fs-12); line-height: var(--lh-body); color: var(--text-strong);
+    summary { cursor: pointer; font-weight: var(--fw-medium); }
+    dl { margin: var(--space-6) 0 0; display: grid; gap: var(--space-4); }
+    dl > div { display: grid; grid-template-columns: 8.5em 1fr; gap: var(--space-6); }
+    dt { font-family: ui-monospace, monospace; font-weight: var(--fw-medium); }
+    dd { margin: 0; }
+  }
   @media (max-width: 700px) {
+    .harbor-preview__frames:has(> [data-frame='tall'] ~ [data-frame='wide']) { display: flex; }
+    .harbor-preview__options { width: 100%; }
     .harbor-preview__frames { flex-direction: column; align-items: center; }
     .harbor-preview__frame[data-frame] { width: 100%; flex: none; }
   }

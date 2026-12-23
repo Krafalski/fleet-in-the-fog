@@ -41,6 +41,7 @@ export type Progress = {
   repairsDone: boolean;                // the streak months are over: repairs retired (leftovers became golden Spyglasses)
   repairOffer: RepairOffer | null;     // set when a broken streak can be mended right now
   ladder: Ladder;                      // where the player stands on the boat ladder (rules/badges.ts), for the boat cards
+  visitors?: Record<string, string | null>; // weekday visitor -> the day first seen (null: not yet); rules/sightings.ts
 };
 
 // A streak that can be mended: how many days were missed, what it costs, and the streak the player gets back.

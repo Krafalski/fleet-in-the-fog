@@ -38,7 +38,7 @@ describe('the ?harbor= preview address', () => {
   });
   test('cycling: every boat or every animal, a few seconds each', () => {
     expect(readPreview('?harbor=&cycle=boats&timer=3')).toMatchObject({ cycle: 'boats', timer: 3 });
-    expect(readPreview('?harbor-win=&cycle=animals')).toMatchObject({ cycle: 'animals', timer: 4 });
+    expect(readPreview('?harbor-win=&cycle=animals')).toMatchObject({ cycle: 'animals', timer: 10 });
     expect(readPreview('?harbor-win')).toBeNull(); // the real win screen, not this page
     expect(cycleSteps('boats', 'bay')[0]).toBe('paper');
     expect(cycleSteps('animals', 'bay').slice(0, 2)).toEqual(['whale', 'beluga']);

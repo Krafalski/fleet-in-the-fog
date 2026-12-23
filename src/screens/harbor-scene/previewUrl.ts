@@ -1,3 +1,4 @@
+// (Every option is also listed on the page itself: PREVIEW_OPTIONS, below.)
 // The ?harbor= preview page: any harbor scene, by name, without playing a game. Works on any address (the live
 // site too, for checking on a phone or iPad): it only draws a picture and never saves anything.
 //
@@ -25,17 +26,17 @@
 //   &cycle=boats       step through every boat at the pier (this game's looks), one after another
 //   &cycle=animals     step through every animal (and the dolphins), one after another
 //   &cycle=visitors    step through every weekday visitor, one after another
-//   &visitor=sunfish   the day's visitor, swimming the other way (seal, seadragon, sunfish, whaleshark, humpback;
-//                      day: today's). Default: none
+//   &visitor=sunfish   the day's visitor, swimming the other way (rules/sightings.ts: VISITORS; day: today's).
+//                      Default: none
 //   &parrot            the share parrot on the grass by the lighthouse (as after Copy result)
-//   &timer=3           seconds on each step of a cycle (default 4)
+//   &timer=3           seconds on each step of a cycle (default 10)
 //   &kitchen-sink      every rare sighting at once (the moment awards, and the starfish or sand dollar parade)
 //
 // ?harbor-win with &cycle or &kitchen-sink opens this page too (?harbor-win=&cycle=boats&timer=3).
 //
 // Example: ?harbor=seahorse,albatross,gondola&look=storm
 import { BADGES, STEPS, trackSteps, stepKey } from '../../rules/badges';
-import { ALL_SIGHTED, VISITORS, ladderOf, visitorFor } from '../../rules/sightings';
+import { ALL_SIGHTED, VISITORS, VISITOR_KINDS, ladderOf, visitorFor } from '../../rules/sightings';
 import { todayKey } from '../../data/today';
 import { KIND_FOR, RARE_NAMES } from '../../dev/sightingNames';
 import { HARBOR_AWARDS, shoreFor, type Dolphins, type HarborBoat, type HarborCast } from '../../rules/harbor';
@@ -125,7 +126,7 @@ export function readPreview(search: string): Preview | null {
   const cycleText = q.get('cycle');
   const cycle: Cycle | null = cycleText === 'boats' || cycleText === 'animals' || cycleText === 'visitors' ? cycleText : null;
   if (cycleText && !cycle) notes.push(`cycle=${cycleText}: boats, animals or visitors`);
-  const timer = Number(q.get('timer')) > 0 ? Number(q.get('timer')) : 4;
+  const timer = Number(q.get('timer')) > 0 ? Number(q.get('timer')) : 10; // long enough to see each animal's moves
   return { cast, look, frames, notes, cycle, timer, parrot: q.has('parrot') };
 }
 
@@ -156,12 +157,33 @@ export function cycleCast(base: HarborCast, cycle: Cycle, i: number, track: Trac
   return { ...base, animal: name as CreatureKind, dolphins: null };
 }
 
+// Every option, with the values it takes: the reference list in the corner of the preview page (HarborPreview).
+export const PREVIEW_OPTIONS: { key: string; values: string }[] = [
+  { key: '?harbor=', values: `animals: ${ALL_SIGHTED.join(', ')} · rare: ${RARE_NAMES.join(', ')} · ghost · dolphin · rescue-dolphin · any boat` },
+  { key: '&boat', values: 'a boat, or boat:look (color, sea, gold, jewel)' },
+  { key: '&next', values: 'a boat (default: the one after the pier boat)' },
+  { key: '&sail-in', values: 'no value: the pier boat sails in' },
+  { key: '&count', values: '1 to 5: how many times the animal was sighted' },
+  { key: '&dolphins', values: '1 to 3 (with dolphin)' },
+  { key: '&log', values: '0 to 4: pale starfish or sand dollars on the sand' },
+  { key: '&shore', values: 'resident' },
+  { key: '&game', values: 'bay (default), sea' },
+  { key: '&fleet', values: '1 to 5, or letters YPRGBC' },
+  { key: '&visitor', values: `${VISITOR_KINDS.join(', ')}, day (today's)` },
+  { key: '&parrot', values: 'no value: the share parrot' },
+  { key: '&look', values: 'light, dusk, storm' },
+  { key: '&frame', values: 'wide, tall (default: both)' },
+  { key: '&cycle', values: 'boats, animals, visitors' },
+  { key: '&timer', values: 'seconds per step (default 10)' },
+  { key: '&kitchen-sink', values: 'no value: every rare sighting' },
+];
+
 // &visitor=sunfish -> the visitor (day: today's).
 function readVisitor(text: string | null, notes: string[]): CreatureKind | null {
   if (!text) return null;
   if (text === 'day') return visitorFor(todayKey());
   const kind = ANIMALS[text];
-  if (!kind || !Object.values(VISITORS).flat().includes(kind)) { notes.push(`visitor=${text}: seal, seadragon, sunfish, whaleshark or humpback`); return null; }
+  if (!kind || !Object.values(VISITORS).flat().includes(kind)) { notes.push(`visitor=${text}: ${VISITOR_KINDS.join(', ')} or day`); return null; }
   return kind;
 }
 

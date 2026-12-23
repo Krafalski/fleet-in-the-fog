@@ -20,9 +20,9 @@ export const LADDERS: Record<BaseMode, { animals: CreatureKind[]; beyond: Creatu
 };
 
 // Visitors in both harbors, by the puzzle's weekday (0 = Sunday). They swim the other way from the day's animal.
-// Two names take turns, a week each (Wednesday: the whale shark, then the humpback).
+// Two names on one day would take turns, a week each. Monday gets the pufferfish: Mondays are rough for everyone.
 export const VISITORS: Record<number, CreatureKind | [CreatureKind, CreatureKind]> = {
-  0: 'seal', 1: 'seadragon', 2: 'sunfish', 3: ['whaleshark', 'humpback'], 4: 'seadragon', 5: 'sunfish', 6: 'seal',
+  0: 'seal', 1: 'puffer', 2: 'sunfish', 3: 'humpback', 4: 'seadragon', 5: 'sunfish', 6: 'whaleshark',
 };
 
 // The parrot that pops up when you copy your result to share.
@@ -56,6 +56,18 @@ export function visitorFor(dateKey: string): CreatureKind {
   const day = Date.parse(`${dateKey}T12:00:00Z`) / 86_400_000;
   const v = VISITORS[new Date(`${dateKey}T12:00:00Z`).getUTCDay()];
   return Array.isArray(v) ? v[Math.floor(day / 7) % 2] : v;
+}
+
+// Every weekday visitor, once each, in the order they come in a week (Monday first).
+export const VISITOR_KINDS: CreatureKind[] = [...new Set([1, 2, 3, 4, 5, 6, 0].flatMap((d) => [VISITORS[d]].flat()))];
+
+// When a visitor comes, in words: 'Tuesdays and Fridays', 'Saturdays and Sundays', 'every other Wednesday'.
+const DAY_NAMES = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+export function visitorDays(kind: CreatureKind): string {
+  const days = [1, 2, 3, 4, 5, 6, 0].filter((d) => [VISITORS[d]].flat().includes(kind));
+  const shared = days.some((d) => Array.isArray(VISITORS[d]));
+  const names = days.map((d) => DAY_NAMES[d]);
+  return shared ? `every other ${names.join(' and ').replace(/s\b/g, '')}` : names.join(' and ');
 }
 
 // Every animal any ladder or visitor uses (for checks and previews).

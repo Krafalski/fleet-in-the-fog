@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { applyHarborLight } from '../../app/harborLight';
 import { HarborScene } from './HarborScene';
-import { cycleCast, cycleSteps, type Preview } from './previewUrl';
+import { cycleCast, cycleSteps, type Preview, PREVIEW_OPTIONS } from './previewUrl';
 
 const LOOK = { light: 'light', dusk: 'dark', storm: 'storm' } as const;
 
@@ -36,6 +36,15 @@ export function HarborPreview({ preview }: { preview: Preview }) {
             <HarborScene key={step} cast={cast} frame={f} parrot={preview.parrot} />
           </div>
         ))}
+        {/* Every option and its values, for quick reference (previewUrl.ts: PREVIEW_OPTIONS). */}
+        <aside className="harbor-preview__options">
+          <details open>
+            <summary>Options</summary>
+            <dl>
+              {PREVIEW_OPTIONS.map((o) => <div key={o.key}><dt>{o.key}</dt><dd>{o.values}</dd></div>)}
+            </dl>
+          </details>
+        </aside>
       </div>
     </main>
   );

@@ -21,7 +21,7 @@ const ANIMAL_LINE: Record<string, string> = {
 };
 const VISITOR_LINE: Record<string, string> = {
   seal: 'A seal visits, bopping his ball up to the lighthouse.', seadragon: 'A leafy sea dragon drifts the other way.',
-  sunfish: 'A sunfish paddles the other way.', whaleshark: 'A whale shark glides the other way.', humpback: 'A humpback whale swims the other way.',
+  puffer: 'A pufferfish puffs up as it passes.', sunfish: 'A sunfish paddles the other way.', whaleshark: 'A whale shark glides the other way.', humpback: 'A humpback whale swims the other way.',
 };
 
 export function harborStory(cast: HarborCast): string {

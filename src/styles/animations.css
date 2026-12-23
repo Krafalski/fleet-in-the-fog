@@ -759,6 +759,62 @@
 @keyframes harborHop { 0%, 100% { transform: none; } 20% { transform: translateY(2px) scale(1.08, 0.9); } 40% { transform: translate(8px, -10px) scale(0.96, 1.05); } }
 
 @media (prefers-reduced-motion: reduce) { .harbor-scene .swim { animation: none !important; transform: translateX(var(--rest)); } }
+/* The whale shark: in the harbor he swims with his back to us the whole way, seen from above (broad head, side fins,
+   speckles): our little weirdo (Karo, Dec 22; a roll and a morph were tried first). His card shows his side. */
+.cp--whaleshark .cp-view--top { opacity: 0; }
+.harbor-scene .cp--whaleshark .cp-view--top { opacity: 1; }
+.harbor-scene .cp--whaleshark .cp-view--side { opacity: 0; }
+
+/* The humpback waves his long flippers, slowly, from the shoulder. */
+.cp--humpback .cp-flipper { transform-box: view-box; transform-origin: 66% 64%; }
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg) .cp--humpback .cp-flipper,
+.harbor-scene .animal--humpback .cp-flipper { animation: humpbackFlipper 3200ms ease-in-out infinite; }
+@keyframes humpbackFlipper { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(12deg); } }
+
+/* The pufferfish: tiny (his bright yellow keeps him easy to spot) until, mid-harbor, he balloons up large with his
+   spines shooting out, holds it, pulls the spines back in, and shrinks back to small. On his card he stays small and happy. Spines hidden otherwise; puffed, his smile becomes a
+   little 'o'. */
+.cp--puffer :is(.cp-spines, .cp-mouth-puff) { opacity: 0; }
+.harbor-scene .animal--puffer .move { transform-origin: 50% 50%; animation: harborPuff var(--seconds) ease-in-out var(--start) infinite; }
+.harbor-scene .animal--puffer .cp-spines { transform-box: view-box; transform-origin: 52.5% 53%; animation: harborSpines var(--seconds) linear var(--start) infinite; }
+@keyframes harborPuff { 0%, 38% { transform: none; } 40% { transform: scale(2.8); } 41% { transform: scale(2.45); } 42%, 52% { transform: scale(2.6); } 56% { transform: scale(2.6); } 62%, 100% { transform: none; } }
+/* The spines shoot out as he balloons, and pull back in before he shrinks. */
+@keyframes harborSpines { 0%, 39% { opacity: 0; transform: scale(0.7); } 41% { opacity: 1; transform: scale(1.1); } 42%, 52% { opacity: 1; transform: none; } 55% { opacity: 1; transform: scale(0.7); } 56%, 100% { opacity: 0; transform: scale(0.7); } }
+.harbor-scene .animal--puffer .cp-mouth-puff { animation: harborPuffShow var(--seconds) linear var(--start) infinite; }
+.harbor-scene .animal--puffer .cp-mouth-happy { animation: harborPuffHide var(--seconds) linear var(--start) infinite; }
+@keyframes harborPuffShow { 0%, 39% { opacity: 0; } 40%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes harborPuffHide { 0%, 39% { opacity: 1; } 40%, 55% { opacity: 0; } 56%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .harbor-scene .animal--puffer :is(.cp-spines, .cp-mouth-puff, .cp-mouth-happy) { animation: none !important; } }
+
+/* The sunfish sunbathes, as real ones do (it's how they got the name): mid-crossing he rises to just under the
+   waves, flops over flat on his side, bobs there a while, then rights himself and paddles down again. Timed with
+   his swim; --rise (how far up to the surface) comes from his place (layout.ts: visitorPlace). */
+.harbor-scene .animal--sunfish .move { transform-origin: 50% 50%; animation: harborSunbathe var(--seconds) ease-in-out var(--start) infinite; }
+@keyframes harborSunbathe {
+  0%, 30% { transform: none; }
+  38% { transform: translateY(var(--rise)); }
+  43% { transform: translateY(var(--rise)) rotate(88deg); }
+  48% { transform: translateY(calc(var(--rise) + 2px)) rotate(84deg); }
+  53% { transform: translateY(var(--rise)) rotate(90deg); }
+  58% { transform: translateY(calc(var(--rise) + 2px)) rotate(86deg); }
+  63% { transform: translateY(var(--rise)) rotate(0deg); }
+  71%, 100% { transform: none; }
+}
+
+/* The sea dragon's shed leaves: let go, drift down rocking, rest on the sand, fade before the next crossing. Hidden
+   with reduced motion (they only exist as motion). */
+.harbor-scene .leaf { fill: var(--scene-leaf); opacity: 0; transform-box: fill-box; transform-origin: 50% 50%;
+  animation: harborLeaf var(--seconds) linear var(--delay) infinite; }
+@keyframes harborLeaf {
+  0% { opacity: 0; transform: none; }
+  1% { opacity: 1; transform: none; }
+  6% { transform: translate(calc(var(--drift) * 0.6), calc(var(--fall) * 0.3)) rotate(40deg); }
+  11% { transform: translate(calc(var(--drift) * -0.3), calc(var(--fall) * 0.65)) rotate(-30deg); }
+  16% { transform: translate(var(--drift), var(--fall)) rotate(10deg); }
+  80% { opacity: 1; transform: translate(var(--drift), var(--fall)) rotate(10deg); }
+  92%, 100% { opacity: 0; transform: translate(var(--drift), var(--fall)) rotate(10deg); }
+}
+@media (prefers-reduced-motion: reduce) { .harbor-scene .leaf { animation: none !important; } }
 
 /* The seahorses: each bobs up and down on its own, out of step with the others. */
 .harbor-scene .animal--seahorse .move { --bob: -5px; animation: harborBob 2.6s ease-in-out infinite; }
@@ -836,8 +892,8 @@
   animation: harborBelugaLeap var(--seconds) linear var(--start) infinite;
 }
 .harbor-scene .animal--beluga .ring { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: harborRing 4.5s ease-out infinite; }
-.harbor-scene .animal--beluga .ring:nth-of-type(2) { animation-delay: 1.5s; }
-.harbor-scene .animal--beluga .ring:nth-of-type(3) { animation-delay: 3s; }
+.harbor-scene .animal--beluga .ring--2 { animation-delay: 1.5s; }
+.harbor-scene .animal--beluga .ring--3 { animation-delay: 3s; }
 
 /* Dolphins (streak dolphins and the rescue dolphin): swimming the other way, with the ships, each arcing up and
    down as it goes, a little out of step. */

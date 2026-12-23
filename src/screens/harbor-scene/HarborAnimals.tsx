@@ -25,6 +25,7 @@ export function HarborAnimal({ kind, place, count = 1, harbor = 'easy' }:
     // (who swim the other way) on the right, so they don't pile up at one edge.
     '--rest': `${swim.from + (swim.to - swim.from) * 0.3}px`,
   } as CSSProperties);
+  const art = (m: { size: number; shade?: number }) => draw(kind, m.size, harbor, m.shade);
   return (
     <g className={`animal animal--${kind}`} transform={`translate(${at.x} ${at.y})`}
       style={{ ...(surface ? { '--rise': `${-surface}px` } : {}), ...(dropAt !== null ? { '--drop': `${dropAt}s` } : {}),
@@ -35,15 +36,20 @@ export function HarborAnimal({ kind, place, count = 1, harbor = 'easy' }:
             <g className="trip">
               <g className="move">
                 {facing === 'left'
-                  ? <g transform={`translate(${40 * m.size} 0) scale(-1 1)`}>{draw(kind, m.size, harbor, m.shade)}</g>
-                  : draw(kind, m.size, harbor, m.shade)}
+                  ? <g transform={`translate(${40 * m.size} 0) scale(-1 1)`}>{art(m)}</g>
+                  : art(m)}
               </g>
             </g>
           </g>
         ))}
         {/* Bubble rings from the mouth (the beluga's: 39, 15 in its 40 × 32 drawing), rising to the surface. */}
-        {rings && [0, 1, 2].map((i) => (
-          <ellipse key={i} className="ring" cx={39 * members[0].size} cy={15 * members[0].size} rx={8} ry={3.4} />
+        {/* In the Open Sea they shimmer: three pastel rings in one, like the inside of a shell. */}
+        {rings && [1, 2, 3].map((i) => (
+          <g key={i} className={`ring ring--${i}`}>
+            {harbor === 'hard'
+              ? [8, 6.4, 4.8].map((rx, j) => <ellipse key={j} className={`shell-${j + 1}`} cx={39 * members[0].size} cy={15 * members[0].size} rx={rx} ry={rx * 0.42} />)
+              : <ellipse cx={39 * members[0].size} cy={15 * members[0].size} rx={8} ry={3.4} />}
+          </g>
         ))}
       </g>
       {/* The life ring left behind, floating by your boat (placed in the scene, so the group's corner is undone). */}
@@ -89,3 +95,32 @@ export function HarborShore({ shore, places }: { shore: Shore; places: ShorePlac
     </g>
   );
 }
+
+// The leafy sea dragon sheds a few leaves as it passes: each lets go at the same point of every crossing, drifts down
+// rocking side to side, and settles on the sand in the same spot each time (styles/animations.css: harborLeaf).
+// when: how far along the crossing each one lets go (0 to 1).
+const LEAF = 'M0 0 Q1.6 -1.3 3.2 0 Q1.6 1.3 0 0 Z'; // one leaflet, as on the sea dragon's fronds
+export function ShedLeaves({ place, sand, when = [0.22, 0.48, 0.7] }: { place: AnimalPlace; sand: number; when?: number[] }) {
+  const { at, swim, members } = place;
+  if (!swim) return null;
+  const size = members[0].size;
+  return (
+    <g className="shed-leaves">
+      {when.map((f, i) => {
+        // Where the sea dragon is at that moment (its middle; it may be mirrored, so measure from the drawing's middle).
+        const x = at.x + swim.from + (swim.to - swim.from) * f + 20 * size;
+        const y = at.y + 16 * size;
+        const delay = (f - swim.start) * swim.seconds;
+        return (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <g className="leaf" style={{ '--fall': `${sand - y - 4 + i * 3}px`, '--seconds': `${swim.seconds}s`, '--delay': `${delay}s`,
+              '--drift': `${i % 2 ? -10 : 12}px` } as CSSProperties}>
+              <path d={LEAF} transform={`scale(${size * 2.2}) rotate(${i * 50 - 30})`} />
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+

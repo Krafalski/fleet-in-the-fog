@@ -41,6 +41,7 @@ function decided(out: unknown, pastDays: boolean): unknown {
   // only the Bay looks are compared here (the Open Sea ladder is tested in rules/badges.test.ts); v2 also reports
   // where the player stands on the ladder.
   delete p.ladder;
+  delete p.visitors; // the weekday visitors (Dec 22): v1 had none
   delete p.repairsDone; delete p.bestStreak; // v2 only (Dec 19): repairs retire after the streak months; the best streak
   for (const field of ['looksEarned', 'looksEarnedBy']) {
     p[field] = Object.fromEntries(Object.entries(p[field] as Record<string, string>).filter(([key]) => !/:(sea|jewel)$/.test(key)));

@@ -194,7 +194,7 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     squid: { at: { x: 0, y: 560 }, swim: { from: -110, to: 410, seconds: 26, start: 0.45 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.4 }] },
     jellyfish: { at: { x: 0, y: 450 }, swim: { from: -100, to: 400, seconds: 46, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 2.2 }] },
     anglerfish: { at: { x: 0, y: 650 }, swim: { from: -110, to: 400, seconds: 40, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
-    seahorse: { at: { x: 0, y: 600 }, swim: { from: -200, to: 400, seconds: 30, start: 0.35 }, members: school(4, 46, 18, 1.4) },
+    seahorse: { at: { x: 0, y: 600 }, swim: { from: -200, to: 400, seconds: 30, start: 0.35 }, members: school(5, 40, 18, 1.4) },
   },
 };
 // Animals without a place of their own yet (the Dec 22 newcomers): one plain lane through the middle of the water,
@@ -216,9 +216,10 @@ export const PARROT: Record<Frame, { x: number; y: number; size: number }> = {
 // above or below: if the animal keeps to the upper water, the visitor goes deep, and the other way round. Each one's
 // size and how long a crossing takes; its depth comes from the water (STAGES: near, sand). The seal doesn't swim:
 // he takes his rock (ANIMALS.seal).
-const VISITOR_SWIM: Partial<Record<CreatureKind, { size: number; seconds: number }>> = {
-  seadragon: { size: 2.2, seconds: 70 }, sunfish: { size: 2.6, seconds: 64 },
-  whaleshark: { size: 3, seconds: 76 }, humpback: { size: 3.2, seconds: 66 },
+// dy: a tall drawing (the sea dragon fills its frame top to bottom) sits this much lower, so it stays in the water.
+const VISITOR_SWIM: Partial<Record<CreatureKind, { size: number; seconds: number; dy?: number }>> = {
+  seadragon: { size: 1.7, seconds: 70, dy: 10 }, sunfish: { size: 2.6, seconds: 64 },
+  whaleshark: { size: 3, seconds: 76 }, humpback: { size: 3.2, seconds: 66 }, puffer: { size: 1.7, seconds: 62 }, // tiny until he puffs up (his drawing is small)
 };
 export function visitorPlace(frame: Frame, kind: CreatureKind, animal: AnimalPlace | null): AnimalPlace | null {
   if (kind === 'seal') return ANIMALS[frame].seal ?? null;
@@ -229,9 +230,11 @@ export function visitorPlace(frame: Frame, kind: CreatureKind, animal: AnimalPla
   const high = near + 6 * size; // just below the boats at the pier
   const low = sand - 29 * size - 0.15 * (sand - near); // well clear of the sand: about midway down
   const animalMiddle = animal ? animal.at.y + 16 * animal.members[0].size : sand; // no animal: the visitor swims high
-  const y = animalMiddle < (near + sand) / 2 ? low : high;
+  const y = (animalMiddle < (near + sand) / 2 ? low : high) + (swim.dy ?? 0);
   const seconds = frame === 'tall' ? swim.seconds * 0.6 : swim.seconds;
-  return { at: { x: 0, y }, swim: { from: w + 20, to: -44 * size, seconds, start: 0.55 }, facing: 'left', members: [{ dx: 0, dy: 0, size }] };
+  // The sunfish rises to just under the waves to sunbathe (styles/animations.css): how far up that is.
+  const surface = kind === 'sunfish' ? Math.max(0, y - (near - 2 * size)) : undefined;
+  return { at: { x: 0, y }, swim: { from: w + 20, to: -44 * size, seconds, start: 0.55 }, facing: 'left', members: [{ dx: 0, dy: 0, size }], surface };
 }
 
 

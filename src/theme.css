@@ -258,7 +258,9 @@
   --scene-fog: rgba(255, 255, 255, 0.55);           /* the band of fog the fleet sails out of */
   --scene-water-far: #8DB8C5;  --scene-water-top: #5E97A8;  --scene-water-mid: #3D7489;  --scene-water-deep: #2C6176;
   --scene-wave: #7FAFBE;  --scene-sand: #E2D2AC;
-  --scene-rock: #8E918A;  --scene-rock-front: #767A73;  --scene-grass: #9DB38A;  --scene-wood: #8A6A4A;
+  --scene-rock: #8E918A;  --scene-rock-front: #767A73;  --scene-grass: #9DB38A;  --scene-wood: #8A6A4A;  --scene-ladder: #B08D63;  --scene-leaf: #6F9A4E;
+  /* The Open Sea beluga's bubble rings: pastel, like the inside of a shell (the same in every look). */
+  --scene-shell-1: #F2B8C6;  --scene-shell-2: #F2DC9B;  --scene-shell-3: #A8E0CF;
   --scene-tower: #F6F1E6;  --scene-stripe: #C93C2C;  --scene-lantern: #2E3436;  --scene-lamp: #F6C453;
   --scene-stone: #C2BBAD;  --scene-stone-edge: #8E877A;  --scene-door: #5A3B2A;   /* the steps to the lighthouse */
   --scene-beam: transparent;                        /* the lighthouse beam: only at night */
@@ -436,7 +438,7 @@
   --scene-fog: rgba(220, 205, 215, 0.3);
   --scene-water-far: #6D8597;  --scene-water-top: #4C667C;  --scene-water-mid: #3A5268;  --scene-water-deep: #2C4256;
   --scene-wave: #7890A2;  --scene-sand: #B9A88C;
-  --scene-rock: #6E7273;  --scene-rock-front: #5C6062;  --scene-grass: #6F8468;  --scene-wood: #6E5644;
+  --scene-rock: #6E7273;  --scene-rock-front: #5C6062;  --scene-grass: #6F8468;  --scene-wood: #6E5644;  --scene-ladder: #92765A;  --scene-leaf: #5E7A50;
   --scene-tower: #E7E1D6;  --scene-stripe: #B23A2E;  --scene-lantern: #2A2F33;  --scene-lamp: #F6C453;
   --scene-stone: #9A948C;  --scene-stone-edge: #6B665F;  --scene-door: #4A3226;
   --scene-beam: rgba(246, 196, 83, 0.18);
@@ -502,7 +504,7 @@
   --scene-fog: rgba(150, 165, 190, 0.18);
   --scene-water-far: #2E3B4E;  --scene-water-top: #263247;  --scene-water-mid: #1B2335;  --scene-water-deep: #151B2A;
   --scene-wave: #2E3B4E;  --scene-sand: #3A3142;
-  --scene-rock: #3E3747;  --scene-rock-front: #332D3C;  --scene-grass: #3B4A44;  --scene-wood: #4E4050;
+  --scene-rock: #3E3747;  --scene-rock-front: #332D3C;  --scene-grass: #3B4A44;  --scene-wood: #4E4050;  --scene-ladder: #6C5C6C;  --scene-leaf: #4A5E48;
   --scene-tower: #C9C2D4;  --scene-stripe: #A8283E;  --scene-lantern: #2E3436;  --scene-lamp: #E9EEF7;
   --scene-stone: #5A5262;  --scene-stone-edge: #3A3344;  --scene-door: #2A2230;
   --scene-beam: rgba(233, 238, 247, 0.35);

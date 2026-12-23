@@ -20,6 +20,7 @@ import { AnimalSightings } from './AnimalSightings';
 import { StreakFleet } from './StreakFleet';
 import { ShipsStores } from './ShipsStores';
 import { RARE_KINDS, RareSightings, rareItemsFrom } from './RareSightings';
+import { WeeklyVisitors } from './WeeklyVisitors';
 import { Settings } from './Settings';
 import type { Sighting } from './fleetTypes';
 
@@ -122,6 +123,7 @@ export function FleetScreen({ today, focus }: Props) {
       )}
       {!showAll && <RareSightings items={rareItemsFrom(progress)} compass={progress.compass} silverCompass={progress.silverCompass}
         focus={focusIsRare && loaded ? focus : null} />}
+      {!showAll && progress.visitors && <WeeklyVisitors seen={progress.visitors} />}
       {!showAll && !trophy && trophyCard}
       {!showAll && <Settings />}
     </main>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ALL_SIGHTED, LADDERS, ladderOf, sightingBucket, sightingFor, topScore, visitorFor } from './sightings';
+import { ALL_SIGHTED, LADDERS, ladderOf, sightingBucket, sightingFor, topScore, visitorDays, visitorFor } from './sightings';
 import { CREATURE_NAMES } from './creatures';
 import { MODES } from './game';
 
@@ -26,10 +26,15 @@ describe('sightings', () => {
     expect(l[5]).toMatchObject({ kind: 'dumbo', orMore: true });
   });
   test('visitors go by the puzzle\'s weekday', () => {
-    expect(visitorFor('2026-12-26')).toBe('seal');      // Saturday
-    expect(visitorFor('2026-12-21')).toBe('seadragon'); // Monday
-    // Wednesdays take turns, a week each.
-    expect([visitorFor('2026-12-23'), visitorFor('2026-12-30')].sort()).toEqual(['humpback', 'whaleshark']);
+    expect(visitorFor('2026-12-27')).toBe('seal');       // Sunday
+    expect(visitorFor('2026-12-26')).toBe('whaleshark'); // Saturday
+    expect(visitorFor('2026-12-21')).toBe('puffer');     // Monday
+    expect(visitorFor('2026-12-23')).toBe('humpback');   // Wednesday
+  });
+  test('visitors in words', () => {
+    expect(visitorDays('sunfish')).toBe('Tuesdays and Fridays');
+    expect(visitorDays('seal')).toBe('Sundays');
+    expect(visitorDays('humpback')).toBe('Wednesdays');
   });
   test('every animal used has a name (and so a drawing: the names and drawings share one type)', () => {
     for (const k of ALL_SIGHTED) expect(CREATURE_NAMES[k]).toBeTruthy();

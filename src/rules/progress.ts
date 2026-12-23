@@ -4,7 +4,7 @@
 import { BADGES, STEPS, TRACKS, computeStreak, longestStreak, stepKey, stepsDue, trackFor, type Ladder } from './badges';
 import { GOLDEN_PER_BOAT, MODE_LIST, baseOf, gameScore } from './game';
 import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairsEarned, repairsRetired } from './repairs';
-import { sightingBucket, sightingFor } from './sightings';
+import { VISITOR_KINDS, sightingBucket, sightingFor, visitorFor } from './sightings';
 import type { CreatureKind, ExtraKind } from '../model/ids';
 import type { Wins } from '../model/fleet';
 import type { DayResult, PlayerRecord, RepairStock, Sighting, SightingKind } from '../model/player';
@@ -230,7 +230,20 @@ export function progressOf(saved: PlayerRecord, today: string, bonus?: RepairSto
     repairsDone,
     repairOffer: offer,
     ladder: ladderOf(record, streak),
+    visitors: visitorsSeen(record.results),
   };
+}
+
+// The weekday visitors: the day each was first seen, null until then. A visitor swims through the harbor after any
+// win on its weekday (the puzzle's date, so archive wins count): seen on the day that win was played.
+export function visitorsSeen(results: Record<string, DayResult>): Record<string, string | null> {
+  const seen: Record<string, string | null> = Object.fromEntries(VISITOR_KINDS.map((k) => [k, null]));
+  for (const r of Object.values(results)) {
+    if (r.status !== 'won') continue;
+    const k = visitorFor(r.dateKey);
+    if (seen[k] === null || r.playedOn < seen[k]!) seen[k] = r.playedOn;
+  }
+  return seen;
 }
 
 // Averages and creature sightings for the fleet screen. Everyone's numbers need the server.

@@ -6,7 +6,7 @@ import { harborStory } from './harborStory';
 import { SceneFilters } from './SceneFilters';
 import { HarborBackdrop } from './HarborBackdrop';
 import { HarborFleet, PlacedBoat } from './HarborBoats';
-import { HarborAnimal, HarborShore, SealBallFlight } from './HarborAnimals';
+import { HarborAnimal, HarborShore, SealBallFlight, ShedLeaves } from './HarborAnimals';
 import { ANIMALS, AWARDS, animalPlace, BOATS, PARROT, SHORE, STAGES, visitorPlace, type Frame } from './layout';
 import { Scenery } from '../../art/Scenery';
 import { SHARE_PARROT } from '../../rules/sightings';
@@ -71,9 +71,12 @@ export function HarborScene({ cast, frame: forced, parrot = false }: Props) {
               const spot = seal && place.ifSeal ? { ...place, at: place.ifSeal } : place;
               return <HarborAnimal key={k} kind={k === 'albatross' ? 'albatross' : k} place={spot} />;
             })}
-            {cast.animal && <HarborAnimal kind={cast.animal} place={animalPlace(frame, cast.animal)} count={cast.sighted} harbor={cast.harbor} />}
+            {/* The Open Sea's seahorses always come as the whole rainbow school; elsewhere, one more each time it's sighted. */}
+            {cast.animal && <HarborAnimal kind={cast.animal} place={animalPlace(frame, cast.animal)} harbor={cast.harbor}
+              count={cast.animal === 'seahorse' && cast.harbor === 'hard' ? Infinity : cast.sighted} />}
             {/* The day's visitor, the other way: passing above or below the day's animal (layout.ts: visitorPlace). */}
             {visitor && <HarborAnimal kind={cast.visitor!} place={visitor} harbor={cast.harbor} />}
+            {visitor && cast.visitor === 'seadragon' && <ShedLeaves place={visitor} sand={stage.sand} />}
             {seal && ANIMALS[frame].seal && <SealBallFlight place={ANIMALS[frame].seal!} stage={stage} />}
             {cast.pier && <PlacedBoat kind={cast.pier.kind as BoatKind} look={cast.pier.look} spot={boats.pier}
               className={cast.arriving ? 'pier-boat is-arriving' : 'pier-boat'} from={stage.w - boats.pier.x + 20}

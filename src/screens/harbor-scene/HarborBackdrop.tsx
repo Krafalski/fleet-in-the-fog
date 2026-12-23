@@ -97,7 +97,9 @@ export function HarborBackdrop({ stage: s }: { stage: Stage }) {
       <g className="pier">
         {p.posts.map((x) => <rect key={x} className="wood" x={x} y={s.near - 2} width={6} height={36} />)}
         <rect className="wood" x={p.x} y={s.near - 6} width={p.w} height={7} />
-        {/* The ladder down from the deck into the water, beside the boat. */}
+        {/* The ladder down from the deck into the water, beside the boat: in front of the deck, so it's a lighter wood
+            and each rung casts a little shadow (harbor-scene.css). */}
+        {[-6, 2, 10, 18].map((dy) => <rect key={dy} className="rung-shadow" x={p.ladder} y={s.near + dy + 1.6} width={12} height={1.2} />)}
         <g className="ladder">
           <rect x={p.ladder} y={s.near - 12} width={2} height={34} />
           <rect x={p.ladder + 10} y={s.near - 12} width={2} height={34} />

@@ -67,7 +67,7 @@ describe('moving a real save', () => {
     // Decided differences only (docs/DATA-MODEL.md, Part 7): '' for "no game" in looksEarnedBy, and first-sighting
     // dates that are now the day it happened. Same-day play (this save) gives the same dates.
     for (const p of [before.progress, after.progress]) p.looksEarnedBy = Object.fromEntries(Object.entries(p.looksEarnedBy).filter(([, by]) => by !== ''));
-    for (const p of [before.progress, after.progress]) { delete p.ladder; delete p.repairsDone; delete p.bestStreak; } // the boat ladder (Dec 19): v1 had none; the boats themselves must match
+    for (const p of [before.progress, after.progress]) { delete p.ladder; delete p.visitors; delete p.repairsDone; delete p.bestStreak; } // the boat ladder (Dec 19): v1 had none; the boats themselves must match
     // The sightings ladders (Dec 22): v1 bucketed every score from 8 up together; each game now has its own top spot.
     for (const v of [before, after]) delete v.stats.sightings;
     expect(canon(after)).toBe(canon(before));
