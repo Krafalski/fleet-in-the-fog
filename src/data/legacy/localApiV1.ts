@@ -447,6 +447,7 @@ export const localApi: GameApi = {
       looksEarnedBy: read<Record<string, string>>(BOAT_LOOKS_BY_KEY, {}),
       wins: winsFrom(results),
       trophy: read<string | null>(TROPHY_KEY, null),
+      cups: {}, // the year's cups came after this code (Dec 24)
       albatross: readAlbatrosses()[0] ?? null,
       albatrossCount: readAlbatrosses().length,
       nautilus: [...readNautilus()].sort()[0] ?? null,

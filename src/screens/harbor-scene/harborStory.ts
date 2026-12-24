@@ -16,6 +16,7 @@ const AWARD_LINE: Record<SightingKind, string> = {
   barnacle: 'A barnacle clings to a pier post.', crab: 'A crab scuttles about.', nautilus: 'A nautilus drifts by.',
   hermit: 'A hermit crab plods across the sand.', lobster: 'A red lobster sits on the sand.', bluelobster: 'A blue lobster sits on the sand.',
   starfish: '', sanddollar: '', // told with the shore
+  urchin: '', coralurchin: '', // practice only: never in the harbor
 };
 const ANIMAL_LINE: Record<string, string> = {
   whale: 'A whale surfaces and shoves everything aside!', beluga: 'A beluga blows bubble rings.', manta: 'A manta ray glides past.',
