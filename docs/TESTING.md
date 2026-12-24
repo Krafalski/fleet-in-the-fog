@@ -3,8 +3,9 @@
 Add these to the end of the address.
 
 **Where they work:**
-- ★ **Works anywhere, your live site included** (karolinrafalski.com, a phone, an iPad): only `?answer=` and `?harbor=`. Neither
-  saves anything (`?answer=` shows a "Testing · not saved" ribbon; `?harbor=` only draws), so both are safe on the real site.
+- ★ **Works anywhere, your live site included** (karolinrafalski.com, a phone, an iPad): `?manual`, `?harbor-plays=`, `?answer=` and `?harbor=`.
+  None of them saves anything (`?harbor-plays=` and `?answer=` show a "Testing · not saved" ribbon; `?harbor=` only
+  draws), so all are safe on the real site. **`?manual` lists every test address as a link** (src/dev/manual.ts).
 - **Everything else works only on your computer's dev server** (`npm run dev`: localhost or 127.0.0.1, plus any
   host in `TEST_HOSTS` in `src/dev/flags.ts`). On your live site or on Reddit they are quietly ignored, so players
   always get the real game. If an add-on "does nothing" on the live site, this is why.
@@ -15,6 +16,8 @@ The code for them is in `src/dev/devUrl.ts` and `src/dev/flags.ts`.
 
 | Add-on | Values | What it does |
 |---|---|---|
+| ★ `?manual` | none | **Works anywhere.** Every test address on one page, each a link that opens in a new tab. |
+| ★ `?harbor-plays=loss` | `loss`, `walrus`, `albatross`, `lobster`, `no-match`; plus `&game=sea` and `&fleet=morning` or `noon` | **Works anywhere.** Today's live board, filled so one tap on Log guess brings the moment, with your real harbor: it plays in a copy of your save that's thrown away (drop the add-on to get your real game back, untouched). `loss`: the last row a miss. `walrus`: the last row the win. `albatross`: row 2 an albatross. `lobster`: row 1 an albatross. `no-match`: row 1 no match (the plane). Default: the Bay, and the noon fleet once it's open. Where the copy starts: `&start=real` (the default), `fresh` (empty, a brand-new player), `seed-30` (empty, the last 30 days solved in both games; any number), or `real+seed-10` (your save plus 10 days, where you hadn't played). It stays in the address, so every retest starts the same way. When today's fleet can't have an albatross (one ship fills more than half), a note says what to add, like `&fleet=morning&answer=YPRG`. Code: src/dev/harborPlays.ts. |
 | ★ `?answer=YPRG` | 4 letters (Bay), 5 (Open Sea), or both: `YPRG,GGPYR` | **Works anywhere.** Pick today's fleet yourself, to try sightings on a real phone. Never saved. Letters: Y fisher, P junk, R mailboat, G schooner, B tug, C yacht. |
 | ★ `?harbor-win=old` | none | **Works anywhere.** The old win screen (the win cards), kept for comparing. The harbor is the win screen now. |
 | ★ `?harbor=whale,crab,canoe` | names, comma-separated, plus options | **Works anywhere.** The harbor scene preview (the new win screen, still being built): any cast, by name, in both frames. Never saved. Names and options: top of `src/screens/harbor-scene/previewUrl.ts`. Example: `?harbor=seal,albatross,gondola&look=storm`. |

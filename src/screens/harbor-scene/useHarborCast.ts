@@ -5,6 +5,8 @@ import { api } from '../../data/api';
 import { sightingBucket } from '../../rules/sightings';
 import { baseOf } from '../../rules/game';
 import { harborScene, type HarborCast } from '../../rules/harbor';
+import { nextBoatCard } from '../../rules/boatCards';
+import { trackFor } from '../../rules/badges';
 import type { DailyMode } from '../../model/ids';
 import type { GameState } from '../../model/game';
 import type { HarborExtras } from '../../model/gameApi';
@@ -36,5 +38,6 @@ export function useHarborCast({ state, won, points, progress, sightings, today, 
     looksEarned: progress.looksEarned, looksEarnedBy: progress.looksEarnedBy,
     sightings: extras.sightings, repairedToday: extras.repairedToday, logWins: extras.logWins,
     streak: progress.streak ?? 0, daysPlayed: progress.ladder?.daysPlayed ?? 0, cups: progress.cups,
+    nextToGo: nextBoatCard(trackFor(mode), progress.looksEarned, progress.ladder)?.toGo ?? null,
   });
 }

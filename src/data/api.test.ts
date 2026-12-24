@@ -643,9 +643,10 @@ describe('barnacle, starfish, sand dollar, lobsters, walruses', () => {
     expect([(await extras()).urchin.count, (await extras()).coralurchin.count]).toEqual([1, 1]);
   });
 
-  test('the first lost game: a barnacle, once ever (not for losing the Keep trying too)', async () => {
-    expect((await api.recordResult(finished('lost'), TODAY)).barnacle).toBe(true);
+  test('lost the first Keep trying too: a barnacle, once ever (not for the first loss alone)', async () => {
+    expect((await api.recordResult(finished('lost'), TODAY)).barnacle).toBe(undefined as unknown as boolean);
     const again = { ...finished('lost'), tries: [6] } as GameState;
+    expect((await api.recordResult(again, TODAY)).barnacle).toBe(true);
     expect((await api.recordResult(again, TODAY)).barnacle).toBe(undefined as unknown as boolean);
     expect((await extras()).barnacle.count).toBe(1);
   });

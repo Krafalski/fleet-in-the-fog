@@ -268,6 +268,11 @@ describe('keep trying after a loss', () => {
     expect(boardRows(s)).toBe(25);
   });
 
+  test('found on a Keep trying: the board ends at the winning row', () => {
+    const s = reducer(lostBay(), { type: 'KEEP_TRYING' });
+    expect(boardRows({ ...s, status: 'won', guesses: [...s.guesses, s.guesses[0]] })).toBe(6);
+  });
+
   test('not after the fleet was revealed, and not on a win', () => {
     expect(reducer({ ...lostBay(), revealed: true }, { type: 'KEEP_TRYING' }).status).toBe('lost');
     expect(reducer({ ...lostBay(), status: 'won' }, { type: 'KEEP_TRYING' }).status).toBe('won');

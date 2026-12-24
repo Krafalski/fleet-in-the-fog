@@ -175,9 +175,9 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       const tries = state.tries ?? [];
       // A win after Keep trying: a hermit crab. The day's result stays the first try's (the loss).
       const hermit = state.status === 'won' && tries.length > 0 && daily ? sight('hermit', key, today) : undefined;
-      // The first lost Bay or Open Sea game: a barnacle, for sticking with it no matter what. Once ever. (It used to
-      // take losing the Keep trying too, but with its extra rows that almost never happens: Karo, Dec 24.)
-      const barnacle = state.status === 'lost' && daily && count('barnacle') === 0
+      // Lost the first Keep trying too (in the Bay or the Open Sea): a barnacle, for sticking with it no matter what.
+      // Once ever. Rare on purpose: Keep trying has 10 more rows (Karo, Dec 24).
+      const barnacle = state.status === 'lost' && tries.length === 1 && daily && count('barnacle') === 0
         ? (sight('barnacle', key, today), true) : undefined;
       // A practice win far past the board's rows: a sea urchin, the one thing practice counts (rules/sightings.ts).
       // Saved with no game (practice games aren't days); its slot is the practice game, so it counts once a game.
@@ -218,7 +218,7 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
           if (kind === 'starfish') starfish = true; else sanddollar = true;
         }
       }
-      return { streak, newBadges, nautilus, crab, hermit, barnacle, walrus, starfish, sanddollar };
+      return { streak, newBadges, nautilus, crab, hermit, walrus, starfish, sanddollar };
     },
 
     async loadResults(dateKeys, mode) {

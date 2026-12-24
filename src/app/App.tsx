@@ -16,6 +16,9 @@ import { useHarborLight } from './harborLight';
 import { noteWins } from '../data/tips';
 import '../styles.css';
 import { answerTrial, devTools } from '../dev/flags';
+import { harborPlay, playsBoard, playsNote } from '../dev/harborPlays';
+import { manualAsked } from '../dev/manual';
+import { ManualDialog } from '../dev/ManualDialog';
 import type { Mode } from '../model/ids';
 
 type View = 'game' | 'log' | 'fleet' | 'help';
@@ -25,8 +28,11 @@ export function App() {
   const [view, setView] = useState<View>('game');
   // Which creature or boat to show when Your fleet opens from a win-screen card.
   const [fleetFocus, setFleetFocus] = useState<string | undefined>(undefined);
-  const [dateKey, setDateKey] = useState(today); // the puzzle on screen; changes when a past day is picked
-  const [mode, setMode] = useState<Mode>('easy');
+  // The puzzle on screen; changes when a past day is picked. ?harbor-plays opens on the board it filled.
+  const [dateKey, setDateKey] = useState(() => (harborPlay ? playsBoard(today).dateKey : today));
+  const [mode, setMode] = useState<Mode>(() => (harborPlay ? playsBoard(today).mode : 'easy'));
+  const [playsProblem, setPlaysProblem] = useState(() => playsNote?.problem ?? null);
+  const [manual, setManual] = useState(manualAsked); // ?manual: every test address (dev/manual.ts)
   // The welcome card: only when today's puzzle hasn't been touched in either mode.
   const [intro, setIntro] = useState<false | 'front' | 'rules'>(false);
   // Light / Dark / Auto: Auto follows the device when it switches (harborLight.ts).
@@ -70,7 +76,14 @@ export function App() {
   return (
     <>
       {devTools && <DevBar today={today} />}
-      {answerTrial && <div className="trial-ribbon" role="status">Testing · not saved</div>}
+      {answerTrial && <div className="trial-ribbon" role="status">Testing · not saved{playsNote ? ` · ${playsNote.board} · ${playsNote.play}` : ''}</div>}
+      {manual && <ManualDialog onClose={() => setManual(false)} />}
+      {playsProblem && (
+        <div className="plays-note" role="alert">
+          <p>{playsProblem}</p>
+          <button type="button" className="outline-btn" onClick={() => setPlaysProblem(null)}>OK</button>
+        </div>
+      )}
       {/* One top bar, drawn once, the same on every screen: only the lit icon and the line under the title change. */}
       <div className="app-frame">
         <div className="app-bar">

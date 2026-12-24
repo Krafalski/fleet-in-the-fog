@@ -12,7 +12,9 @@ A new fleet sails in at midnight, and another at noon.
 - **Bay** (easy): 4 ships, 5 guesses. A mark under each ship tells you about that ship.
 - **Open Sea** (hard): 5 ships, 10 guesses. The same marks, but only as totals at the end of the row.
 - **Practice**: a fresh random fleet every time, never counted. Play it like the Bay or the Open Sea, or make your
-  own: marks under each ship (4 to 8 spots) or totals only (4 to 6).
+  own: marks under each ship (4 to 8 spots, one guess more than the spots, up to 8) or totals only (4 to 6 spots,
+  two guesses a spot). Its animals follow the marks, and its ladders run on past the daily ones, to a rare visitor
+  found only here.
 
 Six kinds of ship, and ships can repeat. Your score is guesses plus hints; lower is better.
 

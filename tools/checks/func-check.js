@@ -127,6 +127,13 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   if (await p.$('.end-card')) await tap(btn(p, 'Close', { exact: true }), 500);
   ok('P5 Give up: Keep playing replaces the ships', (await p.$$('.tray .keep-playing button')).length === 3 && !(await p.$('.tray .picker')));
   ok('P6 Give up: main button is New game', /New game/.test(await txt(p, '.tray .main-btn')));
+  await tap(inGroup(p, 'Spots', /^4$/), 400);
+  ok('P6b game over: the picker is open again (no note), 4 spots starts a new fleet', !(await p.$('.practice-switches__note')) && (await p.getAttribute('main', 'data-spots')) === '4' && !!(await p.$('.tray .picker')));
+  await tap(inGroup(p, 'Spots', /^5$/), 400);
+  await log(p, 'bcgpr');
+  await tap(btn(p, 'Game options', { exact: true }), 300);
+  await tap(p.getByRole('dialog').getByRole('button', { name: /^Give up/ }), 4500);
+  if (await p.$('.end-card')) await tap(btn(p, 'Close', { exact: true }), 500);
   await tap(btn(p, /^New game/), 500);
   ok('P7 New game: ships are back, a fresh board in the same setup', !!(await p.$('.tray .picker')) && /^Score 0\./.test(await p.getAttribute('.score__btn', 'aria-label') || '') && (await p.getAttribute('main', 'data-spots')) === '5');
 

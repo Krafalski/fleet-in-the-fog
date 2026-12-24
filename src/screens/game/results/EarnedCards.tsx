@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { cx } from '../../../ui/cx';
 import { Boat } from '../../../art/Boat';
+import { Buoy } from '../../../art/Buoy';
 import { Creature } from '../../../art/Creature';
 import { creatureName } from '../../../rules/creatures';
 import { stepKey } from '../../../rules/badges';
+import type { NextBoatCard } from '../../../rules/boatCards';
 import { EarnedCard, EarnedText } from './EarnedCard';
 import type { BaseMode, CreatureKind, BadgeKind } from '../../../model/ids';
 import type { Step, BoatLook } from '../../../model/fleet';
@@ -34,7 +36,7 @@ type Props = {
   steps: Step[];                    // boat looks this game earned, biggest first
   stepLabel: (step: Step) => string;
   ghost: { kind: string; name: string; look: BoatLook } | null;
-  quiet: { kind: string; title: string; line: string } | null;
+  quiet: NextBoatCard | null;
   onOpenFleet: (kind: string) => void;
 };
 
@@ -112,7 +114,8 @@ export function EarnedCards({ boxRef, minHeight, won, animalStill = false, creat
             art={<span className="earned__ghost"><Boat kind={ghost.kind as BadgeKind} look={ghost.look} size={ART_SIZE} /></span>} title={ghost.name} line="Drifted in with the fog" />
         ) : quiet ? (
           <EarnedCard onOpen={() => onOpenFleet(quiet.kind)}
-            art={<Boat kind={quiet.kind as BadgeKind} look="locked" size={ART_SIZE} />} title={quiet.title} line={quiet.line} />
+            art={<span className="earned__next"><Boat kind={quiet.kind as BadgeKind} look="locked" size={ART_SIZE} />
+              {quiet.toGo !== null && <Buoy toGo={quiet.toGo} size={1.3} />}</span>} title={quiet.title} line={quiet.line} />
         ) : null}
     </div>
   );

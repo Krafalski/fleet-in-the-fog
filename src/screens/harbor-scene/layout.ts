@@ -60,6 +60,13 @@ export const STAGES: Record<Frame, Stage> = {
 };
 
 // ---------- the boats ----------
+// The next boat's buoy (art/Buoy.tsx): its top-left corner and size. Nearer than the boat, in the water in front of
+// it, so its number reads (Karo, Dec 24).
+export const BUOY: Record<Frame, { x: number; y: number; size: number }> = {
+  wide: { x: 714, y: 296, size: 1.15 },
+  tall: { x: 334, y: 334, size: 1 },
+};
+
 // A boat's spot: x is its left edge; y is the water it sits in; size scales the 40 × 32 drawing.
 export type BoatSpot = { x: number; y: number; size: number };
 // Where a boat drawing meets the water, in its own 40 × 32 units: the hulls run from 22 to 28, so 26 sits each one

@@ -11,7 +11,7 @@ const streakBoats = STEPS.filter((s) => s.track === 'bay' && s.need <= 30).map(s
 
 describe('the boat card when nothing new came today', () => {
   test('a new player: the paper boat is next, on the first win', () => {
-    expect(nextBoatCard('bay', {}, at({}, { bay: 0, sea: 0 }, 0, 0))).toEqual({ kind: 'paper', title: 'Next up: Paper boat', line: '0/1 Bay win' });
+    expect(nextBoatCard('bay', {}, at({}, { bay: 0, sea: 0 }, 0, 0))).toEqual({ kind: 'paper', title: 'Next up: Paper boat', line: '0/1 Bay win', toGo: 1 });
   });
   test('the streak is further from done: show the streak', () => {
     const looks = earned(['paper:color', 'kayak:color', 'rowboat:color']);
@@ -27,6 +27,7 @@ describe('the boat card when nothing new came today', () => {
   test('the Catamaran asks for 30 days in a row at most', () => {
     const looks = earned(streakBoats);
     expect(nextBoatCard('bay', looks, at(looks, { bay: 44, sea: 0 }, 5, 44))!.line).toBe('5/30 day streak');
+    expect(nextBoatCard('bay', looks, at(looks, { bay: 44, sea: 0 }, 5, 44))!.toGo).toBe(25); // the buoy: the further of the two
   });
   test('after the streak months: just the wins, 30 after the newest boat', () => {
     const looks = earned([...streakBoats, 'catamaran:color']);

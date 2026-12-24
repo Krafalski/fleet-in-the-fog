@@ -23,8 +23,10 @@ export function firstTryRows(state: GameState): number {
   return Math.max(practiceGuesses(setupOf(state)), made + (state.status === 'playing' && !state.tries?.length ? 1 : 0));
 }
 
-// How many rows this board has right now: the first try's rows, plus 10 for every Keep trying.
+// How many rows this board has right now: the first try's rows, plus 10 for every Keep trying. Found on a Keep
+// trying, the board ends at the winning row (no empty rows after it).
 export function boardRows(state: GameState): number {
+  if (state.status === 'won' && state.tries?.length) return state.guesses.length;
   return firstTryRows(state) + KEEP_TRYING_ROWS * (state.tries ?? []).length;
 }
 

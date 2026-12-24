@@ -4,7 +4,7 @@ import type { HarborCast } from '../../rules/harbor';
 
 const win = (over: Partial<Extract<HarborCast, { kind: 'win' }>> = {}): HarborCast => ({
   kind: 'win', harbor: 'easy', fleet: [0, 1, 2, 3], animal: 'seal', sighted: 1, awards: [], pier: { kind: 'canoe', look: 'color' }, cup: null,
-  arriving: true, next: { kind: 'raft', look: 'color' }, dolphins: null, shore: null, visitor: null, ...over,
+  arriving: true, next: { kind: 'raft', look: 'color' }, nextToGo: 7, dolphins: null, shore: null, visitor: null, ...over,
 });
 
 describe('the harbor in words', () => {

@@ -4,11 +4,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { harborStory, yearBanner } from './harborStory';
 import { YearCup, YearPlane } from './YearWin';
+import { Buoy } from '../../art/Buoy';
 import { SceneFilters } from './SceneFilters';
 import { HarborBackdrop } from './HarborBackdrop';
 import { HarborFleet, PlacedBoat } from './HarborBoats';
 import { HarborAnimal, HarborShore, SealBallFlight, ShedLeaves } from './HarborAnimals';
-import { ANIMALS, AWARDS, animalPlace, BOATS, PARROT, SHORE, STAGES, YEAR, nautilusPlace, visitorPlace, type Frame } from './layout';
+import { ANIMALS, AWARDS, animalPlace, BOATS, BUOY, PARROT, SHORE, STAGES, YEAR, nautilusPlace, visitorPlace, type Frame } from './layout';
 import { Scenery } from '../../art/Scenery';
 import { SHARE_PARROT } from '../../rules/sightings';
 import { useFrame } from './useFrame';
@@ -74,6 +75,8 @@ export function HarborScene({ cast, frame: forced, parrot = false }: Props) {
         {cast.kind === 'win' && (
           <>
             {cast.next && <PlacedBoat kind={cast.next.kind as BoatKind} look={cast.next.look} spot={boats.next} className="next-boat" />}
+            {/* Its buoy, just in front of it: how many more days or wins to go (Karo, Dec 24). */}
+            {cast.next && cast.nextToGo !== null && <g className="harbor-buoy"><Buoy toGo={cast.nextToGo} size={BUOY[frame].size} x={BUOY[frame].x} y={BUOY[frame].y} /></g>}
             <HarborFleet fleet={cast.fleet} spots={boats.fleet} shoves={whale ? boats.whale.fleet : undefined} />
             {cast.shore && <HarborShore shore={cast.shore} places={SHORE[frame]} />}
             {/* The year's cup: bursting up on a year-win day, or resting on the sand (tap it). Drawn early, so every

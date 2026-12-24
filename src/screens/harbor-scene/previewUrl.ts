@@ -123,7 +123,8 @@ export function readPreview(search: string): Preview | null {
     if (nextText && !nextStep) notes.push(`${nextText}: not a boat look the harbor knows`);
     cast = {
       kind: 'win', harbor: track === 'sea' ? 'hard' : 'easy', fleet: readFleet(q.get('fleet'), track), animal, sighted: Math.max(1, Math.floor(Number(q.get('count')) || 1)), awards: awardList,
-      pier: asBoat(pierStep), arriving: q.has('sail-in') && !!pierStep, next: asBoat(nextStep), dolphins,
+      pier: asBoat(pierStep), arriving: q.has('sail-in') && !!pierStep, next: asBoat(nextStep),
+      nextToGo: nextStep ? Math.max(1, Math.floor(Number(q.get('to-go')) || 7)) : null, dolphins,
       shore: readShore(q, track, awardList), visitor: readVisitor(q.get('visitor'), notes), cup: readCup(q, track),
     };
   }

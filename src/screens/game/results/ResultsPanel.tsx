@@ -84,15 +84,15 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   // Spot 2: a boat look earned with this game, if there was one. Each boat has a Bay look and an Open Sea look,
   // in year 1 and year 2, earned in order on the ladder (rules/badges.ts).
   // Otherwise it shows the last look earned in this game's track, greyed out, with what the next one needs.
-  const earnedOn = counted?.playedOn;
   const track = trackFor(state.mode as DailyMode);
   const resultKey = `${state.dateKey}:${state.mode}`;
   const reachedToday: Step[] = counted ? STEPS.filter((st) => looksEarnedBy[stepKey(st)] === resultKey) : [];
   // More than one step on the same day (a new boat and new colors, say): EarnedCards flips through them, biggest first.
   const steps = [...reachedToday].reverse();
-  // Only the game that was lost shows the ghost ship; a win on the same day shows the usual boat card.
+  // Only the game that was lost shows the ghost ship; a win on the same day shows the usual boat card. It drifts by
+  // after every loss, not just the first one that adds it to your fleet: a little company (Karo, Dec 24).
   // Bay losses bring the light ghost, Open Sea losses the dark one.
-  const ghostToday = counted?.status === 'lost' && !!earnedOn && badges[ghostFor(state.mode as DailyMode)] === earnedOn;
+  const ghostToday = counted?.status === 'lost' && !!badges[ghostFor(state.mode as DailyMode)];
   const ghost = BADGES.find((b) => b.days === null);
   // Nothing new today: the next look in this track, greyed, and what it still needs (rules/boatCards.ts).
   const quiet = nextBoatCard(track, looksEarned, progress.ladder);
@@ -101,7 +101,9 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   // The win screen (docs/HARBOR-PLAN.md; the old one: ?harbor-win=old): the harbor plays, then these
   // results roll up over it. On a loss, only once the fleet is shown (the harbor would give the answer away).
   const harborCast = useHarborCast({ state, won, points, progress, sightings, today, reload: outcome });
-  const inHarbor = harborWin && !!harborCast && (won || state.status === 'lost' && state.revealed);
+  // The harbor: a win, a loss once the fleet is revealed, or a loss found on Keep trying (the first try counts, so it's
+  // the loss's harbor: the ghost ship, with the hermit crab: Karo, Dec 24).
+  const inHarbor = harborWin && !!harborCast && (won || state.status === 'lost' && state.revealed || state.status === 'won');
   // A game that just ended: move focus to the heading, so screen readers announce the result (there's no popup
   // on daily games). A day opened already finished ("still") leaves focus alone.
   const headRef = useRef<HTMLHeadingElement>(null);

@@ -34,6 +34,7 @@ export type HarborCast =
       pier: HarborBoat | null;     // the newest boat in this game's track (null: none earned yet)
       arriving: boolean;           // the pier boat was earned by this game, today: it sails in
       next: HarborBoat | null;     // the next boat, a gray ghost in the fog (null: every look is in)
+      nextToGo: number | null;     // its buoy: how many more to go (rules/boatCards.ts: nextBoatCard; null: none)
       dolphins: Dolphins | null;   // swimming the other way, with the ships (dolphinsToday)
       shore: Shore | null;         // the starfish (Bay) or sand dollar (Open Sea) on the sand (shoreFor)
       visitor: CreatureKind | null; // the day's visitor (rules/sightings.ts), swimming the other way (null: none)
@@ -77,6 +78,7 @@ export type HarborFacts = {
   repairedToday: boolean;                    // a streak repair was used today
   logWins: number;                           // past days won in this game (Bay or Open Sea) from the Harbor log
   cups: Record<string, CupWon>;              // the year's cups won (rules/cups.ts)
+  nextToGo: number | null;                   // days or wins to the next boat, whichever is further (its buoy)
 };
 
 export function harborScene(f: HarborFacts): HarborCast {
@@ -107,6 +109,7 @@ export function harborScene(f: HarborFacts): HarborCast {
     // The boat sails in all day on the day it's won (rewatch as often as you like); after that it's docked.
     arriving: !!broughtNow && f.looksEarned[stepKey(broughtNow)] === f.today,
     next: next ? { kind: next.kind, look: next.look } : null,
+    nextToGo: next ? f.nextToGo : null,
     dolphins: f.game.startsWith(f.today) ? dolphinsToday(f) : null, // today's games only (both harbors)
     shore: shoreFor(f),
     visitor: visitorFor(f.game.split(':')[0]),

@@ -20,7 +20,7 @@ const EXTRA_CARDS: { kind: ExtraKind; once: boolean; got: string; todo: string }
   { kind: 'pinkwalrus', once: false, got: 'An Open Sea win on the very last row.', todo: 'Sighted when you win the Open Sea on its very last row.' },
   { kind: 'lobster', once: false, got: 'An albatross on your first Bay guess.', todo: 'Sighted when your very first Bay guess is an albatross: every ship right, every spot wrong.' },
   { kind: 'bluelobster', once: false, got: 'An albatross on your first Open Sea guess.', todo: 'Sighted when your very first Open Sea guess is an albatross. As rare as the real thing.' },
-  { kind: 'barnacle', once: true, got: 'For sticking with it, no matter what.', todo: 'Sighted the first time you lose a Bay or Open Sea game.' },
+  { kind: 'barnacle', once: true, got: 'For sticking with it, no matter what.', todo: 'Sighted when you lose a game, tap Keep trying, and lose that one too.' },
   { kind: 'starfish', once: true, got: 'Five Bay wins from the Harbor log.', todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Bay wins from the Harbor log.` },
   { kind: 'sanddollar', once: true, got: 'Five Open Sea wins from the Harbor log.', todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Open Sea wins from the Harbor log.` },
   // A hint, not the how (Karo, Dec 24): a practice win that took far more than the board's rows.

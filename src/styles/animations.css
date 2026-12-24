@@ -822,6 +822,10 @@
 @media (prefers-reduced-motion: reduce) {
   .harbor-scene :is(.cp-lure, .cp-lure-glow, .cp-flipper-front, .cp-flipper-back, .cp-tail), .cp--dumbo :is(.cp-fin, .cp-skirt) { animation: none !important; }
 }
+/* The next boat's buoy bobs on the swell. */
+.harbor-scene .harbor-buoy { animation: buoyBob 3.4s ease-in-out infinite; }
+@keyframes buoyBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+@media (prefers-reduced-motion: reduce) { .harbor-scene .harbor-buoy { animation: none; } }
 /* The sea urchin's shell wobbles on its head, wherever it's shown (Karo, Dec 24). */
 :is(.cp--urchin, .cp--coralurchin) .cp-shell { transform-box: fill-box; transform-origin: 50% 100%; animation: urchinShell 2.6s ease-in-out infinite; }
 @keyframes urchinShell { 0%, 100% { transform: rotate(-9deg); } 45% { transform: rotate(8deg) translateY(-0.4px); } 60% { transform: rotate(5deg); } }

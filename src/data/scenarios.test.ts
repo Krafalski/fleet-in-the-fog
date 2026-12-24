@@ -34,9 +34,7 @@ const canon = (v: unknown): string => JSON.stringify(v, (_k, x) =>
 // - the lobsters' first date: a lobster comes with an albatross, on a guess, and a guess only knows the clock.
 //   The scripts play past dates while the clock says today, so v1 (the puzzle day) and v2 (the clock's day) differ
 //   here; in real play they're the same day. Their counts are still compared; their date is tested in api.test.ts.
-// - the barnacle (Dec 24): v1 came for losing the Keep trying too, v2 for the first lost game. Tested in api.test.ts.
 function decided(out: unknown, pastDays: boolean): unknown {
-  if (out && typeof out === 'object' && 'barnacle' in out) { const { barnacle: _, ...rest } = out as Record<string, unknown>; out = rest; }
   if (!out || typeof out !== 'object' || !('looksEarnedBy' in out)) return out;
   const p = JSON.parse(JSON.stringify(out));
   // The boat ladder (Dec 19, docs/REWARDS-PLAN.md): the Open Sea's streak boats now come a day after the Bay's, so
@@ -45,7 +43,7 @@ function decided(out: unknown, pastDays: boolean): unknown {
   delete p.ladder;
   delete p.visitors; // the weekday visitors (Dec 22): v1 had none
   delete p.trophy; delete p.cups; // the Fleet Admiral cup retired for the year's cups (Dec 24): v1 had the one, v2 the others
-  if (p.extras) { delete p.extras.urchin; delete p.extras.coralurchin; delete p.extras.barnacle; } // practice's urchins (Dec 24): v1 had none; the barnacle: above
+  if (p.extras) { delete p.extras.urchin; delete p.extras.coralurchin; } // practice's urchins (Dec 24): v1 had none
   delete p.repairsDone; delete p.bestStreak; // v2 only (Dec 19): repairs retire after the streak months; the best streak
   for (const field of ['looksEarned', 'looksEarnedBy']) {
     p[field] = Object.fromEntries(Object.entries(p[field] as Record<string, string>).filter(([key]) => !/:(sea|jewel)$/.test(key)));

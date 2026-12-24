@@ -13,14 +13,17 @@ export function stepLabel(step: Step): string {
 // The boat being worked toward in this track, greyed on the card, with what it still needs. Once every look in
 // the track is in, the last one, with "Every … look". null only if the track has no boats at all.
 // ladder null = not loaded yet: the needs line waits ("Almost there").
-export function nextBoatCard(track: Track, looksEarned: Record<string, string>, ladder: Ladder | null): { kind: string; title: string; line: string } | null {
+// toGo: the buoy beside the boat (Karo, Dec 24): whichever is further out, days in a row or wins; null when there's
+// nothing to count (every look in, or almost there).
+export type NextBoatCard = { kind: string; title: string; line: string; toGo: number | null };
+export function nextBoatCard(track: Track, looksEarned: Record<string, string>, ladder: Ladder | null): NextBoatCard | null {
   const inTrack = trackSteps(track);
   const next = inTrack.find((st) => !looksEarned[stepKey(st)]);
   const last = [...inTrack].reverse().find((st) => looksEarned[stepKey(st)]);
   const shown = next ?? last;
   if (!shown) return null;
   const name = TRACK_NAME[track];
-  if (!next) return { kind: shown.kind, title: shown.name, line: `Every ${name} look, both years` };
+  if (!next) return { kind: shown.kind, title: shown.name, line: `Every ${name} look, both years`, toGo: null };
   const colors = next.year === 2 ? (next.look === 'gold' ? ' in gold' : ' in jewel tones') : '';
   // One short line: whichever is further from done, the streak ("5/30 day streak") or the wins ("38/75 Bay wins").
   const toGo = ladder ? stepToGo(next, ladder) : null;
@@ -28,7 +31,8 @@ export function nextBoatCard(track: Track, looksEarned: Record<string, string>, 
   const needs = !ladder || !toGo || !need || (toGo.wins === 0 && toGo.days === 0) ? 'Almost there'
     : toGo.days >= toGo.wins ? `${ladder.streak}/${need.days} day streak`
     : `${ladder.wins[track]}/${need.wins} ${name} ${need.wins === 1 ? 'win' : 'wins'}`;
-  return { kind: next.kind, title: `Next up: ${next.name}${colors}`, line: needs };
+  const further = toGo ? Math.max(toGo.wins, toGo.days) : 0;
+  return { kind: next.kind, title: `Next up: ${next.name}${colors}`, line: needs, toGo: further > 0 ? further : null };
 }
 
 // ---------- boat names in sentences ----------

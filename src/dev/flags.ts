@@ -52,7 +52,9 @@ function readTrial(text: string | null): { easy?: number[]; hard?: number[] } | 
   return out.easy || out.hard ? out : null;
 }
 export const trialAnswers = typeof window === 'undefined' ? null : readTrial(new URLSearchParams(window.location.search).get('answer'));
-export const answerTrial = trialAnswers !== null;
+// ?harbor-plays=… (dev/harborPlays.ts) plays in the same throwaway save, starting from a copy of the real one.
+const harborPlaysAsked = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('harbor-plays');
+export const answerTrial = trialAnswers !== null || harborPlaysAsked;
 
 // What the rest of the app reads: true when the address has ?test (in a test place only).
 export const testGame = urlParams.has('test');

@@ -27,6 +27,7 @@ import { MODES, puzzleForDate } from '../rules/game';
 import { todayKey } from '../data/today';
 import { answerTrial, inTestPlace, urlParams } from './flags';
 import { KIND_FOR, RARE_NAMES, type RareName } from './sightingNames';
+import { harborPlay, setUpHarborPlays } from './harborPlays';
 import type { DailyMode } from '../model/ids';
 
 // What happened, for the Dev bar to show. Empty when nothing ran.
@@ -90,6 +91,19 @@ export function answerLine(dateKey: string): string {
 function run() {
   // ?answer=... trial (config.ts): start from an empty save every time, so nothing from a trial is ever kept.
   if (answerTrial) resetAll();
+  // ?harbor-plays=…: then your real save, copied in, with today's board filled (dev/harborPlays.ts).
+  if (harborPlay) {
+    setUpHarborPlays(harborPlay, todayKey(), STORE, (days) => {
+      const today = todayKey();
+      for (const mode of ['easy', 'hard'] as const) {
+        // Days you really played stay as you played them (with &start=real+seed-…).
+        const played = Array.from({ length: days }, (_, i) => i + 1)
+          .filter((i) => localStorage.getItem(`${STORE}:v2:result:${addDays(today, -i)}:${mode}`) !== null);
+        seedDays(today, days, played, mode);
+      }
+      api.devAwardDue?.(today); // the boats those days reached
+    });
+  }
   if (!inTestPlace) return;
   if (window.location.search) console.info(`[Fleet in the Fog] ${answerLine(todayKey())}`);
   const notes: string[] = [];

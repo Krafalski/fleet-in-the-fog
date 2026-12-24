@@ -1,6 +1,22 @@
 /* The Dev bar (localhost only). Layer: dev. */
 @layer dev {
 .devbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6) var(--space-10); padding: var(--space-6) var(--gutter); font-size: var(--fs-12); }
+/* The ?manual page: every test address. Plain, like the dev bar: a tool, not part of the game. */
+@layer dev {
+.manual { position: fixed; inset: 0; z-index: 1100; overflow-y: auto; padding: var(--space-16) var(--space-12); background: var(--overlay); }
+.manual__card { max-width: 720px; margin: 0 auto; padding: var(--space-16) var(--space-20); border-radius: var(--radius-l);
+  background: var(--card-paper); color: var(--text); box-shadow: var(--shadow-card); }
+.manual__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.manual__head h2 { margin: 0; }
+.manual__intro { font-size: var(--fs-13); }
+.manual__group h3 { margin: var(--space-16) 0 var(--space-6); font-size: var(--fs-15); }
+.manual__where { font-weight: normal; color: var(--text-quiet); }
+.manual__group ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-6); }
+.manual__group li { display: flex; flex-direction: column; font-size: var(--fs-13); }
+.manual__group a { overflow-wrap: anywhere; }
+.manual__group ul.manual__notes { list-style: disc; padding-left: var(--space-20); }
+.manual__group .manual__notes li { display: list-item; }
+}
 /* The dev bar keeps the browser's plain buttons and links: it is a tool, not part of the game, so the plain-element
    styles (styles/elements.css) are rolled back here. */
 .devbar :where(button) { min-height: revert; padding: revert; border: revert; border-radius: revert; background: revert; box-shadow: revert; font-weight: revert; transform: revert; }

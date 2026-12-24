@@ -2,6 +2,14 @@
 
 Things we decided to do, but not yet. Newest first. Take items off when they're done.
 
+## First, before anything new (Karo, Dec 24)
+- **A code review of everything since the last one (the Dec 24 morning review).** Covers: the year's cups and the
+  year-win scene (rules/cups.ts, YearWin.tsx, YearCups.tsx), the 18-win year-two pace, the noon fleet's 24 hours,
+  the practice picker and its sizes, practice's ladders and sea urchins, the crossover colors (art/practiceColors.ts,
+  the color swap in Creature.tsx), the barnacle's new rule, the nautilus trailing the visitor (layout.ts:
+  nautilusPlace), the sea dragon's glide. Look for tidiness, repeated code, docs that no longer match, and type
+  safety the local checks can't see (GitHub's build caught two on Dec 24).
+
 ## Running tab: fix Mon/Tue (Karo, Dec 19). Until then, only bugs that stop play get fixed
 - **Dec 24 (Karo): queued, in this order.** Motion mockups sent for the anglerfish (lure sway + lunge), baby turtle
   (fast paddle), narwhal (slow roll), whale shark (tail sweep, lazy S), the seahorse school (slower bob, lean, fin

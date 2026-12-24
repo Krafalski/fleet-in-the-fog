@@ -9,7 +9,7 @@ const GAME = `${TODAY}:easy`;
 // A finished Bay win today with nothing earned yet; each test changes what it needs.
 const facts = (over: Partial<HarborFacts> = {}): HarborFacts => ({
   game: GAME, mode: 'easy', today: TODAY, won: true, score: 4, sighted: 1, answer: [0, 1, 2, 3],
-  looksEarned: {}, looksEarnedBy: {}, sightings: {}, streak: 5, daysPlayed: 5, repairedToday: false, logWins: 0, cups: {}, ...over,
+  looksEarned: {}, looksEarnedBy: {}, sightings: {}, streak: 5, daysPlayed: 5, repairedToday: false, logWins: 0, cups: {}, nextToGo: null, ...over,
 });
 // Looks earned (all on one day, by one game).
 const looks = (keys: string[], on: string, by: string) => ({
