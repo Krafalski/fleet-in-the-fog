@@ -419,11 +419,11 @@
 /* from screens/fleet/fleet.css */
 @layer skin.components {
   .fleet__name { font-family: var(--font-display); font-weight: var(--fw-medium); }
-  .averages { border-collapse: collapse; border-radius: var(--radius-l); background: var(--card-paper); }
+  .averages { border-collapse: separate; border-spacing: 0; border-radius: var(--radius-l); background: var(--card-paper); }
   .averages caption { letter-spacing: var(--tracking-l); text-transform: uppercase; color: var(--text-muted-on-page); }
   .averages th, .averages td { font-weight: var(--fw-medium); }
   .averages thead th { color: var(--text-strong); }
-  .averages tbody tr { border-top: 1px solid var(--line); }
+  .averages tbody tr > * { border-top: 1px solid var(--line); }
   .averages strong { font-family: var(--font-display); font-weight: var(--fw-medium); }
   .averages span { color: var(--text-strong); }
   .sightings { border-radius: var(--radius-xl); background: var(--water); }

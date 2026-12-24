@@ -2,6 +2,7 @@
 // and looks they've reached, and the views the screens show (Progress, Stats). Pure functions: no saving, no clock,
 // no page. The save code (data/) reads a PlayerRecord, then asks these what it means.
 import { BADGES, STEPS, TRACKS, computeStreak, longestStreak, stepKey, stepsDue, trackFor, type Ladder } from './badges';
+import { CUP_WINS, CUP_YEARS, cupKey } from './cups';
 import { GOLDEN_PER_BOAT, MODE_LIST, baseOf, gameScore } from './game';
 import { daysCovered, daysToNextRepair, findGap, pickRepairs, repairsEarned, repairsRetired } from './repairs';
 import { VISITOR_KINDS, sightingBucket, sightingFor, visitorFor } from './sightings';
@@ -22,7 +23,7 @@ export const sightingOf = (r: DayResult | undefined): CreatureKind | undefined =
 export const resultScore = (r: DayResult) => gameScore(r.guesses, r.hints ?? 0, r.spyglassPoints ?? 0);
 
 export const emptyRecord = (): PlayerRecord => ({
-  results: {}, boats: {}, looks: {}, admiral: null,
+  results: {}, boats: {}, looks: {}, admiral: null, cups: {},
   sightings: Object.fromEntries(SIGHTING_KINDS.map((k) => [k, []])) as unknown as PlayerRecord['sightings'],
   repairs: [], golden: [], finds: { gold: null, silver: null }, sailsIn: {}, added: { ones: 0, threes: 0, spyglasses: 0 },
 });
@@ -118,7 +119,7 @@ export function goldenLeft(record: PlayerRecord): number {
 export type Awards = {
   looks: string[];     // StepKeys reached now, not saved yet
   boats: string[];     // boats that come with them (a boat's first look brings the boat), plus `extra`; biggest last
-  admiral: boolean;    // every boat in all four looks, for the first time
+  cups: string[];      // the year's cups reached now, not saved yet ('bay:1': rules/cups.ts)
   record: PlayerRecord; // the record with these added (dated `today`, earned by `by`)
 };
 
@@ -177,10 +178,19 @@ export function awardsDue(record: PlayerRecord, streak: number, today: string, e
   }
 
   for (const kind of extra) if (!boats[kind]) { boats[kind] = today; newBoats.push(kind); }
-  const admiral = !record.admiral && STEPS.every((st) => looks[stepKey(st)]);
+  // The year's cups: a full year of daily wins in a game (two years: the treasure cup), dated the day it was reached.
+  const cups = { ...record.cups };
+  const newCups: string[] = [];
+  for (const track of TRACKS) for (const year of CUP_YEARS) {
+    const key = cupKey(track, year);
+    if (cups[key] || wins[track] < CUP_WINS[year]) continue;
+    const on = days.find((d) => (winsAt.get(d)?.[track] ?? 0) >= CUP_WINS[year]) ?? today;
+    cups[key] = { on, by: on === today ? by : '' };
+    newCups.push(key);
+  }
   // Ladder order, so the biggest one comes last.
   newBoats.sort((a, b) => BADGES.findIndex((x) => x.kind === a) - BADGES.findIndex((x) => x.kind === b));
-  return { looks: newLooks, boats: newBoats, admiral, record: { ...record, looks, boats, admiral: admiral ? today : record.admiral } };
+  return { looks: newLooks, boats: newBoats, cups: newCups, record: { ...record, looks, boats, cups } };
 }
 
 // The running wins on the last counted day on or before `day` (a look dated a day with no game of its own).
@@ -214,7 +224,7 @@ export function progressOf(saved: PlayerRecord, today: string, bonus?: RepairSto
     looksEarned: Object.fromEntries(Object.entries(record.looks).map(([k, v]) => [k, v.on])),
     looksEarnedBy: Object.fromEntries(Object.entries(record.looks).map(([k, v]) => [k, v.by])),
     wins: winsOf(record.results),
-    trophy: record.admiral,
+    cups: record.cups,
     albatross: sum('albatross').first, albatrossCount: sum('albatross').count,
     nautilus: sum('nautilus').first, nautilusCount: sum('nautilus').count,
     compass: record.finds.gold,

@@ -44,8 +44,8 @@ export const ghostFor = (mode: DailyMode) => (mode === 'hard' || mode === 'hard-
 //   - The first 60 days played are the streak months (traditional gamification): a streak boat (up to the Catamaran)
 //     needs that many days in a row (never more than 30) and that many daily wins in its game. The Open Sea's come one day after the Bay's
 //     (Kayak 3, Rowboat 4 …), so two boats never land on the same day. The Paper boat is the first win in each game.
-//   - After that, no streak is needed: the next look in a game comes 30 daily wins after the newest one in that game,
-//     so boats never bunch up, and a missed day only slows things down. The streak is for bragging rights.
+//   - After that, no streak is needed: the next look in a game comes 30 daily wins after the newest one in that game
+//     (18 in year two), so boats never bunch up, and a missed day only slows things down. The streak is for bragging rights.
 // Only daily wins count (played on their own day): the Harbor log has its own rewards. (docs/REWARDS-PLAN.md)
 export const TRACKS: Track[] = ['bay', 'sea'];
 export const TRACK_NAME: Record<Track, string> = { bay: 'Bay', sea: 'Open Sea' };
@@ -54,6 +54,9 @@ export const trackFor = (mode: DailyMode): Track => (mode === 'hard' || mode ===
 export const STREAK_MONTHS = 60;  // days played that count as the streak months
 export const STREAK_CAP = 30;     // the longest streak a look asks for
 export const WINS_PER_BOAT = 30;  // after the streak months: daily wins in a game from one look to the next
+export const WINS_PER_BOAT_YEAR_2 = 18; // year two's looks come quicker, so the second galleon lands at 720 wins (Karo, Dec 24)
+// The daily wins between a look and the one before it, after the streak months.
+export const gapOf = (step: Step) => (step.year === 2 ? WINS_PER_BOAT_YEAR_2 : WINS_PER_BOAT);
 export const SEA_LAG = 1;         // the Open Sea's streak looks come this many days after the Bay's
 export const LAST_STREAK_BOAT = 45; // the streak boats go up to the Catamaran (day 45); the Ferry on is every 30 wins
 export const YEAR_BOAT = 'galleon';  // except the Golden galleon: a full year, 360 Bay wins (361 on the Open Sea) …
@@ -83,10 +86,11 @@ export function stepNeeds(step: Step, l: Ladder): { wins: number; days: number }
   const place = pending.indexOf(step);
   if (step.year === 1 && step.need === 1) return { wins: 1, days: 0 };                // the Paper boat: the first win
   if (isStreakStep(step) && inStreakMonths(l)) return { wins: step.need, days: Math.min(step.need, STREAK_CAP) };
-  const before = l.base[step.track] + WINS_PER_BOAT * Math.max(place, 0); // wins when the boat before this one comes
+  // Wins when the boat before this one comes: the newest look's wins, plus the gap to each look still waiting ahead of it.
+  const before = l.base[step.track] + pending.slice(0, Math.max(place, 0)).reduce((sum, s) => sum + gapOf(s), 0);
   // The Golden galleon breaks the rhythm on purpose, to land on a full year for an every-day player (Karo, Dec 19).
   if (step.year === 1 && step.kind === YEAR_BOAT) return { wins: Math.max(step.need, before + YEAR_BOAT_GAP), days: 0 };
-  return { wins: before + WINS_PER_BOAT, days: 0 };
+  return { wins: before + gapOf(step), days: 0 };
 }
 // How far a look still is: more daily wins in its game, and more days in a row.
 export function stepToGo(step: Step, l: Ladder): { wins: number; days: number } {
@@ -98,7 +102,7 @@ export function stepToGo(step: Step, l: Ladder): { wins: number; days: number } 
 export function stepHow(step: Step): string {
   if (step.year === 1 && step.need === 1) return 'First win';
   if (step.year === 1 && step.kind === YEAR_BOAT) return `A full year: ${step.need} wins`;
-  if (!isStreakStep(step)) return `${WINS_PER_BOAT} wins after the last boat`;
+  if (!isStreakStep(step)) return `${gapOf(step)} wins after the last boat`;
   return step.need <= STREAK_CAP ? `${step.need} days in a row` : `${step.need} wins, ${STREAK_CAP} days in a row`;
 }
 
@@ -121,9 +125,6 @@ export function stepsDue(l: Ladder): Step[] {
   }
   return due;
 }
-
-// The final award, the Fleet Admiral cup: every boat in all four looks.
-export const TROPHY_STEPS = STEPS.length;
 
 // The longest streak ever: the longest run of solved days (mended days hold a run together but don't add to it).
 export function longestStreak(playedDays: Set<string>, mendedDays: Set<string> = new Set()): number {

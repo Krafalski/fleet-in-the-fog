@@ -224,6 +224,7 @@ export function checkSavedText(key: string, text: string): Problems {
 
 const SIGHTING_KINDS: Record<string, true> = { albatross: true, nautilus: true, crab: true, hermit: true, ...EXTRA_KINDS };
 const isOn = (v: unknown) => isObject(v) && isDateKey(v.on);
+const isCupKey = (id: string) => /^(bay|sea):[12]$/.test(id); // rules/cups.ts: cupKey
 const isStock = (v: unknown) => isObject(v) && isCount(v.ones) && isCount(v.threes);
 
 const FACT_CHECKS: Record<string, (id: string, v: unknown) => Problems> = {
@@ -232,6 +233,8 @@ const FACT_CHECKS: Record<string, (id: string, v: unknown) => Problems> = {
   look: (id, v) => (!isStepKey(id) ? [`look ${id}: is not a boat look`]
     : isOn(v) && isObject(v) && (v.by === '' || isGameKey(v.by)) ? [] : [`look ${id}: is not { on: day, by: game or '' }`]),
   admiral: (id, v) => (id === '' && isOn(v) ? [] : ['admiral: is not { on: day }']),
+  cup: (id, v) => (!isCupKey(id) ? [`cup ${id}: is not a cup`]
+    : isOn(v) && isObject(v) && (v.by === '' || isGameKey(v.by)) ? [] : [`cup ${id}: is not { on: day, by: game or '' }`]),
   // sighting:<kind>:<slot>. The slot is what stops one moment counting twice: the game (a lobster), the puzzle day
   // (a crab), or 'old-<n>' for one moved from an older save.
   sighting: (id, v) => {

@@ -52,7 +52,8 @@ export type PlayerRecord = {
   results: Record<string, DayResult>;               // GameKey -> the result that counts
   boats: Record<string, string>;                    // badge kind -> the day the boat came
   looks: Record<string, { on: string; by: string }>; // StepKey -> the day the look was earned, and the game that did it ('' = none)
-  admiral: string | null;                           // the day the Fleet Admiral cup was earned
+  admiral: string | null;                           // the day the Fleet Admiral cup was earned (retired Dec 24: the cups)
+  cups: Record<string, { on: string; by: string }>; // the year's cups: 'bay:1' at 365 Bay wins, 'sea:2' at 730 (rules/cups.ts)
   sightings: Record<SightingKind, Sighting[]>;
   repairs: RepairUse[];
   golden: GoldenUse[];

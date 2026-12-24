@@ -2,7 +2,8 @@
 //   v2:result:<GameKey>            DayResult            the game that counts, written once
 //   v2:boat:<kind>                 { on }               a boat earned
 //   v2:look:<StepKey>              { on, by }           a boat look earned, and the game that earned it
-//   v2:admiral                     { on }               the Fleet Admiral cup
+//   v2:admiral                     { on }               the Fleet Admiral cup (retired Dec 24: the cups below)
+//   v2:cup:<track>:<year>          { on, by }           a year's cup ('bay:1' at 365 Bay wins), and the game that won it
 //   v2:sighting:<kind>:<slot>      { game, on }         a rare sighting (slot: see sightingSlot)
 //   v2:repair:<first mended day>   { on, days, cost }   a streak repair used
 //   v2:golden:<GameKey>:<n>        { on, game }         a golden Spyglass spent (the game's nth Spyglass)
@@ -46,6 +47,7 @@ export function readRecord(store: SaveStore): ReadResult {
       case 'boat': record.boats[id] = v.on; break;
       case 'look': record.looks[id] = { on: v.on, by: v.by }; break;
       case 'admiral': record.admiral = v.on; break;
+      case 'cup': record.cups[id] = { on: v.on, by: v.by }; break;
       case 'sighting': record.sightings[id.split(':')[0] as SightingKind].push({ game: v.game, on: v.on }); break;
       case 'repair': record.repairs.push(v as RepairUse); break;
       case 'golden': record.golden.push({ on: v.on, game: v.game }); break;
@@ -69,6 +71,7 @@ export const saveResult = (store: SaveStore, r: DayResult) => put(store, `result
 export const saveBoat = (store: SaveStore, kind: string, on: string) => put(store, `boat:${kind}`, { on });
 export const saveLook = (store: SaveStore, stepKey: string, on: string, by: string) => put(store, `look:${stepKey}`, { on, by });
 export const saveAdmiral = (store: SaveStore, on: string) => put(store, 'admiral', { on });
+export const saveCup = (store: SaveStore, key: string, on: string, by: string) => put(store, `cup:${key}`, { on, by });
 export const saveSighting = (store: SaveStore, kind: SightingKind, slot: string, s: Sighting) => put(store, `sighting:${kind}:${slot}`, s);
 export const saveRepair = (store: SaveStore, use: RepairUse) => put(store, `repair:${use.days[0]}`, use);
 export const saveGolden = (store: SaveStore, id: string, use: GoldenUse) => put(store, `golden:${id}`, use);

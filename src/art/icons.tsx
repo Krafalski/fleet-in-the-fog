@@ -60,6 +60,32 @@ export function WavesShape() {
   );
 }
 
+// The three games (Karo, Dec 24): a calm sail for the Bay, a compass for the Open Sea, a life ring for Practice.
+// On the mode tabs and the Up next buttons, so you can find a game without reading.
+export function GameIcon({ game, size = 18 }: { game: 'easy' | 'hard' | 'practice'; size?: number }) {
+  return (
+    <svg className="game-icon" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      {game === 'easy' ? (
+        <>
+          <path d="M4 17 Q8 15 12 17 T20 17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M12 4 V14 M12 5 L17 13 H12 M11 6 L7 13 H11" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+        </>
+      ) : game === 'hard' ? (
+        <>
+          <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.7" />
+          <path d="M12 5 L14 12 L12 19 L10 12 Z" fill="currentColor" />
+        </>
+      ) : (
+        <>
+          {/* The ring in four pieces, with gaps where the bands go. */}
+          <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="7 3.996" strokeDashoffset="5.5" />
+          <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="7 3.996" strokeDashoffset="0" opacity="0.45" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 // The tray: Options (dots), Lookout (binoculars), Spyglass, and the check on Log guess.
 export function DotsIcon() {
   return (

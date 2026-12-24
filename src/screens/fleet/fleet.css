@@ -20,16 +20,26 @@
 .fleet__key { display: flex; gap: var(--space-14); margin-top: var(--space-4); font-size: var(--fs-12); }
 .fleet__key span { display: flex; align-items: center; gap: var(--space-6); }
 .fleet__key-dot { width: 16px; height: 16px; border-radius: var(--radius-s); }
-.fleet__counts { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-14); font-size: var(--fs-13); }
+.fleet__counts { display: grid; grid-template-columns: max-content max-content; gap: var(--space-4) var(--space-20); font-size: var(--fs-15); }
+.fleet__counts-row { display: contents; } /* two lines, in two lined-up columns */
 
 /* The averages: a small table, the numbers bigger than their labels. */
-.averages { width: 100%; border-collapse: collapse; font-size: var(--fs-13); }
+.averages { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-13); }
 .averages caption { padding: 0 var(--space-6) var(--space-6); text-align: left; font-size: var(--fs-11); letter-spacing: var(--tracking-l); text-transform: uppercase; }
 .averages th, .averages td { padding: var(--space-8); text-align: left; font-weight: var(--fw-medium); }
 .averages thead th { font-size: var(--fs-11); }
 .averages__group { padding-bottom: var(--space-2); border-bottom: 1px solid var(--line-soft); } /* "You", over its three columns */
+/* Your columns in a box: a tint and an edge round the three of them, header to the last game's row. */
+.averages .you { background: var(--averages-you-bg); }
+.averages .you--top { border-top: 1.5px solid var(--averages-you-edge); border-inline: 1.5px solid var(--averages-you-edge); border-radius: var(--radius-m) var(--radius-m) 0 0; }
+.averages .you--first { border-left: 1.5px solid var(--averages-you-edge); }
+.averages .you--last { border-right: 1.5px solid var(--averages-you-edge); }
+.averages .is-last > .you { border-bottom: 1.5px solid var(--averages-you-edge); }
+.averages .is-last > .you--first { border-bottom-left-radius: var(--radius-m); }
+.averages .is-last > .you--last { border-bottom-right-radius: var(--radius-m); }
 .averages strong { font-size: var(--fs-20); }
-.averages__passed td { padding: var(--space-10) var(--space-8); font-size: var(--fs-13); white-space: nowrap; }
+.averages__passed td { padding: var(--space-10) var(--space-8); font-size: var(--fs-13); }
+.averages__passed span { white-space: nowrap; } /* each game stays on one line; the row wraps between them on a phone */
 .averages__note { padding: 0 var(--space-6); font-size: var(--fs-12); }
 
 /* Animal sightings: four across, each with its two counts (Bay, Open Sea) under it; the chosen one's note below. */

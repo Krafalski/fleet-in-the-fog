@@ -9,7 +9,7 @@ const GAME = `${TODAY}:easy`;
 // A finished Bay win today with nothing earned yet; each test changes what it needs.
 const facts = (over: Partial<HarborFacts> = {}): HarborFacts => ({
   game: GAME, mode: 'easy', today: TODAY, won: true, score: 4, sighted: 1, answer: [0, 1, 2, 3],
-  looksEarned: {}, looksEarnedBy: {}, sightings: {}, streak: 5, daysPlayed: 5, repairedToday: false, logWins: 0, ...over,
+  looksEarned: {}, looksEarnedBy: {}, sightings: {}, streak: 5, daysPlayed: 5, repairedToday: false, logWins: 0, cups: {}, ...over,
 });
 // Looks earned (all on one day, by one game).
 const looks = (keys: string[], on: string, by: string) => ({
@@ -143,5 +143,13 @@ describe('the starfish and sand dollar on the sand', () => {
   test('after that: one on the sand for good', () => {
     expect(shore({ logWins: 9, sightings: { starfish: [{ game: '2026-12-01:easy', on: '2026-12-01' }] } }))
       .toEqual({ kind: 'starfish', show: 'resident', count: 1 });
+  });
+  test('the year\'s cup: the year-win moment for the game that won it, that day; resting on the sand after', () => {
+    const won = { 'bay:1': { on: TODAY, by: GAME } };
+    expect(harborScene(facts({ cups: won }))).toMatchObject({ cup: { metal: 'silver', won: TODAY, year: 1, moment: true } });
+    const later = addDays(TODAY, 3);
+    expect(harborScene(facts({ cups: won, today: later, game: `${later}:easy` }))).toMatchObject({ cup: { moment: false } });
+    expect(harborScene(facts({ cups: won, mode: 'hard', game: `${TODAY}:hard` }))).toMatchObject({ cup: null }); // the Open Sea's own cup
+    expect(harborScene(facts({ cups: { ...won, 'bay:2': { on: later, by: '' } }, today: later, game: `${later}:easy` }))).toMatchObject({ cup: { year: 2, won: later } });
   });
 });

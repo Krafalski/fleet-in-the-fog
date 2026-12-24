@@ -23,6 +23,7 @@ export type GameState = {
   rounds: number;              // 1 on the first try; goes up by one with every Replay
   earlierGuesses: number;      // guesses made in rounds before this one
   perSpot: boolean;            // feedback marks under each ship (true) or totals at the end of the row
+  slots?: number;              // Practice: how many spots it has (rules/practice.ts). Daily games: their mode's size
   revealed: boolean;           // after a daily loss, the fleet stays in the fog until the player asks to see it
   // Spyglass (Hard, and Practice with totals only): spots a right-spot ship and locks it in place for the rest of the game.
   locked: (Ship | null)[];     // locked[i] = the ship locked in spot i, or null

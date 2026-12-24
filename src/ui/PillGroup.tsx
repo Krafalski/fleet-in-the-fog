@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { cx } from './cx';
 
-export type PillOption<T extends string> = { value: T; label: ReactNode; disabled?: boolean };
+export type PillOption<T extends string> = { value: T; label: ReactNode; disabled?: boolean; className?: string };
 
 type Props<T extends string> = {
   label: string;
@@ -19,7 +19,7 @@ export function PillGroup<T extends string>({ label, options, value, onChange, v
   return (
     <div className={cx('pill-group', variant && `pill-group--${variant}`)} role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" aria-pressed={o.value === value} disabled={o.disabled} onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" className={o.className} aria-pressed={o.value === value} disabled={o.disabled} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}

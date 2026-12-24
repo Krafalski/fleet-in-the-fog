@@ -114,10 +114,18 @@ describe('practice actions', () => {
     expect(s.status).toBe('lost');
     expect(s.answer).toEqual([0, 1, 2, 3, 4]);
   });
-  test('the feedback toggle works even after the game is over', () => {
-    let s = reducer(newGame('practice-1', 'practice-hard'), { type: 'GAVE_UP', answer: [0, 1, 2, 3, 4] });
-    s = reducer(s, { type: 'SET_PER_SPOT', perSpot: false });
+  test('a practice game takes its own marks and spots, and its rows follow them', () => {
+    const s = newGame('practice-1', 'practice-easy', [], { perSpot: false, slots: 6 });
     expect(s.perSpot).toBe(false);
+    expect(s.slots).toBe(6);
+    expect(s.current).toHaveLength(6);
+    expect(boardRows(s)).toBe(12); // totals: two a spot
+    expect(boardRows(newGame('practice-1', 'practice-easy', [], { perSpot: true, slots: 8 }))).toBe(10);
+  });
+  test('a practice game saved before sizes keeps its mode\'s size and every row it already played', () => {
+    const old = { ...newGame('practice-1', 'practice-hard'), guesses: new Array(8).fill([0, 1, 2, 3, 4]) };
+    expect(old.slots).toBeUndefined();
+    expect(boardRows(old)).toBe(9); // 7 by the new rule, but 8 are played and a 9th is underway
   });
   test('each mode starts with its own feedback style', () => {
     expect(newGame('2026-11-17', 'easy').perSpot).toBe(true);

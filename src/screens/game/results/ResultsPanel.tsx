@@ -6,14 +6,15 @@ import { useEffect, useRef, useState } from 'react';
 import { loadPrefs } from '../../../data/prefs';
 import { BADGES, STEPS, ghostFor, stepKey, trackFor } from '../../../rules/badges';
 import { nextBoatCard, stepLabel } from '../../../rules/boatCards';
-import { MODES, gameScore, otherGameOf } from '../../../rules/game';
+import { MODES, gameScore, isCurrentBoard } from '../../../rules/game';
 import { totalGuesses } from '../../../rules/reducer';
 import { RepairCard } from '../../../game-pieces/RepairCard';
 import { formatDate } from '../../../rules/dates';
 import { creatureName } from '../../../rules/creatures';
 import { harborOf, sightingBucket, sightingFor, topScore } from '../../../rules/sightings';
-import { SailboatShape } from '../../../art/icons';
+import { GameIcon, SailboatShape } from '../../../art/icons';
 import { ResultStats } from './ResultStats';
+import { StreakFlag } from './StreakFlag';
 import { SightingNotes } from './SightingNotes';
 import { ThisGame } from './ThisGame';
 import { KeepPlaying } from '../../../game-pieces/KeepPlaying';
@@ -44,7 +45,7 @@ type Props = {
 
 export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet, onReveal, onKeepTrying, onPlayDay, onShowGuesses, still }: Props) {
   const { next, day, progress, everyone, sightings, repairDone, repairStreak } = useResultsData(state, outcome, today);
-  const { streak, badges, looksEarned, looksEarnedBy, trophy, repairs, offer } = progress;
+  const { streak, badges, looksEarned, looksEarnedBy, cups, repairs, offer } = progress;
 
   // After a repair the card stays put and says it worked, instead of swapping for another card (which jumped):
   // keep the cards' height, so the page doesn't shift.
@@ -66,8 +67,6 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   // The board on screen can be a Replay, which may end differently from the game that counts.
   const playedAgain = state.rounds > 1 || (counted !== undefined && state.rounds > (counted.rounds ?? 1));
 
-  const other: DailyMode = otherGameOf(state.mode as DailyMode); // the same board in the other game
-  const otherPlayed = day !== null && day[other] !== undefined;
 
   // Spot 1: the creature for this score (guesses + hints), from this game's ladder (rules/sightings.ts). Greyed out
   // on a loss.
@@ -97,7 +96,8 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   const ghost = BADGES.find((b) => b.days === null);
   // Nothing new today: the next look in this track, greyed, and what it still needs (rules/boatCards.ts).
   const quiet = nextBoatCard(track, looksEarned, progress.ladder);
-  const trophyToday = !!earnedOn && trophy === earnedOn;
+  // The year's cup this game won, if it did (rules/cups.ts): its own card, and the harbor's year-win scene.
+  const cupToday = Object.entries(cups).find(([, won]) => won.by === `${state.dateKey}:${state.mode}`)?.[0] ?? null;
   // The win screen (docs/HARBOR-PLAN.md; the old one: ?harbor-win=old): the harbor plays, then these
   // results roll up over it. On a loss, only once the fleet is shown (the harbor would give the answer away).
   const harborCast = useHarborCast({ state, won, points, progress, sightings, today, reload: outcome });
@@ -112,19 +112,25 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
       {/* After a Replay the board on screen and the game that counts can end differently: say both, plainly. */}
       {playedAgain ? (
         <>
-          <h2 ref={headRef} tabIndex={-1}>{state.status === 'won' ? 'Replay solved' : 'Replay slipped away'}</h2>
+          <div className="day-panel__head">
+            <h2 ref={headRef} tabIndex={-1}>{state.status === 'won' ? 'Replay solved' : 'Replay slipped away'}</h2>
+            <StreakFlag streak={streak} />
+          </div>
           <p className="day-panel__replay">
             Only your first game counts. It was {won ? `solved, score ${points}` : 'a miss'}, and the numbers below are from it.
           </p>
         </>
       ) : (
-        <h2 ref={headRef} tabIndex={-1}>{won ? 'Fleet found' : 'The fleet slipped away'}</h2>
+        <div className="day-panel__head">
+          <h2 ref={headRef} tabIndex={-1}>{won ? 'Fleet found' : 'The fleet slipped away'}</h2>
+          <StreakFlag streak={streak} />
+        </div>
       )}
-      {state.dateKey !== today && (
+      {!isCurrentBoard(state.dateKey, state.mode, today) && (
         <p className="day-panel__past">A past day: it counts for your animal sightings and averages, but not your streak.</p>
       )}
 
-      <ResultStats won={won} points={points} guesses={guesses} hints={hints + spyPoints} streak={streak} everyone={everyone} isToday={state.dateKey === today} />
+      <ResultStats won={won} points={points} guesses={guesses} hints={hints + spyPoints} everyone={everyone} isToday={isCurrentBoard(state.dateKey, state.mode, today)} />
 
 
       {/* In the harbor, the scene shows what was earned; only the repair offer stays, as a card. */}
@@ -142,7 +148,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
       )}
 
 
-      <SightingNotes outcome={outcome} mode={state.mode as DailyMode} trophyToday={trophyToday} onOpenFleet={onOpenFleet} />
+      <SightingNotes outcome={outcome} mode={state.mode as DailyMode} cupToday={cupToday} onOpenFleet={onOpenFleet} />
 
       {/* A loss keeps the fleet in the fog: look now, or try again (a Replay doesn't count). */}
       {state.status === 'lost' && !state.revealed && (
@@ -155,29 +161,29 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
         </div>
       )}
 
-      {/* What next, always in the same order (docs/archive/NAVIGATION.md): the one best next step, then the same three
-          ways to keep playing, then this game's own things. */}
-      {/* Today: the other game of the day comes first. A past day: the next day in the same game comes first
-          (a Bay-only player keeps moving forward through the log), with this day's other game as a small link. */}
-      {(!otherPlayed || (next && onPlayDay)) && (
+      {/* Up next (Karo, Dec 24): a button for each game, the Bay first. Each one says plainly what it opens: today's
+          game, or a previous day's from the Harbor log (with its date). A game with nothing left says so. */}
+      {next && onPlayDay && (
         <div className="day-panel__group">
-          <h3 className="day-panel__label">Next</h3>
-          {!otherPlayed && (state.dateKey === today || !(next && next !== 'all' && onPlayDay && next.mode === state.mode)) ? (
-            <button type="button" className="primary-btn" onClick={() => onMode(other)}>{trackFor(other) === 'sea' ? 'Head out to the Open Sea →' : 'Back to the Bay →'}</button>
-          ) : next === 'all' ? (
+          <h3 className="day-panel__label">Up next</h3>
+          {!next.easy && !next.hard ? (
             <p className="day-panel__all">You've sailed every day in the log! ⚓ A new fleet comes in tomorrow.</p>
-          ) : next && onPlayDay ? (
-            <>
-              <button type="button" className="primary-btn" onClick={() => onPlayDay(next.day, next.mode)}>
-                {formatDate(next.day, false)} · {MODES[next.mode].label} →
+          ) : (['easy', 'hard'] as const).map((m) => {
+            const up = next[m];
+            const game = MODES[m].label;
+            if (!up) return <p key={m} className="day-panel__none">Every {game} game is played. A new one comes in tomorrow.</p>;
+            return (
+              <button key={m} type="button" className={`day-panel__next game-btn game-btn--${m}`} onClick={() => onPlayDay(up.day, m)}>
+                <GameIcon game={m} size={24} />
+                <span className="day-panel__next-text">
+                  {up.today ? <>Play today's {game} →</> : <>
+                    Play a previous {game} game →
+                    <small>{formatDate(up.day, false)}, from the Harbor log</small>
+                  </>}
+                </span>
               </button>
-              {!otherPlayed && (
-                <button type="button" className="link-btn day-panel__also" onClick={() => onMode(other)}>
-                  Or {formatDate(state.dateKey, false)} · {MODES[other].label} →
-                </button>
-              )}
-            </>
-          ) : null}
+            );
+          })}
         </div>
       )}
 
@@ -199,5 +205,5 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   );
   if (!inHarbor || !harborCast) return panel;
   const peek = won ? `Fleet found · Score ${points}` : 'The fleet slipped away';
-  return <HarborResults cast={harborCast} peek={peek} parrot={shared}>{panel}</HarborResults>;
+  return <HarborResults game={`${state.dateKey}:${state.mode}`} cast={harborCast} peek={peek} parrot={shared}>{panel}</HarborResults>;
 }

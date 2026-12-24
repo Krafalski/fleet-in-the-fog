@@ -1,21 +1,68 @@
-// Practice's two choices, where the daily games have their one-line description: the size (Bay, Open Sea) first,
-// then how the marks show (Each ship, or Totals). Short labels keep both on one row on a phone,
-// so the game head stays the same height as the daily games'.
+// Practice's picker, where the daily games have their one-line description (docs/PRACTICE-SPOTS-PLAN.md):
+//   Play: Bay / Open Sea   one tap sets up a board like that game (lit while the picker matches it)
+//   Make your own          marks under each ship, or totals only
+//   Spots                  4 to 8 with each ship, 4 to 6 with totals; each number in its own color
+// Any change starts a new practice fleet, so the picker locks once the first row is logged: then a tap on it opens a
+// small note with a New game button. A tap anywhere else, or Escape, closes the note.
+import { useEffect, useRef, useState } from 'react';
 import { PillGroup } from '../../ui/PillGroup';
-import type { PracticeMode } from '../../model/ids';
+import { GameIcon } from '../../art/icons';
+import { MODES, MODE_LIST } from '../../rules/game';
+import { PRACTICE_PRESETS, practiceGuesses, presetOf, spotsFor, withMarks, type PracticeSetup } from '../../rules/practice';
+import { cx } from '../../ui/cx';
 
-type Props = { perSpot: boolean; size: PracticeMode; onPerSpot: (perSpot: boolean) => void; onSize: (size: PracticeMode) => void };
+type Props = { setup: PracticeSetup; locked: boolean; onSetup: (setup: PracticeSetup) => void; onNewGame: () => void };
 
-export function PracticeSwitches({ perSpot, size, onPerSpot, onSize }: Props) {
+export function PracticeSwitches({ setup, locked, onSetup, onNewGame }: Props) {
+  const [note, setNote] = useState(false);
+  const noteRef = useRef<HTMLDivElement>(null);
+  const preset = presetOf(setup);
+
+  // Every choice goes through here: locked, it opens the note; otherwise a different setup starts a new fleet.
+  function choose(next: PracticeSetup) {
+    if (locked) { setNote(true); return; }
+    if (next.perSpot !== setup.perSpot || next.slots !== setup.slots) onSetup(next);
+  }
+
+  // The note closes on a tap anywhere outside it, or Escape.
+  useEffect(() => {
+    if (!note) return;
+    const away = (e: PointerEvent) => { if (!noteRef.current?.contains(e.target as Node)) setNote(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setNote(false); };
+    const t = window.setTimeout(() => document.addEventListener('pointerdown', away)); // not the tap that opened it
+    document.addEventListener('keydown', esc);
+    return () => { window.clearTimeout(t); document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [note]);
+  useEffect(() => { if (!locked) setNote(false); }, [locked]);
+
   return (
-    <div className="practice-switches">
-      <PillGroup<PracticeMode> label="Practice size" value={size} onChange={onSize}
-        options={[
-          { value: 'practice-easy', label: 'Bay' },
-          { value: 'practice-hard', label: 'Open Sea' },
-        ]} />
-      <PillGroup label="Feedback" value={perSpot ? 'spots' : 'totals'} onChange={(v) => onPerSpot(v === 'spots')}
-        options={[{ value: 'spots', label: 'Each ship' }, { value: 'totals', label: 'Totals' }]} />
+    <div className={cx('practice-switches', locked && 'is-locked')}>
+      <div className="practice-switches__row">
+        <span className="practice-switches__label">Play</span>
+        {MODE_LIST.map((m) => (
+          <button key={m} type="button" className={`practice-preset game-btn--${m}`} aria-pressed={preset === m}
+            aria-disabled={locked || undefined} onClick={() => choose(PRACTICE_PRESETS[m])}>
+            <GameIcon game={m} size={16} />{MODES[m].label}
+          </button>
+        ))}
+      </div>
+      <div className="practice-switches__row">
+        <span className="practice-switches__label">Make your own</span>
+        <PillGroup label="Marks" value={setup.perSpot ? 'spots' : 'totals'} onChange={(v) => choose(withMarks(setup, v === 'spots'))}
+          options={[{ value: 'spots', label: 'Each ship' }, { value: 'totals', label: 'Totals' }]} />
+      </div>
+      <div className="practice-switches__row">
+        <span className="practice-switches__label">Spots</span>
+        <PillGroup label="Spots" value={String(setup.slots)} onChange={(v) => choose({ ...setup, slots: Number(v) })}
+          options={spotsFor(setup.perSpot).map((n) => ({ value: String(n), label: String(n), className: `spots-pill spots-pill--${n}` }))} />
+        <span className="practice-switches__count">{practiceGuesses(setup)} guesses</span>
+      </div>
+      {note && (
+        <div ref={noteRef} className="practice-switches__note" role="status">
+          Start a new game to change these.
+          <button type="button" className="primary-btn primary-btn--small" onClick={() => { setNote(false); onNewGame(); }}>New game</button>
+        </div>
+      )}
     </div>
   );
 }

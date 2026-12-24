@@ -73,4 +73,9 @@ describe('the ?harbor= preview address', () => {
       'look=fog: light, dusk or storm',
     ]);
   });
+  test('the year\'s cup: silver in the Bay, gold on the Open Sea, the year-win moment, and the treasure year', () => {
+    expect(readPreview('?harbor=octopus&cup')!.cast).toMatchObject({ kind: 'win', cup: { metal: 'silver', year: 1, moment: false } });
+    expect(readPreview('?harbor&game=sea&year-win&cup-day=2028-01-02&year=2')!.cast).toMatchObject({ cup: { metal: 'gold', won: '2028-01-02', year: 2, moment: true } });
+    expect(readPreview('?harbor')!.cast).toMatchObject({ cup: null });
+  });
 });

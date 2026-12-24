@@ -16,9 +16,14 @@
   --slot-w: min(var(--slot-max), (100cqw - var(--lead) - var(--trail) - 2 * var(--sea-pad) - (var(--slots) - 1) * var(--slot-gap)) / var(--slots));
   --fog-spot-h: calc(var(--slot-h) * 0.78);
 }
-.game--hard, .game--practice-hard { --slots: 5; --slot-max: 48px; --slot-h: 44px; }
-/* On a phone the Open Sea rows sit closer together, as in the first version: ten rows stay snug. */
-@media (max-width: 699px) { .game--hard, .game--practice-hard { --slot-h: 36px; --fog-spot-h: 34px; } }
+/* The board's size comes from its number of spots (data-spots, from the game): the Open Sea's 5, and Practice's
+   4 to 8. More spots, smaller and shorter slots. */
+.screen.game[data-spots="5"] { --slots: 5; --slot-max: 48px; --slot-h: 44px; }
+.screen.game[data-spots="6"] { --slots: 6; --slot-max: 48px; --slot-h: 40px; --slot-gap: 4px; }
+.screen.game[data-spots="7"] { --slots: 7; --slot-max: 46px; --slot-h: 36px; --slot-gap: 4px; }
+.screen.game[data-spots="8"] { --slots: 8; --slot-max: 44px; --slot-h: 32px; --slot-gap: 3px; }
+/* On a phone the bigger boards' rows sit closer together, as in the first version: ten rows stay snug. */
+@media (max-width: 699px) { .screen.game:is([data-spots="5"], [data-spots="6"]) { --slot-h: 36px; --fog-spot-h: 34px; } }
 .game--totals { --trail: 64px; }
 .game--totals.game--practice-easy { --trail: 48px; }
 

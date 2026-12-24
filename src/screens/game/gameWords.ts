@@ -1,6 +1,6 @@
 // Words about the game for screen readers: the game's heading, and what the newest row's marks say.
 import { formatDate } from '../../rules/dates';
-import { MODES } from '../../rules/game';
+import { MODES, isCurrentBoard } from '../../rules/game';
 import { SHIP_KINDS, SHIP_NAMES } from '../../rules/ships';
 import type { Mode } from '../../model/ids';
 import type { GameState } from '../../model/game';
@@ -9,7 +9,7 @@ import type { GameState } from '../../model/game';
 export function gameHeading(mode: Mode, dateKey: string, today: string): string {
   if (mode === 'practice-easy' || mode === 'practice-hard') return `Practice fleet, ${mode === 'practice-easy' ? 'Bay' : 'Open Sea'}`;
   const noon = mode === 'easy-noon' || mode === 'hard-noon' ? 'noon ' : '';
-  return dateKey === today ? `Today's ${noon}fleet, ${MODES[mode].label}` : `${MODES[mode].label} ${noon}fleet, ${formatDate(dateKey)}`;
+  return isCurrentBoard(dateKey, mode, today) ? `Today's ${noon}fleet, ${MODES[mode].label}` : `${MODES[mode].label} ${noon}fleet, ${formatDate(dateKey)}`;
 }
 
 // The words for each Bay mark. One list, so the row read-out and the marks under the ships always agree.

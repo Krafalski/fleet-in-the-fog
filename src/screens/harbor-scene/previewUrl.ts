@@ -31,6 +31,7 @@
 //   &parrot            the share parrot on the grass by the lighthouse (as after Copy result)
 //   &timer=3           seconds on each step of a cycle (default 10)
 //   &kitchen-sink      every rare sighting at once (the moment awards, and the starfish or sand dollar parade)
+//   &cup &year-win     the year's cup: resting on the sand (tap it), or the day it's won (&cup-day, &year=2)
 //
 // ?harbor-win with &cycle or &kitchen-sink opens this page too (?harbor-win=&cycle=boats&timer=3).
 //
@@ -39,7 +40,7 @@ import { BADGES, STEPS, trackSteps, stepKey } from '../../rules/badges';
 import { ALL_SIGHTED, VISITORS, VISITOR_KINDS, ladderOf, visitorFor } from '../../rules/sightings';
 import { todayKey } from '../../data/today';
 import { KIND_FOR, RARE_NAMES } from '../../dev/sightingNames';
-import { HARBOR_AWARDS, shoreFor, type Dolphins, type HarborBoat, type HarborCast } from '../../rules/harbor';
+import { HARBOR_AWARDS, shoreFor, type Dolphins, type HarborBoat, type HarborCast, type HarborCup } from '../../rules/harbor';
 import type { Frame } from './layout';
 import type { CreatureKind, Ship, Track } from '../../model/ids';
 import type { Step } from '../../model/fleet';
@@ -72,6 +73,15 @@ function boatStep(text: string, track: Track): Step | null {
   return STEPS.find((st) => st.kind === kind && (look ? st.look === look : st.track === track && st.year === 1)) ?? null;
 }
 const asBoat = (st: Step | null): HarborBoat | null => (st ? { kind: st.kind, look: st.look } : null);
+
+// &cup: the year's cup (silver in the Bay, gold on the Open Sea; &cup=gold or silver to choose), resting on the sand;
+// &year-win: the day it's won (it bursts up, the biplane flies); &cup-day=2027-12-24 for the engraving; &year=2: treasure.
+function readCup(q: URLSearchParams, track: Track): HarborCup | null {
+  if (!q.has('cup') && !q.has('year-win')) return null;
+  const metal = q.get('cup') === 'gold' || q.get('cup') === 'silver' ? q.get('cup') as 'gold' | 'silver' : track === 'sea' ? 'gold' : 'silver';
+  const day = q.get('cup-day') ?? '';
+  return { metal, won: /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '2027-12-24', year: q.get('year') === '2' ? 2 : 1, moment: q.has('year-win') };
+}
 
 export function readPreview(search: string): Preview | null {
   const q = new URLSearchParams(search);
@@ -114,7 +124,7 @@ export function readPreview(search: string): Preview | null {
     cast = {
       kind: 'win', harbor: track === 'sea' ? 'hard' : 'easy', fleet: readFleet(q.get('fleet'), track), animal, sighted: Math.max(1, Math.floor(Number(q.get('count')) || 1)), awards: awardList,
       pier: asBoat(pierStep), arriving: q.has('sail-in') && !!pierStep, next: asBoat(nextStep), dolphins,
-      shore: readShore(q, track, awardList), visitor: readVisitor(q.get('visitor'), notes),
+      shore: readShore(q, track, awardList), visitor: readVisitor(q.get('visitor'), notes), cup: readCup(q, track),
     };
   }
 
@@ -176,6 +186,10 @@ export const PREVIEW_OPTIONS: { key: string; values: string }[] = [
   { key: '&cycle', values: 'boats, animals, visitors' },
   { key: '&timer', values: 'seconds per step (default 10)' },
   { key: '&kitchen-sink', values: 'no value: every rare sighting' },
+  { key: '&cup', values: 'silver (Bay) or gold (Open Sea): the year\'s cup on the sand; tap it' },
+  { key: '&year-win', values: 'no value: the day it\'s won (it bursts up, the biplane flies)' },
+  { key: '&cup-day', values: 'a date to engrave, like 2027-12-24' },
+  { key: '&year', values: '2: the treasure cup (730 wins)' },
 ];
 
 // &visitor=sunfish -> the visitor (day: today's).

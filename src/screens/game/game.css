@@ -6,6 +6,7 @@
 @layer components {
 
 .game__head { display: flex; flex-direction: column; gap: var(--space-8); }
+.game__head:has(> .practice-switches) { gap: var(--space-4); } /* Practice's picker is taller than the description line */
 /* A fixed height while there's a board, so the board always starts at the same place. On the results (no board)
    the head is only as tall as its words, so the fleet and the results sit snugly under it. */
 .screen.game:has(> .play-area) > .game__head { height: var(--head-h); }
@@ -15,9 +16,21 @@
 /* The hint line under the pills (daily games): at most two lines. */
 .mode-line { font-size: var(--fs-12); line-height: var(--lh-body); text-align: center; }
 /* Practice's two choices, in its place: side by side, wrapping on a narrow phone. */
-.practice-switches { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); }
-.practice-switches > .pill-group { padding: 3px; border-radius: var(--radius-pill); gap: var(--space-2); }
-.practice-switches > .pill-group > button { min-height: 30px; } /* 36px with the track, the height the head was sized for */
+/* Three short rows that fit the head's height (the same as the daily games', so the board doesn't move). */
+.practice-switches { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.practice-switches__row { display: grid; grid-template-columns: 6.5em auto auto; align-items: center; gap: var(--space-8); }
+.practice-switches__label { text-align: right; font-size: var(--fs-13); font-weight: var(--fw-semibold); }
+.practice-switches .pill-group { padding: 3px; border-radius: var(--radius-pill); gap: var(--space-2); }
+.practice-switches .pill-group > button { min-height: 28px; padding-inline: var(--space-12); }
+.practice-preset { display: inline-flex; align-items: center; gap: var(--space-6); min-height: 30px; padding: 0 var(--space-14);
+  border-radius: var(--radius-m); font-size: var(--fs-13); font-weight: var(--fw-semibold); }
+.practice-switches__count { font-size: var(--fs-12); white-space: nowrap; }
+.practice-switches.is-locked > .practice-switches__row { opacity: 0.45; }
+/* The note when the picker is locked: under the Play row, over the rest, with its New game button. */
+.practice-switches__note { position: absolute; top: calc(100% - 5.2em); left: 50%; transform: translateX(-50%); z-index: 20;
+  display: flex; align-items: center; gap: var(--space-14); width: min(360px, calc(100vw - 24px));
+  padding: var(--space-16) var(--space-20); border-radius: var(--radius-l); font-size: var(--fs-15); line-height: var(--lh-body); }
+.practice-switches__note > .primary-btn { flex: none; white-space: nowrap; }
 /* The legend: the three marks, then Notes at the end of the line. */
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-14); font-size: var(--fs-12); }
 .legend__key { display: inline-flex; align-items: center; gap: var(--space-6); }
@@ -30,6 +43,14 @@
 .fog-line > .fog-card { grid-row: 1; grid-column: 1 / -1; }
 .fog-line > .score { grid-row: 1; grid-column: 1; z-index: 3; align-self: center; justify-self: center; }
 .game--totals .fog-line > .score { grid-column: 3; }
+/* The albatross (or lobster) by the score, between it and the first hidden ship. Tap: its helper note opens under it. */
+.fog-line > .fog-animal { grid-row: 1; grid-column: 1 / -1; z-index: 4; align-self: center; justify-self: start; position: relative;
+  margin-left: calc(var(--lead) + var(--space-4)); }
+.fog-animal__btn { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.fog-animal__btn > svg { overflow: visible; }
+.fog-animal__note { position: absolute; top: calc(100% - var(--space-4)); left: 0; z-index: 20; width: max-content; max-width: 240px;
+  padding: var(--space-8) var(--space-10); font-size: var(--fs-13); line-height: var(--lh-heading); color: var(--text);
+  background: var(--card-paper); border-radius: var(--radius-m); box-shadow: var(--shadow-card); }
 .fog-card { position: relative; overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: center;
   padding: var(--space-4) var(--trail) var(--space-6) var(--lead); }
 .fog-card__fleet { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }

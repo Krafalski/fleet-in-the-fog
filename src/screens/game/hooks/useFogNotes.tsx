@@ -1,6 +1,7 @@
-// The notes that take over the fog card for a moment: an albatross (or a lobster: an albatross on the very first
-// guess), a Lookout or Spyglass line, and the one-time tip about note flags. Tap the fog to close the note.
-import { useEffect, useRef, useState } from 'react';
+// The fog card's notes: an albatross (or a lobster: an albatross on the very first guess) that flies in and sits by
+// the score, and the notes that take over the fog card for a moment: a Lookout or Spyglass line, and the one-time tip
+// about note flags. Tap the fog to close those.
+import { useEffect, useState } from 'react';
 import { Creature } from '../../../art/Creature';
 import { Scenery } from '../../../art/Scenery';
 import { loadPrefs, savePrefs } from '../../../data/prefs';
@@ -9,24 +10,23 @@ import { FLAG_TAP } from '../../../dev/flags';
 import type { GameState } from '../../../model/game';
 import { usePrefs } from '../../../data/usePrefs';
 
-const ALBATROSS_MS = 6000; // how long the albatross note floats over the fog card before it fades away
 
 export function useFogNotes(state: GameState, over: boolean) {
   // How many albatrosses the player has sighted. null = no note; 0 = a Practice albatross (shown, not counted).
   const [albatross, setAlbatross] = useState<number | null>(null);
   const [lobster, setLobster] = useState<number | null>(null); // that albatross was the first guess: how many lobsters
-  const albatrossTimer = useRef<number | undefined>(undefined);
+  const [flightKey, setFlightKey] = useState(0); // each new albatross flies in again (AlbatrossFlight)
+  const [flying, setFlying] = useState(false); // on its way to the fog card: its note waits until it lands
   const [line, setLine] = useState(''); // "Lookout: …" / "Spyglass: …"
-  useEffect(() => () => window.clearTimeout(albatrossTimer.current), []);
 
-  // A logged guess: show its albatross (and lobster), if it brought one.
+  // A logged guess: show its albatross (or lobster), if it brought one. It flies in (AlbatrossFlight), then it and
+  // its note stay on the fog card until the next guess is logged.
   function sawAlbatross(count: number | null | undefined, lobsters: number | null | undefined) {
-    setLobster(lobsters ?? null);
-    setAlbatross(count ?? null);
-    if (count !== undefined && count !== null) {
-      window.clearTimeout(albatrossTimer.current);
-      albatrossTimer.current = window.setTimeout(() => setAlbatross(null), ALBATROSS_MS);
-    }
+    const brought = count !== undefined && count !== null;
+    setLobster(brought ? lobsters ?? null : null);
+    setAlbatross(brought ? count : null);
+    setFlying(brought);
+    if (brought) setFlightKey((k) => k + 1);
   }
   const clear = () => { setAlbatross(null); setLine(''); };
 
@@ -40,27 +40,35 @@ export function useFogNotes(state: GameState, over: boolean) {
   useEffect(() => { if (anyFlag && !tipSeen) markTipSeen(); }, [anyFlag, tipSeen]); // eslint-disable-line react-hooks/exhaustive-deps
   const showTip = !tipSeen && descriptionsShown(prefs) && !state.perSpot && state.guesses.length > 0 && !over;
 
-  const albatrossNote = albatross === null ? null : (
-    <>
-      {lobster !== null
-        ? <Creature kind={sea ? 'bluelobster' : 'lobster'} size={0.85} />
-        : <Scenery kind="albatross" size={0.85} />}
-      {lobster !== null
-        ? <p><strong>{lobster > 1 ? 'Another' : 'A'} {sea ? 'blue' : 'red'} lobster!</strong> Every ship right, every spot wrong, on your very first guess.{lobster > 1 ? ` That's ${lobster} in your fleet.` : " It's in your fleet now."}</p>
-        : albatross === 0
-        ? <p><strong>An albatross!</strong> Every ship right, every spot wrong. Practice ones are just for fun.</p>
-        : albatross === 1
-        ? <p><strong>An albatross!</strong> Every ship right, every spot wrong. It's in your fleet now.</p>
-        : <p><strong>Another albatross!</strong> Every ship right, every spot wrong. That's {albatross} in your fleet.</p>}
-    </>
-  );
+  // The animal by the score (FogAnimal): its picture, and the helper note a tap opens.
+  const lobsterKind = sea ? 'bluelobster' as const : 'lobster' as const;
+  const animal = albatross === null ? null : {
+    key: flightKey,
+    arriving: flying,
+    label: lobster !== null ? `${sea ? 'Blue' : 'Red'} lobster` : 'Albatross',
+    art: lobster !== null ? <Creature kind={lobsterKind} size={0.85} /> : <Scenery kind="albatross" size={0.85} />,
+    note: lobster !== null
+      ? <><strong>{lobster > 1 ? 'Another' : 'A'} {sea ? 'blue' : 'red'} lobster!</strong> Every ship right, every spot wrong, on your very first guess.{lobster > 1 ? ` That's ${lobster} in your fleet.` : " It's in your fleet now."}</>
+      : albatross === 0
+      ? <><strong>An albatross!</strong> Every ship right, every spot wrong. Practice ones are just for fun.</>
+      : albatross === 1
+      ? <><strong>An albatross!</strong> Every ship right, every spot wrong. It's in your fleet now.</>
+      : <><strong>Another albatross!</strong> Every ship right, every spot wrong. That's {albatross} in your fleet.</>,
+  };
   const [lead, ...rest] = line.split(': ');
-  const note = albatrossNote ?? (line ? (
+  const note = line ? (
     <p>{rest.length ? <><strong>{lead}:</strong> {rest.join(': ')}</> : line}</p>
   ) : showTip ? (
     <p><strong>Tip:</strong> {FLAG_TAP === 'double' ? 'double tap' : 'tap'} a ship in a finished row to raise a note flag.</p>
-  ) : null);
-  const close = () => { if (albatross !== null) setAlbatross(null); else if (line) setLine(''); else markTipSeen(); };
+  ) : null;
+  const close = () => { if (line) setLine(''); else markTipSeen(); };
 
-  return { note, close, sawAlbatross, say: setLine, clear };
+  // The albatross (or lobster) on its way in.
+  const flight = flying && albatross !== null ? {
+    key: flightKey,
+    lobster: lobster !== null ? lobsterKind : null,
+    done: () => setFlying(false),
+  } : null;
+
+  return { note, close, animal, sawAlbatross, say: setLine, clear, flight };
 }

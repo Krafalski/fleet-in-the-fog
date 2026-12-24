@@ -5,6 +5,9 @@ import { CREATURE_NAMES } from '../../rules/creatures';
 import type { HarborCast } from '../../rules/harbor';
 import type { SightingKind } from '../../model/player';
 
+// The biplane's banner on a year-win day (wording: Karo, Dec 24).
+export const yearBanner = (year: 1 | 2) => `${year === 2 ? 730 : 365} safe passages! You're a champion!`;
+
 const boatName = (kind: string) => BADGES.find((b) => b.kind === kind)?.name ?? kind;
 const a = (word: string) => (/^[aeiou]/i.test(word) ? `An ${word}` : `A ${word}`);
 
@@ -41,6 +44,9 @@ export function harborStory(cast: HarborCast): string {
         : cast.shore.show === 'resident' ? `${a(name)} rests on the sand.` : `Pale shadows of ${name === 'starfish' ? 'starfish' : 'sand dollars'} wait on the sand.`);
     }
     if (cast.next) lines.push(`The ${boatName(cast.next.kind)} waits in the fog.`);
+    if (cast.cup) lines.push(cast.cup.moment
+      ? `A ${cast.cup.metal} cup bursts up out of the water${cast.cup.year === 2 ? ', heaped with treasure' : ''}, and a biplane tows a banner: ${yearBanner(cast.cup.year)}`
+      : `Your ${cast.cup.metal} cup rests on the sand.`);
   }
   for (const k of cast.awards) if (AWARD_LINE[k]) lines.push(AWARD_LINE[k]);
   return lines.filter(Boolean).join(' ');

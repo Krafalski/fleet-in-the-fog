@@ -100,7 +100,7 @@ export function HarborShore({ shore, places }: { shore: Shore; places: ShorePlac
 // rocking side to side, and settles on the sand in the same spot each time (styles/animations.css: harborLeaf).
 // when: how far along the crossing each one lets go (0 to 1).
 const LEAF = 'M0 0 Q1.6 -1.3 3.2 0 Q1.6 1.3 0 0 Z'; // one leaflet, as on the sea dragon's fronds
-export function ShedLeaves({ place, sand, when = [0.22, 0.48, 0.7] }: { place: AnimalPlace; sand: number; when?: number[] }) {
+export function ShedLeaves({ place, sand, when = [0.12, 0.22, 0.34, 0.46, 0.58, 0.7] }: { place: AnimalPlace; sand: number; when?: number[] }) {
   const { at, swim, members } = place;
   if (!swim) return null;
   const size = members[0].size;

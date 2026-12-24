@@ -9,8 +9,8 @@
 // - An old save is moved to the new layout the first time it's opened (data/migrate.ts). The old keys are kept.
 import { addDays } from '../rules/dates';
 import { BADGES, ghostFor, trackFor } from '../rules/badges';
-import { LAUNCH_DATE, MODES, SPYGLASS_COST, isPractice, otherGameOf, isWin, nextHint, puzzleForDate, score, scoreSpots, spyglassSpot } from '../rules/game';
-import { boardRows, newGame, totalGuesses } from '../rules/reducer';
+import { LAUNCH_DATE, MODES, SPYGLASS_COST, isPractice, otherGameOf, isWin, nextHint, playedOnFor, puzzleForDate, score, scoreSpots, spyglassSpot } from '../rules/game';
+import { boardRows, newGame, slotsOf, totalGuesses } from '../rules/reducer';
 import { ARCHIVE_WINS_NEEDED, awardsDue, goldenLeft, progressOf, repairState, resultScore, statsOf, streakOf } from '../rules/progress';
 import { alwaysPlane, answerTrial, testGame } from '../dev/flags';
 import { localStore, type SaveStore } from './store';
@@ -18,7 +18,7 @@ import { moveToV2 } from './migrate';
 import { checkGameState } from '../model/validate';
 import { todayKey } from './today';
 import {
-  allFactKeys, devForget, devPutResult, devPutSighting, hasMoved, readRecord, saveAdmiral, saveBoat, saveFind, saveGolden, saveLook,
+  allFactKeys, devForget, devPutResult, devPutSighting, hasMoved, readRecord, saveBoat, saveCup, saveFind, saveGolden, saveLook,
   saveRepair, saveResult, saveSighting, setAdded, setSails, sightingSlot,
 } from './record';
 import type { DailyMode, Mode, Status } from '../model/ids';
@@ -33,6 +33,9 @@ export { ARCHIVE_WINS_NEEDED, EXTRA_KINDS, resultScore } from '../rules/progress
 export const STORE = answerTrial ? 'fog-trial' : testGame ? 'fog-test' : 'fog';
 // Test games start with a few repairs, so the repair flow can be tried without playing for weeks.
 const TEST_REPAIRS: RepairStock = testGame ? { ones: 2, threes: 2 } : { ones: 0, threes: 0 };
+// A game's hidden fleet: the day's, or a practice game's, in its own size.
+const puzzleOf = (state: GameState) => puzzleForDate(state.dateKey, state.mode, slotsOf(state));
+
 // A made-up key that seeds a new random practice puzzle.
 export const newPracticeKey = () => `practice-${Date.now()}`;
 
@@ -67,7 +70,7 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
     // Each dated the day it was reached (usually today; earlier when catching up over seeded test days).
     for (const key of due.looks) saveLook(store, key, due.record.looks[key].on, due.record.looks[key].by);
     const newBoats = due.boats.filter((kind) => saveBoat(store, kind, due.record.boats[kind]));
-    if (due.admiral) saveAdmiral(store, today);
+    for (const key of due.cups) saveCup(store, key, due.record.cups[key].on, due.record.cups[key].by);
     return newBoats;
   }
 
@@ -113,10 +116,10 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
     },
 
     async submitGuess(state, guess) {
-      const { code } = puzzleForDate(state.dateKey, state.mode);
+      const { code } = puzzleOf(state);
       const feedback: Feedback = { ...score(guess, code), spots: scoreSpots(guess, code) };
       const guessesMade = state.guesses.length + 1;
-      const status: Status = isWin(feedback, state.mode)
+      const status: Status = isWin(feedback, slotsOf(state))
         ? 'won'
         : guessesMade >= boardRows({ ...state, status: 'playing' }) ? 'lost' : 'playing';
       // Every ship right, every spot wrong: an albatross. Daily games (past days too) count one per game, dated the
@@ -134,7 +137,7 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
     },
 
     async askHint(state) {
-      const { code } = puzzleForDate(state.dateKey, state.mode);
+      const { code } = puzzleOf(state);
       return nextHint(code, state.ruledOut, MODES[state.mode].ships);
     },
 
@@ -145,14 +148,14 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       const next = BADGES.find((b) => b.days !== null && b.days > streak);
       const nextBoat = next && next.days !== null ? { name: next.name, days: next.days - streak } : null;
       if (!spyglassAllowed(state)) return { allowed: false, available: false, golden: false, goldenLeft: left, nextBoat };
-      const { code } = puzzleForDate(state.dateKey, state.mode);
+      const { code } = puzzleOf(state);
       const found = spyglassSpot(code, state.guesses, state.locked ?? []);
       return { allowed: true, available: found !== null, golden: spendsGolden(state) && left > 0, goldenLeft: left, nextBoat };
     },
 
     async useSpyglass(state, today) {
       if (!spyglassAllowed(state)) return null;
-      const { code } = puzzleForDate(state.dateKey, state.mode);
+      const { code } = puzzleOf(state);
       const found = spyglassSpot(code, state.guesses, state.locked ?? []);
       if (!found) return null;
       const golden = spendsGolden(state) && goldenLeft(record()) > 0;
@@ -162,7 +165,7 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
     },
 
     async revealAnswer(state) {
-      return puzzleForDate(state.dateKey, state.mode).code;
+      return puzzleOf(state).code;
     },
 
     async recordResult(state, today) {
@@ -178,7 +181,7 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       // Practice never counts, and the first finished try is the one that counts, forever.
       const result: DayResult | null = state.status === 'playing' || before.results[key] || !daily ? null : {
         dateKey: state.dateKey, mode: state.mode as DailyMode, status: state.status,
-        guesses: totalGuesses(state), rounds: state.rounds, hints: state.hintsUsed, playedOn: today,
+        guesses: totalGuesses(state), rounds: state.rounds, hints: state.hintsUsed, playedOn: playedOnFor(state.dateKey, state.mode, today),
         spyglasses: state.spyglasses ?? 0, spyglassPoints: state.spyglassPoints ?? 0,
       };
       if (!result || !saveResult(store, result)) {
@@ -345,7 +348,7 @@ export function resetToday(today: string, modes: DailyMode[] = ['easy', 'hard'])
   const keys = allFactKeys(store);
   devForget(store, keys.filter((k) => k.startsWith('golden:') && factValue(k).on === today && (factValue(k).game === null || inModes(factValue(k).game))));
   if (keys.some((k) => k.startsWith(`result:${today}:`))) return; // the other game today stays, and what it earned
-  devForget(store, keys.filter((k) => (k.startsWith('boat:') || k.startsWith('look:') || k === 'admiral') && factValue(k).on === today));
+  devForget(store, keys.filter((k) => (k.startsWith('boat:') || k.startsWith('look:') || k.startsWith('cup:') || k === 'admiral') && factValue(k).on === today));
   devForget(store, keys.filter((k) => k.startsWith('sighting:') && (factValue(k).on === today || inModes(factValue(k).game) || k.split(':').slice(2).join(':') === today)));
 }
 

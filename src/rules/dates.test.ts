@@ -96,7 +96,11 @@ describe('the boat ladder (docs/REWARDS-PLAN.md)', () => {
     expect([bay('paper'), bay('kayak'), bay('rowboat'), bay('canoe'), bay('raft'), bay('gondola'), bay('outrigger'), bay('houseboat'), bay('catamaran')])
       .toEqual([1, 2, 3, 7, 10, 14, 21, 30, 45]);
     expect([bay('ferry'), bay('lightship'), bay('liner'), bay('galleon')]).toEqual([75, 105, 345, 360]);
-    expect(got['paper:gold']).toBe(390);
+    expect(got['paper:gold']).toBe(378); // year two: every 18 wins (Dec 24)
+  });
+  test('year two every day: a look every 18 days, the second galleon on day 720', () => {
+    const got = play(730, ['bay']);
+    expect([got['paper:gold'], got['kayak:gold'], got['galleon:gold']]).toEqual([378, 396, 720]);
   });
   test('both games every day: the Open Sea a day behind, never the same boat on the same day', () => {
     const got = play(120, ['bay', 'sea']);

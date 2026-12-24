@@ -29,10 +29,22 @@ export function noonOpen(dateKey: string, now: Date = new Date()): boolean {
   const noonStart = `${String((h + 12) % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   return dateKeyFor(now, noonStart) >= dateKey;
 }
+// A noon board lasts 24 hours, noon to noon (Karo, Dec 24): until today's noon board opens, yesterday's is still the
+// current one. The current board of each kind is played "on its own day": it counts for the streak and the boats.
+export function currentNoonDay(today: string, now: Date = new Date()): string {
+  return noonOpen(today, now) ? today : addDays(today, -1);
+}
+export function isCurrentBoard(dateKey: string, mode: Mode, today: string, now: Date = new Date()): boolean {
+  return isNoon(mode) ? dateKey === currentNoonDay(today, now) : dateKey === today;
+}
+// The day a result is saved as played on: its own day while it's the current board, otherwise today (a past day).
+export function playedOnFor(dateKey: string, mode: Mode, today: string, now: Date = new Date()): string {
+  return isCurrentBoard(dateKey, mode, today, now) ? dateKey : today;
+}
 
 // slots = spots in a row. ships = how many kinds of ship are in play (all six in every mode for now).
 // perSpot = feedback marks sit under each ship (true) or are only totals at the end of the row (false).
-// Practice lets the player switch perSpot with a toggle; this is only its starting value.
+// Practice picks its own marks and spots (rules/practice.ts); its two rows here are only its starting values.
 export const MODES: Record<Mode, { slots: number; ships: number; maxGuesses: number; perSpot: boolean; label: string }> = {
   easy: { slots: 4, ships: 6, maxGuesses: 5, perSpot: true, label: 'Bay' }, // 5 rows: with 6 you couldn't lose (Dec 22)
   hard: { slots: 5, ships: 6, maxGuesses: 10, perSpot: false, label: 'Open Sea' },
@@ -90,8 +102,9 @@ export function scoreSpots(guess: Ship[], code: Ship[]): Spot[] {
   return spots;
 }
 
-export function isWin(feedback: Feedback, mode: Mode): boolean {
-  return feedback.exact === MODES[mode].slots;
+// slots: how many spots this game has (rules/reducer.ts: slotsOf).
+export function isWin(feedback: Feedback, slots: number): boolean {
+  return feedback.exact === slots;
 }
 
 // ---------- the daily puzzle ----------
@@ -116,8 +129,9 @@ function seededRandom(seed: number): () => number {
 
 // dateKey looks like '2026-11-15'. Everyone gets the same puzzle for the same date and mode.
 // IMPORTANT: in the real game, call this on the server only, so nobody can read the answer.
-export function puzzleForDate(dateKey: string, mode: Mode): Puzzle {
-  const { slots, ships } = MODES[mode];
+// slots: a practice game's own size (rules/practice.ts); daily games use their mode's.
+export function puzzleForDate(dateKey: string, mode: Mode, slots: number = MODES[mode].slots): Puzzle {
+  const { ships } = MODES[mode];
   // Practice games pass a made-up key (like 'practice-1763391234567') instead of a date, so each one is new.
   const trial = isPractice(mode) ? undefined : trialAnswers?.[mode as 'easy' | 'hard'];
   if (trial) return { code: trial as Ship[], ruledOut: [] }; // ?answer=... (see config.ts)
@@ -149,18 +163,6 @@ export function nextHint(code: Ship[], ruledOut: Ship[], ships = SHIP_COUNT): Sh
     if (!code.includes(s) && !ruledOut.includes(s)) return s;
   }
   return null;
-}
-
-// How many rows (guesses) a game has. Practice Bay with "Totals" is harder, so it gets 8 instead of 6.
-// Switching back to "Each ship" mid-game never takes away rows the player still needs:
-// past 6 guesses, or at exactly 6 while the game is still going, it stays at 8.
-// A game played "Each ship" the whole way ends at 6, win or lose.
-export const PRACTICE_BAY_TOTALS_ROWS = 8;
-export function rowsFor(mode: Mode, perSpot: boolean, guessesMade: number, playing = false): number {
-  const base = MODES[mode].maxGuesses;
-  if (mode !== 'practice-easy') return base;
-  const keepWide = guessesMade > base || (playing && guessesMade >= base);
-  return !perSpot || keepWide ? PRACTICE_BAY_TOTALS_ROWS : base;
 }
 
 // ---------- score ----------

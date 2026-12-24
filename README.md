@@ -7,13 +7,30 @@ A daily code-breaking puzzle at sea: Mastermind with ships, drawn and animated b
 **Play it:** [karolinrafalski.com/fleet-in-the-fog](https://karolinrafalski.com/fleet-in-the-fog/)
 
 A fleet is crossing the foggy harbor. Name each ship and its place in the line before you run out of guesses.
-A new fleet sails in every morning, and another at noon.
+A new fleet sails in at midnight, and another at noon.
 
 - **Bay** (easy): 4 ships, 5 guesses. A mark under each ship tells you about that ship.
 - **Open Sea** (hard): 5 ships, 10 guesses. The same marks, but only as totals at the end of the row.
-- **Practice**: a fresh random fleet every time, in either style. Never counted.
+- **Practice**: a fresh random fleet every time, never counted. Play it like the Bay or the Open Sea, or make your
+  own: marks under each ship (4 to 8 spots) or totals only (4 to 6).
 
 Six kinds of ship, and ships can repeat. Your score is guesses plus hints; lower is better.
+
+## When the fleets sail
+
+A game day runs from midnight to midnight, New York time (data/config.ts: `NEW_GAME_TIME`, `NEW_GAME_ZONE`).
+Each fleet is "today's" for 24 hours:
+
+- **The Morning fleet** (one Bay, one Open Sea) opens at midnight and is today's until the next midnight.
+- **The Noon fleet** (a second Bay and Open Sea, with their own fleets) opens at noon and is today's until the next
+  noon. So between midnight and noon, the Noon fleet tab opens yesterday's noon board, still the current one
+  (rules/game.ts: `currentNoonDay`).
+- **After that**, a fleet becomes a past day. It stays playable in the Harbor log forever, and counts for animal
+  sightings and averages, but not for the streak.
+
+**The streak counts days:** win either fleet while it's current and its day is yours. A noon board won the next
+morning still saves its own day (Dec 24's Noon fleet, won at 9 a.m. on Dec 25, counts for Dec 24). Winning both
+fleets doesn't count twice. (The plan behind the two fleets: docs/TWO-BOARDS-PLAN.md.)
 
 ## What you get for playing
 
@@ -26,7 +43,10 @@ No coins, no loot boxes: the reward is the harbor itself.
 - **Weekly visitors** on their own day: a pufferfish that puffs up on Mondays, a sunbathing sunfish, a humpback
   waving its flippers, a leafy sea dragon shedding leaves, a whale shark, and a seal with his ball on Sundays.
 - **Rare sightings** for special moments (an albatross, walruses, lobsters, a hermit crab) and **20 streak boats**,
-  each earned in four looks, up to the Fleet Admiral trophy.
+  each earned in four looks (year two's come every 18 wins).
+- **A cup for each game** at a full year, 365 wins: silver for the Bay, gold for the Open Sea, engraved with the day.
+  That win screen is the big one: every rare animal, the cup bursting up out of the water, a biplane with a banner.
+  At two years, 730 wins, the cup overflows with treasure.
 
 ## How it's built
 

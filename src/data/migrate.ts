@@ -9,7 +9,7 @@
 // - A broken old value is skipped and reported, never copied, and never stops the rest of the move.
 import { BADGES } from '../rules/badges';
 import { awardsDue, streakOf } from '../rules/progress';
-import { hasMoved, markMoved, readRecord, saveAdmiral, saveBoat, saveFind, saveGolden, saveLook, saveRepair, saveResult, saveSighting, setAdded, setSails, sightingSlot } from './record';
+import { hasMoved, markMoved, readRecord, saveAdmiral, saveBoat, saveCup, saveFind, saveGolden, saveLook, saveRepair, saveResult, saveSighting, setAdded, setSails, sightingSlot } from './record';
 import { checkDayResult, checkSaved } from '../model/validate';
 import type { SaveStore } from './store';
 import type { BoatLook } from '../model/fleet';
@@ -108,7 +108,7 @@ export function moveToV2(store: SaveStore, today: string): MoveReport {
   const due = awardsDue(record, streakOf(record, today), today);
   for (const key of due.looks) saveLook(store, key, today, '');
   for (const kind of due.boats) saveBoat(store, kind, today);
-  if (due.admiral) saveAdmiral(store, today);
+  for (const key of due.cups) saveCup(store, key, due.record.cups[key].on, '');
 
   markMoved(store);
   return { moved: true, problems };

@@ -77,12 +77,15 @@
    (just its handle and a one-line summary), rolls up like credits after a few seconds, and swipes down again.
    When it's up, the harbor slides up with it so the lighthouse, the fleet and the pier stay in view. */
 .harbor-results {
+  --harbor-card: color-mix(in srgb, var(--card) 58%, transparent);
   --peek: 76px;                       /* how much of the sheet shows when it's down */
   --roll: 0.9s cubic-bezier(0.2, 0.7, 0.3, 1);
   position: relative;
   height: 100svh;
   overflow: hidden;
   border-radius: var(--radius-xl);
+
+  @media (prefers-reduced-transparency: reduce) { --harbor-card: var(--card); } /* see-through off: solid cards */
 
   .harbor-results__stage { position: absolute; inset: 0; transition: transform var(--roll); }
   &[data-sheet='up'] .harbor-results__stage { transform: translateY(-16%); }
@@ -122,15 +125,17 @@
      The text colors are the cards' (not the page's), since every part sits on a card here. */
   .harbor-results__cards {
     overflow-y: auto;
-    padding: 0 var(--space-12) var(--space-16);
+    padding: 0 var(--space-6) var(--space-16); /* a little wider than the page's own panel, so the buttons fit (Karo) */
     --board-final-bg: transparent;
     --text-on-page: var(--text);
     --text-muted-on-page: var(--text-quiet);
     --text-on-page-quiet: var(--text-quiet);
 
-    .day-panel { padding-top: 0; }
-    .day-panel > * { border-radius: var(--radius-l); background: var(--card); box-shadow: var(--shadow-card); }
-    .day-panel > :is(h2, p, .day-panel__group) { padding: var(--space-10) var(--space-12); }
+    .day-panel { padding-top: 0; padding-inline: var(--space-6); }
+    /* Frosted, so the harbor still shows through behind the results (Karo): see-through card, blurred behind. */
+    .day-panel > * { border-radius: var(--radius-l); background: var(--harbor-card); box-shadow: var(--shadow-card);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .day-panel > :is(h2, p, .day-panel__group, .day-panel__head) { padding: var(--space-10) var(--space-12); }
   }
 }
 
@@ -162,7 +167,7 @@
 
   .harbor-preview__note { font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-on-page); text-align: center; }
   .harbor-preview__note--warn { color: var(--danger); }
-  .harbor-preview__frames { display: flex; gap: var(--space-16); align-items: flex-start; justify-content: center; }
+  .harbor-preview__frames { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: flex-start; justify-content: center; }
   .harbor-preview__frame {
     min-width: 0;
     border-radius: var(--radius-xl);
@@ -178,14 +183,15 @@
     > [data-frame='wide'] { max-width: none; }
   }
   .harbor-preview__options {
+    flex: 1 1 100%; /* one frame: the list goes under it (with both, the grid above places it) */
     padding: var(--space-10) var(--space-12); border-radius: var(--radius-l);
     background: var(--card-paper); box-shadow: var(--shadow-card, none);
     font-size: var(--fs-12); line-height: var(--lh-body); color: var(--text-strong);
     summary { cursor: pointer; font-weight: var(--fw-medium); }
     dl { margin: var(--space-6) 0 0; display: grid; gap: var(--space-4); }
     dl > div { display: grid; grid-template-columns: 8.5em 1fr; gap: var(--space-6); }
-    dt { font-family: ui-monospace, monospace; font-weight: var(--fw-medium); }
-    dd { margin: 0; }
+    dt { font-family: ui-monospace, monospace; font-weight: var(--fw-medium); color: inherit; }
+    dd { margin: 0; color: inherit; } /* not the page's dd color: this card stays light at dusk */
   }
   @media (max-width: 700px) {
     .harbor-preview__frames:has(> [data-frame='tall'] ~ [data-frame='wide']) { display: flex; }

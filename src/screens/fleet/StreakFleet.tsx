@@ -45,7 +45,11 @@ export function StreakFleet({ badges, next = null, streak, bestStreak = 0, wins,
       <header ref={headRef} id="fleet-boats" className="fleet__section-head">
         <h2>Streak fleet</h2>
         <Description>Every boat comes in a Bay look and an Open Sea look, each earned with wins in that game.</Description>
-        <p className="fleet__counts"><span>Days at sea: <b>{streak}</b></span>{bestStreak > streak && <span>Best: <b>{bestStreak}</b></span>}<span>Bay wins: <b>{wins.bay}</b></span><span>Open Sea wins: <b>{wins.sea}</b></span></p>
+        {/* Two lines, a little bigger (Karo, Dec 24): the streak now and at its best, then the wins in each game. */}
+        <p className="fleet__counts">
+          <span className="fleet__counts-row"><span>Days at sea: <b>{streak}</b></span><span>Best: <b>{Math.max(bestStreak, streak)}</b></span></span>
+          <span className="fleet__counts-row"><span>Bay wins: <b>{wins.bay}</b></span><span>Open Sea wins: <b>{wins.sea}</b></span></span>
+        </p>
       </header>
       <div className="harbor">
         {badges.map((badge) => {

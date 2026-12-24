@@ -13,7 +13,7 @@ const NO_STATS: Stats = {
   sightings: { easy: {}, hard: {} },
 };
 export const NO_PROGRESS: Progress = {
-  streak: 0, badges: {}, looksEarned: {}, looksEarnedBy: {}, wins: { bay: 0, sea: 0 }, trophy: null,
+  streak: 0, badges: {}, looksEarned: {}, looksEarnedBy: {}, wins: { bay: 0, sea: 0 }, cups: {},
   albatross: null, albatrossCount: 0, nautilus: null, nautilusCount: 0, compass: null, silverCompass: null,
   crab: null, crabCount: 0, hermit: null, hermitCount: 0,
   extras: Object.fromEntries(EXTRA_KINDS.map((k) => [k, { first: null, count: 0 }])) as Progress['extras'],

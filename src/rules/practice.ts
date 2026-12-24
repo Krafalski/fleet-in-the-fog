@@ -1,0 +1,37 @@
+// Practice's sizes (docs/PRACTICE-SPOTS-PLAN.md, Karo, Dec 24). A practice game picks its marks (under each ship, or
+// totals only) and its number of spots; "Play Bay" and "Play Open Sea" set both in one tap, like the daily games.
+// The daily games never use any of this: their sizes stay in MODES (rules/game.ts).
+import { MODES } from './game';
+import type { BaseMode } from '../model/ids';
+
+export type PracticeSetup = { perSpot: boolean; slots: number };
+
+// The presets, taken from the daily games themselves, so they can never drift apart.
+export const PRACTICE_PRESETS: Record<BaseMode, PracticeSetup> = {
+  easy: { perSpot: MODES.easy.perSpot, slots: MODES.easy.slots },
+  hard: { perSpot: MODES.hard.perSpot, slots: MODES.hard.slots },
+};
+
+// The spots each kind of marks offers. With totals only, past 6 the fleets run into the millions (5 spots: 7,776;
+// 6: 46,656; 8: 1.7 million), so 7 and 8 aren't offered at all.
+export const PRACTICE_SPOTS = { perSpot: [4, 5, 6, 7, 8], totals: [4, 5, 6] } as const;
+export const spotsFor = (perSpot: boolean): readonly number[] => (perSpot ? PRACTICE_SPOTS.perSpot : PRACTICE_SPOTS.totals);
+
+// Guesses: marks under each ship, 6 at 4 spots and one more for each spot after (10 at 8); totals, two a spot
+// (8 at 4, 10 at 5, 12 at 6).
+export function practiceGuesses({ perSpot, slots }: PracticeSetup): number {
+  return perSpot ? slots + 2 : slots * 2;
+}
+
+// Which preset a setup is, if it's one of them (it lights up that button).
+export function presetOf(setup: PracticeSetup): BaseMode | null {
+  const match = (Object.keys(PRACTICE_PRESETS) as BaseMode[])
+    .find((m) => PRACTICE_PRESETS[m].perSpot === setup.perSpot && PRACTICE_PRESETS[m].slots === setup.slots);
+  return match ?? null;
+}
+
+// Changing the marks keeps the spots when they're still offered, or else the most there are (8 → 6 with totals).
+export function withMarks(setup: PracticeSetup, perSpot: boolean): PracticeSetup {
+  const spots = spotsFor(perSpot);
+  return { perSpot, slots: spots.includes(setup.slots) ? setup.slots : spots[spots.length - 1] };
+}

@@ -118,6 +118,7 @@ export const BOATS: Record<Frame, BoatPlaces> = {
 export type Member = { dx: number; dy: number; size: number; shade?: number };
 export type AnimalPlace = {
   at: { x: number; y: number };
+  // start: how far along its path (0 to 1) it is when the scene opens; below 0, it swims in that late.
   swim?: { from: number; to: number; seconds: number; start: number };
   members: Member[];
   ball?: number; // the seal's ball: how much bigger than in the drawing (it flies between his nose and the lamp)
@@ -152,7 +153,7 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     // The octopus pushing its way along the sand.
     octopus: { at: { x: 0, y: 400 }, swim: { from: -110, to: 790, seconds: 70, start: 0.55 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
     // The shark cruising quickly through the middle of the harbor.
-    shark: { at: { x: 0, y: 356 }, swim: { from: -140, to: 800, seconds: 34, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 3 }] },
+    shark: { at: { x: 0, y: 356 }, swim: { from: -140, to: 800, seconds: 21, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 3 }] },
     // The manta ray gliding in slow waves through the upper water.
     manta: { at: { x: 0, y: 330 }, swim: { from: -150, to: 800, seconds: 48, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 3.4 }] },
     // The beluga (a win in 2): swims along under the surface blowing bubble rings, and once a crossing, out past the
@@ -169,7 +170,7 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     babyturtle: { at: { x: 0, y: 330 }, swim: { from: -100, to: 790, seconds: 52, start: 0.3 }, members: [{ dx: 0, dy: 0, size: 2.2 }], surface: 30 },
     dumbo: { at: { x: 0, y: 372 }, swim: { from: -110, to: 790, seconds: 60, start: 0.45 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
     narwhal: { at: { x: 0, y: 318 }, swim: { from: -140, to: 800, seconds: 38, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 3 }] },
-    sailfish: { at: { x: 0, y: 322 }, swim: { from: -140, to: 800, seconds: 22, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 3 }] },
+    sailfish: { at: { x: 0, y: 322 }, swim: { from: -140, to: 800, seconds: 17, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 3 }] },
     squid: { at: { x: 0, y: 352 }, swim: { from: -120, to: 800, seconds: 40, start: 0.45 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.6 }] },
     jellyfish: { at: { x: 0, y: 322 }, swim: { from: -110, to: 790, seconds: 74, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
     anglerfish: { at: { x: 0, y: 380 }, swim: { from: -120, to: 790, seconds: 62, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
@@ -180,7 +181,7 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     whale: { at: { x: 96, y: 300 }, members: [{ dx: 0, dy: 0, size: 5.2 }], deep: 520 },
     turtle: { at: { x: 0, y: 490 }, swim: { from: -100, to: 400, seconds: 38, start: 0.3 }, members: [{ dx: 0, dy: 0, size: 2.2 }], surface: 92 },
     octopus: { at: { x: 0, y: 676 }, swim: { from: -100, to: 400, seconds: 42, start: 0.55 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
-    shark: { at: { x: 0, y: 540 }, swim: { from: -120, to: 410, seconds: 21, start: 0.45 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
+    shark: { at: { x: 0, y: 540 }, swim: { from: -120, to: 410, seconds: 13, start: 0.45 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
     manta: { at: { x: 0, y: 470 }, swim: { from: -130, to: 410, seconds: 30, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 3 }] },
     beluga: { at: { x: 0, y: 440 }, swim: { from: -120, to: 410, seconds: 28, start: 0.35 }, members: [{ dx: 0, dy: 0, size: 2.8 }], surface: 80, rings: true },
     dolphin: { at: { x: 0, y: 400 }, swim: { from: 400, to: -260, seconds: 20, start: 0.4 }, facing: 'left',
@@ -190,7 +191,7 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     babyturtle: { at: { x: 0, y: 450 }, swim: { from: -90, to: 400, seconds: 32, start: 0.3 }, members: [{ dx: 0, dy: 0, size: 2 }], surface: 30 },
     dumbo: { at: { x: 0, y: 640 }, swim: { from: -100, to: 400, seconds: 38, start: 0.45 }, members: [{ dx: 0, dy: 0, size: 2.2 }] },
     narwhal: { at: { x: 0, y: 446 }, swim: { from: -120, to: 410, seconds: 24, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
-    sailfish: { at: { x: 0, y: 470 }, swim: { from: -120, to: 410, seconds: 15, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
+    sailfish: { at: { x: 0, y: 470 }, swim: { from: -120, to: 410, seconds: 11, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
     squid: { at: { x: 0, y: 560 }, swim: { from: -110, to: 410, seconds: 26, start: 0.45 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.4 }] },
     jellyfish: { at: { x: 0, y: 450 }, swim: { from: -100, to: 400, seconds: 46, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 2.2 }] },
     anglerfish: { at: { x: 0, y: 650 }, swim: { from: -110, to: 400, seconds: 40, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
@@ -217,6 +218,7 @@ export const PARROT: Record<Frame, { x: number; y: number; size: number }> = {
 // size and how long a crossing takes; its depth comes from the water (STAGES: near, sand). The seal doesn't swim:
 // he takes his rock (ANIMALS.seal).
 // dy: a tall drawing (the sea dragon fills its frame top to bottom) sits this much lower, so it stays in the water.
+const VISITOR_ENTERS = 3.5; // seconds into the win screen the day's visitor swims in
 const VISITOR_SWIM: Partial<Record<CreatureKind, { size: number; seconds: number; dy?: number }>> = {
   seadragon: { size: 1.7, seconds: 70, dy: 10 }, sunfish: { size: 2.6, seconds: 64 },
   whaleshark: { size: 3, seconds: 76 }, humpback: { size: 3.2, seconds: 66 }, puffer: { size: 1.7, seconds: 62 }, // tiny until he puffs up (his drawing is small)
@@ -234,7 +236,9 @@ export function visitorPlace(frame: Frame, kind: CreatureKind, animal: AnimalPla
   const seconds = frame === 'tall' ? swim.seconds * 0.6 : swim.seconds;
   // The sunfish rises to just under the waves to sunbathe (styles/animations.css): how far up that is.
   const surface = kind === 'sunfish' ? Math.max(0, y - (near - 2 * size)) : undefined;
-  return { at: { x: 0, y }, swim: { from: w + 20, to: -44 * size, seconds, start: 0.55 }, facing: 'left', members: [{ dx: 0, dy: 0, size }], surface };
+  // It enters from the right edge a few seconds into the win screen, so the day's sighting has the stage first
+  // (a negative start: that many seconds before its swim begins).
+  return { at: { x: 0, y }, swim: { from: w + 20, to: -44 * size, seconds, start: -VISITOR_ENTERS / seconds }, facing: 'left', members: [{ dx: 0, dy: 0, size }], surface };
 }
 
 
@@ -291,3 +295,19 @@ export const SHORE: Record<Frame, ShorePlaces> = {
     resident: { at: { x: 280, y: 766 }, members: [{ dx: 0, dy: 0, size: 1 }] },
   },
 };
+
+// ---------- the year's cup and the biplane (rules/harbor.ts: HarborCup; docs/mockups/year-win-mockup.html) ----------
+// rise: where the cup bursts up out of the water on a year-win day (its top-left corner; it sits a little low, in the
+// water). rest: where it lies on the sand after that, tipped. plane: the biplane's height, right under the sun, and how
+// long one pass takes. albatross: how high the albatross flies on those days, up across the sun, out of its way.
+export type YearPlaces = {
+  rise: { x: number; y: number; size: number };
+  rest: { x: number; y: number; size: number; tilt: number };
+  plane: { y: number; size: number; seconds: number };
+  albatross: number;
+};
+export const YEAR: Record<Frame, YearPlaces> = {
+  wide: { rise: { x: 584, y: 200, size: 1.25 }, rest: { x: 250, y: 410, size: 0.72, tilt: -8 }, plane: { y: 110, size: 0.95, seconds: 15 }, albatross: 14 },
+  tall: { rise: { x: 236, y: 340, size: 1.05 }, rest: { x: 96, y: 688, size: 0.62, tilt: -8 }, plane: { y: 192, size: 0.75, seconds: 11 }, albatross: 96 },
+};
+

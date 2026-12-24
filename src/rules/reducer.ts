@@ -1,21 +1,31 @@
 // Everything the player can do on the board, as one state object and a list of actions.
 // The reducer never knows the answer. Feedback arrives from outside (see api.ts),
 // which is what lets the answer live on the server later.
-import { MODES, rowsFor } from './game';
+import { MODES, isPractice } from './game';
+import { practiceGuesses, type PracticeSetup } from './practice';
 import type { Mode, Ship, Status } from '../model/ids';
 import type { Feedback, GameState, NoteFlag } from '../model/game';
 
 // Rows added each time the player taps Keep trying after a loss.
 export const KEEP_TRYING_ROWS = 10;
 
-// How many rows this board has right now: the mode's rows, plus 10 for every Keep trying.
+// How many spots a game has: a practice game's own size, or its mode's (daily games, and practice saved before
+// Practice had sizes).
+export const slotsOf = (state: Pick<GameState, 'mode' | 'slots'>): number => state.slots ?? MODES[state.mode].slots;
+// A practice game's setup, from its state.
+export const setupOf = (state: GameState): PracticeSetup => ({ perSpot: state.perSpot, slots: slotsOf(state) });
+
+// The rows a game starts with: its mode's guesses, or Practice's for its setup (rules/practice.ts). A practice game
+// saved under the old rules may already have more guesses than that: it keeps them, plus the row being played.
+export function firstTryRows(state: GameState): number {
+  if (!isPractice(state.mode)) return MODES[state.mode].maxGuesses;
+  const made = (state.tries ?? [])[0] ?? state.guesses.length;
+  return Math.max(practiceGuesses(setupOf(state)), made + (state.status === 'playing' && !state.tries?.length ? 1 : 0));
+}
+
+// How many rows this board has right now: the first try's rows, plus 10 for every Keep trying.
 export function boardRows(state: GameState): number {
-  const tries = state.tries ?? [];
-  // The first try's rows are settled once it ends, so measure them at the row where try 2 began.
-  const first = tries.length
-    ? rowsFor(state.mode, state.perSpot, tries[0], false)
-    : rowsFor(state.mode, state.perSpot, state.guesses.length, state.status === 'playing');
-  return first + KEEP_TRYING_ROWS * tries.length;
+  return firstTryRows(state) + KEEP_TRYING_ROWS * (state.tries ?? []).length;
 }
 
 // The try a row belongs to: 0 for the first try, 1 after the first Keep trying, and so on.
@@ -36,7 +46,6 @@ export type Action =
   | { type: 'REPLAY' }
   | { type: 'KEEP_TRYING'; carry?: boolean } // after a loss: 10 more rows under the old ones, same puzzle (carry: like GUESS_SCORED)
   | { type: 'GAVE_UP'; answer: Ship[] }   // practice only: end the game and show the fleet
-  | { type: 'SET_PER_SPOT'; perSpot: boolean } // practice only: the feedback toggle
   | { type: 'REVEAL' }                     // after a loss: lift the fog and show the fleet
   | { type: 'TOGGLE_OUT'; ship: Ship; greyed?: boolean } // long press on a ship button: grey it out, or (if greyed now, by hand or by flags) back in
   | { type: 'NOTE'; row: number; spot: number } // flag a ship in a finished row: next flag in the cycle
@@ -44,28 +53,31 @@ export type Action =
   | { type: 'SPYGLASS'; spot: number; ship: Ship; cost: number } // lock a right-spot ship in place
   | { type: 'LOAD'; state: GameState };
 
-function emptyRow(mode: Mode): (Ship | null)[] {
-  return new Array<Ship | null>(MODES[mode].slots).fill(null);
+function emptyRow(slots: number): (Ship | null)[] {
+  return new Array<Ship | null>(slots).fill(null);
 }
 
 // A new row: empty, except for ships the spyglass locked in place.
 function startRow(state: GameState): (Ship | null)[] {
-  return emptyRow(state.mode).map((_, i) => state.locked?.[i] ?? null);
+  return emptyRow(slotsOf(state)).map((_, i) => state.locked?.[i] ?? null);
 }
 const isLocked = (state: GameState, slot: number) => state.locked?.[slot] != null;
 
-export function newGame(dateKey: string, mode: Mode, ruledOut: Ship[] = []): GameState {
+// setup: a practice game's marks and spots (rules/practice.ts); left out, the mode's own.
+export function newGame(dateKey: string, mode: Mode, ruledOut: Ship[] = [], setup?: PracticeSetup): GameState {
+  const slots = setup?.slots ?? MODES[mode].slots;
   return {
     dateKey, mode,
+    ...(setup ? { slots } : {}),
     guesses: [], feedback: [],
-    current: emptyRow(mode),
+    current: emptyRow(slots),
     cursor: null,
     ruledOut: [...ruledOut], hintsUsed: 0,
     status: 'playing', answer: null,
     rounds: 1, earlierGuesses: 0,
-    perSpot: MODES[mode].perSpot,
+    perSpot: setup?.perSpot ?? MODES[mode].perSpot,
     revealed: false,
-    locked: emptyRow(mode),
+    locked: emptyRow(slots),
     spyglasses: 0, spyglassPoints: 0,
     notes: {},
     markedOut: [],
@@ -130,7 +142,6 @@ export function reducer(state: GameState, action: Action): GameState {
   if (action.type === 'REVEAL') return state.status === 'playing' ? state : { ...state, revealed: true };
 
   // Only changes how feedback is drawn, so it works at any time, even after the game is over.
-  if (action.type === 'SET_PER_SPOT') return { ...state, perSpot: action.perSpot };
 
   if (state.status !== 'playing') return state; // the board is frozen once the game is over
 
@@ -235,7 +246,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case 'SPYGLASS': {
       if (isLocked(state, action.spot)) return state;
-      const locked = [...(state.locked ?? emptyRow(state.mode))];
+      const locked = [...(state.locked ?? emptyRow(slotsOf(state)))];
       locked[action.spot] = action.ship;
       const current = [...state.current];
       current[action.spot] = action.ship;

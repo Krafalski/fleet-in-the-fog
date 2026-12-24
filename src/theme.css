@@ -241,6 +241,27 @@
 
   --win-pill-edge: var(--highlight);
   /* ---------- parts added with the CSS rebuild ---------- */
+  /* Each game's colors (Karo, Dec 24): the Bay light with dark text, the Open Sea dark with light text. On the chosen
+     mode tab and the Up next buttons; Practice is the Bay's, with a dashed edge. */
+  --averages-you-bg: rgba(61, 90, 128, 0.07); /* Your fleet, averages: the box round your own columns */
+  --averages-you-edge: rgba(61, 90, 128, 0.35);
+  /* Practice: each number of spots has its own color when chosen (Karo, Dec 24). */
+  --spots-4: #F2C45A;  /* gold */
+  --spots-5: #A9B8C7;  /* moonlight */
+  --spots-5-edge: #7F92A6;
+  --spots-6: #EBA27E;  /* burnt peach */
+  --spots-7: #8FCBB9;  /* sea glass */
+  --spots-8: #BCA6DC;  /* lavender */
+  --spots-text: #2B2530;
+  --scene-splash: #E8F4F7;        /* the year's cup: its splash */
+  --scene-sparkle: #FFF6D6;       /* the year's cup: its sparkles, cream with a gold edge (they show on light skies) */
+  --scene-sparkle-edge: #D9A43A;
+  --streak-flag: #D9584A; /* the day streak's little flag (results heading) */
+  --game-bay-bg: #EAF2F7;
+  --game-bay-text: #2B4565;
+  --game-bay-edge: #9DB6C9;
+  --game-sea-bg: #24405C;
+  --game-sea-text: #F2FAFC;
   --segment-track: var(--sunken);         /* behind Bay / Open Sea / Practice */
   --segment-on-bg: var(--fill);           /* the chosen one */
   --segment-on-text: var(--text-on-fill);
@@ -452,6 +473,8 @@
    The highlight is a storm glow: grey-blue instead of gold or moonlight. Only the roles are set, so the game's own
    parts aren't ready for it yet. */
 [data-look="storm"] {
+  --averages-you-bg: rgba(230, 224, 236, 0.06);
+  --averages-you-edge: rgba(230, 224, 236, 0.32);
   color-scheme: dark;          /* the browser's own controls (radio buttons, scroll bars) go dark too */
   --page: #17121C;
   --page-bg: var(--page);

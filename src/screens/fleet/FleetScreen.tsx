@@ -3,14 +3,12 @@
 // Opened from a card on the results, it jumps straight to that animal, boat or rare sighting.
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Trophy } from '../../art/Trophy';
-import { InfoCard } from '../../ui/InfoCard';
 import { PillGroup } from '../../ui/PillGroup';
-import { BADGES, TROPHY_STEPS } from '../../rules/badges';
+import { BADGES } from '../../rules/badges';
+import { YearCups } from './YearCups';
 import { newestBoat, nextHarborBoat } from '../../rules/boatCards';
 import { creatureName } from '../../rules/creatures';
 import { ladderOf } from '../../rules/sightings';
-import { formatDate } from '../../rules/dates';
 import { useFleetData } from './hooks/useFleetData';
 import { boatLooks } from './boatLooks';
 import { FleetGuide } from './FleetGuide';
@@ -74,13 +72,9 @@ export function FleetScreen({ today, focus }: Props) {
     return { id: `${harbor}-${kind}`, kind, harbor, name: creatureName(kind, harbor), how: orMore ? `Score ${score} or more` : `Score ${score}`, count, got: count > 0 };
   }));
 
-  // The Fleet Admiral cup: at the top of the harbor once earned, last on the screen until then.
-  const { trophy } = progress;
-  const trophyCard = (
-    <InfoCard variant="trophy" lit={!!trophy} art={<Trophy size={1.1} locked={!trophy} />} title="Fleet Admiral"
-      line={trophy ? `You are the fleet. Earned ${formatDate(trophy, false)}.`
-        : `Earn every boat in all four looks: Bay and Open Sea, year 1 and year 2. ${boats.looksDone} of ${TROPHY_STEPS} so far.`} />
-  );
+  // The year's cups (rules/cups.ts): one for each game. At the top of the harbor once one is won, last until then.
+  const anyCup = Object.keys(progress.cups).length > 0;
+  const cupCards = <YearCups cups={progress.cups} wins={progress.wins} />;
 
   return (
     <main className="screen fleet" style={keepHeight ? { minHeight: keepHeight } : undefined}>
@@ -106,7 +100,7 @@ export function FleetScreen({ today, focus }: Props) {
         <StillToFind sightings={sightings} badges={BADGES} earnedOn={boats.earnedOn} describe={boats.describe} lookOf={boats.lookOf} />
       ) : (
         <>
-          {trophy && trophyCard}
+          {anyCup && cupCards}
           <AnimalSightings sightings={sightings} today={todaySighted} initial={focusAnimal ? focus : null} scrollHere={focusAnimal && loaded} />
           <StreakFleet badges={BADGES} next={nextHarborBoat(progress.badges)} streak={progress.streak} bestStreak={progress.bestStreak} wins={progress.wins} picked={picked} current={current}
             detail={boats.describe(current)} colorways={boats.colorways(current)}
@@ -124,7 +118,7 @@ export function FleetScreen({ today, focus }: Props) {
       {!showAll && <RareSightings items={rareItemsFrom(progress)} compass={progress.compass} silverCompass={progress.silverCompass}
         focus={focusIsRare && loaded ? focus : null} />}
       {!showAll && progress.visitors && <WeeklyVisitors seen={progress.visitors} />}
-      {!showAll && !trophy && trophyCard}
+      {!showAll && !anyCup && cupCards}
       {!showAll && <Settings />}
     </main>
   );

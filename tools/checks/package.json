@@ -1,0 +1,4 @@
+{
+  "//": "The check scripts are plain Node scripts (require), not part of the app build.",
+  "type": "commonjs"
+}

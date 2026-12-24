@@ -3,6 +3,84 @@
 Things we decided to do, but not yet. Newest first. Take items off when they're done.
 
 ## Running tab: fix Mon/Tue (Karo, Dec 19). Until then, only bugs that stop play get fixed
+- **Dec 24 (Karo): queued, in this order.** Motion mockups sent for the anglerfish (lure sway + lunge), baby turtle
+  (fast paddle), narwhal (slow roll), whale shark (tail sweep, lazy S), the seahorse school (slower bob, lean, fin
+  shimmy) and three cuter Dumbos: build what she picks. Then the win screen wording (caption line, "Every voyage leaves
+  a different harbor behind…", "Today's harbor") and the one-year ending (kitchen sink, sunken trophy, tap to toggle).
+  Done Dec 24: sailfish and shark faster, the visitor swims in 3.5 s into the win screen, Options box readable at dusk.
+  Already done: frosted results cards (58%), results roll up only once per game (data/harborSheet.ts).
+- **Decided (Karo, Dec 24): the golden galleon stays at 360 wins; the year's ending comes 5 wins later, at 365.**
+  After the galleon, say so somewhere (the galleon's card or the win screen): a line like "5 more wins to finish your
+  year". Wording, and how it relates to the trophy (now: every boat in all four looks), to settle with Karo.
+- **Year ending (Dec 24; mockup: docs/mockups/year-win-mockup.html). Stage 1 built Dec 24: the scene (screens/harbor-scene/
+  YearWin.tsx, art/Trophy.tsx metals/engraving/treasure, previewable: &cup, &year-win, &cup-day, &year=2). Stage 2 built Dec 24:
+  rules/cups.ts (365 and 730 wins per game, saved as v2:cup:<track>:<year>), year-two looks every 18 wins, cast.cup
+  from the record, the cups in Your fleet (YearCups) and the results card. The Fleet Admiral award is retired.**
+  - Cups per game: silver at the 365th Bay win, gold at the 365th Open Sea win; each game its own big win screen.
+  - That win screen: the kitchen sink (every rare animal), the cup bursting up out of the water with a splash and
+    sparkles, and the biplane right under the sun/moon, frontmost, towing "365 safe passages! You're a champion!"
+    (wording may change); move the albatross out of its way.
+  - The next day on: the cup rests on the sand, water only (no paper boat in the harbor); tap it to toggle the
+    year-win scene and the normal harbor.
+  - Your fleet: the cups replace the Fleet Admiral cup; the paper boat floats in them, on top of the treasure too.
+  - Year two: looks every 18 wins instead of 30, so the second golden galleon lands at 720 wins and the treasure
+    cup at 730 ("730 safe passages"). (15 a boat was checked: the galleon at 660, then 70 wins to the cup: too long.)
+- **Trophy, decided (Karo, Dec 24):** the trophy comes in the first year, at 365: the game "ends" there. Maybe the
+  year-one trophy is brass or silver, and finishing a second year (the extra boat colors) earns a gold one.
+- **Trophy look, decided from mockups (Karo, Dec 24; docs/mockups/trophy-mockups.html, round 3):** year one is a
+  silver cup for the Bay and a gold cup for the Open Sea, engraved with the date it was won (small, in the metal's
+  darker shade). In Your fleet the day-one paper boat floats in it; in the harbor (and sunk on the sand) just water,
+  no boat, so it never looks like a sunken boat. Year two: the same cups heaped with a little mountain of gold coins
+  and gems (no background heap), pearls spilling over, two-tone sparkles (cream with a gold edge, so they show on
+  light backgrounds too).
+  **Engraving (picked Dec 24, docs/mockups/trophy-engraving.html):** an italic month ("December"), a thin rule with a
+  dot, then the day ("24"), in Georgia, the metal's darker shade; the year split across the black base, "20" on the
+  left of the little plate and "27" on the right, in the cup's own metal color.
+- **Practice redesign, decided (Karo, Dec 24; docs/mockups/practice-spots-mockup.html, round 3).** Practice drops
+  its Bay / Open Sea size switch. "Play: Bay / Open Sea" presets (Bay: Each ship, 4 spots; Open Sea: Totals, 5
+  spots) set the picker in one tap; "Make your own": Each ship / Totals, then Spots 4 to 8 with Each ship, 4 to 6 with
+  Totals (no grayed-out numbers: 7 and 8 just aren't there). Guesses: Each ship 6 at 4 spots, +1 a spot (10 at 8);
+  Totals 8 at 4, 10 at 5, 12 at 6. Changing spots starts a new practice fleet. Needs the spots in the game state
+  (about a dozen places read MODES[mode].slots) and the board's --slots set from it (sizes tried: 48px max, rows 44
+  to 32px). Everything is selectable until the first row is logged; after that the picker grays out, and tapping it
+  opens a small popover: "Start a new game to change these." Algorithm check (Knuth, totals): 5 spots avg 4.8 worst 6; 6 spots avg 5.3 worst 7; 7 about 8; 8 about 9.
+- **Idea, later (Karo, Dec 24): a harder Bay, 5 or 6 spots instead of 4, and able to switch back.** The size is one
+  number (rules/game.ts: MODES.easy.slots, with maxGuesses beside it), and the board already draws 5 for the Open
+  Sea. What else it touches: each day's fleet is worked out from the date and the size, so a change needs a start date
+  (from that day on, the Bay has 5) or old Bay games would no longer match their answers; the Bay's sightings ladder
+  and the averages are tuned to 4-spot scores; the help text and the README say 4. Try it first in Practice: the
+  Open Sea size with the "Each ship" marks plays just like a 5-spot Bay.
+- **Far-off idea, not to build (Karo, Dec 24): a second quest after two years**, like the original Legend of Zelda:
+  offer to start over, re-earning every boat and sighting in a similar but slightly different version, with a way to
+  look back at the old scores.
+- **One-year ending, more (Karo, Dec 24):** a year should mean 365 wins. Right now the golden galleon, the last boat of
+  year one, comes at 360 wins (rules/badges.ts: days 360, "A full year: 360 wins"); the trophy is a separate thing,
+  every boat in all four looks, which takes the second year. Decide: move the galleon to 365, or keep 360 and put the
+  kitchen sink at 365. The second year keeps its few extra boat colors. Karo doesn't expect anyone past two years.
+  **The biplane:** on the 365 win screen a biplane pulls a banner across, the most forward thing in the scene (in
+  front of the lighthouse and the boats), on its own path, higher or lower than the albatross (or move the albatross).
+  A fairly long message ("You did it, champion…"; wording to decide together).
+- **Accounts, planning only (Karo, Dec 24): not before Christmas; plan it together first, maybe mockups, then build
+  once.** Karo would rather settle the design before building than build and redo. Her thoughts so far:
+  - A separate Settings button, with two parts: Settings and Account. Move today's settings there, and give them one
+    more pass (Descriptions / quiet mode: keep or remove?).
+  - "Create account" explains the benefits: compare scores, sync across devices. And says plainly that progress lives
+    in this browser now, so clearing browser data loses it; an account keeps it.
+  - Username plus a shared group password or your own. Needs a password reset. Maybe a magic link (email sign-in)
+    instead of or beside passwords: open question. No money or private data, so keep it light, but pleasant.
+  - **Moving existing progress in (Karo, Dec 24):** creating an account copies everything already in this browser
+    (results, boats, looks, sightings, streak) up to the account, once. Open questions: what if the account already
+    has progress from another device (merge day by day, keeping the first game played each day?), and whether the
+    browser copy is kept as a backup. data/migrate.ts already moves saved data between formats, a starting point.
+- **Later (Karo, Dec 24): saved progress on a small server, opt-in.** Off by default; progress stays in the browser
+  as now. A "Save progress" button somewhere, with a note like "Progress is saved in this browser. To keep it across
+  devices, create an account." Baby sign-in: pick a username, then either a shared group password or your own. Lets
+  Karo, her mom and her cousin share real "Everyone today" harbor scores. Plan: plug a server store into
+  data/store.ts (the same seam the Reddit version used); Cloudflare Workers + D1 free tier (no pausing; Supabase's
+  free plan pauses after a quiet week). Cost for a family: $0/month. A shared code keeps strangers out but isn't
+  real security: game scores only.
+- **Next game is unclear (Karo, Dec 24):** after the Bay, the "next" suggestion says something like "Try December 5"
+  with no reason why. Karo will look at that screen and mock up what she wants; then go through it together.
 - **Fixed Dec 22:** the stray text by row 1 was the anchor legend, covered on wide screens whenever the Morning /
   Noon switch made the head taller (every game, not only replays): the head's grid row now grows with it.
 - **Replay, iPad (Chrome, ~1180 wide), Noon fleet:** a stray bit of text ("…ight …") peeks out between the key
@@ -85,6 +163,21 @@ Things we decided to do, but not yet. Newest first. Take items off when they're 
   README, License). Update every path that points at them (README, AGENTS.md, TESTING.md, the scripts themselves).
   Then refresh the README: what the game is now (the web game with two boards a day, the harbor win screen, the
   Bay and Open Sea animals, weekday visitors), how to run and test it, and where things live after the tidy.
+- **Later (Karo, Dec 23): the daily visitor enters a few seconds after the win screen begins,** so the eye goes to
+  the day's sighting first (today visitors start mid-crossing, at the same moment as everything else).
+- **Feedback on the harbor win screen (shared by Karo, Dec 23).** Verdict: "closer to a collectible diorama than a
+  loot box"; winning gives the ships somewhere to go after the fog; it ties the boats, animals, streaks, visitors and
+  rare sightings into one little world. Two presentation issues to fix later:
+  1. **Why each animal is there isn't clear** to a first-time player (they may look decorative). A small, calm line
+     would do, e.g. "Today's sightings: Octopus · Humpback whale visiting" and "Your Paper boat is at the pier ·
+     Kayak waits ahead", or brief labels on the animals during the reveal.
+  2. **The results sheet covers the scene too soon** (it rolls up after 4 s: HarborResults.tsx, ROLL_AFTER). Leave
+     "Fleet found · Score 3" collapsed by default and let the player open the results, or let the harbor breathe
+     much longer. "Trust the harbor more."
+  3. **One sentence to explain it**, in How to play or under the first completed scene: "Every voyage leaves a
+     different harbor behind. Your fleet, score, streak, sightings, and the day itself shape the scene." (From "cute
+     random animals" to "I made this version of the harbor.") Name the feature **Today's harbor** (understated; the
+     phrase is already used). Other names considered: Harbor Postcard, Voyage's End, The Homecoming.
 - **Keep:** Karo loves the gray look for a replay that doesn't count (styles/skin/carried.css, `.is-replay`). Don't lose
   it in the CSS refactor.
 - **Harbor, Safari:** check on the iPad that the next boat and the sand shadows now show gray (they use SVG filters

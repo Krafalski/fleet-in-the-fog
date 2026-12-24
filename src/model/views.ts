@@ -19,7 +19,7 @@ export type Progress = {
   // The game result that earned each look ('2026-11-25:hard'), so a results card only shows its own.
   looksEarnedBy: Record<string, string>;
   wins: Wins;                          // same-day daily wins, forever: { bay: 25, sea: 5 }
-  trophy: string | null;               // the day the Fleet Admiral cup was earned, or null
+  cups: Record<string, { on: string; by: string }>; // the year's cups won: 'bay:1' -> the day and the game (rules/cups.ts)
   albatross: string | null;            // the day the albatross was first sighted, or null
   albatrossCount: number;              // how many albatrosses the player has sighted
   nautilus: string | null;             // the puzzle day of the first nautilus (same score in the Bay and the Open Sea), or null

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../data/api';
 import { addDays, formatDate, weekStart } from '../../rules/dates';
-import { LAUNCH_DATE, MODE_LIST, NOON_ON, noonOpen } from '../../rules/game';
+import { LAUNCH_DATE, MODE_LIST, NOON_ON, isCurrentBoard, noonOpen } from '../../rules/game';
 import { DayRow } from './DayRow';
 import type { DayCard, Day } from './DayRow';
 import { PillGroup } from '../../ui/PillGroup';
@@ -50,7 +50,7 @@ export function HarborLogScreen({ today, onPick }: Props) {
       const tooEarly = dateKey < LAUNCH_DATE;
       const notYet = noon && !future && !noonOpen(dateKey);
       const playable = !future && !tooEarly && !notYet;
-      const kind: DayCard['kind'] = !playable ? 'none' : dateKey === today ? 'today' : 'open';
+      const kind: DayCard['kind'] = !playable ? 'none' : isCurrentBoard(dateKey, noon ? 'easy-noon' : 'easy', today) ? 'today' : 'open';
       const note = future ? 'Coming soon' : tooEarly ? 'Before launch' : notYet ? 'Opens at noon' : null;
       const modes = noon ? MODE_LIST.map((m) => `${m}-noon` as const) : MODE_LIST;
       // "Unsolved": a day with a game you haven't finished yet. A game that slipped away is final (only the first

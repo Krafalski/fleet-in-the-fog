@@ -4,6 +4,7 @@
 import { BADGES, STREAK_MONTHS, stepKey, trackFor, trackSteps } from './badges';
 import { addDays } from './dates';
 import { sightingFor, visitorFor } from './sightings';
+import { CUP_METAL, cupOf, type CupWon } from './cups';
 import { baseOf } from './game';
 import type { BoatLook } from '../model/fleet';
 import type { BaseMode, CreatureKind, DailyMode, Ship } from '../model/ids';
@@ -36,12 +37,19 @@ export type HarborCast =
       dolphins: Dolphins | null;   // swimming the other way, with the ships (dolphinsToday)
       shore: Shore | null;         // the starfish (Bay) or sand dollar (Open Sea) on the sand (shoreFor)
       visitor: CreatureKind | null; // the day's visitor (rules/sightings.ts), swimming the other way (null: none)
+      cup: HarborCup | null;       // the year's cup in this harbor (null: not earned yet)
     }
   | {
       kind: 'loss';
       ghost: HarborBoat;           // the ghost ship, the star of a loss
       awards: SightingKind[];      // usually none (an albatross spotted before the loss still shows)
     };
+
+// The year's cup (docs/mockups/year-win-mockup.html): silver in the Bay, gold on the Open Sea, at 365 wins in that
+// game (treasure-filled at 730). The day it's won is the year-win moment: it bursts up out of the water, every rare
+// animal comes out, and the biplane tows the banner. After that it rests on the sand for good; a tap on it brings the
+// year-win scene back.
+export type HarborCup = { metal: 'silver' | 'gold'; won: string; year: 1 | 2; moment: boolean };
 
 // Dolphins: the rescue dolphin ('medic') on the day a streak repair is used, or streak dolphins after the streak
 // months. Both swim right to left, with the ships, unlike every other animal.
@@ -68,6 +76,7 @@ export type HarborFacts = {
   daysPlayed: number;                        // days with a puzzle finished on its own day
   repairedToday: boolean;                    // a streak repair was used today
   logWins: number;                           // past days won in this game (Bay or Open Sea) from the Harbor log
+  cups: Record<string, CupWon>;              // the year's cups won (rules/cups.ts)
 };
 
 export function harborScene(f: HarborFacts): HarborCast {
@@ -101,7 +110,17 @@ export function harborScene(f: HarborFacts): HarborCast {
     dolphins: f.game.startsWith(f.today) ? dolphinsToday(f) : null, // today's games only (both harbors)
     shore: shoreFor(f),
     visitor: visitorFor(f.game.split(':')[0]),
+    cup: cupFor(f),
   };
+}
+
+// This harbor's cup, if its game has won one: the year-win moment for the game that won it, all that day (rewatch as
+// often as you like); after that it rests on the sand.
+export function cupFor(f: Pick<HarborFacts, 'mode' | 'game' | 'today' | 'cups'>): HarborCup | null {
+  const track = trackFor(f.mode);
+  const won = cupOf(f.cups, track);
+  if (!won) return null;
+  return { metal: CUP_METAL[track], won: won.on, year: won.year, moment: won.by === f.game && won.on === f.today };
 }
 
 export function shoreFor(f: Pick<HarborFacts, 'mode' | 'game' | 'sightings' | 'logWins'>): Shore | null {

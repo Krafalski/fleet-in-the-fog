@@ -18,7 +18,7 @@ Object.defineProperty(storage, 'length', { get: () => Object.keys(storage).lengt
 import { api, devSeedResult, resetToday } from './api';
 import { addDays } from '../rules/dates';
 import { BADGES } from '../rules/badges';
-import { newGame } from '../rules/reducer';
+import { boardRows, newGame } from '../rules/reducer';
 import { MODES, puzzleForDate } from '../rules/game';
 import { answerLine, parseDays, seedDays } from '../dev/devUrl';
 import type { DailyMode, Ship } from '../model/ids';
@@ -167,8 +167,8 @@ describe('two tracks: Bay and Open Sea looks', () => {
     expect((await api.loadProgress(TODAY)).wins).toEqual({ bay: 0, sea: 0 });
   });
 
-  test('year 2 follows on, 30 wins apart: the gold Paper boat on Bay win 390, the gold Kayak not yet', async () => {
-    seed(389);
+  test('year 2 follows on, 18 wins apart: the gold Paper boat on Bay win 378, the gold Kayak not yet', async () => {
+    seed(377);
     await winToday();
     const looks = await looksOf();
     expect(looks['galleon:color'] !== undefined).toBe(true);
@@ -208,22 +208,26 @@ describe('two tracks: Bay and Open Sea looks', () => {
   });
 });
 
-describe('the Fleet Admiral cup', () => {
-  test('961 Bay wins but 960 Open Sea: not yet', async () => {
-    seed(960);
-    seed(959, [], 'hard');
+describe('the year\'s cups (rules/cups.ts)', () => {
+  test('364 Bay wins: not yet', async () => {
+    seed(363);
     await winToday('easy');
-    expect((await api.loadProgress(TODAY)).trophy).toBe(null);
+    expect((await api.loadProgress(TODAY)).cups).toEqual({});
   });
-
-  test('961 wins in each game (the jewel Golden galleon comes on Open Sea win 961): earned today, every boat in all four looks', async () => {
-    seed(960);
-    seed(960, [], 'hard');
+  test('the 365th Bay win wins the silver Bay cup, today, by that game', async () => {
+    seed(364);
     await winToday('easy');
-    await winToday('hard');
-    const { trophy, looksEarned } = await api.loadProgress(TODAY);
-    expect(trophy).toBe(TODAY);
-    expect(Object.keys(looksEarned).length).toBe(80);
+    const { cups } = await api.loadProgress(TODAY);
+    expect(cups['bay:1']).toEqual({ on: TODAY, by: `${TODAY}:easy` });
+    expect(cups['sea:1']).toBe(undefined as unknown as { on: string; by: string });
+  });
+  test('two years: the 730th win fills the cup (the 365th, caught up, is dated its own day); the second galleon came at 720', async () => {
+    seed(729);
+    await winToday('easy');
+    const { cups, looksEarned } = await api.loadProgress(TODAY);
+    expect(cups['bay:2']).toEqual({ on: TODAY, by: `${TODAY}:easy` });
+    expect(cups['bay:1'].on < TODAY && cups['bay:1'].by === '').toBe(true);
+    expect(looksEarned['galleon:gold'] < TODAY).toBe(true);
   });
 });
 
@@ -284,19 +288,12 @@ describe('Reset today (dev bar)', () => {
   });
 
   test('reset also takes back looks and the cup earned today', async () => {
-    seed(960);
-    seed(960, [], 'hard');
-    await winToday('easy');
+    seed(364, [], 'hard');
     await winToday('hard');
     resetToday(TODAY);
-    const after = await api.loadProgress(TODAY);
-    expect(after.trophy).toBe(null);
-    expect(after.looksEarned['galleon:jewel']).toBe(undefined as unknown as string);
-    await winToday('easy');
+    expect((await api.loadProgress(TODAY)).cups).toEqual({});
     await winToday('hard');
-    const back = await api.loadProgress(TODAY);
-    expect(back.trophy).toBe(TODAY);
-    expect(back.looksEarned['galleon:jewel']).toBe(TODAY);
+    expect((await api.loadProgress(TODAY)).cups['sea:1'].on).toBe(TODAY);
   });
 });
 
@@ -363,10 +360,9 @@ describe('practice Bay rows', () => {
     expect((await playSix('wrong')).status).toBe('lost');
   });
   test('winning on the 6th guess is a win, and the board stays at 6 rows', async () => {
-    const { rowsFor } = await import('../rules/game');
     const state = await playSix('right');
     expect(state.status).toBe('won');
-    expect(rowsFor('practice-easy', true, state.guesses.length, false)).toBe(6);
+    expect(boardRows(state)).toBe(6);
   });
 });
 

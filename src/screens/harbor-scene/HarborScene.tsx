@@ -2,17 +2,18 @@
 // Who is in it comes from the rules (rules/harbor.ts: the cast); where they go, from the layout table (layout.ts).
 // The drawing scales to fill its box; the sky and the sides give way first, the water and the land stay.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { harborStory } from './harborStory';
+import { harborStory, yearBanner } from './harborStory';
+import { YearCup, YearPlane } from './YearWin';
 import { SceneFilters } from './SceneFilters';
 import { HarborBackdrop } from './HarborBackdrop';
 import { HarborFleet, PlacedBoat } from './HarborBoats';
 import { HarborAnimal, HarborShore, SealBallFlight, ShedLeaves } from './HarborAnimals';
-import { ANIMALS, AWARDS, animalPlace, BOATS, PARROT, SHORE, STAGES, visitorPlace, type Frame } from './layout';
+import { ANIMALS, AWARDS, animalPlace, BOATS, PARROT, SHORE, STAGES, YEAR, visitorPlace, type Frame } from './layout';
 import { Scenery } from '../../art/Scenery';
 import { SHARE_PARROT } from '../../rules/sightings';
 import { useFrame } from './useFrame';
 import type { BoatKind } from '../../art/Boat';
-import type { HarborCast } from '../../rules/harbor';
+import { HARBOR_AWARDS, type HarborCast } from '../../rules/harbor';
 
 type Props = {
   cast: HarborCast;
@@ -30,6 +31,14 @@ export function HarborScene({ cast, frame: forced, parrot = false }: Props) {
   const seal = cast.kind === 'win' && (cast.animal === 'seal' || cast.visitor === 'seal');
   const visitor = cast.kind === 'win' && cast.visitor && cast.visitor !== cast.animal
     ? visitorPlace(frame, cast.visitor, cast.animal ? animalPlace(frame, cast.animal) : null) : null;
+  // The year's cup: on the day it's won, the year-win scene (every rare animal, the cup bursting up, the biplane);
+  // after that the cup rests on the sand, and a tap on it brings the year-win scene back (and another tap goes home).
+  const cup = cast.kind === 'win' ? cast.cup : null;
+  const [yearView, setYearView] = useState(false);
+  const yearOn = !!cup && (cup.moment || yearView);
+  const toggleYear = cup && !cup.moment ? () => setYearView((v) => !v) : undefined;
+  // Every rare animal comes out (the lobster in this harbor's color).
+  const awards = yearOn ? HARBOR_AWARDS.filter((k) => k !== (cast.kind === 'win' && cast.harbor === 'hard' ? 'lobster' : 'bluelobster')) : cast.awards;
   // Motion pauses while nobody can see it (the tab hidden, or the harbor scrolled out of view): saves battery.
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -47,6 +56,9 @@ export function HarborScene({ cast, frame: forced, parrot = false }: Props) {
     <div ref={box} className="harbor-scene" data-frame={frame} data-cast={cast.kind} data-whale={whale || undefined} data-paused={paused || undefined}>
       {/* Screen readers get the story in words; the drawing itself is hidden from them. */}
       <p className="visually-hidden">{harborStory(cast)}</p>
+      {toggleYear && (
+        <button type="button" className="visually-hidden" onClick={toggleYear}>{yearView ? 'Back to today\'s harbor' : 'See your year-win harbor again'}</button>
+      )}
       <svg className="drawing" viewBox={`0 0 ${stage.w} ${stage.h}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <SceneFilters />
         <HarborBackdrop stage={stage} />
@@ -64,11 +76,16 @@ export function HarborScene({ cast, frame: forced, parrot = false }: Props) {
             {cast.next && <PlacedBoat kind={cast.next.kind as BoatKind} look={cast.next.look} spot={boats.next} className="next-boat" />}
             <HarborFleet fleet={cast.fleet} spots={boats.fleet} shoves={whale ? boats.whale.fleet : undefined} />
             {cast.shore && <HarborShore shore={cast.shore} places={SHORE[frame]} />}
-            {cast.awards.map((k) => {
+            {/* The year's cup: bursting up on a year-win day, or resting on the sand (tap it). Drawn early, so every
+                animal passes in front of it (Karo, Dec 24); only the biplane flies over everything. */}
+            {cup && <YearCup key={yearOn ? 'rising' : 'resting'} cup={cup} places={YEAR[frame]} rising={yearOn} onTap={toggleYear} />}
+            {awards.map((k) => {
               const place = AWARDS[frame][k];
               if (!place) return null;
-              // Some make room for the seal on his rock (the crab moves onto the pier).
-              const spot = seal && place.ifSeal ? { ...place, at: place.ifSeal } : place;
+              // Some make room for the seal on his rock (the crab moves onto the pier); the albatross flies lower on a
+              // year-win day, out of the biplane's way.
+              const spot = seal && place.ifSeal ? { ...place, at: place.ifSeal }
+                : yearOn && k === 'albatross' ? { ...place, at: { ...place.at, y: YEAR[frame].albatross } } : place;
               return <HarborAnimal key={k} kind={k === 'albatross' ? 'albatross' : k} place={spot} />;
             })}
             {/* The Open Sea's seahorses always come as the whole rainbow school; elsewhere, one more each time it's sighted. */}
@@ -86,6 +103,8 @@ export function HarborScene({ cast, frame: forced, parrot = false }: Props) {
               <HarborAnimal kind={cast.dolphins.kind} place={ANIMALS[frame][cast.dolphins.kind]!} count={cast.dolphins.count} />}
           </>
         )}
+        {/* The biplane and its banner: the most forward thing in the scene. */}
+        {cup && yearOn && <YearPlane places={YEAR[frame]} banner={yearBanner(cup.year)} stageW={stage.w} />}
         {/* Copied to share: the parrot flies in to the grass by the lighthouse (styles/animations.css: harborParrot). */}
         {parrot && (
           <g className="parrot" transform={`translate(${PARROT[frame].x} ${PARROT[frame].y})`}>

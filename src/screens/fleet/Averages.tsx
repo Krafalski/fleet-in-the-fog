@@ -12,16 +12,17 @@ export function Averages({ stats }: { stats: Stats }) {
         <caption>Averages per solved puzzle</caption>
         <thead>
           {/* Two header rows, so it's plain which numbers are yours and which are everyone's. */}
-          <tr><td /><th scope="colgroup" colSpan={3} className="averages__group">You</th><th scope="col" rowSpan={2}>Everyone</th></tr>
-          <tr><td /><th scope="col">Guesses</th><th scope="col">Hints</th><th scope="col">Score</th></tr>
+          {/* Your three columns sit in a box of their own (.you), Everyone just outside it (Karo, Dec 24). */}
+          <tr><td /><th scope="colgroup" colSpan={3} className="averages__group you you--top">You</th><th scope="col" rowSpan={2}>Everyone</th></tr>
+          <tr><td /><th scope="col" className="you you--first">Guesses</th><th scope="col" className="you">Hints</th><th scope="col" className="you you--last">Score</th></tr>
         </thead>
         <tbody>
-          {MODE_LIST.map((mode) => (
-            <tr key={mode}>
+          {MODE_LIST.map((mode, i) => (
+            <tr key={mode} className={i === MODE_LIST.length - 1 ? 'is-last' : undefined}>
               <th scope="row">{MODES[mode].label}</th>
-              <td><strong>{oneDecimal(stats.you[mode].average)}</strong></td>
-              <td><strong>{oneDecimal(stats.you[mode].hints)}</strong></td>
-              <td className="averages__score"><strong>{oneDecimal(stats.you[mode].score)}</strong></td>
+              <td className="you you--first"><strong>{oneDecimal(stats.you[mode].average)}</strong></td>
+              <td className="you"><strong>{oneDecimal(stats.you[mode].hints)}</strong></td>
+              <td className="you you--last averages__score"><strong>{oneDecimal(stats.you[mode].score)}</strong></td>
               <td><strong>{oneDecimal(stats.everyone[mode])}</strong></td>
             </tr>
           ))}
@@ -29,7 +30,7 @@ export function Averages({ stats }: { stats: Stats }) {
           {MODE_LIST.some((m) => (stats.you[m].played ?? 0) > 0) && (
             <tr className="averages__passed">
               <td colSpan={5}>
-                Safe passage
+                <span>Safe passage</span>
                 {MODE_LIST.map((m) => {
                   const played = stats.you[m].played ?? 0;
                   return (

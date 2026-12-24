@@ -3,8 +3,7 @@
 // Scrolls when there are more rows than fit, and keeps the current row in view.
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
-import { MODES } from '../../../rules/game';
-import { boardRows, tryOfRow } from '../../../rules/reducer';
+import { boardRows, firstTryRows, slotsOf, tryOfRow } from '../../../rules/reducer';
 import { WaveSlot } from './WaveSlot';
 import { BannerPlane } from './BannerPlane';
 import { notePlaneFlight, planeMayFly } from '../../../data/api';
@@ -28,16 +27,16 @@ type Props = {
 };
 
 export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow, onClearRow, practice }: Props) {
-  const { slots } = MODES[state.mode];
+  const slots = slotsOf(state);
   const planeBoard: PlaneBoard = `${practice ? 'practice-' : ''}${state.perSpot ? 'bay' : 'sea'}`;
   const maxGuesses = boardRows(state);
   const tries = state.tries ?? [];
   const latestTry = tries.length;
-  const baseRows = MODES[state.mode].maxGuesses;
+  const baseRows = firstTryRows(state);
   const currentRow = state.status === 'playing' ? state.guesses.length : -1;
   const newestRow = state.guesses.length - 1;
   const currentRef = useRef<HTMLDivElement | null>(null);
-  // Rows that go away (Practice Bay switching back to "Each ship") fade out first instead of vanishing.
+  // Rows that go away (a new Practice game with fewer rows) fade out first instead of vanishing.
   const [shownRows, setShownRows] = useState(maxGuesses);
   useEffect(() => {
     if (maxGuesses >= shownRows) { setShownRows(maxGuesses); return; }

@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Practice picker colors</title><style>
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#EEF3F6;color:#2B3E55}
+main{max-width:420px;margin:0 auto;padding:16px} h1{font-size:19px;margin:6px 0} h2{font-size:15px;margin:20px 0 6px} p{font-size:14px;line-height:1.4;margin:0 0 8px}
+.panel{background:linear-gradient(#DCE7EE,#E8EFF3);border-radius:16px;padding:12px 10px;position:relative}
+.storm .panel{background:linear-gradient(#251E2C,#1E1925)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:#C9D7E1;padding:4px;border-radius:14px;margin-bottom:10px}
+.storm .tabs{background:#2E2638}
+.tab{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:11px;font-size:14px;font-weight:600;color:#4A6078}
+.storm .tab{color:#CFC6DA}
+.tab.on{background:#EAF2F7;color:#2B4565;outline:1.5px dashed #9DB6C9;outline-offset:-1.5px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px;margin:8px 0}
+.label{font-size:13px;font-weight:600;color:#4A6078;min-width:96px;text-align:right}
+.storm .label{color:#CFC6DA}
+.preset{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:12px;font-size:13px;font-weight:600}
+.preset.bay{background:#EAF2F7;color:#2B4565;box-shadow:inset 0 0 0 1.5px #9DB6C9}
+.preset.sea{background:#24405C;color:#F2FAFC}
+.preset.on{outline:2.5px solid #E2B65A;outline-offset:2px}
+.storm .preset.on{outline-color:#8EA2BE} /* Storm's moonlight highlight, like its other rings */
+.pills{display:inline-flex;background:#D5E1EA;border-radius:999px;padding:3px}
+.storm .pills{background:#2E2638}
+.pills span{padding:6px 13px;border-radius:999px;font-size:14px;font-weight:600;color:#3D5A80}
+.storm .pills span{color:#CFC6DA}
+.pills span.on{background:#2F4A6B;color:#F2FAFC}
+.storm .pills span.on{background:#8EA6C4;color:#1E1925}
+/* spots: each number its own chosen color */
+.spots span.on{color:#2B2530}
+.s4.on{background:#F2C45A!important} .s5.on{background:#A9B8C7!important;box-shadow:inset 0 0 0 1.5px #7F92A6} .s6.on{background:#EBA27E!important}
+.s7.on{background:#8FCBB9!important} .s8.on{background:#BCA6DC!important}
+.storm .spots span.on{color:#1E1925}
+.note{font-size:12px;color:#5A6E84;text-align:center;margin-top:2px}
+.storm .note{color:#B8AFC4}
+.locked .pick{opacity:.45}
+.pop{position:absolute;left:50%;top:112px;transform:translateX(-50%);background:#F7FBFC;color:#2B3E55;border-radius:12px;padding:10px 14px;font-size:13px;box-shadow:0 4px 16px rgba(30,50,70,.25);white-space:nowrap}
+.pop:before{content:"";position:absolute;left:50%;top:-6px;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#F7FBFC}
+.key{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.key span{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#2B2530}
+svg{flex:none}
+</style></head><body><main>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="sail" viewBox="0 0 24 24"><path d="M4 17 Q8 15 12 17 T20 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 4 V14 M12 5 L17 13 H12 M11 6 L7 13 H11" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5 L14 12 L12 19 L10 12 Z" fill="currentColor"/></symbol>
+<symbol id="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="7 3.996" stroke-dashoffset="5.5"/></symbol></defs></svg>
+<h1>Practice picker: colors</h1>
+<p>Play buttons in the game colors, the gold ring on the one that matches. Each ship / Totals always has one picked. Each number of spots has its own color:</p>
+<div class="key"><span style="background:#F2C45A">4 · gold</span><span style="background:#A9B8C7">5 · moonlight</span><span style="background:#EBA27E">6 · burnt peach</span><span style="background:#8FCBB9">7 · sea glass</span><span style="background:#BCA6DC">8 · lavender</span></div>
+
+<h2>1. Play Bay (Each ship, 4)</h2>
+<div class="panel">
+  <div class="tabs"><div class="tab"><svg width="16" height="16"><use href="#sail"/></svg>Bay · 4</div><div class="tab"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea · 5</div><div class="tab on"><svg width="16" height="16"><use href="#ring"/></svg>Practice</div></div>
+  <div class="row"><span class="label">Play</span><span class="preset bay on"><svg width="16" height="16"><use href="#sail"/></svg>Bay</span><span class="preset sea"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea</span></div>
+  <div class="row"><span class="label">Make your own</span><div class="pills"><span class="on">Each ship</span><span>Totals</span></div></div>
+  <div class="row"><span class="label">Spots</span><div class="pills spots"><span class="s4 on">4</span><span class="s5">5</span><span class="s6">6</span><span class="s7">7</span><span class="s8">8</span></div></div>
+  <p class="note">4 spots · 6 guesses</p>
+</div>
+
+<h2>2. Play Open Sea (Totals, 5)</h2>
+<div class="panel">
+  <div class="tabs"><div class="tab"><svg width="16" height="16"><use href="#sail"/></svg>Bay · 4</div><div class="tab"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea · 5</div><div class="tab on"><svg width="16" height="16"><use href="#ring"/></svg>Practice</div></div>
+  <div class="row"><span class="label">Play</span><span class="preset bay"><svg width="16" height="16"><use href="#sail"/></svg>Bay</span><span class="preset sea on"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea</span></div>
+  <div class="row"><span class="label">Make your own</span><div class="pills"><span>Each ship</span><span class="on">Totals</span></div></div>
+  <div class="row"><span class="label">Spots</span><div class="pills spots"><span class="s4">4</span><span class="s5 on">5</span><span class="s6">6</span></div></div>
+  <p class="note">5 spots · 10 guesses</p>
+</div>
+
+<h2>3. Your own: Each ship, 6 (neither preset lit)</h2>
+<div class="panel">
+  <div class="tabs"><div class="tab"><svg width="16" height="16"><use href="#sail"/></svg>Bay · 4</div><div class="tab"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea · 5</div><div class="tab on"><svg width="16" height="16"><use href="#ring"/></svg>Practice</div></div>
+  <div class="row"><span class="label">Play</span><span class="preset bay"><svg width="16" height="16"><use href="#sail"/></svg>Bay</span><span class="preset sea"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea</span></div>
+  <div class="row"><span class="label">Make your own</span><div class="pills"><span class="on">Each ship</span><span>Totals</span></div></div>
+  <div class="row"><span class="label">Spots</span><div class="pills spots"><span class="s4">4</span><span class="s5">5</span><span class="s6 on">6</span><span class="s7">7</span><span class="s8">8</span></div></div>
+  <p class="note">6 spots · 8 guesses</p>
+</div>
+
+<h2>4. After the first row: locked, tap shows a note</h2>
+<div class="panel locked">
+  <div class="tabs"><div class="tab"><svg width="16" height="16"><use href="#sail"/></svg>Bay · 4</div><div class="tab"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea · 5</div><div class="tab on"><svg width="16" height="16"><use href="#ring"/></svg>Practice</div></div>
+  <div class="row pick"><span class="label">Play</span><span class="preset bay"><svg width="16" height="16"><use href="#sail"/></svg>Bay</span><span class="preset sea"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea</span></div>
+  <div class="row pick"><span class="label">Make your own</span><div class="pills"><span class="on">Each ship</span><span>Totals</span></div></div>
+  <div class="row pick"><span class="label">Spots</span><div class="pills spots"><span class="s4">4</span><span class="s5">5</span><span class="s6">6</span><span class="s7 on">7</span><span class="s8">8</span></div></div>
+  <div class="pop">Start a new game to change these. <b style="margin-left:8px;padding:4px 10px;border-radius:999px;background:#2F4A6B;color:#F2FAFC">New game</b></div>
+  <p class="note pick">7 spots · 9 guesses</p>
+</div>
+
+<h2>5. The same in Storm (moonlight ring, like Storm's other highlights)</h2>
+<div class="storm"><div class="panel">
+  <div class="tabs"><div class="tab"><svg width="16" height="16"><use href="#sail"/></svg>Bay · 4</div><div class="tab"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea · 5</div><div class="tab on"><svg width="16" height="16"><use href="#ring"/></svg>Practice</div></div>
+  <div class="row"><span class="label">Play</span><span class="preset bay"><svg width="16" height="16"><use href="#sail"/></svg>Bay</span><span class="preset sea on"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea</span></div>
+  <div class="row"><span class="label">Make your own</span><div class="pills"><span>Each ship</span><span class="on">Totals</span></div></div>
+  <div class="row"><span class="label">Spots</span><div class="pills spots"><span class="s4">4</span><span class="s5 on">5</span><span class="s6">6</span></div></div>
+  <p class="note">5 spots · 10 guesses</p>
+</div></div>
+</main></body></html>

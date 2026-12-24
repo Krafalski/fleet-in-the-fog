@@ -26,10 +26,10 @@ describe('score', () => {
 });
 
 describe('isWin', () => {
-  test('needs every slot exact for the mode', () => {
-    expect(isWin({ exact: 4, near: 0 }, 'easy')).toBe(true);
-    expect(isWin({ exact: 4, near: 1 }, 'hard')).toBe(false);
-    expect(isWin({ exact: 5, near: 0 }, 'hard')).toBe(true);
+  test('needs every spot exact', () => {
+    expect(isWin({ exact: 4, near: 0 }, 4)).toBe(true);
+    expect(isWin({ exact: 4, near: 1 }, 5)).toBe(false);
+    expect(isWin({ exact: 5, near: 0 }, 5)).toBe(true);
   });
 });
 
@@ -170,21 +170,5 @@ describe('spyglassSpot', () => {
     expect(spyglassSpot(code, guesses, [null, 2, null, 4, null])).toEqual({ spot: 0, ship: 1 });
     expect(spyglassSpot(code, guesses, [1, 2, null, 4, null])).toBe(null);
     expect(spyglassSpot(code, [], [null, null, null, null, null])).toBe(null);
-  });
-});
-
-describe('rows', () => {
-  test('Practice Bay: 8 rows with totals only, 6 with marks under each ship, never fewer once 6 are used', async () => {
-    const { rowsFor } = await import('./game');
-    expect(rowsFor('practice-easy', false, 0)).toBe(8);
-    expect(rowsFor('practice-easy', true, 3)).toBe(6);
-    // Each ship the whole way: 6 rows, even after the 6th guess (won or lost).
-    expect(rowsFor('practice-easy', true, 6)).toBe(6);
-    expect(rowsFor('practice-easy', true, 6, false)).toBe(6);
-    // Switched from Totals with 6 guesses used and still playing: keep 8 so the game isn't stuck.
-    expect(rowsFor('practice-easy', true, 6, true)).toBe(8);
-    expect(rowsFor('practice-easy', true, 7)).toBe(8);
-    expect(rowsFor('easy', false, 0)).toBe(5); // the daily Bay: 5 rows (Dec 22)
-    expect(rowsFor('practice-hard', true, 0)).toBe(10);
   });
 });

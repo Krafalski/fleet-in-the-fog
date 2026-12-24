@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { api } from '../data/api';
 import { WelcomeCard } from './WelcomeCard';
 import { DevBar } from '../dev/DevBar';
-import { isPractice } from '../rules/game';
+import { isCurrentBoard, isPractice } from '../rules/game';
 import { todayKey } from '../data/today';
 import { FleetScreen } from '../screens/fleet/FleetScreen';
 import { GameScreen } from '../screens/game/GameScreen';
@@ -62,7 +62,7 @@ export function App() {
   // The line under the title: the day you're playing on the board (with "Today →" on a past day), Practice
   // waters in Practice, and on the other screens a few words on what that screen is for.
   const onBoard = view === 'game';
-  const pastDay = onBoard && !isPractice(mode) && dateKey !== today;
+  const pastDay = onBoard && !isPractice(mode) && !isCurrentBoard(dateKey, mode, today);
   const SCREEN_LINE = { help: 'How to play', log: 'Harbor log', fleet: 'Your fleet' } as const;
   const subtitle = !onBoard ? SCREEN_LINE[view as 'help' | 'log' | 'fleet'] : isPractice(mode) ? 'Practice waters' : formatDate(dateKey, !pastDay);
   const onToday = pastDay ? () => { setDateKey(today); setMode(mode === 'hard' || mode === 'hard-noon' ? 'hard' : 'easy'); } : undefined;

@@ -6,12 +6,28 @@
 /* Bay / Open Sea / Practice, and every other pill group. */
 .pill-group > button { color: var(--segment-off-text); font-weight: var(--fw-semibold); font-size: var(--fs-14); }
 .pill-group > button[aria-pressed="true"] { background: var(--segment-on-bg); color: var(--segment-on-text); }
+/* Each game in its own colors (theme.css: --game-…): the chosen mode tab and the Up next buttons. */
+:is(.pill-group > .game-tab--easy[aria-pressed="true"], .game-btn--easy) { background: var(--game-bay-bg); color: var(--game-bay-text); box-shadow: inset 0 0 0 1.5px var(--game-bay-edge); }
+:is(.pill-group > .game-tab--hard[aria-pressed="true"], .game-btn--hard) { background: var(--game-sea-bg); color: var(--game-sea-text); box-shadow: none; }
+.pill-group > .game-tab--practice[aria-pressed="true"] { background: var(--game-bay-bg); color: var(--game-bay-text); box-shadow: none;
+  outline: 1.5px dashed var(--game-bay-edge); outline-offset: -1.5px; }
 .pill-group:not(.pill-group--segmented) > button:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1px var(--pill-off-edge); background: var(--pill-off-bg); color: var(--text); }
 .pill-group--segmented { background: var(--segment-track); }
 .pill-group > button:disabled { opacity: 0.5; }
 /* Practice's two choices: each its own small track, like the Bay / Open Sea / Practice bar above, so they read as two toggles. */
-.practice-switches > .pill-group { background: var(--segment-track); }
-.practice-switches > .pill-group > button:not([aria-pressed="true"]) { box-shadow: none; background: none; color: var(--segment-off-text); }
+.practice-switches .pill-group { background: var(--segment-track); }
+.practice-switches .pill-group > button:not([aria-pressed="true"]) { box-shadow: none; background: none; color: var(--segment-off-text); }
+.practice-switches__label, .practice-switches__count { color: var(--segment-off-text); }
+/* Play Bay / Open Sea in their game colors (.game-btn--…), the matching one ringed in the highlight (gold; moonlight
+   in Storm). Each number of spots in its own color when chosen, so a familiar size is easy to spot. */
+.practice-preset[aria-pressed="true"] { outline: 2.5px solid var(--highlight); outline-offset: 2px; }
+.practice-switches .spots-pill[aria-pressed="true"] { color: var(--spots-text); }
+.practice-switches .spots-pill--4[aria-pressed="true"] { background: var(--spots-4); }
+.practice-switches .spots-pill--5[aria-pressed="true"] { background: var(--spots-5); box-shadow: inset 0 0 0 1.5px var(--spots-5-edge); }
+.practice-switches .spots-pill--6[aria-pressed="true"] { background: var(--spots-6); }
+.practice-switches .spots-pill--7[aria-pressed="true"] { background: var(--spots-7); }
+.practice-switches .spots-pill--8[aria-pressed="true"] { background: var(--spots-8); }
+.practice-switches__note { background: var(--card-paper); color: var(--text); box-shadow: var(--shadow-card); }
 
 /* The tray: dark water under bright buttons. */
 .tray { background: var(--tray-bg); }

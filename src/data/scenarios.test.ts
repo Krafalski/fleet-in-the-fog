@@ -42,6 +42,7 @@ function decided(out: unknown, pastDays: boolean): unknown {
   // where the player stands on the ladder.
   delete p.ladder;
   delete p.visitors; // the weekday visitors (Dec 22): v1 had none
+  delete p.trophy; delete p.cups; // the Fleet Admiral cup retired for the year's cups (Dec 24): v1 had the one, v2 the others
   delete p.repairsDone; delete p.bestStreak; // v2 only (Dec 19): repairs retire after the streak months; the best streak
   for (const field of ['looksEarned', 'looksEarnedBy']) {
     p[field] = Object.fromEntries(Object.entries(p[field] as Record<string, string>).filter(([key]) => !/:(sea|jewel)$/.test(key)));

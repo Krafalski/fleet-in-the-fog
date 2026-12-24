@@ -1,7 +1,7 @@
 // The noon boards (docs/TWO-BOARDS-PLAN.md): a second board of each game at noon. The streak and the boats count
 // days, so a second board is another chance, not more loot.
 import { describe, expect, test } from 'vitest';
-import { baseOf, dateKeyFor, noonOpen, otherGameOf, puzzleForDate } from './game';
+import { baseOf, currentNoonDay, dateKeyFor, isCurrentBoard, noonOpen, otherGameOf, playedOnFor, puzzleForDate } from './game';
 import { solvedDays, winsOf } from './progress';
 import { trackFor } from './badges';
 import type { DayResult } from '../model/player';
@@ -34,5 +34,14 @@ describe('the noon boards', () => {
     expect(noonOpen('2026-12-19', morning)).toBe(false);
     expect(noonOpen('2026-12-19', afternoon)).toBe(true);
     expect(noonOpen('2026-12-18', morning)).toBe(true);
+  });
+  test('a noon board lasts 24 hours: until today\'s opens, yesterday\'s is current and counts as played on its day', () => {
+    const morning = new Date('2026-12-25T14:00:00Z'), afternoon = new Date('2026-12-25T18:00:00Z'); // 9:00, 13:00 NY
+    expect(currentNoonDay('2026-12-25', morning)).toBe('2026-12-24');
+    expect(currentNoonDay('2026-12-25', afternoon)).toBe('2026-12-25');
+    expect(isCurrentBoard('2026-12-24', 'easy-noon', '2026-12-25', morning)).toBe(true);
+    expect(isCurrentBoard('2026-12-24', 'easy', '2026-12-25', morning)).toBe(false); // the morning board is a day long
+    expect(playedOnFor('2026-12-24', 'hard-noon', '2026-12-25', morning)).toBe('2026-12-24'); // saves the 24th's streak
+    expect(playedOnFor('2026-12-24', 'hard-noon', '2026-12-25', afternoon)).toBe('2026-12-25'); // a past day by then
   });
 });

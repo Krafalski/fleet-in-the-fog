@@ -1,15 +1,18 @@
 // The rare sightings this game brought (walrus, barnacle, starfish or sand dollar, hermit crab, crab, nautilus),
-// and the Fleet Admiral cup on the day it's earned. Tap one to see it in Your fleet.
+// and the year's cup on the day it's won (rules/cups.ts). Tap one to see it in Your fleet.
 import { Creature } from '../../../art/Creature';
 import { Trophy } from '../../../art/Trophy';
 import { InfoCard } from '../../../ui/InfoCard';
-import type { DailyMode, CreatureKind } from '../../../model/ids';
+import type { DailyMode, CreatureKind, Track } from '../../../model/ids';
+import { TRACK_NAME } from '../../../rules/badges';
+import { CUP_METAL, CUP_WINS } from '../../../rules/cups';
 import type { Outcome } from '../../../model/views';
 
 type Note = { kind: CreatureKind; title: string; line: string };
 const more = (n: number) => (n > 1 ? ` That's ${n} in your fleet.` : '');
 
-export function SightingNotes({ outcome, mode, trophyToday, onOpenFleet }: { outcome: Outcome | null; mode: DailyMode; trophyToday: boolean; onOpenFleet: (kind: string) => void }) {
+// cupToday: the cup this game won ('bay:1'), or null.
+export function SightingNotes({ outcome, mode, cupToday, onOpenFleet }: { outcome: Outcome | null; mode: DailyMode; cupToday: string | null; onOpenFleet: (kind: string) => void }) {
   const notes: Note[] = [];
   if (outcome?.walrus !== undefined) {
     const pink = mode === 'hard' || mode === 'hard-noon';
@@ -27,7 +30,20 @@ export function SightingNotes({ outcome, mode, trophyToday, onOpenFleet }: { out
       {notes.map((n) => (
         <InfoCard key={n.kind} variant="sighting" lit art={<Creature kind={n.kind} size={1.1} />} title={n.title} line={n.line} onClick={() => onOpenFleet(n.kind)} />
       ))}
-      {trophyToday && <InfoCard variant="trophy" lit art={<Trophy size={1.1} />} title="Fleet Admiral" line="You are the fleet. Every boat, in all four looks." />}
+      {cupToday && <CupCard cup={cupToday} />}
     </>
   );
 }
+
+// The card for a cup won today: a full year (365 wins) or two (730) in this game.
+function CupCard({ cup }: { cup: string }) {
+  const [track, year] = cup.split(':') as [Track, string];
+  const game = TRACK_NAME[track];
+  const two = year === '2';
+  return (
+    <InfoCard variant="trophy" lit art={<Trophy size={1.1} metal={CUP_METAL[track]} treasure={two} label={`The ${game} cup`} />}
+      title={two ? `Two years in the ${game}!` : `A full year in the ${game}!`}
+      line={two ? `${CUP_WINS[2]} ${game} wins: your ${CUP_METAL[track]} cup is overflowing with treasure.` : `${CUP_WINS[1]} ${game} wins. The ${CUP_METAL[track]} cup is yours.`} />
+  );
+}
+

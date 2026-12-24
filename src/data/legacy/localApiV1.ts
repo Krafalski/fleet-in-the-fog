@@ -275,7 +275,7 @@ export const localApi: GameApi = {
     const { code } = puzzleForDate(state.dateKey, state.mode);
     const feedback: Feedback = { ...score(guess, code), spots: scoreSpots(guess, code) };
     const guessesMade = state.guesses.length + 1;
-    const status: Status = isWin(feedback, state.mode)
+    const status: Status = isWin(feedback, MODES[state.mode].slots)
       ? 'won'
       : guessesMade >= boardRows({ ...state, status: 'playing' })
         ? 'lost'

@@ -3,15 +3,16 @@
 import type { Ladder } from '../../../rules/badges';
 import { useEffect, useState } from 'react';
 import { api } from '../../../data/api';
-import { LAUNCH_DATE, otherGameOf } from '../../../rules/game';
-import type { DailyMode } from '../../../model/ids';
+import type { BaseMode, DailyMode } from '../../../model/ids';
 import type { GameState } from '../../../model/game';
 import type { Wins } from '../../../model/fleet';
 import type { RepairStock, DayResult } from '../../../model/player';
 import type { DayStats } from '../../../model/community';
 import type { Outcome, RepairOffer, RepairDone } from '../../../model/views';
 
-export type NextDay = { day: string; mode: DailyMode } | 'all' | null;
+// The next game to play in one of the two games: today's, or a past day's from the Harbor log; null: none left.
+export type NextGame = { day: string; today: boolean } | null;
+export type UpNext = Record<BaseMode, NextGame>; // the Bay and the Open Sea (their morning boards)
 
 export type ResultsProgress = {
   streak: number | null;
@@ -19,7 +20,7 @@ export type ResultsProgress = {
   looksEarned: Record<string, string>;   // 'canoe:sea' -> day earned
   looksEarnedBy: Record<string, string>; // 'canoe:sea' -> the game that earned it
   wins: Wins;
-  trophy: string | null;
+  cups: Record<string, { on: string; by: string }>; // the year's cups won (rules/cups.ts)
   repairs: RepairStock;
   offer: RepairOffer | null;
   ladder: Ladder | null;                 // where the player stands on the boat ladder (null until loaded)
@@ -27,27 +28,29 @@ export type ResultsProgress = {
 
 const EMPTY: ResultsProgress = {
   streak: null, badges: {}, looksEarned: {}, looksEarnedBy: {}, wins: { bay: 0, sea: 0 },
-  trophy: null, repairs: { ones: 0, threes: 0 }, offer: null, ladder: null,
+  cups: {}, repairs: { ones: 0, threes: 0 }, offer: null, ladder: null,
 };
 
 export function useResultsData(state: GameState, outcome: Outcome | null, today: string) {
-  // After a win: offer the oldest past day not played yet in this mode (the Harbor log already opens on the newest).
-  // This mode first; if it's all done, the other mode; if both are all done, a one-line celebration.
-  const [next, setNext] = useState<NextDay>(null);
+  // Up next, for each game (Karo, Dec 24): today's, if it isn't played yet; else the oldest past day not played yet
+  // (from the Harbor log); else none left. Worked out once the game is over.
+  const [next, setNext] = useState<UpNext | null>(null);
   useEffect(() => {
-    if (state.status !== 'won') return;
+    if (state.status !== 'won' && state.status !== 'lost') return;
     let live = true;
-    const here = state.mode as DailyMode;
-    const there: DailyMode = otherGameOf(here);
-    const usable = (d: string | null, m: DailyMode) => d && !(d === state.dateKey && m === here) ? d : null;
+    const isThis = (d: string, m: DailyMode) => d === state.dateKey && m === state.mode;
     (async () => {
-      const a = usable(await api.nextUnplayed(here, today), here);
-      const b = a ? null : usable(await api.nextUnplayed(there, today), there);
-      if (!live) return;
-      setNext(a ? { day: a, mode: here } : b ? { day: b, mode: there } : today > LAUNCH_DATE ? 'all' : null);
+      const todays = await api.loadDay(today);
+      const upFor = async (m: BaseMode): Promise<NextGame> => {
+        if (!todays[m] && !isThis(today, m)) return { day: today, today: true };
+        const past = await api.nextUnplayed(m, today);
+        return past && !isThis(past, m) ? { day: past, today: false } : null;
+      };
+      const both: UpNext = { easy: await upFor('easy'), hard: await upFor('hard') };
+      if (live) setNext(both);
     })();
     return () => { live = false; };
-  }, [state.status, state.mode, state.dateKey, today]);
+  }, [state.status, state.mode, state.dateKey, today, outcome]);
 
   const [day, setDay] = useState<Record<DailyMode, DayResult | undefined> | null>(null);
   const [progress, setProgress] = useState<ResultsProgress>(EMPTY);
@@ -64,7 +67,7 @@ export function useResultsData(state: GameState, outcome: Outcome | null, today:
     api.loadProgress(today).then((p) => {
       if (cancelled) return;
       setProgress({ streak: p.streak, badges: p.badges, looksEarned: p.looksEarned, looksEarnedBy: p.looksEarnedBy,
-        wins: p.wins, trophy: p.trophy, repairs: p.repairs, offer: p.repairOffer, ladder: p.ladder });
+        wins: p.wins, cups: p.cups, repairs: p.repairs, offer: p.repairOffer, ladder: p.ladder });
     });
     api.loadDayStats(state.dateKey, state.mode).then((s) => { if (!cancelled) setEveryone(s); });
     api.loadStats().then((s) => {

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Practice, round 2</title><style>
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#EEF3F6;color:#2B3E55}
+main{max-width:420px;margin:0 auto;padding:16px} h1{font-size:19px;margin:6px 0} h2{font-size:15px;margin:20px 0 6px} p{font-size:14px;line-height:1.4;margin:0 0 8px}
+.panel{background:linear-gradient(#DCE7EE,#E8EFF3);border-radius:16px;padding:12px 10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:#C9D7E1;padding:4px;border-radius:14px;margin-bottom:10px}
+.tab{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:11px;font-size:14px;font-weight:600;color:#4A6078}
+.tab.on{background:#EAF2F7;color:#2B4565;outline:1.5px dashed #9DB6C9;outline-offset:-1.5px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px;margin:8px 0}
+.pills{display:inline-flex;background:#D5E1EA;border-radius:999px;padding:3px}
+.pills span{padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;color:#3D5A80}
+.pills span.on{background:#2F4A6B;color:#F2FAFC}
+.label{font-size:13px;font-weight:600;color:#4A6078}
+.preset{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;font-size:13px;font-weight:600}
+.preset.bay{background:#EAF2F7;color:#2B4565;box-shadow:inset 0 0 0 1.5px #9DB6C9}
+.preset.sea{background:#24405C;color:#F2FAFC}
+.note{font-size:12px;color:#5A6E84;text-align:center;margin-top:2px}
+</style></head><body><main>
+<h1>Practice, round 3</h1>
+<p><b>Play</b> Bay or Open Sea sets the picker for you (Bay: Each ship, 4 spots; Open Sea: Totals, 5 spots). Or <b>Make your own</b> with the marks and the spots. With Totals, 7 and 8 simply aren't there.</p>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="sail" viewBox="0 0 24 24"><path d="M4 17 Q8 15 12 17 T20 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 4 V14 M12 5 L17 13 H12 M11 6 L7 13 H11" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 5 L14 12 L12 19 L10 12 Z" fill="currentColor"/></symbol></defs></svg>
+
+<h2>Made your own: Each ship, 6 spots</h2>
+<div class="panel">
+  <div class="tabs"><div class="tab">Bay · 4</div><div class="tab">Open Sea · 5</div><div class="tab on">◌ Practice</div></div>
+  <div class="row"><span class="label">Play</span><span class="preset bay"><svg width="16" height="16"><use href="#sail"/></svg>Bay</span><span class="preset sea"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea</span></div>
+  <div class="row"><span class="label">Make your own</span><div class="pills"><span class="on">Each ship</span><span>Totals</span></div></div>
+  <div class="row"><span class="label">Spots</span><div class="pills"><span>4</span><span>5</span><span class="on">6</span><span>7</span><span>8</span></div></div>
+  <p class="note">6 spots · 8 guesses</p>
+</div>
+
+<h2>After tapping Play Open Sea</h2>
+<div class="panel">
+  <div class="tabs"><div class="tab">Bay · 4</div><div class="tab">Open Sea · 5</div><div class="tab on">◌ Practice</div></div>
+  <div class="row"><span class="label">Play</span><span class="preset bay"><svg width="16" height="16"><use href="#sail"/></svg>Bay</span><span class="preset sea" style="outline:2px solid #E8B84A;outline-offset:1px"><svg width="16" height="16"><use href="#compass"/></svg>Open Sea</span></div>
+  <div class="row"><span class="label">Make your own</span><div class="pills"><span>Each ship</span><span class="on">Totals</span></div></div>
+  <div class="row"><span class="label">Spots</span><div class="pills"><span>4</span><span class="on">5</span><span>6</span></div></div>
+  <p class="note">5 spots · 10 guesses</p>
+</div>
+</main></body></html>

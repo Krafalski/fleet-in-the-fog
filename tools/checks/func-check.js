@@ -52,9 +52,9 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   await tap(p.getByRole('dialog').getByRole('button', { name: 'Got it' }), 200);
   ok('K1 typing while a dialog is open places no ship', (await p.$$eval('.row.is-current .slot__boat', a => a.length)) === 0);
   await log(p, 'pygr');
-  ok('G11 albatross (+ red lobster on a first... ) note shows', !!(await p.$('.fog-sighting')), await txt(p, '.fog-sighting'));
-  await tap(p.locator('.fog-sighting').first(), 1500); // a status line you can tap away, not a button
-  ok('G32 tapping the note closes it', !/albatross/i.test(await txt(p, '.fog-sighting') || ''));
+  ok('G11 albatross (+ red lobster on a first... ) lands by the score', !!(await p.$('.fog-animal__btn')), await txt(p, '.fog-animal [role=status]'));
+  await p.waitForTimeout(4500); await tap(p.locator('.fog-animal__btn').first(), 400); // it's on its way in first
+  ok('G32 tapping the animal opens its helper note', /lobster|albatross/i.test(await txt(p, '.fog-animal__note') || ''));
   await p.locator('.row:not(.row.is-current) .slot >> nth=4').first().click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(300);
   ok('G12 tapping a logged ship raises a note flag', (await p.$$('.note-flag, .note-flag__svg')).length > 0);
   await clear(p); await log(p, 'yprg'); await p.waitForTimeout(600);
@@ -63,7 +63,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   ok('G14 win: results panel "Fleet found"', /Fleet found/.test(await txt(p, '.day-panel h2') || ''));
   ok('G15 results: focus on the result heading', await p.evaluate(() => document.activeElement.tagName === 'H2'));
   ok('G16 results: animal card is a button', !!(await p.$('button.earned__slot--animal')));
-  ok('G17 results: Next offers the Open Sea', !!(await p.$('text=Head out to the Open Sea')));
+  ok('G17 results: Up next offers today\'s Open Sea', !!(await p.$("text=Play today's Open Sea")));
   await tap(btn(p, 'Show my guesses'), 400);
   ok('G18 Show my guesses: locked board', !!(await p.$('.board-final')));
   await tap(btn(p, "Back to the day's results"), 400);
@@ -110,12 +110,17 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   p = await page('?fresh');
   await tap(inGroup(p, 'Difficulty', /^Practice/), 400);
   ok('P1 Practice heading', /^Practice fleet/.test(await txt(p, 'h2.visually-hidden')));
-  await log(p, 'bcgp');
-  await tap(inGroup(p, 'Feedback', /^Totals/), 300);
-  ok('P2 Totals only switches the marks', (await p.$$('.spot-marks')).length === 0 && (await p.$$('.pegs:not(.pegs--none)')).length > 0);
-  await tap(inGroup(p, 'Feedback', /^Each ship/), 300);
-  await tap(inGroup(p, 'Practice size', /^Open Sea/), 500);
-  ok('P3 size pill opens Practice Open Sea', /practice-hard/.test(await p.getAttribute('main', 'class')));
+  // The picker (docs/PRACTICE-SPOTS-PLAN.md): choices before the first row start a new fleet in that size.
+  await tap(inGroup(p, 'Marks', /^Totals/), 300);
+  await tap(inGroup(p, 'Spots', /^6$/), 400);
+  ok('P2 Totals, 6 spots: a 6-spot board with no preset lit', (await p.getAttribute('main', 'data-spots')) === '6' && (await p.$$('.practice-preset[aria-pressed="true"]')).length === 0);
+  await tap(p.locator('.practice-preset.game-btn--hard'), 400);
+  ok('P3 Play Open Sea: Totals, 5 spots, Open Sea lit', (await p.getAttribute('main', 'data-spots')) === '5' && /Totals/.test(await txt(p, '[aria-label="Marks"] [aria-pressed="true"]')) && !!(await p.$('.practice-preset.game-btn--hard[aria-pressed="true"]')));
+  await log(p, 'bcgpr');
+  await tap(inGroup(p, 'Spots', /^4$/), 400);
+  ok('P3b after a row the picker is locked: a tap shows the note, the board stays', !!(await p.$('.practice-switches__note')) && (await p.getAttribute('main', 'data-spots')) === '5');
+  await p.mouse.click(5, 5); await p.waitForTimeout(300);
+  ok('P3c a tap elsewhere closes the note', !(await p.$('.practice-switches__note')));
   await tap(btn(p, 'Game options', { exact: true }), 300);
   ok('P4 Options: Replay, New game, Give up', (await p.$$eval('.options__item strong', a => a.map(e => e.textContent))).join() === 'Replay,New game,Give up');
   await tap(p.getByRole('dialog').getByRole('button', { name: /^Give up/ }), 4500);
@@ -123,7 +128,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   ok('P5 Give up: Keep playing replaces the ships', (await p.$$('.tray .keep-playing button')).length === 3 && !(await p.$('.tray .picker')));
   ok('P6 Give up: main button is New game', /New game/.test(await txt(p, '.tray .main-btn')));
   await tap(btn(p, /^New game/), 500);
-  ok('P7 New game: ships are back', !!(await p.$('.tray .picker')) && (await p.$$('.spot-marks, .pegs--wide')).length === 0);
+  ok('P7 New game: ships are back, a fresh board in the same setup', !!(await p.$('.tray .picker')) && /^Score 0\./.test(await p.getAttribute('.score__btn', 'aria-label') || '') && (await p.getAttribute('main', 'data-spots')) === '5');
 
   // ---------- Harbor log ----------
   p = await page('?fresh&seed=3&mode=all');
@@ -181,7 +186,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   ok('F9 How to build your fleet opens, Escape closes it', guideOpen && !(await p.$('.dialog--rules')));
   p = await page('?fresh&add-rare=all');
   await tap(btn(p, 'Your fleet', { exact: true }), 700);
-  ok('F8 after sightings: rare cards light up', (await p.$$('.info-card__art.is-locked')).length === 0);
+  ok('F8 after sightings: rare cards light up', (await p.$$('[id^="fleet-rare-"] .info-card__art.is-locked')).length === 0);
 
   // ---------- boat looks: a boat with two earned looks can switch ----------
   p = await page('?fresh&seed=6&mode=all'); await log(p, 'pppp');

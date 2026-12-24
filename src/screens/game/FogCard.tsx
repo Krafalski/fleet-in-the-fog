@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Boat } from '../../art/Boat';
 import { MODES, SHIP_COUNT } from '../../rules/game';
+import { slotsOf } from '../../rules/reducer';
 import { SHIP_KINDS, SHIP_NAMES } from '../../rules/ships';
 import type { Ship } from '../../model/ids';
 import type { GameState } from '../../model/game';
@@ -33,7 +34,8 @@ export function FogCard({ state, boatSize, sighting = null, onSightingTap }: { s
     const t = window.setTimeout(() => { setShownSighting(null); setLeaving(false); }, SIGHTING_OUT_MS);
     return () => window.clearTimeout(t);
   }, [sighting]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { slots, ships } = MODES[state.mode];
+  const { ships } = MODES[state.mode];
+  const slots = slotsOf(state);
   const randomShip = (): Ship => Math.floor(Math.random() * Math.min(ships, SHIP_COUNT));
   const over = state.status !== 'playing';
   // A daily loss keeps the fleet hidden until the player taps Reveal the fleet (they may want to keep trying).

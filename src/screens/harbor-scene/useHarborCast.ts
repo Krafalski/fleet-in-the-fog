@@ -35,6 +35,6 @@ export function useHarborCast({ state, won, points, progress, sightings, today, 
     answer: state.answer ?? [],
     looksEarned: progress.looksEarned, looksEarnedBy: progress.looksEarnedBy,
     sightings: extras.sightings, repairedToday: extras.repairedToday, logWins: extras.logWins,
-    streak: progress.streak ?? 0, daysPlayed: progress.ladder?.daysPlayed ?? 0,
+    streak: progress.streak ?? 0, daysPlayed: progress.ladder?.daysPlayed ?? 0, cups: progress.cups,
   });
 }
