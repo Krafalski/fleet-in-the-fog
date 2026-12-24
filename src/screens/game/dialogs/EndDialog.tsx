@@ -3,7 +3,8 @@
 import { Dialog } from '../../../ui/Dialog';
 import { Creature } from '../../../art/Creature';
 import { BinocularsIcon, SpyglassLineIcon } from '../../../art/icons';
-import { harborOf, sightingFor } from '../../../rules/sightings';
+import { crossoverIn, practiceHarbor, practiceSightingFor } from '../../../rules/sightings';
+import { PRACTICE_COLORS } from '../../../art/practiceColors';
 import { gameScore } from '../../../rules/game';
 import { solvedLine } from '../../../rules/share';
 import type { GameState } from '../../../model/game';
@@ -50,7 +51,7 @@ export function EndDialog({ state, practice, replaying, shown, onClose, onNewGam
   );
 }
 
-// A Practice win: "Fleet found!", the animal this score would sight (gently bobbing; nothing is counted), and under
+// A Practice win: "Fleet found!", the animal this score sights (gently bobbing; only the urchins are counted), and under
 // it a gold pill that says why: the guesses, then one line per kind of help with its icon (so the icons' names are
 // learned along the way), then the score. The pill's space is always the size of the longest version, so the card
 // is the same height every time.
@@ -60,11 +61,15 @@ function PracticeWin({ state, onNewGame }: { state: GameState; onNewGame: () => 
   const spyCount = state.spyglasses ?? 0;
   const spyPoints = state.spyglassPoints ?? 0;
   const points = gameScore(guesses, lookouts, spyPoints);
+  const harbor = practiceHarbor(state);
+  const kind = practiceSightingFor(points, state);
+  // The other harbor's animal in practice: in colors of its own (pastel or jewel), so it's never mistaken for the daily one.
+  const colors = crossoverIn(harbor, kind) ? PRACTICE_COLORS[harbor][kind] : undefined;
   return (
     <div className="win-card">
       <h2 className="win-card__title">Fleet found!</h2>
       <div className="win-card__sight">
-        <span className="win-card__animal"><Creature kind={sightingFor(points, harborOf(state.mode))} harbor={harborOf(state.mode)} size={2.1} /></span>
+        <span className="win-card__animal"><Creature kind={kind} harbor={harbor} colors={colors} size={2.1} /></span>
         <div className="win-card__pill-space">
           <div className="win-card__pill">
             <strong>Solved in {guesses}</strong>

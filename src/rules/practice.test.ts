@@ -13,7 +13,7 @@ describe('practice sizes', () => {
     expect(spotsFor(false)).toEqual([4, 5, 6]);
   });
   test('guesses: each ship 6 at 4 and one more a spot; totals two a spot', () => {
-    expect([4, 5, 6, 7, 8].map((slots) => practiceGuesses({ perSpot: true, slots }))).toEqual([6, 7, 8, 9, 10]);
+    expect([4, 5, 6, 7, 8].map((slots) => practiceGuesses({ perSpot: true, slots }))).toEqual([5, 6, 7, 8, 8]);
     expect([4, 5, 6].map((slots) => practiceGuesses({ perSpot: false, slots }))).toEqual([8, 10, 12]);
   });
   test('a preset lights up only when the picker matches it', () => {

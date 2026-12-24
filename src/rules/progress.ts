@@ -12,7 +12,7 @@ import type { DayResult, PlayerRecord, RepairStock, Sighting, SightingKind } fro
 import type { Progress, RepairOffer, Stats } from '../model/views';
 
 export const ARCHIVE_WINS_NEEDED = 5;   // past-day wins in one game for the starfish (Bay) or sand dollar (Open Sea)
-export const EXTRA_KINDS: ExtraKind[] = ['barnacle', 'starfish', 'sanddollar', 'lobster', 'bluelobster', 'walrus', 'pinkwalrus'];
+export const EXTRA_KINDS: ExtraKind[] = ['barnacle', 'starfish', 'sanddollar', 'lobster', 'bluelobster', 'walrus', 'pinkwalrus', 'urchin', 'coralurchin'];
 export const SIGHTING_KINDS: SightingKind[] = ['albatross', 'nautilus', 'crab', 'hermit', ...EXTRA_KINDS];
 
 // A saved result's score. Results saved before hints were recorded count as 0 hints.

@@ -40,10 +40,12 @@ export type BadgeKind = 'paper' | 'rowboat' | 'canoe' | 'raft' | 'gondola' | 'ho
 // Every sea creature: the ladder of score sightings, the rare ones, and a few spares (rules/creatures.ts).
 export type CreatureKind = 'seal' | 'dolphin' | 'shark' | 'whale' | 'manta' | 'octopus' | 'nautilus' | 'squid' | 'beluga' | 'nessie' | 'turtle' | 'medic' | 'crab' | 'hermit' | 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus' | 'seahorse'
   // Added Dec 22 (rules/sightings.ts):
-  | 'babyturtle' | 'sailfish' | 'narwhal' | 'jellyfish' | 'dumbo' | 'anglerfish' | 'sunfish' | 'seadragon' | 'whaleshark' | 'humpback' | 'puffer';
+  | 'babyturtle' | 'sailfish' | 'narwhal' | 'jellyfish' | 'dumbo' | 'anglerfish' | 'sunfish' | 'seadragon' | 'whaleshark' | 'humpback' | 'puffer'
+  // Added Dec 24: practice's unusual visitors, past the end of its ladders (rules/sightings.ts: PRACTICE_LADDERS).
+  | 'urchin' | 'coralurchin';
 
 // The newer rare sightings, saved together today (see docs/DATA-MODEL.md, Part 3, C4):
 // the barnacle (lost the first Keep trying too, once), the starfish and sand dollar (5 Bay / 5 Open Sea wins from
 // the Harbor log, once each), the lobsters (an albatross on the very first guess) and the walruses (a win on the
 // very last row). Lobsters and walruses count up.
-export type ExtraKind = 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus';
+export type ExtraKind = 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus' | 'urchin' | 'coralurchin';

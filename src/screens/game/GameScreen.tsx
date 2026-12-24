@@ -199,7 +199,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
         <ModeSwitch mode={mode} onMode={(m) => onMode(atNoon(m, isNoon(mode)))} onPractice={() => onMode(loadPrefs().practice)} />
         {NOON_ON && !practice && <BoardSwitch noon={isNoon(mode)} onNoon={switchBoard} />}
         {practice ? (
-          <PracticeSwitches setup={setupOf(state)} locked={state.guesses.length > 0 || over} onSetup={newPractice} onNewGame={() => newPractice()} />
+          <PracticeSwitches setup={setupOf(state)} locked={state.guesses.length > 0 && !over} finished={over} onSetup={newPractice} onNewGame={() => newPractice()} />
         ) : (
           <Description className="mode-line">
             {baseOf(mode as DailyMode) === 'easy'

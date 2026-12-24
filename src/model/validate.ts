@@ -21,7 +21,7 @@ const BADGE_KINDS: Record<BadgeKind, true> = {
 };
 // Boats saved in the fleet also include the dark ghost ship (from an Open Sea loss), which is a badge but not a drawing.
 const SAVED_BOATS = new Set<string>([...Object.keys(BADGE_KINDS), 'ghostDark']);
-const EXTRA_KINDS: Record<ExtraKind, true> = { barnacle: true, starfish: true, sanddollar: true, lobster: true, bluelobster: true, walrus: true, pinkwalrus: true };
+const EXTRA_KINDS: Record<ExtraKind, true> = { barnacle: true, starfish: true, sanddollar: true, lobster: true, bluelobster: true, walrus: true, pinkwalrus: true, urchin: true, coralurchin: true };
 const STEP_LOOKS: Record<StepLook, true> = { color: true, sea: true, gold: true, jewel: true };
 const BOAT_LOOKS: Record<BoatLook, true> = { color: true, locked: true, sea: true, gold: true, jewel: true, year2: true, year3: true, night: true };
 const DAILY_MODES: Record<DailyMode, true> = { easy: true, hard: true, 'easy-noon': true, 'hard-noon': true };
@@ -36,6 +36,7 @@ export const CREATURE_KINDS: Record<CreatureKind, true> = {
   nessie: true, turtle: true, medic: true, crab: true, hermit: true, barnacle: true, starfish: true, sanddollar: true,
   lobster: true, bluelobster: true, walrus: true, pinkwalrus: true, seahorse: true,
   babyturtle: true, sailfish: true, narwhal: true, jellyfish: true, dumbo: true, anglerfish: true, sunfish: true, seadragon: true, whaleshark: true, humpback: true, puffer: true,
+  urchin: true, coralurchin: true,
 };
 const SHIPS = 6; // ships are numbers 0-5
 

@@ -3,7 +3,8 @@
 //   <Creature kind="whale" />
 //   <Creature kind="seal" look="locked" size={2} />
 //   <Creature kind="whale" harbor="hard" />   (the Open Sea's blue whale)
-import type { CSSProperties, ReactElement } from 'react';
+import { Children, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import type { ColorSwap } from './practiceColors';
 import type { BaseMode, CreatureKind } from '../model/ids';
 import { cx } from '../ui/cx';
 
@@ -56,6 +57,26 @@ function seahorse(p: SeahorsePalette): ReactElement {
       <g className="cp-view cp-view--left"><g transform="translate(40 0) scale(-1 1)"><g transform="translate(20.3 16) scale(1.07) translate(-20.3 -16.2)"><circle cx="19.6" cy="2.6" r="0.95" fill={p.dark} /><circle cx="21.6" cy="2.2" r="0.9" fill={p.dark} /><circle cx="23.4" cy="2.5" r="0.75" fill={p.dark} /><circle cx="17.4" cy="3.9" r="1" fill={p.dark} /><circle cx="16.1" cy="6.0" r="1.05" fill={p.dark} /><circle cx="15.7" cy="8.5" r="1.05" fill={p.dark} /><circle cx="16.0" cy="10.9" r="1" fill={p.dark} /><circle cx="15.3" cy="21.0" r="0.95" fill={p.dark} /><circle cx="14.8" cy="23.4" r="0.95" fill={p.dark} /><circle cx="14.5" cy="25.8" r="0.9" fill={p.dark} /><circle cx="15.2" cy="16.4" r="2.9" fill={p.dark} /><path d="M16.6 14.6 L13 14 M16.8 15.8 L12.6 15.8 M16.8 17 L12.8 17.8 M16.6 18.2 L13.6 19.4" stroke={p.light} strokeWidth="0.5" strokeLinecap="round" /><path d="M15.6 26 Q16 29.6 19.4 30 Q22.6 30.2 23.2 27.4 Q23.6 25 21.4 24.6 Q19.5 24.4 19.4 26.3 Q19.5 27.6 20.8 27.5" fill="none" stroke={p.main} strokeWidth="2.3" strokeLinecap="round" /><path d="M17.6 11.6 Q16.6 17.2 15.8 21.6 Q15.2 24.8 15 26.8 Q16.4 26.8 17.4 25.6 Q20.2 22.6 22.8 19 Q20 15 17.6 11.6 Z" fill={p.main} /><path d="M23.2 3.2 Q21.4 2.2 19 2.9 Q16.6 3.9 16.2 7.2 Q15.9 10.4 17.6 12.4 Q19 12.2 19.8 10.6 Q20.4 9.4 20.4 8.6 Z" fill={p.main} /><ellipse cx="21.2" cy="15.2" rx="3.3" ry="4.3" transform="rotate(-18 21.2 15.2)" fill={p.main} /><path d="M22.4 13 Q24.2 13.2 24.5 15.6 Q24.8 18 23.6 19.8 Q22.2 21.8 20.2 23.6 Q18.6 23.8 17.6 22.8 Q19.4 21.4 20.6 19.8 Q22 17.8 21.9 15.6 Q21.8 14 22.4 13 Z" fill={p.light} /><path d="M21.9 15.4 L24.5 15.3 M21.8 17.4 L24.3 18.2 M20.8 19.6 L22.9 20.9 M19.2 21.6 L20.8 23.1" stroke={p.main} strokeWidth="0.6" strokeLinecap="round" /><circle cx="22" cy="6.7" r="2.9" fill={p.main} /><circle cx="18.4" cy="11.9" r="1.1" fill={p.main} /><path d="M21.3 7.4 Q19 9.6 18.2 13.4 Q20.4 12.2 21.4 9.6 Z" fill={p.main} /><path d="M24.4 6.3 Q25.8 7.5 26.6 9.1 L25.8 9.5 L23.4 8.3 Z" fill={p.main} /><path d="M23.2 7.9 L26.5 9.7" stroke={p.main} strokeWidth="1.35" strokeLinecap="round" /><ellipse cx="26.9" cy="9.9" rx="1.45" ry="1.2" transform="rotate(20 26.9 9.9)" fill={p.main} /><circle cx="22.8" cy="6.6" r="0.6" fill="#1F2A2A" /><path d="M25.4 10.4 Q26 10.9 26.7 10.7" fill="none" stroke="#1F2A2A" strokeWidth="0.35" strokeLinecap="round" /></g></g></g>
       <g className="cp-view cp-view--back"><path d="M20 23.6 Q20.4 28.6 17.4 29.4 Q14.6 29.8 14.4 27.4 Q14.4 25.6 16.2 25.8 Q17.4 26 17.2 27.2" fill="none" stroke={p.main} strokeWidth="2.3" strokeLinecap="round" /><path d="M16.8 19.6 Q18.4 24.6 20 26 Q21.6 24.6 23.2 19.6 Z" fill={p.main} /><ellipse cx="20" cy="17.4" rx="3.7" ry="5.2" fill={p.main} /><path d="M20 14.6 Q16.2 16.6 16.8 20.4 L23.2 20.4 Q23.8 16.6 20 14.6 Z" fill={p.light} /><path d="M20 15.2 L18 20.2 M20 15.2 L20 20.2 M20 15.2 L22 20.2" stroke={p.main} strokeWidth="0.5" strokeLinecap="round" /><path d="M18.2 10.4 Q20 12.6 21.8 10.4 L21.4 13 Q20 13.8 18.6 13 Z" fill={p.main} /><ellipse cx="16.5" cy="10.6" rx="1.2" ry="0.7" transform="rotate(-25 16.5 10.6)" fill={p.light} /><ellipse cx="23.5" cy="10.6" rx="1.2" ry="0.7" transform="rotate(25 23.5 10.6)" fill={p.light} /><circle cx="20" cy="7.6" r="3.4" fill={p.main} /><circle cx="18.4" cy="4.2" r="0.95" fill={p.dark} /><circle cx="20" cy="3.5" r="1" fill={p.dark} /><circle cx="21.6" cy="4.2" r="0.95" fill={p.dark} /><circle cx="20" cy="6.6" r="0.75" fill={p.dark} /><circle cx="20" cy="9.2" r="0.75" fill={p.dark} /><circle cx="20" cy="12.4" r="0.75" fill={p.dark} /><circle cx="20" cy="22" r="0.75" fill={p.dark} /><circle cx="20" cy="24.4" r="0.7" fill={p.dark} /></g>
     </>
+  );
+}
+
+// The sea urchin, practice's unusual visitor, in either color: a round body in its spines, a small proud smile, and a
+// shell perched on its head that wobbles (.cp-shell). Lavender for practice under each ship, coral for totals only.
+type UrchinPalette = { body: string; light: string; spine: string; mouth: string; shell: string; ridge: string };
+const URCHIN_LAVENDER: UrchinPalette = { body: '#B7A3DA', light: '#D8CCEE', spine: '#8C76B8', mouth: '#5B4A7A', shell: '#F3D9C2', ridge: '#D9A98A' };
+const URCHIN_CORAL: UrchinPalette = { body: '#E98C72', light: '#F6C2B0', spine: '#C8604A', mouth: '#7A3326', shell: '#F3EBD9', ridge: '#CDB991' };
+const URCHIN_SPINES = 'M20 19 L20 7 M20 19 L13 8.6 M20 19 L27 8.6 M20 19 L9.4 12.4 M20 19 L30.6 12.4 M20 19 L7.6 17.6 '
+  + 'M20 19 L32.4 17.6 M20 19 L8.6 23.4 M20 19 L31.4 23.4 M20 19 L16.4 9 M20 19 L23.6 9';
+function urchin(p: UrchinPalette): ReactElement {
+  return (
+    <><path d={URCHIN_SPINES} stroke={p.spine} strokeWidth="1.1" strokeLinecap="round" />
+      <ellipse cx="20" cy="20" rx="9" ry="7.4" fill={p.body} /><ellipse cx="17" cy="16.6" rx="3.4" ry="1.5" fill={p.light} />
+      <circle cx="16.8" cy="20.4" r="1.7" fill="#FBF8EF" /><circle cx="23.2" cy="20.4" r="1.7" fill="#FBF8EF" />
+      <circle cx="17.1" cy="20.6" r="0.85" fill="#1F2A2A" /><circle cx="23.5" cy="20.6" r="0.85" fill="#1F2A2A" />
+      <path d="M19 23.4 Q20 24.2 21 23.4" fill="none" stroke={p.mouth} strokeWidth="0.45" strokeLinecap="round" />
+      <path d="M15.4 26.8 Q15.6 28.4 16.6 27 M19.4 27.4 Q19.8 29 20.6 27.4 M23.6 26.8 Q24.4 28.4 24.6 27" fill="none" stroke={p.spine} strokeWidth="0.6" strokeLinecap="round" />
+      <g className="cp-shell"><path d="M17.4 12.4 Q20 8.2 22.8 12.4 Z" fill={p.shell} />
+        <path d="M18.6 12.2 L19.6 9.6 M20.2 12.2 L20.2 9.2 M21.6 12.2 L20.8 9.6" stroke={p.ridge} strokeWidth="0.4" strokeLinecap="round" /></g></>
   );
 }
 
@@ -342,6 +363,8 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
   puffer: (
     <><g transform="translate(21 17) scale(0.78) translate(-21 -17)"><g className="cp-spines" stroke="#B98222" strokeWidth="0.8" strokeLinecap="round"><path d="M28.6 17.0 L32.0 17.0" /><path d="M27.9 19.5 L31.0 20.7" /><path d="M26.1 21.6 L28.4 23.8" /><path d="M23.3 22.9 L24.4 25.7" /><path d="M20.2 23.2 L19.9 26.1" /><path d="M17.2 22.4 L15.5 25.0" /><path d="M14.9 20.6 L12.1 22.4" /><path d="M13.6 18.3 L10.2 18.9" /><path d="M13.6 15.7 L10.2 15.1" /><path d="M14.9 13.4 L12.1 11.6" /><path d="M17.2 11.6 L15.5 9.0" /><path d="M20.2 10.8 L19.9 7.9" /><path d="M23.3 11.1 L24.4 8.3" /><path d="M26.1 12.4 L28.4 10.2" /><path d="M27.9 14.5 L31.0 13.3" /></g><path d="M12.6 17 L7.6 13 Q8.6 17 7.6 21 Z" fill="#D9A441" /><path d="M19 10.6 Q21 8.6 23 10.6 Z" fill="#D9A441" /><ellipse cx="21" cy="17" rx="9" ry="7" fill="#E8C35A" /><path d="M13.4 19 Q21 25.6 29.4 19.6 Q26 23.4 21 23.8 Q15.6 23.4 13.4 19 Z" fill="#FBF3DC" /><circle cx="17" cy="13.4" r="0.7" fill="#B98222" /><circle cx="20.4" cy="12.2" r="0.7" fill="#B98222" /><circle cx="23.6" cy="13.2" r="0.7" fill="#B98222" /><circle cx="16.6" cy="16.4" r="0.7" fill="#B98222" /><circle cx="19.8" cy="15.6" r="0.7" fill="#B98222" /><path d="M20 18 Q17.6 20.8 18.8 22 Q20.6 20.4 21 18.6 Z" fill="#D9A441" /><circle cx="26.4" cy="15" r="2" fill="#FBF8EF" /><circle cx="26.9" cy="15.1" r="1" fill="#1F2A2A" /><path className="cp-mouth-happy" d="M28.6 18.2 Q29.9 19.8 31.1 18.1" fill="none" stroke="#8A5A3C" strokeWidth="0.6" strokeLinecap="round" /><ellipse className="cp-mouth-puff" cx="29.9" cy="18.6" rx="0.75" ry="0.6" fill="none" stroke="#8A5A3C" strokeWidth="0.55" /><ellipse cx="24.6" cy="18.4" rx="1.1" ry="0.6" fill="#F2A08C" opacity="0.6" /></g></>
   ),
+  urchin: urchin(URCHIN_LAVENDER),
+  coralurchin: urchin(URCHIN_CORAL),
 };
 
 // The Open Sea's versions of animals both harbors share (rules/sightings.ts): a blue whale with a shimmering spout,
@@ -359,9 +382,24 @@ const LOOKS: Record<CreatureLook, CSSProperties> = {
 
 // harbor: which game it's sighted in (the Open Sea draws some animals its own way). shade: which of a school this is
 // (the Open Sea's seahorses each take the next color).
-export function Creature({ kind, look = 'color', size = 1, label, harbor = 'easy', shade = 0 }:
-  { kind: CreatureKind; look?: CreatureLook; size?: number; label?: string; harbor?: BaseMode; shade?: number }) {
+// A drawing with some of its colors swapped (fill and stroke, one for one): practice's crossover animals.
+function swapColors(node: ReactNode, swap: ColorSwap): ReactNode {
+  return Children.map(node, (child) => {
+    if (!isValidElement<{ fill?: string; stroke?: string; children?: ReactNode }>(child)) return child;
+    const { fill, stroke, children } = child.props;
+    return cloneElement(child, {
+      ...(fill && swap[fill] ? { fill: swap[fill] } : {}),
+      ...(stroke && swap[stroke] ? { stroke: swap[stroke] } : {}),
+      ...(children ? { children: swapColors(children, swap) } : {}),
+    });
+  });
+}
+
+// colors: swaps for some of the drawing's colors (art/practiceColors.ts).
+export function Creature({ kind, look = 'color', size = 1, label, harbor = 'easy', shade = 0, colors }:
+  { kind: CreatureKind; look?: CreatureLook; size?: number; label?: string; harbor?: BaseMode; shade?: number; colors?: ColorSwap }) {
   const sea = harbor === 'hard' ? SEA_DRAWINGS[kind] : undefined;
+  const drawing = sea ? sea(shade) : DRAWINGS[kind];
   return (
     <svg
       viewBox="0 0 40 32"
@@ -374,7 +412,7 @@ export function Creature({ kind, look = 'color', size = 1, label, harbor = 'easy
       aria-hidden={label ? undefined : true}
     >
       {/* The whole animal, for the animals that move as one (see "Animals come alive" in parts.css). */}
-      <g className={`cp cp--${kind}`}>{sea ? sea(shade) : DRAWINGS[kind]}</g>
+      <g className={`cp cp--${kind}`}>{colors ? swapColors(drawing, colors) : drawing}</g>
     </svg>
   );
 }

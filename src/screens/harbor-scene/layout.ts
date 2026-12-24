@@ -174,6 +174,8 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     squid: { at: { x: 0, y: 352 }, swim: { from: -120, to: 800, seconds: 40, start: 0.45 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.6 }] },
     jellyfish: { at: { x: 0, y: 322 }, swim: { from: -110, to: 790, seconds: 74, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
     anglerfish: { at: { x: 0, y: 380 }, swim: { from: -120, to: 790, seconds: 62, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
+    // The sea dragon a little deeper than the newcomers' lane, so the top of his W glide stays in the dark water.
+    seadragon: { at: { x: 0, y: 360 }, swim: { from: -140, to: 800, seconds: 46, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 3 }] },
     seahorse: { at: { x: 0, y: 352 }, swim: { from: -300, to: 790, seconds: 52, start: 0.3 }, members: school(5, 58, 26, 1.45) },
   },
   tall: {
@@ -217,10 +219,11 @@ export const PARROT: Record<Frame, { x: number; y: number; size: number }> = {
 // above or below: if the animal keeps to the upper water, the visitor goes deep, and the other way round. Each one's
 // size and how long a crossing takes; its depth comes from the water (STAGES: near, sand). The seal doesn't swim:
 // he takes his rock (ANIMALS.seal).
-// dy: a tall drawing (the sea dragon fills its frame top to bottom) sits this much lower, so it stays in the water.
+// dy: a tall drawing sits this much lower, so it stays in the water (the sea dragon fills his frame top to bottom,
+// and his glide lifts him a third of his height: at its top he stays under the dark water's line).
 const VISITOR_ENTERS = 3.5; // seconds into the win screen the day's visitor swims in
 const VISITOR_SWIM: Partial<Record<CreatureKind, { size: number; seconds: number; dy?: number }>> = {
-  seadragon: { size: 1.7, seconds: 70, dy: 10 }, sunfish: { size: 2.6, seconds: 64 },
+  seadragon: { size: 1.7, seconds: 70, dy: 24 }, sunfish: { size: 2.6, seconds: 64 },
   whaleshark: { size: 3, seconds: 76 }, humpback: { size: 3.2, seconds: 66 }, puffer: { size: 1.7, seconds: 62 }, // tiny until he puffs up (his drawing is small)
 };
 export function visitorPlace(frame: Frame, kind: CreatureKind, animal: AnimalPlace | null): AnimalPlace | null {
@@ -241,6 +244,21 @@ export function visitorPlace(frame: Frame, kind: CreatureKind, animal: AnimalPla
   return { at: { x: 0, y }, swim: { from: w + 20, to: -44 * size, seconds, start: -VISITOR_ENTERS / seconds }, facing: 'left', members: [{ dx: 0, dy: 0, size }], surface };
 }
 
+// With a visitor, the nautilus trails in behind it: from the right, once the visitor's tail has cleared the edge, at
+// its depth (centred on it), so on the first crossing the two never meet, and the day's animal keeps the other half of
+// the water (Karo, Dec 24).
+const NAUTILUS_GAP = 40; // room between the visitor's tail and the nautilus as it comes in
+export function nautilusPlace(frame: Frame, visitor: AnimalPlace | null): AnimalPlace | null {
+  const place = AWARDS[frame].nautilus;
+  if (!place?.swim || !visitor?.swim) return place ?? null;
+  const size = place.members[0].size;
+  const y = visitor.at.y + 16 * (visitor.members[0].size - size);
+  const { seconds } = place.swim;
+  const v = visitor.swim;
+  const behind = (44 * visitor.members[0].size + NAUTILUS_GAP) / ((v.from - v.to) / v.seconds); // its tail clears, in seconds
+  return { ...place, at: { x: 0, y }, facing: 'left',
+    swim: { from: STAGES[frame].w + 20, to: -50 * size, seconds, start: -(VISITOR_ENTERS + behind) / seconds } };
+}
 
 // ---------- the moment awards ----------
 // The rare sightings a game brought (rules/harbor.ts: HARBOR_AWARDS), placed like the animals. Simple moves only.
@@ -255,8 +273,8 @@ export const AWARDS: Record<Frame, Partial<Record<SightingKind, AnimalPlace>>> =
     barnacle: { at: { x: 355, y: 310 }, members: [{ dx: 0, dy: 0, size: 0.65 }] },
     // The crab on the seal's rock; when the seal is there, on the pier instead.
     crab: { at: { x: 152, y: 256 }, members: [{ dx: 0, dy: 0, size: 1 }], ifSeal: { x: 172, y: 270 } },
-    // The nautilus drifting slowly through mid-water in little pulses.
-    nautilus: { at: { x: 0, y: 360 }, swim: { from: -80, to: 800, seconds: 80, start: 0.7 }, members: [{ dx: 0, dy: 0, size: 1.75 }] },
+    // The nautilus drifting slowly through mid-water in little pulses (with a visitor: nautilusPlace).
+    nautilus: { at: { x: 0, y: 360 }, swim: { from: -80, to: 800, seconds: 80, start: 0.12 }, members: [{ dx: 0, dy: 0, size: 1.75 }] },
     // On the sand: the hermit crab plodding along with its shell; the lobster (red in the Bay, blue in the Open Sea).
     hermit: { at: { x: 0, y: 438 }, swim: { from: -70, to: 800, seconds: 110, start: 0.08 }, members: [{ dx: 0, dy: 0, size: 1.5 }] },
     lobster: { at: { x: 600, y: 444 }, members: [{ dx: 0, dy: 0, size: 1.6 }] },
@@ -268,7 +286,7 @@ export const AWARDS: Record<Frame, Partial<Record<SightingKind, AnimalPlace>>> =
     pinkwalrus: { at: { x: 196, y: 358 }, members: [{ dx: 0, dy: 0, size: 1.25 }] },
     barnacle: { at: { x: 229, y: 406 }, members: [{ dx: 0, dy: 0, size: 0.55 }] },
     crab: { at: { x: 40, y: 374 }, members: [{ dx: 0, dy: 0, size: 0.85 }], ifSeal: { x: 98, y: 371 } },
-    nautilus: { at: { x: 0, y: 590 }, swim: { from: -70, to: 400, seconds: 50, start: 0.7 }, members: [{ dx: 0, dy: 0, size: 1.6 }] },
+    nautilus: { at: { x: 0, y: 590 }, swim: { from: -70, to: 400, seconds: 50, start: 0.18 }, members: [{ dx: 0, dy: 0, size: 1.6 }] },
     hermit: { at: { x: 0, y: 744 }, swim: { from: -60, to: 400, seconds: 70, start: 0.1 }, members: [{ dx: 0, dy: 0, size: 1.3 }] },
     lobster: { at: { x: 220, y: 752 }, members: [{ dx: 0, dy: 0, size: 1.4 }] },
     bluelobster: { at: { x: 220, y: 752 }, members: [{ dx: 0, dy: 0, size: 1.4 }] },

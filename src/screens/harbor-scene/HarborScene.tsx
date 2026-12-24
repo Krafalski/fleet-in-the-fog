@@ -8,7 +8,7 @@ import { SceneFilters } from './SceneFilters';
 import { HarborBackdrop } from './HarborBackdrop';
 import { HarborFleet, PlacedBoat } from './HarborBoats';
 import { HarborAnimal, HarborShore, SealBallFlight, ShedLeaves } from './HarborAnimals';
-import { ANIMALS, AWARDS, animalPlace, BOATS, PARROT, SHORE, STAGES, YEAR, visitorPlace, type Frame } from './layout';
+import { ANIMALS, AWARDS, animalPlace, BOATS, PARROT, SHORE, STAGES, YEAR, nautilusPlace, visitorPlace, type Frame } from './layout';
 import { Scenery } from '../../art/Scenery';
 import { SHARE_PARROT } from '../../rules/sightings';
 import { useFrame } from './useFrame';
@@ -80,7 +80,7 @@ export function HarborScene({ cast, frame: forced, parrot = false }: Props) {
                 animal passes in front of it (Karo, Dec 24); only the biplane flies over everything. */}
             {cup && <YearCup key={yearOn ? 'rising' : 'resting'} cup={cup} places={YEAR[frame]} rising={yearOn} onTap={toggleYear} />}
             {awards.map((k) => {
-              const place = AWARDS[frame][k];
+              const place = k === 'nautilus' ? nautilusPlace(frame, visitor) : AWARDS[frame][k];
               if (!place) return null;
               // Some make room for the seal on his rock (the crab moves onto the pier); the albatross flies lower on a
               // year-win day, out of the biplane's way.

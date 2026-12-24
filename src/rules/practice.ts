@@ -17,10 +17,11 @@ export const PRACTICE_PRESETS: Record<BaseMode, PracticeSetup> = {
 export const PRACTICE_SPOTS = { perSpot: [4, 5, 6, 7, 8], totals: [4, 5, 6] } as const;
 export const spotsFor = (perSpot: boolean): readonly number[] => (perSpot ? PRACTICE_SPOTS.perSpot : PRACTICE_SPOTS.totals);
 
-// Guesses: marks under each ship, 6 at 4 spots and one more for each spot after (10 at 8); totals, two a spot
-// (8 at 4, 10 at 5, 12 at 6).
+// Guesses: marks under each ship, one more than the spots, like the Bay (5 at 4 spots), up to 8 (8 at 7 and 8);
+// totals, two a spot, like the Open Sea (8 at 4, 10 at 5, 12 at 6). (Karo, Dec 24)
+export const PRACTICE_MAX_ROWS = 8;
 export function practiceGuesses({ perSpot, slots }: PracticeSetup): number {
-  return perSpot ? slots + 2 : slots * 2;
+  return perSpot ? Math.min(slots + 1, PRACTICE_MAX_ROWS) : slots * 2;
 }
 
 // Which preset a setup is, if it's one of them (it lights up that button).

@@ -632,10 +632,20 @@ describe('barnacle, starfish, sand dollar, lobsters, walruses', () => {
     expect((await winToday('easy')).walrus).toBe(undefined as unknown as number); // 3 of 6 rows
   });
 
-  test('lost the first Keep trying too: a barnacle, once ever', async () => {
-    await api.recordResult(finished('lost'), TODAY);
+  test('a practice win far past its rows brings a sea urchin, once a game; nearer ones count nothing', async () => {
+    const practice = (perSpot: boolean, hints: number, dateKey = 'practice-1'): GameState =>
+      ({ ...newGame(dateKey, 'practice-easy', [], { perSpot, slots: 4 }), status: 'won', guesses: [[0, 0, 0, 0], [0, 0, 0, 0]], hintsUsed: hints });
+    await api.recordResult(practice(true, 6), TODAY);            // score 8: the anglerfish, not counted
+    expect((await extras()).urchin.count).toBe(0);
+    await api.recordResult(practice(true, 8), TODAY);            // score 10: the lavender urchin
+    await api.recordResult(practice(true, 9), TODAY);            // the same game again: still one
+    await api.recordResult(practice(false, 13, 'practice-2'), TODAY); // totals, score 15: the coral urchin
+    expect([(await extras()).urchin.count, (await extras()).coralurchin.count]).toEqual([1, 1]);
+  });
+
+  test('the first lost game: a barnacle, once ever (not for losing the Keep trying too)', async () => {
+    expect((await api.recordResult(finished('lost'), TODAY)).barnacle).toBe(true);
     const again = { ...finished('lost'), tries: [6] } as GameState;
-    expect((await api.recordResult(again, TODAY)).barnacle).toBe(true);
     expect((await api.recordResult(again, TODAY)).barnacle).toBe(undefined as unknown as boolean);
     expect((await extras()).barnacle.count).toBe(1);
   });

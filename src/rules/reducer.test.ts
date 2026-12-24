@@ -120,7 +120,7 @@ describe('practice actions', () => {
     expect(s.slots).toBe(6);
     expect(s.current).toHaveLength(6);
     expect(boardRows(s)).toBe(12); // totals: two a spot
-    expect(boardRows(newGame('practice-1', 'practice-easy', [], { perSpot: true, slots: 8 }))).toBe(10);
+    expect(boardRows(newGame('practice-1', 'practice-easy', [], { perSpot: true, slots: 8 }))).toBe(8); // one a spot plus one, up to 8
   });
   test('a practice game saved before sizes keeps its mode\'s size and every row it already played', () => {
     const old = { ...newGame('practice-1', 'practice-hard'), guesses: new Array(8).fill([0, 1, 2, 3, 4]) };
@@ -273,9 +273,9 @@ describe('keep trying after a loss', () => {
     expect(reducer({ ...lostBay(), status: 'won' }, { type: 'KEEP_TRYING' }).status).toBe('won');
   });
 
-  test('Practice Bay under each ship: 6 rows, then 16 after Keep trying (not 18)', () => {
+  test('Practice Bay under each ship: 5 rows (like the Bay), then 15 after Keep trying', () => {
     const s = reducer({ ...lostBay(), mode: 'practice-easy', perSpot: true }, { type: 'KEEP_TRYING' });
-    expect(boardRows(s)).toBe(16);
+    expect(boardRows(s)).toBe(15);
   });
 });
 

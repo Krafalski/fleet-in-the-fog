@@ -822,6 +822,10 @@
 @media (prefers-reduced-motion: reduce) {
   .harbor-scene :is(.cp-lure, .cp-lure-glow, .cp-flipper-front, .cp-flipper-back, .cp-tail), .cp--dumbo :is(.cp-fin, .cp-skirt) { animation: none !important; }
 }
+/* The sea urchin's shell wobbles on its head, wherever it's shown (Karo, Dec 24). */
+:is(.cp--urchin, .cp--coralurchin) .cp-shell { transform-box: fill-box; transform-origin: 50% 100%; animation: urchinShell 2.6s ease-in-out infinite; }
+@keyframes urchinShell { 0%, 100% { transform: rotate(-9deg); } 45% { transform: rotate(8deg) translateY(-0.4px); } 60% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { :is(.cp--urchin, .cp--coralurchin) .cp-shell { animation: none; } }
 /* The whale shark: in the harbor he swims with his back to us the whole way, seen from above (broad head, side fins,
    speckles): our little weirdo (Karo, Dec 22; a roll and a morph were tried first). His card shows his side. */
 .cp--whaleshark .cp-view--top { opacity: 0; }
@@ -880,15 +884,16 @@
 @media (prefers-reduced-motion: reduce) { .harbor-scene .leaf { animation: none !important; } }
 
 /* The sea dragon glides rather than swims: a slow, shallow W as he crosses (Karo, Dec 24), twice across the harbor,
-   rising and sinking up to about half his height, nose tipping gently with each glide. Timed with his swim (.trip). */
+   rising and sinking up to about a third of his height, nose tipping gently with each glide; at the top of a glide
+   he stays under the dark water's line (Karo, Dec 24). Timed with his swim (.trip). */
 .harbor-scene .animal--seadragon .trip { transform-box: fill-box; transform-origin: 50% 50%;
   animation: harborDragonGlide var(--seconds) var(--start) infinite; }
 @keyframes harborDragonGlide {
   0%, 25%, 50%, 75%, 100% { transform: none; animation-timing-function: ease-in-out; }
-  12.5% { transform: translateY(-45%) rotate(3deg); animation-timing-function: ease-in-out; }
-  37.5% { transform: translateY(-35%) rotate(3deg); animation-timing-function: ease-in-out; }
-  62.5% { transform: translateY(-50%) rotate(3deg); animation-timing-function: ease-in-out; }
-  87.5% { transform: translateY(-30%) rotate(3deg); animation-timing-function: ease-in-out; }
+  12.5% { transform: translateY(-28%) rotate(3deg); animation-timing-function: ease-in-out; }
+  37.5% { transform: translateY(-22%) rotate(3deg); animation-timing-function: ease-in-out; }
+  62.5% { transform: translateY(-32%) rotate(3deg); animation-timing-function: ease-in-out; }
+  87.5% { transform: translateY(-19%) rotate(3deg); animation-timing-function: ease-in-out; }
 }
 
 /* The seahorses: each bobs up and down on its own, out of step with the others. */

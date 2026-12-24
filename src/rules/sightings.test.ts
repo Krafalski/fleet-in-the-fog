@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { ALL_SIGHTED, LADDERS, ladderOf, sightingBucket, sightingFor, topScore, visitorDays, visitorFor } from './sightings';
+import { ALL_SIGHTED, LADDERS, PRACTICE_LADDERS, crossoverIn, ladderOf, practiceSightingFor, sightingBucket, sightingFor, topScore, visitorDays, visitorFor } from './sightings';
 import { CREATURE_NAMES } from './creatures';
+import { PRACTICE_COLORS } from '../art/practiceColors';
 import { MODES } from './game';
+
+const ALL_PRACTICE = { easy: PRACTICE_LADDERS.easy.animals, hard: PRACTICE_LADDERS.hard.animals };
 
 describe('sightings', () => {
   test('each score brings its animal; past the end brings the beyond animal', () => {
@@ -38,5 +41,19 @@ describe('sightings', () => {
   });
   test('every animal used has a name (and so a drawing: the names and drawings share one type)', () => {
     for (const k of ALL_SIGHTED) expect(CREATURE_NAMES[k]).toBeTruthy();
+  });
+  test('practice: its animals follow its marks, and its ladders run on to a sea urchin', () => {
+    const bay = (n: number) => practiceSightingFor(n, { perSpot: true });
+    const sea = (n: number) => practiceSightingFor(n, { perSpot: false });
+    expect([1, 5].map(bay)).toEqual(['whale', 'babyturtle']); // the Bay's own first
+    expect([6, 7, 8, 9, 10, 14].map(bay)).toEqual(['jellyfish', 'turtle', 'anglerfish', 'dumbo', 'urchin', 'urchin']);
+    expect([10].map(sea)).toEqual(['seahorse']); // the Open Sea's own first
+    expect([11, 12, 13, 14, 15, 20].map(sea)).toEqual(['octopus', 'babyturtle', 'dumbo', 'anglerfish', 'coralurchin', 'coralurchin']);
+  });
+  test('practice\'s crossover animals are the other harbor\'s, and each has colors of its own', () => {
+    const crossovers = (base: 'easy' | 'hard') => ALL_PRACTICE[base].filter((k) => crossoverIn(base, k));
+    expect(crossovers('easy')).toEqual(['jellyfish', 'turtle', 'anglerfish']);
+    expect(crossovers('hard')).toEqual(['octopus', 'babyturtle', 'dumbo']);
+    for (const base of ['easy', 'hard'] as const) for (const k of crossovers(base)) expect(PRACTICE_COLORS[base][k]).toBeTruthy();
   });
 });

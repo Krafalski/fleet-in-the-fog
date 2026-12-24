@@ -11,17 +11,19 @@ import { MODES, MODE_LIST } from '../../rules/game';
 import { PRACTICE_PRESETS, practiceGuesses, presetOf, spotsFor, withMarks, type PracticeSetup } from '../../rules/practice';
 import { cx } from '../../ui/cx';
 
-type Props = { setup: PracticeSetup; locked: boolean; onSetup: (setup: PracticeSetup) => void; onNewGame: () => void };
+// locked: mid-game (a row played, not over yet). finished: the game is over, so any choice starts the next fleet.
+type Props = { setup: PracticeSetup; locked: boolean; finished: boolean; onSetup: (setup: PracticeSetup) => void; onNewGame: () => void };
 
-export function PracticeSwitches({ setup, locked, onSetup, onNewGame }: Props) {
+export function PracticeSwitches({ setup, locked, finished, onSetup, onNewGame }: Props) {
   const [note, setNote] = useState(false);
   const noteRef = useRef<HTMLDivElement>(null);
   const preset = presetOf(setup);
 
-  // Every choice goes through here: locked, it opens the note; otherwise a different setup starts a new fleet.
+  // Every choice goes through here: locked, it opens the note; otherwise a different setup (or any, once the game is
+  // over) starts a new fleet.
   function choose(next: PracticeSetup) {
     if (locked) { setNote(true); return; }
-    if (next.perSpot !== setup.perSpot || next.slots !== setup.slots) onSetup(next);
+    if (finished || next.perSpot !== setup.perSpot || next.slots !== setup.slots) onSetup(next);
   }
 
   // The note closes on a tap anywhere outside it, or Escape.
