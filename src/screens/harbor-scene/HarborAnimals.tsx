@@ -11,8 +11,9 @@ import type { BaseMode, CreatureKind } from '../../model/ids';
 // count: how many have been sighted; that many come, up to the place's members.
 // kind: an animal, or a moment award ('albatross' is drawn with the scenery, the rest are creatures).
 // harbor: which game's harbor (the Open Sea draws some animals its own way).
-export function HarborAnimal({ kind, place, count = 1, harbor = 'easy' }:
-  { kind: CreatureKind | 'albatross'; place: AnimalPlace; count?: number; harbor?: BaseMode }) {
+// turn: the orca is here today, and they take turns on this path (TrainingVisitors.tsx: HarborOrca).
+export function HarborAnimal({ kind, place, count = 1, harbor = 'easy', turn = false }:
+  { kind: CreatureKind | 'albatross'; place: AnimalPlace; count?: number; harbor?: BaseMode; turn?: boolean }) {
   const { at, swim, members, surface, rings, facing, drop, deep } = place;
   // The rescue dolphin's life ring: when (in its first pass) the ring on the dolphin reaches the drop spot.
   // The ring sits 18.6 units in from the dolphin's left edge (21.4 in its drawing, mirrored).
@@ -30,7 +31,7 @@ export function HarborAnimal({ kind, place, count = 1, harbor = 'easy' }:
     <g className={`animal animal--${kind}`} transform={`translate(${at.x} ${at.y})`}
       style={{ ...(surface ? { '--rise': `${-surface}px` } : {}), ...(dropAt !== null ? { '--drop': `${dropAt}s` } : {}),
         ...(deep ? { '--deep': `${deep}px` } : {}) } as CSSProperties}>
-      <g className={swim ? 'swim' : undefined} style={swimStyle}>
+      <g className={swim ? (turn ? 'swim is-turn' : 'swim') : undefined} style={swimStyle}>
         {members.slice(0, Math.max(1, count)).map((m, i) => (
           <g key={i} transform={`translate(${m.dx} ${m.dy})`}>
             <g className="trip">

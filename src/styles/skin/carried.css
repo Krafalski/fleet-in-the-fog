@@ -19,16 +19,16 @@
   .link-btn:disabled { opacity: 0.5; }
   :where(.primary-btn).is-repeat { background: var(--warn); color: var(--warn-text); }
   .outline-btn small { font-weight: var(--fw-medium); color: var(--text-muted-in-button); }
-  .game--easy, .game--practice-easy { --wave-current-back: var(--bay-wave-current-back); --wave-current-front: var(--bay-wave-current-front); --wave-past-back: var(--bay-wave-past-back); --wave-past-front: var(--bay-wave-past-front); }
-  .game--hard, .game--practice-hard { --wave-current-back: var(--sea-wave-current-back); --wave-current-front: var(--sea-wave-current-front); --wave-past-back: var(--sea-wave-past-back); --wave-past-front: var(--sea-wave-past-front); --wave-empty-back: var(--sea-wave-empty-back); --wave-empty-front: var(--sea-wave-empty-front); }
+  .game--easy, .game--practice:not(.game--totals) { --wave-current-back: var(--bay-wave-current-back); --wave-current-front: var(--bay-wave-current-front); --wave-past-back: var(--bay-wave-past-back); --wave-past-front: var(--bay-wave-past-front); }
+  .game--hard, .game--practice.game--totals { --wave-current-back: var(--sea-wave-current-back); --wave-current-front: var(--sea-wave-current-front); --wave-past-back: var(--sea-wave-past-back); --wave-past-front: var(--sea-wave-past-front); --wave-empty-back: var(--sea-wave-empty-back); --wave-empty-front: var(--sea-wave-empty-front); }
   .outline-btn { background: var(--card-raised); border: 1px solid var(--button-edge); box-shadow: var(--button-shadow); transition: transform 80ms ease, box-shadow 80ms ease; }
   .outline-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: var(--button-shadow-pressed); }
   .primary-btn:not(:disabled) { box-shadow: var(--primary-btn-shadow); }
   .primary-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: var(--primary-btn-shadow-pressed); }
   .link-btn { color: var(--link); text-decoration: underline solid; text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: var(--fw-semibold); }
 
-  :root .game--easy, :root .game--practice-easy { --wave-past-back: var(--bay-wave-past-back); --wave-past-front: var(--bay-wave-past-front); --wave-empty-back: var(--bay-wave-empty-back); --wave-empty-front: var(--bay-wave-empty-front); --wave-current-back: var(--bay-wave-current-back); --wave-current-front: var(--bay-wave-current-front); }
-  :root .game--hard, :root .game--practice-hard { --wave-past-back: var(--sea-wave-past-back); --wave-past-front: var(--sea-wave-past-front); --wave-empty-back: var(--sea-wave-empty-back); --wave-empty-front: var(--sea-wave-empty-front); --wave-current-back: var(--sea-wave-current-back); --wave-current-front: var(--sea-wave-current-front); }
+  :root .game--easy, :root .game--practice:not(.game--totals) { --wave-past-back: var(--bay-wave-past-back); --wave-past-front: var(--bay-wave-past-front); --wave-empty-back: var(--bay-wave-empty-back); --wave-empty-front: var(--bay-wave-empty-front); --wave-current-back: var(--bay-wave-current-back); --wave-current-front: var(--bay-wave-current-front); }
+  :root .game--hard, :root .game--practice.game--totals { --wave-past-back: var(--sea-wave-past-back); --wave-past-front: var(--sea-wave-past-front); --wave-empty-back: var(--sea-wave-empty-back); --wave-empty-front: var(--sea-wave-empty-front); --wave-current-back: var(--sea-wave-current-back); --wave-current-front: var(--sea-wave-current-front); }
   :root svg[data-boat="locked"] { filter: var(--locked-boat-filter) !important; opacity: var(--locked-boat-opacity) !important; }
 
 }
@@ -260,7 +260,7 @@
   :root .mini-anchor--near svg { stroke-width: var(--mini-anchor-near-w); }
   :root :where(.row).is-current .row__num { color: var(--row-num-current); }
   @media (max-width: 699px) {
-    .game--hard .board .slot__boat, .game--practice-hard .board:not(.board--per-spot) .slot__boat { transform: scale(0.84); }
+    .game--hard .board .slot__boat, .game--practice.game--totals .board .slot__boat { transform: scale(0.84); }
   }
   .game .board { transition: opacity 220ms ease; }
   .game.is-fading .board { opacity: 0; }

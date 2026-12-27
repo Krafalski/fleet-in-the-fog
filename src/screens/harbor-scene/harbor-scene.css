@@ -36,6 +36,10 @@
   .wave { fill: var(--scene-wave); }
   .rock { fill: var(--scene-rock); }
   .rock-front { fill: var(--scene-rock-front); }
+  /* Training's visitors (TrainingVisitors.tsx): the diver's still rock and its ripples, the orca's glow on dark water. */
+  .diver__rock { fill: var(--scene-rock-front); }
+  .diver__ripples { fill: none; stroke: var(--scene-bubble); stroke-width: 3; stroke-linecap: round; }
+  .orca { filter: var(--orca-glow); }
   .grass { fill: var(--scene-grass); }
   /* Animals may spill past their drawing's frame (the whale's spout shoots up past it). */
   svg.creature { overflow: visible; }
@@ -71,6 +75,46 @@
 
   /* the next boat (SVG filters, SceneFilters.tsx, as Safari skips CSS ones here): grayed here (not the game's "locked" look, which is too faint out in the fog), half lost in it */
   .next-boat { opacity: var(--scene-next-boat-opacity); filter: var(--scene-next-boat-filter); }
+
+  /* Tap anything (rules/harborNotes.ts): the things with a note show a pointing hand. */
+  .drawing :is(.pier-boat, .next-boat, .harbor-buoy, .fleet, .animal, .orca, .diver, .shadows, .ghost-ship, .parrot, .lighthouse, .pier, .rock, .rock-front, .grass, .steps, .sand) { cursor: pointer; }
+
+  /* The note: a name and a line, its tail on the spot tapped (--tail: from the note's left edge). It fades in, stays,
+     and fades out over --note-ms. Above the spot, or below it near the top (is-below). */
+  .tap-note {
+    position: absolute; z-index: 6; width: max-content; max-width: min(220px, calc(100% - 24px));
+    display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-10) var(--space-14);
+    border-radius: var(--radius-l); background: var(--card-paper); color: var(--text); box-shadow: var(--shadow-card);
+    font-size: var(--fs-14); line-height: var(--lh-body); text-align: left; cursor: pointer;
+    transform: translateY(calc(-100% - 12px)); animation: tapNote var(--note-ms) ease-in-out forwards;
+    strong { font-family: var(--font-display); font-weight: var(--fw-medium); font-size: var(--fs-15); }
+    &::after { content: ""; position: absolute; left: var(--tail); bottom: -6px; width: 12px; height: 12px; margin-left: -6px;
+      background: var(--card-paper); transform: rotate(45deg); }
+    &.is-below { transform: translateY(12px); }
+    .tap-note__action { align-self: flex-start; min-height: 44px; margin-top: var(--space-6); padding: 0 var(--space-16); }
+    &.is-below::after { top: -6px; bottom: auto; }
+  }
+  @keyframes tapNote { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* Teaching it, on the first days (rules/harborTeaching.ts; the live demo: docs/mockups/harbor-tap-ring-demo.html):
+     a quiet pill at the top, and a soft ring pulsing around one thing (TapRing follows it as it moves). */
+  .harbor-scene__tap-hint {
+    position: absolute; z-index: 5; left: 50%; transform: translateX(-50%); margin: 0;
+    padding: var(--space-4) var(--space-12); border-radius: var(--radius-pill); white-space: nowrap; pointer-events: none;
+    background: color-mix(in srgb, var(--card-paper) 85%, transparent); color: var(--text); font-size: var(--fs-13); font-weight: var(--fw-medium);
+  }
+  .tap-ring { pointer-events: none; }
+  .tap-ring ellipse { fill: none; }
+  .tap-ring__line { stroke: color-mix(in srgb, var(--tap-ring) 95%, transparent); stroke-width: 2.5; }
+  .tap-ring__glow { stroke: var(--tap-ring); stroke-width: 2; animation: tapRing 2.2s ease-out infinite; }
+  @keyframes tapRing { 0% { stroke-width: 2; stroke-opacity: 0.55; } 70%, 100% { stroke-width: 26; stroke-opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tap-note, .tap-ring__glow { animation: none; } .tap-ring__glow { stroke-opacity: 0; } }
+
+  /* The year-win toggle has no picture of its own (the cup is the mouse's way in): reached by keyboard, it shows.
+     So do the buttons that open the notes. */
+  .harbor-scene__about-btn:focus-visible,
+  .harbor-scene__year-toggle:focus-visible { top: var(--space-8); left: var(--space-8); z-index: 5; width: auto; height: auto; margin: 0;
+    padding: var(--space-6) var(--space-12); clip-path: none; border-radius: var(--radius-pill); background: var(--card-paper); color: var(--text); }
 }
 
 /* The harbor win screen (HarborResults.tsx): the scene fills the screen; the results sheet waits at the bottom
@@ -87,7 +131,10 @@
 
   @media (prefers-reduced-transparency: reduce) { --harbor-card: var(--card); } /* see-through off: solid cards */
 
-  .harbor-results__stage { position: absolute; inset: 0; transition: transform var(--roll); }
+  /* The harbor stops where the folded sheet begins, and the sand carries on under it, so the sheet never covers the
+     sand's starfish, sand dollars, hermit crab or urchin (an iPad mini). */
+  background: var(--scene-sand);
+  .harbor-results__stage { position: absolute; inset: 0 0 var(--peek); transition: transform var(--roll); }
   &[data-sheet='up'] .harbor-results__stage { transform: translateY(-16%); }
 
   .harbor-results__sheet {
@@ -125,14 +172,14 @@
      The text colors are the cards' (not the page's), since every part sits on a card here. */
   .harbor-results__cards {
     overflow-y: auto;
-    padding: 0 var(--space-6) var(--space-16); /* a little wider than the page's own panel, so the buttons fit (Karo) */
+    padding: 0 var(--space-6) var(--space-16); /* a little wider than the page's own panel, so the buttons fit */
     --board-final-bg: transparent;
     --text-on-page: var(--text);
     --text-muted-on-page: var(--text-quiet);
     --text-on-page-quiet: var(--text-quiet);
 
     .day-panel { padding-top: 0; padding-inline: var(--space-6); }
-    /* Frosted, so the harbor still shows through behind the results (Karo): see-through card, blurred behind. */
+    /* Frosted, so the harbor still shows through behind the results: see-through card, blurred behind. */
     .day-panel > * { border-radius: var(--radius-l); background: var(--harbor-card); box-shadow: var(--shadow-card);
       -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
     .day-panel > :is(h2, p, .day-panel__group, .day-panel__head) { padding: var(--space-10) var(--space-12); }

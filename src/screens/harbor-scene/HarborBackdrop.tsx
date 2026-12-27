@@ -66,7 +66,7 @@ export function HarborBackdrop({ stage: s }: { stage: Stage }) {
       <path d={`M${lh.x} ${beamY - 3} L${lh.beam.to} ${beamY - lh.beam.spread / 2} L${lh.beam.to} ${beamY + lh.beam.spread / 2} L${lh.x} ${beamY + 3} Z`}
         fill={`url(#${id}-beam)`} />
       {/* The lighthouse: red and white stripes. */}
-      <g transform={`translate(${lh.x - 22 * lh.scale} ${lh.base - 180 * lh.scale}) scale(${lh.scale})`}>
+      <g className="lighthouse" transform={`translate(${lh.x - 22 * lh.scale} ${lh.base - 180 * lh.scale}) scale(${lh.scale})`}>
         <path className="tower" d="M8 48 L36 48 L44 180 L0 180 Z" />
         <g clipPath={`url(#${id}-tower)`}>
           {[48, 92, 136].map((y) => <rect key={y} className="stripe" x={-5} y={y} width={60} height={22} />)}

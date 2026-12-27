@@ -64,6 +64,10 @@ animal is an SVG component, and every motion is CSS (with SVG's own animation wh
   they swim comes from one layout table, for a phone frame and a wide (iPad and desktop) frame.
 - **Saved data is checked.** `src/model/validate.ts` checks everything read back from storage, and old saves are
   moved forward (`src/data/migrate.ts`) with tests that compare the screens before and after.
+- **A save code with no server.** A whole save packs into one line of letters to copy and paste back
+  (`src/data/saveCode.ts`): one slot per day, each day's events riding in its slot so no date is written twice,
+  numbers packed to the bit, and check letters that catch a mistyped code. A year of play is about 1,200
+  characters. The layout, bit by bit: `docs/SAVE-CODE.md`.
 - **Accessible by design.** Every screen works by keyboard and screen reader; the harbor tells its story in words
   for screen readers, pauses when no one can see it, and holds still for reduced motion.
 - **Themes** live in one file (`src/theme.css`): day, dusk and a stormy night look.

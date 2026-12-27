@@ -11,7 +11,7 @@ import { cx } from '../../ui/cx';
 // Where each boat sits in the harbor (pixels from the top-left of the 362 x 430 panel).
 // These never change, so a player's fleet fills in the same way every time.
 // The boats are placed on a 362px-wide harbor; the harbor itself fills the column, with that layout centered in it.
-// The harbor: boats at 1.2× their old size, in staggered rows of 3 and 2 so each has room (Dec 17).
+// The harbor: boats at 1.2× their old size, in staggered rows of 3 and 2 so each has room.
 // On a harbor narrower than HARBOR_W (small phones), the boats close up sideways so none are cut off.
 const HARBOR_W = 362;
 const HARBOR_SPOT: Record<string, { x: number; y: number }> = {
@@ -45,7 +45,7 @@ export function StreakFleet({ badges, next = null, streak, bestStreak = 0, wins,
       <header ref={headRef} id="fleet-boats" className="fleet__section-head">
         <h2>Streak fleet</h2>
         <Description>Every boat comes in a Bay look and an Open Sea look, each earned with wins in that game.</Description>
-        {/* Two lines, a little bigger (Karo, Dec 24): the streak now and at its best, then the wins in each game. */}
+        {/* Two lines, a little bigger: the streak now and at its best, then the wins in each game. */}
         <p className="fleet__counts">
           <span className="fleet__counts-row"><span>Days at sea: <b>{streak}</b></span><span>Best: <b>{Math.max(bestStreak, streak)}</b></span></span>
           <span className="fleet__counts-row"><span>Bay wins: <b>{wins.bay}</b></span><span>Open Sea wins: <b>{wins.sea}</b></span></span>

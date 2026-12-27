@@ -29,7 +29,7 @@ export function noonOpen(dateKey: string, now: Date = new Date()): boolean {
   const noonStart = `${String((h + 12) % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   return dateKeyFor(now, noonStart) >= dateKey;
 }
-// A noon board lasts 24 hours, noon to noon (Karo, Dec 24): until today's noon board opens, yesterday's is still the
+// A noon board lasts 24 hours, noon to noon: until today's noon board opens, yesterday's is still the
 // current one. The current board of each kind is played "on its own day": it counts for the streak and the boats.
 export function currentNoonDay(today: string, now: Date = new Date()): string {
   return noonOpen(today, now) ? today : addDays(today, -1);
@@ -46,13 +46,13 @@ export function playedOnFor(dateKey: string, mode: Mode, today: string, now: Dat
 // perSpot = feedback marks sit under each ship (true) or are only totals at the end of the row (false).
 // Practice picks its own marks and spots (rules/practice.ts); its two rows here are only its starting values.
 export const MODES: Record<Mode, { slots: number; ships: number; maxGuesses: number; perSpot: boolean; label: string }> = {
-  easy: { slots: 4, ships: 6, maxGuesses: 5, perSpot: true, label: 'Bay' }, // 5 rows: with 6 you couldn't lose (Dec 22)
+  easy: { slots: 4, ships: 6, maxGuesses: 5, perSpot: true, label: 'Bay' }, // 5 rows: with 6 you couldn't lose
   hard: { slots: 5, ships: 6, maxGuesses: 10, perSpot: false, label: 'Open Sea' },
   // Practice starts with marks under each ship (training wheels); its toggle can switch to totals.
   'easy-noon': { slots: 4, ships: 6, maxGuesses: 5, perSpot: true, label: 'Bay' },
   'hard-noon': { slots: 5, ships: 6, maxGuesses: 10, perSpot: false, label: 'Open Sea' },
-  'practice-easy': { slots: 4, ships: 6, maxGuesses: 6, perSpot: true, label: 'Practice' },
-  'practice-hard': { slots: 5, ships: 6, maxGuesses: 10, perSpot: true, label: 'Practice' },
+  // Practice's starting values only (the Open Sea, rules/practice.ts: PRACTICE_START); each game carries its own.
+  practice: { slots: 5, ships: 6, maxGuesses: 10, perSpot: false, label: 'Practice' },
 };
 
 // In test games every spot holds this ship (1 = junk). See config.ts.
@@ -110,14 +110,14 @@ export function isWin(feedback: Feedback, slots: number): boolean {
 // ---------- the daily puzzle ----------
 
 // Turns a string into a number, to seed the random generator.
-function hashString(text: string): number {
+export function hashString(text: string): number {
   let h = 0;
   for (const ch of text) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
   return h;
 }
 
 // A small seeded random generator (mulberry32). Same seed, same sequence, every time.
-function seededRandom(seed: number): () => number {
+export function seededRandom(seed: number): () => number {
   return () => {
     seed = (seed + 0x6d2b79f5) >>> 0;
     let t = seed;

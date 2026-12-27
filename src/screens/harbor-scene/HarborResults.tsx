@@ -13,9 +13,10 @@ const SWIPE = 30;        // px a drag must travel to count as a swipe
 
 // game: which game this harbor is for (its day and mode). parrot: the result was copied to share (the parrot perches
 // by the lighthouse).
-type Props = { game: string; cast: HarborCast; peek: ReactNode; children: ReactNode; parrot?: boolean };
+// onReview: the diver's deep dive (Training for this game).
+type Props = { game: string; cast: HarborCast; peek: ReactNode; children: ReactNode; parrot?: boolean; onReview?: () => void };
 
-export function HarborResults({ game, cast, peek, children, parrot = false }: Props) {
+export function HarborResults({ game, cast, peek, children, parrot = false, onReview }: Props) {
   const box = useRef<HTMLElement>(null);
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [shownBefore] = useState(() => sheetFor(game)); // where they left it, if this harbor was shown before
@@ -51,7 +52,7 @@ export function HarborResults({ game, cast, peek, children, parrot = false }: Pr
 
   return (
     <section ref={box} className="harbor-results" data-sheet={up ? 'up' : 'down'} aria-label="Today's harbor">
-      <div className="harbor-results__stage"><HarborScene cast={cast} parrot={parrot} /></div>
+      <div className="harbor-results__stage"><HarborScene cast={cast} parrot={parrot} onReview={onReview} /></div>
       <div className="harbor-results__sheet">
         <button type="button" className="harbor-results__handle" aria-expanded={up}
           onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { startY.current = null; }}

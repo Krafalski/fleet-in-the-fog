@@ -1,3 +1,4 @@
+import { HARBOR_AWARDS } from '../../rules/harbor';
 import { describe, expect, test } from 'vitest';
 import { cycleCast, cycleSteps, readPreview } from './previewUrl';
 
@@ -49,7 +50,7 @@ describe('the ?harbor= preview address', () => {
   });
   test('&kitchen-sink: every rare sighting', () => {
     const cast = readPreview('?harbor-win=&kitchen-sink')!.cast;
-    expect(cast.awards.length).toBe(11);
+    expect(cast.awards).toEqual(HARBOR_AWARDS); // every one, in the scene's order
     expect(cast).toMatchObject({ shore: { show: 'parade' } });
   });
   test('dolphins', () => {
@@ -58,7 +59,7 @@ describe('the ?harbor= preview address', () => {
     expect(readPreview('?harbor=seal')!.cast).toMatchObject({ dolphins: null });
   });
   test('ghost: the loss harbor', () => {
-    expect(readPreview('?harbor=ghost,albatross&game=sea')!.cast).toEqual({ kind: 'loss', ghost: { kind: 'ghost', look: 'night' }, awards: ['albatross'] });
+    expect(readPreview('?harbor=ghost,albatross&game=sea')!.cast).toEqual({ kind: 'loss', ghost: { kind: 'ghost', look: 'night' }, awards: ['albatross'], diver: false });
   });
   test('an empty harbor is fine', () => {
     expect(readPreview('?harbor')!.cast).toMatchObject({ kind: 'win', animal: null, awards: [], pier: null, next: null });
@@ -77,5 +78,10 @@ describe('the ?harbor= preview address', () => {
     expect(readPreview('?harbor=octopus&cup')!.cast).toMatchObject({ kind: 'win', cup: { metal: 'silver', year: 1, moment: false } });
     expect(readPreview('?harbor&game=sea&year-win&cup-day=2028-01-02&year=2')!.cast).toMatchObject({ cup: { metal: 'gold', won: '2028-01-02', year: 2, moment: true } });
     expect(readPreview('?harbor')!.cast).toMatchObject({ cup: null });
+  });
+  test('?orca and ?diver bring Training\'s visitors', () => {
+    expect(readPreview('?harbor=shark&orca=beat&diver')!.cast).toMatchObject({ orca: { result: 'beat' }, diver: true });
+    expect(readPreview('?harbor=shark&orca')!.cast).toMatchObject({ orca: { result: 'tie' }, diver: false });
+    expect(readPreview('?harbor=shark')!.cast).toMatchObject({ orca: null, diver: false });
   });
 });

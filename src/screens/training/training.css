@@ -1,0 +1,97 @@
+/* Review with the pilot: the bar (Back, the helper, the steps), the step's parts, then Back / Next.
+   Structure only for now (the look comes once the parts are settled). Layer: components. */
+@layer components {
+
+.training { display: flex; flex-direction: column; gap: var(--space-16); max-width: var(--screen-w-wide); } /* two boards need the wide frame */
+.training__bar { display: flex; flex-direction: column; gap: var(--space-8); scroll-margin-top: var(--space-8); }
+.training__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.training__back { min-height: 44px; padding: 0 var(--space-16); }
+.training__steps { display: flex; gap: var(--space-4); overflow-x: auto; scrollbar-width: thin; padding-bottom: var(--space-4); }
+.training__step { flex: none; min-height: 44px; padding: 0 var(--space-12); border-radius: var(--radius-pill); white-space: nowrap; }
+.training__step.is-at { background: var(--picked); }
+.training__body { display: flex; flex-direction: column; gap: var(--space-16); }
+.training__cards { display: grid; align-items: start; gap: var(--space-16); }
+.training__nav { display: flex; justify-content: space-between; gap: var(--space-8); }
+.training__nav button { white-space: nowrap; }
+.training__nav .primary-btn:only-child { margin-left: auto; }
+.training__note { text-align: center; }
+
+.helper-pick { display: flex; align-items: center; gap: var(--space-8); }
+.helper-pick select { min-height: 44px; }
+
+.training-card { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border: 1px dashed var(--line-dashed); border-radius: var(--radius-l); }
+.training-card table { width: 100%; border-collapse: collapse; }
+.training-card th, .training-card td { padding: var(--space-4); text-align: right; }
+.training-card th[scope="row"] { text-align: left; }
+/* Every table in the review alternates its rows, so each one reads straight across. */
+.training-card tbody tr:nth-child(odd) { background: var(--line-soft); }
+.summary-card th small { display: block; font-weight: var(--fw-regular); }
+.compare-guesses th[scope="row"] { text-align: center; }
+.end-card__badges { display: flex; flex-wrap: wrap; gap: var(--space-8); padding: 0; margin: 0; list-style: none; }
+.end-card__badges li { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-4) var(--space-12) var(--space-4) var(--space-4);
+  border-radius: var(--radius-pill); box-shadow: var(--ring-line); font-size: var(--fs-13); }
+.end-card__badges .is-found { background: var(--highlight-pale); box-shadow: 0 0 0 1px var(--highlight-deep); color: var(--highlight-text); font-weight: var(--fw-medium); }
+/* Not found this time, or not yet in the chest: faded, like the grayed-out urchin. */
+:is(.end-card__badges, .chest-shelf__row) .is-unfound { color: var(--text-quiet); }
+:is(.end-card__badges, .chest-shelf__row) .is-unfound svg { opacity: 0.35; filter: grayscale(1); }
+
+/* The treasure chest in the top bar, and its shelf. */
+.chest-pick { position: relative; margin-left: auto; }
+.chest-pick__btn { display: flex; align-items: center; gap: var(--space-6); min-height: 44px; padding: 0 var(--space-12); font-weight: var(--fw-semibold); }
+.chest-shelf { position: absolute; right: 0; top: calc(100% + var(--space-6)); z-index: 5; width: min(340px, calc(100vw - 2 * var(--gutter)));
+  border-style: solid; background: var(--card-paper); box-shadow: var(--shadow-card); }
+.chest-shelf h2 { margin: 0 0 var(--space-8); }
+.chest-shelf__row { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); padding: 0; margin: 0; list-style: none; text-align: center; font-size: var(--fs-12); }
+.chest-shelf__row li { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.chest-shelf__row b { font-size: var(--fs-14); }
+/* The pearl's glint twinkles now and then; still with reduced motion. */
+.treasure__glint { transform-box: fill-box; transform-origin: center; animation: treasureGlint 4s ease-in-out infinite; }
+@keyframes treasureGlint { 0%, 70%, 100% { opacity: 0; transform: scale(0.4); } 80% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .treasure__glint { animation: none; opacity: 0.8; } }
+.end-card__reveal { align-self: center; min-height: 44px; padding: 0 var(--space-16); }
+
+/* The two boards: side by side when there's room, one above the other otherwise. */
+.training-boards { display: grid; gap: var(--space-16); }
+.review-board { min-width: 0; padding: var(--space-12); border: 1px dashed var(--line-dashed); border-radius: var(--radius-l); }
+.review-board__rows { display: flex; flex-direction: column; gap: var(--space-4); padding: 0; list-style: none; }
+.review-row { display: flex; min-width: 0; align-items: center; gap: var(--space-8); min-height: 44px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-m); border: 1px solid transparent; }
+.review-row.is-step { border-color: var(--line-strong); }
+.review-row.is-later { opacity: 0.4; }
+.review-row__n { width: 1.5em; }
+.review-row__sea { display: flex; flex: 1; min-width: 0; gap: var(--space-2); }
+.review-row__slot { display: grid; place-items: center; flex: 1; min-width: 0; max-width: 40px; height: 32px; border-radius: var(--radius-s); background: var(--line-soft); }
+/* What's now certain: a known spot glows (an inset ring keeps a gap between neighbors), a ship surely in the fleet
+   gets a softer dashed ring, and a ruled-out ship dims. */
+.review-row__slot.is-known { background: var(--review-known-bg); box-shadow: var(--ring-highlight-inset), var(--glow-highlight); }
+.review-row__slot.is-sure { outline: 1px dashed var(--review-sure-ring); outline-offset: -2px; }
+.review-row__slot.is-out > * { opacity: 0.35; }
+.review-row__bars { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
+.review-row__bar { --fill: 0%; height: 6px; border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--review-bar-fill) var(--fill), var(--line-soft) 0); }
+.review-row__bar--locked { --review-bar-fill: var(--review-bar-locked); }
+/* The fleets-left column: a fixed width for up to 6 characters ("46,656", every fleet with 6 spots), so the ships,
+   the anchors and the board never change size with the number. */
+.review-board__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); }
+.review-row__left { flex: none; width: 6.5ch; text-align: right; }
+.review-board__left-head { flex: none; padding-right: var(--space-4); font-size: var(--fs-13); text-align: right; }
+.review-board__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-row__left { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.review-row .pegs { flex: none; }
+
+@media (min-width: 760px) {
+  .training-boards { grid-template-columns: 1fr 1fr; }
+  .training__cards { grid-template-columns: 1fr 1fr; }
+}
+/* A phone sideways is wide enough for two boards if the boats shrink. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .training-boards { grid-template-columns: 1fr 1fr; }
+  .review-row__slot { height: 26px; }
+}
+
+/* The way in: Review with the pilot in the results, and Review under a finished Open Sea game in the Harbor log. */
+.review-offer { display: grid; justify-items: center; gap: var(--space-4); margin-top: var(--space-12); }
+.day-game-cell { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.day-game-cell > .day-game { flex: 1; }
+.day-game__review { align-self: stretch; min-height: 44px; margin-left: var(--space-8); border-radius: var(--radius-pill); border: 1px solid var(--line-strong); font-size: var(--fs-13); }
+
+}

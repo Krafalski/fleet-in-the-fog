@@ -9,18 +9,14 @@ import type { Feedback, GameState, NoteFlag } from '../model/game';
 // Rows added each time the player taps Keep trying after a loss.
 export const KEEP_TRYING_ROWS = 10;
 
-// How many spots a game has: a practice game's own size, or its mode's (daily games, and practice saved before
-// Practice had sizes).
+// How many spots a game has: a practice game's own size, or its mode's.
 export const slotsOf = (state: Pick<GameState, 'mode' | 'slots'>): number => state.slots ?? MODES[state.mode].slots;
 // A practice game's setup, from its state.
 export const setupOf = (state: GameState): PracticeSetup => ({ perSpot: state.perSpot, slots: slotsOf(state) });
 
-// The rows a game starts with: its mode's guesses, or Practice's for its setup (rules/practice.ts). A practice game
-// saved under the old rules may already have more guesses than that: it keeps them, plus the row being played.
+// The rows a game starts with: its mode's guesses, or Practice's for its setup (rules/practice.ts).
 export function firstTryRows(state: GameState): number {
-  if (!isPractice(state.mode)) return MODES[state.mode].maxGuesses;
-  const made = (state.tries ?? [])[0] ?? state.guesses.length;
-  return Math.max(practiceGuesses(setupOf(state)), made + (state.status === 'playing' && !state.tries?.length ? 1 : 0));
+  return isPractice(state.mode) ? practiceGuesses(setupOf(state)) : MODES[state.mode].maxGuesses;
 }
 
 // How many rows this board has right now: the first try's rows, plus 10 for every Keep trying. Found on a Keep
@@ -117,6 +113,7 @@ export function reducer(state: GameState, action: Action): GameState {
       earlierGuesses: totalGuesses(state),
       revealed: false,
       notes: {}, // a new round starts with a clean board
+      hintLog: state.hintLog?.map((h) => ({ ...h, row: 0 })), // hints carry into the new round, known from its start
       markedOut: [], markedIn: [], // ...and a clean tray (Lookout's ruled-out ships stay: they were paid for)
       tries: [],
     };
@@ -142,8 +139,6 @@ export function reducer(state: GameState, action: Action): GameState {
 
   // Only once the game is over: the fleet is shown.
   if (action.type === 'REVEAL') return state.status === 'playing' ? state : { ...state, revealed: true };
-
-  // Only changes how feedback is drawn, so it works at any time, even after the game is over.
 
   if (state.status !== 'playing') return state; // the board is frozen once the game is over
 
@@ -255,6 +250,7 @@ export function reducer(state: GameState, action: Action): GameState {
       return {
         ...state, locked, current, cursor: null,
         spyglasses: (state.spyglasses ?? 0) + 1,
+        hintLog: [...(state.hintLog ?? []), { kind: 'pinned', spot: action.spot, ship: action.ship, row: state.guesses.length }],
         spyglassPoints: (state.spyglassPoints ?? 0) + action.cost,
       };
     }
@@ -265,6 +261,7 @@ export function reducer(state: GameState, action: Action): GameState {
         ...state,
         ruledOut: [...state.ruledOut, action.ship],
         hintsUsed: state.hintsUsed + 1,
+        hintLog: [...(state.hintLog ?? []), { kind: 'out', ship: action.ship, row: state.guesses.length }],
         // Take the ruled-out ship off the current row.
         current: state.current.map((s) => (s === action.ship ? null : s)),
         cursor: null,

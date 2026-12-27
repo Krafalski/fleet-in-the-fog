@@ -1,12 +1,13 @@
 // Player settings that belong to this browser, not to a game: kept in localStorage.
 // (On Devvit these could move to the server later; for now they're just conveniences.)
-import { STORE } from './api';
+import { STORE } from './storeName';
 import type { Prefs } from '../model/settings';
 import { checkSaved } from '../model/validate';
+import { NO_TIPS_YET } from '../rules/harborTeaching';
 
 const KEY = `${STORE}:prefs`;
 
-const DEFAULTS: Prefs = { carry: true, practice: 'practice-easy', notesTip: false, look: 'auto', shareKeyFor: '', descriptions: 'auto', winsSeen: 0 };
+const DEFAULTS: Prefs = { carry: true, notesTip: false, look: 'auto', shareKeyFor: '', descriptions: 'auto', winsSeen: 0, harborTips: NO_TIPS_YET, animalMoves: true };
 
 // One copy in memory, read once: the same object comes back until a save, so React can tell when it changed.
 let current: Prefs | null = null;

@@ -9,7 +9,7 @@ import { BannerPlane } from './BannerPlane';
 import { notePlaneFlight, planeMayFly } from '../../../data/api';
 import { FLAG_TAP } from '../../../dev/flags';
 import { SpotMarks } from './SpotMarks';
-import { Pegs } from './Pegs';
+import { Pegs } from '../../../game-pieces/Pegs';
 import type { GameState } from '../../../model/game';
 import type { PlaneBoard } from '../../../model/player';
 import { cx } from '../../../ui/cx';

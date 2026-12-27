@@ -54,7 +54,7 @@ export const trackFor = (mode: DailyMode): Track => (mode === 'hard' || mode ===
 export const STREAK_MONTHS = 60;  // days played that count as the streak months
 export const STREAK_CAP = 30;     // the longest streak a look asks for
 export const WINS_PER_BOAT = 30;  // after the streak months: daily wins in a game from one look to the next
-export const WINS_PER_BOAT_YEAR_2 = 18; // year two's looks come quicker, so the second galleon lands at 720 wins (Karo, Dec 24)
+export const WINS_PER_BOAT_YEAR_2 = 18; // year two's looks come quicker, so the second galleon lands at 720 wins
 // The daily wins between a look and the one before it, after the streak months.
 export const gapOf = (step: Step) => (step.year === 2 ? WINS_PER_BOAT_YEAR_2 : WINS_PER_BOAT);
 export const SEA_LAG = 1;         // the Open Sea's streak looks come this many days after the Bay's
@@ -88,7 +88,7 @@ export function stepNeeds(step: Step, l: Ladder): { wins: number; days: number }
   if (isStreakStep(step) && inStreakMonths(l)) return { wins: step.need, days: Math.min(step.need, STREAK_CAP) };
   // Wins when the boat before this one comes: the newest look's wins, plus the gap to each look still waiting ahead of it.
   const before = l.base[step.track] + pending.slice(0, Math.max(place, 0)).reduce((sum, s) => sum + gapOf(s), 0);
-  // The Golden galleon breaks the rhythm on purpose, to land on a full year for an every-day player (Karo, Dec 19).
+  // The Golden galleon breaks the rhythm on purpose, to land on a full year for an every-day player.
   if (step.year === 1 && step.kind === YEAR_BOAT) return { wins: Math.max(step.need, before + YEAR_BOAT_GAP), days: 0 };
   return { wins: before + gapOf(step), days: 0 };
 }

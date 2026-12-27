@@ -1,4 +1,4 @@
-# One-time (CSS refactor phase 4, Dec 18): drops the bare-button lines (padding: 0, border: 0, background: none,
+# One-time (CSS refactor phase 4): drops the bare-button lines (padding: 0, border: 0, background: none,
 # font: inherit, cursor: pointer, color: inherit) from rules whose class is only ever on a <button>, now that
 # styles/elements.css gives every button those. Dry run by default; --write applies. Checked with style-diff.
 import re,glob,sys,os

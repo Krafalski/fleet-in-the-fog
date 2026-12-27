@@ -13,6 +13,19 @@ export function darker(hex: string, by = 0.78) {
 }
 
 // The biplane on its own, facing right (no banner). Drawn in the banner plane's 250x48 space, x 166 to 244.
+// The cloth banner the biplane tows on a year-win day (screens/harbor-scene/YearWin.tsx), its words in the middle.
+// Drawn in the plane's own space (viewBox -200 0 450 48): the banner on the left, its ropes to the plane's tail.
+export function TowBanner({ text }: { text: string }) {
+  return (
+    <>
+      <path d="M-196 10 Q-190 7 -184 10 L132 10 L132 38 L-184 38 Q-190 41 -196 38 Q-191 31 -196 24 Q-191 17 -196 10 Z"
+        fill="#FFF8EC" stroke="#5B4A3A" strokeWidth="1.6" strokeLinejoin="round" />
+      <text x="-32" y="30" textAnchor="middle" fontFamily="Georgia, serif" fontSize="17" fontWeight="700" fill="#A2412E">{text}</text>
+      <path d="M132 11 L170 24 M132 37 L170 24" stroke="#5B4A3A" strokeWidth="1.2" fill="none" />
+    </>
+  );
+}
+
 export function PlaneBody({ main, dark }: { main: string; dark: string }) {
   return (
     <g className="flyover__plane">

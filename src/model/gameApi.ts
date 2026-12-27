@@ -54,6 +54,22 @@ export type GameApi = {
   loadDayStats(dateKey: string, mode: Mode): Promise<DayStats | null>;
   // Post the player's note as a Reddit comment. Needs the server.
   postComment(dateKey: string, text: string): Promise<void>;
+  // Optional: save codes, a backup to copy and paste back (docs/SAVE-CODE.md). A version that saves on a server
+  // leaves this out, and Settings then shows no save section.
+  saveCodes?: SaveCodes;
+};
+
+export type SaveCodes = {
+  make(today: string): string;   // this device's save, as a code
+  check(text: string): SaveCheck; // a pasted code: what it holds, and how to load it, or what's wrong with it
+};
+// load replaces this device's progress with the pasted save (the caller reloads the page after).
+export type SaveCheck = { summary: SaveSummary; load(today: string): void } | { problem: string };
+export type SaveSummary = {
+  games: number; won: number;
+  firstDay: string | null; lastDay: string | null; // the first and last puzzle days with a result
+  currentBoat: string | null;                      // the name of the newest boat earned
+  baySightings: number; seaSightings: number;
 };
 
 export type HarborExtras = { sightings: Partial<Record<SightingKind, Sighting[]>>; repairedToday: boolean; logWins: number };

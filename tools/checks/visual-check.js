@@ -46,7 +46,7 @@ const seeded = () => { let s = 12345; Math.random = () => { s = (s * 1103515245 
     for (const [lab, n] of [['Harbor log', '10-harbor-log'], ['Your fleet', '11-fleet'], ['How to play', '12-help']]) {
       await p.getByRole('button', { name: lab, exact: true }).first().click(); await p.waitForTimeout(700); await snap(p, n);
     }
-    // More states (Dec 18, for the CSS refactor): a half-filled row, a loss before and after the reveal, a streak
+    // More states (for the CSS refactor): a half-filled row, a loss before and after the reveal, a streak
     // repair on offer, and a harbor with everything earned.
     p = await go('?fresh&seed=12'); await intro(p); for (const c of 'bc') await p.keyboard.press(c); await p.waitForTimeout(400); await snap(p, '13-half-row');
     p = await go('?answer=YPRG,GGPYR'); await intro(p); await pill(p, 'Difficulty', /^Open Sea/); await p.waitForTimeout(300);

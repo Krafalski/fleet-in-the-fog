@@ -17,7 +17,7 @@
 import { addDays } from '../../rules/dates';
 import { BADGES, LOOK_FOR, TRACKS, computeStreak, ghostFor, stepKey, trackFor } from '../../rules/badges';
 
-// The old boat rules (before Dec 19), frozen here with the rest of v1: every look needs that many wins in its game
+// The old boat rules (before the boat ladder), frozen here with the rest of v1: every look needs that many wins in its game
 // and a streak of that many days, never more than 30. (The game now uses the ladder in rules/badges.ts.)
 const STEPS: Step[] = TRACKS.flatMap((track) => ([1, 2] as const).flatMap((year) =>
   BADGES.filter((b) => b.days !== null).map((b) => ({
@@ -193,7 +193,7 @@ function repairState(results: Record<string, DayResult>, today: string) {
   const offer: RepairOffer | null = gap && cost
     ? { missedDays: gap.length, cost, streakAfter: computeStreak(solved, today, new Set([...used.days, ...gap])) }
     : null;
-  // Added Dec 7 (not in the old code) so the oracle still fills every Progress field; same rule as rules/progress.ts.
+  // Added later (not in the old code) so the oracle still fills every Progress field; same rule as rules/progress.ts.
   const everFound = earned.ones + earned.threes + TEST_REPAIRS.ones + TEST_REPAIRS.threes + added.ones + added.threes > 0;
   return { repairs, nextRepairIn: daysToNextRepair(daysPlayed), offer, gap, used, everFound };
 }
@@ -447,7 +447,7 @@ export const localApi: GameApi = {
       looksEarnedBy: read<Record<string, string>>(BOAT_LOOKS_BY_KEY, {}),
       wins: winsFrom(results),
       trophy: read<string | null>(TROPHY_KEY, null),
-      cups: {}, // the year's cups came after this code (Dec 24)
+      cups: {}, // the year's cups came after this code
       albatross: readAlbatrosses()[0] ?? null,
       albatrossCount: readAlbatrosses().length,
       nautilus: [...readNautilus()].sort()[0] ?? null,
@@ -470,7 +470,7 @@ export const localApi: GameApi = {
       repairsDone: false, // v1 kept repairs coming forever
       bestStreak: 0,      // v1 had no best streak
       repairOffer: offer,
-      // v1 had no boat ladder (added Dec 19): an empty one, so it still fits the Progress type. Tests set it aside.
+      // v1 had no boat ladder (added later): an empty one, so it still fits the Progress type. Tests set it aside.
       ladder: { wins: { bay: 0, sea: 0 }, streak: 0, daysPlayed: 0, earned: {}, base: { bay: 0, sea: 0 } },
     };
   },

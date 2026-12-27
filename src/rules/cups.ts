@@ -1,4 +1,4 @@
-// The year's cups (Karo, Dec 24; docs/mockups/year-win-mockup.html): one for each game, at a full year of daily wins
+// The year's cups (docs/mockups/year-win-mockup.html): one for each game, at a full year of daily wins
 // in it. Silver for the Bay, gold for the Open Sea. At two years the same cup fills with treasure.
 // The day a game wins its cup, its harbor plays the year-win scene; after that the cup rests on the sand.
 import type { Track } from '../model/ids';

@@ -9,14 +9,17 @@
 // - An old save is moved to the new layout the first time it's opened (data/migrate.ts). The old keys are kept.
 import { addDays } from '../rules/dates';
 import { BADGES, ghostFor, trackFor } from '../rules/badges';
-import { LAUNCH_DATE, MODES, SPYGLASS_COST, gameScore, isPractice, otherGameOf, isWin, nextHint, playedOnFor, puzzleForDate, score, scoreSpots, spyglassSpot } from '../rules/game';
-import { practiceSightingFor } from '../rules/sightings';
-import { boardRows, newGame, slotsOf, totalGuesses } from '../rules/reducer';
+import { LAUNCH_DATE, MODES, SPYGLASS_COST, atNoon, gameScore, isNoon, isPractice, otherGameOf, isWin, nextHint, playedOnFor, puzzleForDate, score, scoreSpots, spyglassSpot } from '../rules/game';
+import { PRACTICE_LADDERS, practiceHarbor, practiceSightingFor } from '../rules/sightings';
+import { boardRows, newGame, setupOf, slotsOf, totalGuesses } from '../rules/reducer';
+import { PRACTICE_START, practiceKept, type PracticeSetup } from '../rules/practice';
 import { ARCHIVE_WINS_NEEDED, awardsDue, goldenLeft, progressOf, repairState, resultScore, statsOf, streakOf } from '../rules/progress';
-import { alwaysPlane, answerTrial, testGame } from '../dev/flags';
+import { alwaysPlane, testGame } from '../dev/flags';
 import { localStore, type SaveStore } from './store';
+import { STORE } from './storeName';
+import { makeSaveCodes } from './saveCodes';
 import { moveToV2 } from './migrate';
-import { checkGameState } from '../model/validate';
+import { checkGameState, checkSaved } from '../model/validate';
 import { todayKey } from './today';
 import {
   allFactKeys, devForget, devPutResult, devPutSighting, hasMoved, readRecord, saveBoat, saveCup, saveFind, saveGolden, saveLook,
@@ -29,9 +32,7 @@ import type { GameApi } from '../model/gameApi';
 
 export { ARCHIVE_WINS_NEEDED, EXTRA_KINDS, resultScore } from '../rules/progress';
 
-// Test games get their own storage, so flipping testGame never mixes them with real games.
-// ?answer=... trial games (dev/flags) get a save of their own too, wiped on every page load in devUrl.ts.
-export const STORE = answerTrial ? 'fog-trial' : testGame ? 'fog-test' : 'fog';
+export { STORE };
 // Test games start with a few repairs, so the repair flow can be tried without playing for weeks.
 const TEST_REPAIRS: RepairStock = testGame ? { ones: 2, threes: 2 } : { ones: 0, threes: 0 };
 // A game's hidden fleet: the day's, or a practice game's, in its own size.
@@ -41,8 +42,11 @@ const puzzleOf = (state: GameState) => puzzleForDate(state.dateKey, state.mode, 
 export const newPracticeKey = () => `practice-${Date.now()}`;
 
 const gameOf = (state: { dateKey: string; mode: Mode }) => `${state.dateKey}:${state.mode}`;
-// There is only ever one practice game in progress per size, so it has one fixed key.
-const gameSaveKey = (dateKey: string, mode: Mode) => (isPractice(mode) ? mode : `game:${dateKey}:${mode}`);
+// Practice has one save (docs/PRACTICE-ONE-SAVE-PLAN.md): the game, and the setup a new game uses.
+const PRACTICE_KEY = 'practice';
+const PRACTICE_SETUP_KEY = 'practice-setup';
+const OLD_PRACTICE_KEYS = ['practice-easy', 'practice-hard']; // the old saves, one per size, now dropped
+const gameSaveKey = (dateKey: string, mode: Mode) => (isPractice(mode) ? PRACTICE_KEY : `game:${dateKey}:${mode}`);
 
 export type Api = GameApi & {
   // Saved values that didn't pass their check (skipped, so the game keeps going), for the Dev bar.
@@ -51,6 +55,16 @@ export type Api = GameApi & {
 
 export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0, threes: 0 }): Api {
   let problems: string[] = [];
+  for (const old of OLD_PRACTICE_KEYS) store.remove(old); // dropped, not moved (only family plays the web)
+
+  // The setup a new practice game uses: the last one played, or the Open Sea the very first time.
+  function practiceSetup(): PracticeSetup {
+    try {
+      const saved: unknown = JSON.parse(store.get(PRACTICE_SETUP_KEY) ?? 'null');
+      if (saved !== null && checkSaved(`fog:${PRACTICE_SETUP_KEY}`, saved).length === 0) return saved as PracticeSetup;
+    } catch { /* unreadable: start fresh */ }
+    return PRACTICE_START;
+  }
 
   // The player's saved facts, as one record. Moves an old save first, the first time.
   function record(): PlayerRecord {
@@ -89,6 +103,8 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
 
     peekGame(dateKey, mode) {
       const key = gameSaveKey(dateKey, mode);
+      // Read before the save's own check below: reading the record can reset the problems list.
+      const played = isPractice(mode) ? undefined : record().results[gameOf({ dateKey, mode })];
       const text = store.get(key);
       let saved: Partial<GameState> | null = null;
       try { saved = text ? JSON.parse(text) : null; } catch { saved = null; }
@@ -97,23 +113,35 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       // replaces it.
       if (saved !== null) {
         const found = checkGameState(saved);
-        if (saved.mode !== undefined && saved.mode !== mode) found.push('game: mode is not the one asked for');
+        if (saved.mode !== undefined && saved.mode !== mode && !isPractice(mode)) found.push('game: mode is not the one asked for');
         if (found.length) {
           problems = [...new Set([...problems, ...found.map((p) => `${key} ${p}`)])];
           saved = null;
         }
       }
       // Start from a fresh game, so a save from an older version still has every field.
+      // Practice: the game in progress, or a finished one until the midnight after it ended; otherwise a new game
+      // with the last setup (the Open Sea the very first time).
       if (isPractice(mode)) {
-        const fresh = newGame(saved?.dateKey ?? newPracticeKey(), mode);
-        return saved ? { ...fresh, ...saved } : fresh;
+        const kept = saved && (saved.status === 'playing' || (saved.endedOn !== undefined && practiceKept(saved.endedOn, todayKey())));
+        if (!saved || !kept) return newGame(newPracticeKey(), mode, [], practiceSetup());
+        const fresh = newGame(saved.dateKey ?? newPracticeKey(), mode, [], { perSpot: saved.perSpot ?? PRACTICE_START.perSpot, slots: saved.slots ?? MODES[mode].slots });
+        return { ...fresh, ...saved, mode };
       }
       const fresh = newGame(dateKey, mode, puzzleForDate(dateKey, mode).ruledOut);
-      return saved ? { ...fresh, ...saved } : fresh;
+      if (saved) return { ...fresh, ...saved };
+      // Finished already, but its board isn't on this device (played on another one, or loaded from a save code,
+      // which keeps rows for the last week only): a fresh board as a Replay, so it plays just for fun and the first
+      // game still counts.
+      return played ? { ...fresh, rounds: (played.rounds ?? 1) + 1, earlierGuesses: played.guesses } : fresh;
     },
 
     async saveGame(state) {
-      store.set(gameSaveKey(state.dateKey, state.mode), JSON.stringify(state));
+      // A practice game remembers the day it ended (it's kept until the midnight after), and its setup is the one the
+      // next new game uses.
+      const saved = isPractice(state.mode) && state.status !== 'playing' && !state.endedOn ? { ...state, endedOn: todayKey() } : state;
+      store.set(gameSaveKey(state.dateKey, state.mode), JSON.stringify(saved));
+      if (isPractice(state.mode)) store.set(PRACTICE_SETUP_KEY, JSON.stringify(setupOf(state)));
     },
 
     async submitGuess(state, guess) {
@@ -176,14 +204,14 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       // A win after Keep trying: a hermit crab. The day's result stays the first try's (the loss).
       const hermit = state.status === 'won' && tries.length > 0 && daily ? sight('hermit', key, today) : undefined;
       // Lost the first Keep trying too (in the Bay or the Open Sea): a barnacle, for sticking with it no matter what.
-      // Once ever. Rare on purpose: Keep trying has 10 more rows (Karo, Dec 24).
+      // Once ever. Rare on purpose: Keep trying has 10 more rows.
       const barnacle = state.status === 'lost' && tries.length === 1 && daily && count('barnacle') === 0
         ? (sight('barnacle', key, today), true) : undefined;
       // A practice win far past the board's rows: a sea urchin, the one thing practice counts (rules/sightings.ts).
       // Saved with no game (practice games aren't days); its slot is the practice game, so it counts once a game.
       if (!daily && state.status === 'won') {
         const kind = practiceSightingFor(gameScore(state.guesses.length, state.hintsUsed, state.spyglassPoints ?? 0), state);
-        if (kind === 'urchin' || kind === 'coralurchin') saveSighting(store, kind, state.dateKey, { game: null, on: today });
+        if (kind === PRACTICE_LADDERS[practiceHarbor(state)].beyond) saveSighting(store, kind as SightingKind, state.dateKey, { game: null, on: today });
       }
       const before = record();
       // Practice never counts, and the first finished try is the one that counts, forever.
@@ -198,12 +226,17 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       const rec = record();
       const streak = streakOf(rec, today);
       const newBadges = award(rec, today, state.status === 'lost' ? [ghostFor(state.mode as DailyMode)] : [], key);
+      // A daily loss (the first try, the one that counts): the buttercup urchin comes to keep you company, whatever happens
+      // after (Keep trying, Reveal). Once a game.
+      const buttercup = state.status === 'lost' ? sight('buttercupurchin', key, today) : undefined;
       const won = state.status === 'won';
       const other = rec.results[`${state.dateKey}:${otherGameOf(state.mode as DailyMode)}`]; // the same board in the other game
       // Both games of the same puzzle day won with the same score: a nautilus.
       const nautilus = won && other?.status === 'won' && resultScore(other) === resultScore(result) ? sight('nautilus', key, today) : undefined;
       // Both won, and the Bay took more guesses than the Open Sea: a crab (guesses only, so a hint can't buy one).
-      const bay = rec.results[`${state.dateKey}:easy`], sea = rec.results[`${state.dateKey}:hard`];
+      // The pair's two games: morning with morning, noon with noon (the noon boards get a crab too).
+      const noon = isNoon(state.mode);
+      const bay = rec.results[`${state.dateKey}:${atNoon('easy', noon)}`], sea = rec.results[`${state.dateKey}:${atNoon('hard', noon)}`];
       const crab = won && bay?.status === 'won' && sea?.status === 'won' && bay.guesses > sea.guesses ? sight('crab', key, today) : undefined;
       // A win on the very last row of the first try: a walrus (phew).
       const walrus = won && !tries.length && state.guesses.length === MODES[state.mode].maxGuesses
@@ -218,7 +251,7 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
           if (kind === 'starfish') starfish = true; else sanddollar = true;
         }
       }
-      return { streak, newBadges, nautilus, crab, hermit, walrus, starfish, sanddollar };
+      return { streak, newBadges, nautilus, crab, hermit, walrus, starfish, sanddollar, buttercup };
     },
 
     async loadResults(dateKeys, mode) {
@@ -290,6 +323,8 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
     async postComment() {
       // Nothing to post to yet. On Devvit, the server submits this as a comment on the day's post.
     },
+
+    saveCodes: makeSaveCodes(store),
   };
   return api;
 }

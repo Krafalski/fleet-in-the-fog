@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadPrefs } from '../../../data/prefs';
 import { BADGES, STEPS, ghostFor, stepKey, trackFor } from '../../../rules/badges';
-import { nextBoatCard, stepLabel } from '../../../rules/boatCards';
+import { newStepCard, nextBoatCard } from '../../../rules/boatCards';
 import { MODES, gameScore, isCurrentBoard } from '../../../rules/game';
 import { totalGuesses } from '../../../rules/reducer';
 import { RepairCard } from '../../../game-pieces/RepairCard';
@@ -17,6 +17,8 @@ import { ResultStats } from './ResultStats';
 import { StreakFlag } from './StreakFlag';
 import { SightingNotes } from './SightingNotes';
 import { ThisGame } from './ThisGame';
+import { canReview } from '../../../rules/review';
+import type { ReviewBoard } from '../../../rules/review';
 import { KeepPlaying } from '../../../game-pieces/KeepPlaying';
 import { EarnedCards } from './EarnedCards';
 import { useResultsData } from './useResultsData';
@@ -41,9 +43,10 @@ type Props = {
   onReveal: () => void;      // after a loss: lift the fog and show the fleet
   onKeepTrying: () => void;  // after a loss: play the same fleet again (a Replay; it doesn't count)
   onShowGuesses?: () => void; // the finished board
+  onReview?: (board: ReviewBoard) => void; // Review with the pilot (Open Sea games only)
 };
 
-export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet, onReveal, onKeepTrying, onPlayDay, onShowGuesses, still }: Props) {
+export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenFleet, onReveal, onKeepTrying, onPlayDay, onShowGuesses, onReview, still }: Props) {
   const { next, day, progress, everyone, sightings, repairDone, repairStreak } = useResultsData(state, outcome, today);
   const { streak, badges, looksEarned, looksEarnedBy, cups, repairs, offer } = progress;
 
@@ -73,7 +76,8 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   const harbor = harborOf(state.mode);
   // Copied to share (this board): the harbor's parrot perches by the lighthouse. The share key's saved board
   // remembers it across visits.
-  const boardId = `${state.dateKey}:${state.mode}`;
+  const boardId = `${state.dateKey}:${state.mode}`; // this game's key ('2026-12-25:hard')
+  const reviewMode = canReview(state.mode) ? state.mode : null; // only Open Sea games have a review
   const [shared, setShared] = useState(() => loadPrefs().shareKeyFor === boardId);
   const creature = sightingFor(points, harbor);
   const top = topScore(harbor);
@@ -85,25 +89,28 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   // in year 1 and year 2, earned in order on the ladder (rules/badges.ts).
   // Otherwise it shows the last look earned in this game's track, greyed out, with what the next one needs.
   const track = trackFor(state.mode as DailyMode);
-  const resultKey = `${state.dateKey}:${state.mode}`;
-  const reachedToday: Step[] = counted ? STEPS.filter((st) => looksEarnedBy[stepKey(st)] === resultKey) : [];
+  const reachedToday: Step[] = counted ? STEPS.filter((st) => looksEarnedBy[stepKey(st)] === boardId) : [];
   // More than one step on the same day (a new boat and new colors, say): EarnedCards flips through them, biggest first.
   const steps = [...reachedToday].reverse();
+  // A new boat, or a new look of a boat that was already in the fleet before this game.
+  const cardFor = (st: Step) => newStepCard(st, !STEPS.some((o) => o.kind === st.kind && looksEarned[stepKey(o)] && looksEarnedBy[stepKey(o)] !== boardId));
   // Only the game that was lost shows the ghost ship; a win on the same day shows the usual boat card. It drifts by
-  // after every loss, not just the first one that adds it to your fleet: a little company (Karo, Dec 24).
+  // after every loss, not just the first one that adds it to your fleet: a little company.
   // Bay losses bring the light ghost, Open Sea losses the dark one.
   const ghostToday = counted?.status === 'lost' && !!badges[ghostFor(state.mode as DailyMode)];
   const ghost = BADGES.find((b) => b.days === null);
   // Nothing new today: the next look in this track, greyed, and what it still needs (rules/boatCards.ts).
   const quiet = nextBoatCard(track, looksEarned, progress.ladder);
   // The year's cup this game won, if it did (rules/cups.ts): its own card, and the harbor's year-win scene.
-  const cupToday = Object.entries(cups).find(([, won]) => won.by === `${state.dateKey}:${state.mode}`)?.[0] ?? null;
+  const cupToday = Object.entries(cups).find(([, won]) => won.by === boardId)?.[0] ?? null;
   // The win screen (docs/HARBOR-PLAN.md; the old one: ?harbor-win=old): the harbor plays, then these
   // results roll up over it. On a loss, only once the fleet is shown (the harbor would give the answer away).
   const harborCast = useHarborCast({ state, won, points, progress, sightings, today, reload: outcome });
   // The harbor: a win, a loss once the fleet is revealed, or a loss found on Keep trying (the first try counts, so it's
-  // the loss's harbor: the ghost ship, with the hermit crab: Karo, Dec 24).
-  const inHarbor = harborWin && !!harborCast && (won || state.status === 'lost' && state.revealed || state.status === 'won');
+  // the loss's harbor: the ghost ship, with the hermit crab).
+  const lossRevealed = state.status === 'lost' && state.revealed;
+  const foundOnKeepTrying = state.status === 'won' && !won;
+  const inHarbor = harborWin && !!harborCast && (won || lossRevealed || foundOnKeepTrying);
   // A game that just ended: move focus to the heading, so screen readers announce the result (there's no popup
   // on daily games). A day opened already finished ("still") leaves focus alone.
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -142,7 +149,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
         <EarnedCards boxRef={earnedRef} minHeight={repairDone ? earnedHeight : undefined}
         won={won} creature={creature} harbor={harbor} sightedLine={`Sighted in ${points}${points > top ? ` (${top} or more)` : ''}`}
         repair={offer || repairDone ? <RepairCard repairs={repairs} offer={offer} onUse={mend} repairedTo={repairDone?.streak} earned={repairDone?.boats} /> : null}
-        steps={won ? steps : []} stepLabel={stepLabel}
+        steps={won ? steps : []} cardFor={cardFor}
         animalStill={won && steps.length > 0 && !firstSighting}
         ghost={ghostToday && ghost ? { kind: ghost.kind, name: ghost.name, look: trackFor(state.mode as DailyMode) === 'sea' ? 'night' : 'color' } : null}
         quiet={quiet}
@@ -163,7 +170,7 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
         </div>
       )}
 
-      {/* Up next (Karo, Dec 24): a button for each game, the Bay first. Each one says plainly what it opens: today's
+      {/* Up next: a button for each game, the Bay first. Each one says plainly what it opens: today's
           game, or a previous day's from the Harbor log (with its date). A game with nothing left says so. */}
       {next && onPlayDay && (
         <div className="day-panel__group">
@@ -192,11 +199,12 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
       <div className="day-panel__group">
         <h3 className="day-panel__label">Keep playing</h3>
         {/* Practice opens in the size just played; it never counts. */}
-        <KeepPlaying variant="panel" first={{ label: 'Practice', icon: <SailboatShape />, onClick: () => onMode(trackFor(state.mode as DailyMode) === 'sea' ? 'practice-hard' : 'practice-easy') }}
+        <KeepPlaying variant="panel" first={{ label: 'Practice', icon: <SailboatShape />, onClick: () => onMode('practice') }}
           onOpenLog={onOpenLog} onOpenFleet={() => onOpenFleet()} />
       </div>
 
-      <ThisGame boardId={boardId} onShowGuesses={onShowGuesses} onCopied={() => setShared(true)} share={{
+      <ThisGame boardId={boardId} onShowGuesses={onShowGuesses}
+        onReview={onReview && reviewMode ? () => onReview({ dateKey: state.dateKey, mode: reviewMode }) : undefined} onCopied={() => setShared(true)} share={{
         dateKey: state.dateKey, mode: state.mode, won, guesses, hints, spyglasses, spyPoints,
         creature: won ? creatureName(creature, harbor) : null,
         streak,
@@ -207,5 +215,6 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   );
   if (!inHarbor || !harborCast) return panel;
   const peek = won ? `Fleet found · Score ${points}` : 'The fleet slipped away';
-  return <HarborResults game={`${state.dateKey}:${state.mode}`} cast={harborCast} peek={peek} parrot={shared}>{panel}</HarborResults>;
+  const review = onReview && reviewMode ? () => onReview({ dateKey: state.dateKey, mode: reviewMode }) : undefined;
+  return <HarborResults game={`${state.dateKey}:${state.mode}`} cast={harborCast} peek={peek} parrot={shared} onReview={review}>{panel}</HarborResults>;
 }

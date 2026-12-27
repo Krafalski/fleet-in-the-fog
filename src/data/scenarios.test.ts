@@ -27,7 +27,7 @@ beforeEach(() => storage.clear());
 const canon = (v: unknown): string => JSON.stringify(v, (_k, x) =>
   x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x);
 
-// The decided differences (docs/DATA-MODEL.md, Part 7, and the boat ladder of Dec 19), taken out before comparing:
+// The decided differences (docs/DATA-MODEL.md, Part 7, and the boat ladder), taken out before comparing:
 // - looksEarnedBy: v1 left out looks with no game, v2 lists them with ''. Both read as "no game".
 // - first-sighting dates on past days: v1 showed the puzzle day for the nautilus, crab, hermit crab and the
 //   lobster/walrus/starfish family; v2 shows the day it happened. Same-day play gives the same date.
@@ -35,16 +35,18 @@ const canon = (v: unknown): string => JSON.stringify(v, (_k, x) =>
 //   The scripts play past dates while the clock says today, so v1 (the puzzle day) and v2 (the clock's day) differ
 //   here; in real play they're the same day. Their counts are still compared; their date is tested in api.test.ts.
 function decided(out: unknown, pastDays: boolean): unknown {
+  // A game's outcome: the buttercup urchin comes with every daily loss in v2 only.
+  if (out && typeof out === 'object' && 'newBadges' in out) { const o = { ...(out as Record<string, unknown>) }; delete o.buttercup; return o; }
   if (!out || typeof out !== 'object' || !('looksEarnedBy' in out)) return out;
   const p = JSON.parse(JSON.stringify(out));
-  // The boat ladder (Dec 19, docs/REWARDS-PLAN.md): the Open Sea's streak boats now come a day after the Bay's, so
+  // The boat ladder (docs/REWARDS-PLAN.md): the Open Sea's streak boats now come a day after the Bay's, so
   // only the Bay looks are compared here (the Open Sea ladder is tested in rules/badges.test.ts); v2 also reports
   // where the player stands on the ladder.
   delete p.ladder;
-  delete p.visitors; // the weekday visitors (Dec 22): v1 had none
-  delete p.trophy; delete p.cups; // the Fleet Admiral cup retired for the year's cups (Dec 24): v1 had the one, v2 the others
-  if (p.extras) { delete p.extras.urchin; delete p.extras.coralurchin; } // practice's urchins (Dec 24): v1 had none
-  delete p.repairsDone; delete p.bestStreak; // v2 only (Dec 19): repairs retire after the streak months; the best streak
+  delete p.visitors; // the weekday visitors: v1 had none
+  delete p.trophy; delete p.cups; // the Fleet Admiral cup retired for the year's cups: v1 had the one, v2 the others
+  if (p.extras) { delete p.extras.urchin; delete p.extras.coralurchin; delete p.extras.buttercupurchin; } // the urchins: v1 had none
+  delete p.repairsDone; delete p.bestStreak; // v2 only: repairs retire after the streak months; the best streak
   for (const field of ['looksEarned', 'looksEarnedBy']) {
     p[field] = Object.fromEntries(Object.entries(p[field] as Record<string, string>).filter(([key]) => !/:(sea|jewel)$/.test(key)));
   }

@@ -1,10 +1,10 @@
-// The year's cup and the biplane (rules/harbor.ts: HarborCup; Karo, Dec 24). On a year-win day the cup bursts up out
+// The year's cup and the biplane (rules/harbor.ts: HarborCup). On a year-win day the cup bursts up out
 // of the water with a splash and sparkles, and the biplane crosses right under the sun towing the banner, in front of
 // everything. After that the cup rests on the sand, water only (a paper boat there would look sunk).
 // Where they go: layout.ts (YEAR). How they move: styles/animations.css (the year win).
 import type { CSSProperties } from 'react';
 import { Trophy } from '../../art/Trophy';
-import { PLANE_COLORS, PlaneBody, darker } from '../../art/Plane';
+import { PLANE_COLORS, PlaneBody, TowBanner, darker } from '../../art/Plane';
 import type { HarborCup } from '../../rules/harbor';
 import type { YearPlaces } from './layout';
 
@@ -52,10 +52,7 @@ export function YearPlane({ places, banner, stageW }: { places: YearPlaces; bann
     <g className="year-plane" transform={`translate(0 ${places.plane.y})`}>
       <g className="year-plane__fly" style={{ '--from': `${-width}px`, '--to': `${stageW + 10}px`, '--seconds': `${places.plane.seconds}s` } as CSSProperties}>
         <svg viewBox="-200 0 450 48" width={width} height={48 * k} overflow="visible">
-          <path d="M-196 10 Q-190 7 -184 10 L132 10 L132 38 L-184 38 Q-190 41 -196 38 Q-191 31 -196 24 Q-191 17 -196 10 Z"
-            fill="#FFF8EC" stroke="#5B4A3A" strokeWidth="1.6" strokeLinejoin="round" />
-          <text x="-32" y="30" textAnchor="middle" fontFamily="Georgia, serif" fontSize="17" fontWeight="700" fill="#A2412E">{banner}</text>
-          <path d="M132 11 L170 24 M132 37 L170 24" stroke="#5B4A3A" strokeWidth="1.2" fill="none" />
+          <TowBanner text={banner} />
           <PlaneBody main={main} dark={darker(main)} />
         </svg>
       </g>

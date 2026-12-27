@@ -1,7 +1,7 @@
 import type { BaseMode, CreatureKind } from '../model/ids';
 
 export const CREATURE_KINDS: CreatureKind[] = ['seal', 'dolphin', 'shark', 'whale', 'manta', 'octopus', 'nautilus', 'squid', 'beluga', 'nessie', 'turtle', 'medic', 'crab', 'hermit', 'barnacle', 'starfish', 'sanddollar', 'lobster', 'bluelobster', 'walrus', 'pinkwalrus', 'seahorse',
-  'babyturtle', 'sailfish', 'narwhal', 'jellyfish', 'dumbo', 'anglerfish', 'sunfish', 'seadragon', 'whaleshark', 'humpback', 'puffer', 'urchin', 'coralurchin'];
+  'babyturtle', 'sailfish', 'narwhal', 'jellyfish', 'dumbo', 'anglerfish', 'sunfish', 'seadragon', 'whaleshark', 'humpback', 'puffer', 'urchin', 'coralurchin', 'buttercupurchin'];
 export const CREATURE_NAMES: Record<CreatureKind, string> = {
   seal: 'Seal',
   dolphin: 'Dolphin',
@@ -38,6 +38,7 @@ export const CREATURE_NAMES: Record<CreatureKind, string> = {
   puffer: 'Pufferfish',
   urchin: 'Lavender sea urchin',  // practice, under each ship: a score past the end of its ladder
   coralurchin: 'Coral sea urchin', // practice, totals only: the same
+  buttercupurchin: 'Buttercup sea urchin', // any daily loss: he comes to keep you company
 };
 
 // Names that change in the Open Sea, where these animals are drawn differently (art/Creature.tsx: SEA_DRAWINGS).

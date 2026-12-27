@@ -1,4 +1,4 @@
-// The day streak, flying by the results heading (Karo, Dec 24: up where the eye goes first, not in the stats row):
+// The day streak, flying by the results heading (up where the eye goes first, not in the stats row):
 // a little red flag, the number big, "day streak" under it.
 export function StreakFlag({ streak }: { streak: number | null }) {
   return (

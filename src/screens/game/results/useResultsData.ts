@@ -32,7 +32,7 @@ const EMPTY: ResultsProgress = {
 };
 
 export function useResultsData(state: GameState, outcome: Outcome | null, today: string) {
-  // Up next, for each game (Karo, Dec 24): today's, if it isn't played yet; else the oldest past day not played yet
+  // Up next, for each game: today's, if it isn't played yet; else the oldest past day not played yet
   // (from the Harbor log); else none left. Worked out once the game is over.
   const [next, setNext] = useState<UpNext | null>(null);
   useEffect(() => {

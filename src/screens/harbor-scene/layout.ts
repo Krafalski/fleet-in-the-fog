@@ -21,7 +21,7 @@ export type Stage = {
   lighthouse: { x: number; base: number; scale: number; beam: { to: number; spread: number } };
   cliff: { right: number; top: number };          // the land the lighthouse stands on, from the left edge
   rock: { left: number; right: number; top: number }; // the seal's rock, in front of the cliff, in the water
-  // The stone steps from the pier to the lighthouse (Karo's drawing, Dec 19): one flight climbs left from the
+  // The stone steps from the pier to the lighthouse (the drawing): one flight climbs left from the
   // pier's end along the rock, then a second climbs back from its top up to the lighthouse door, staggered all the
   // way. Each flight runs from its bottom step to its top one. The seal sits in front.
   steps: { flights: { from: [number, number]; to: [number, number]; n: number }[]; door: { x: number; y: number } };
@@ -61,7 +61,7 @@ export const STAGES: Record<Frame, Stage> = {
 
 // ---------- the boats ----------
 // The next boat's buoy (art/Buoy.tsx): its top-left corner and size. Nearer than the boat, in the water in front of
-// it, so its number reads (Karo, Dec 24).
+// it, so its number reads.
 export const BUOY: Record<Frame, { x: number; y: number; size: number }> = {
   wide: { x: 714, y: 296, size: 1.15 },
   tall: { x: 334, y: 334, size: 1 },
@@ -133,7 +133,7 @@ export type AnimalPlace = {
   // in front of it). The turtle swims up to nibble at it once a crossing, out in the open water past the pier.
   surface?: number;
   rings?: boolean; // the beluga blows bubble rings from its mouth that float up to the surface
-  facing?: 'left'; // swims right to left (the dolphins, with the ships): the drawing is mirrored
+  facing?: 'left'; // the drawing is mirrored: swims right to left (the dolphins, with the ships), or drawn facing left (the hermit crab)
   deep?: number;    // the whale: how far below the surface it rises from
   ifSeal?: { x: number; y: number }; // where it goes instead when the seal is on the rock (the crab: onto the pier)
   drop?: { x: number; y: number }; // the rescue dolphin leaves its life ring here, on your boat (about its middle,
@@ -172,7 +172,7 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
       members: [{ dx: 0, dy: 0, size: 2.4 }, { dx: 92, dy: 18, size: 2.2 }, { dx: 180, dy: 4, size: 2.3 }] },
     medic: { at: { x: 0, y: 300 }, swim: { from: 800, to: -140, seconds: 13, start: 0 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2.4 }],
       drop: { x: 282, y: 314 } },
-    // The Dec 22 animals, each at its own depth and speed. The squid is drawn pointing left: mirrored ('facing'), it
+    // The second wave of animals, each at its own depth and speed. The squid is drawn pointing left: mirrored ('facing'), it
     // goes pointed end first, the way it jets.
     babyturtle: { at: { x: 0, y: 330 }, swim: { from: -100, to: 790, seconds: 52, start: 0.3 }, members: [{ dx: 0, dy: 0, size: 2.2 }], surface: 30 },
     dumbo: { at: { x: 0, y: 372 }, swim: { from: -110, to: 790, seconds: 60, start: 0.45 }, members: [{ dx: 0, dy: 0, size: 2.4 }] },
@@ -193,9 +193,9 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     shark: { at: { x: 0, y: 540 }, swim: { from: -120, to: 410, seconds: 13, start: 0.45 }, members: [{ dx: 0, dy: 0, size: 2.6 }] },
     manta: { at: { x: 0, y: 470 }, swim: { from: -130, to: 410, seconds: 30, start: 0.5 }, members: [{ dx: 0, dy: 0, size: 3 }] },
     beluga: { at: { x: 0, y: 440 }, swim: { from: -120, to: 410, seconds: 28, start: 0.35 }, members: [{ dx: 0, dy: 0, size: 2.8 }], surface: 80, rings: true },
-    dolphin: { at: { x: 0, y: 400 }, swim: { from: 400, to: -260, seconds: 20, start: 0.4 }, facing: 'left',
+    dolphin: { at: { x: 0, y: 412 }, swim: { from: 400, to: -260, seconds: 20, start: 0.4 }, facing: 'left',
       members: [{ dx: 0, dy: 0, size: 2 }, { dx: 76, dy: 16, size: 1.85 }, { dx: 148, dy: 4, size: 1.95 }] },
-    medic: { at: { x: 0, y: 400 }, swim: { from: 400, to: -100, seconds: 8, start: 0 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2 }],
+    medic: { at: { x: 0, y: 412 }, swim: { from: 400, to: -100, seconds: 8, start: 0 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 2 }],
       drop: { x: 176, y: 412 } },
     babyturtle: { at: { x: 0, y: 450 }, swim: { from: -90, to: 400, seconds: 32, start: 0.3 }, members: [{ dx: 0, dy: 0, size: 2 }], surface: 30 },
     dumbo: { at: { x: 0, y: 640 }, swim: { from: -100, to: 400, seconds: 38, start: 0.45 }, members: [{ dx: 0, dy: 0, size: 2.2 }] },
@@ -207,7 +207,7 @@ export const ANIMALS: Record<Frame, Partial<Record<CreatureKind, AnimalPlace>>> 
     seahorse: { at: { x: 0, y: 600 }, swim: { from: -200, to: 400, seconds: 30, start: 0.35 }, members: school(5, 40, 18, 1.4) },
   },
 };
-// Animals without a place of their own yet (the Dec 22 newcomers): one plain lane through the middle of the water,
+// Animals without a place of their own yet (the newest ones): one plain lane through the middle of the water,
 // a slow swim across with the shared gentle bob. Give an animal its own line in ANIMALS when it gets its own show.
 const NEWCOMER: Record<Frame, AnimalPlace> = {
   wide: { at: { x: 0, y: 340 }, swim: { from: -140, to: 800, seconds: 46, start: 0.4 }, members: [{ dx: 0, dy: 0, size: 3 }] },
@@ -253,7 +253,7 @@ export function visitorPlace(frame: Frame, kind: CreatureKind, animal: AnimalPla
 
 // With a visitor, the nautilus trails in behind it: from the right, once the visitor's tail has cleared the edge, at
 // its depth (centred on it), so on the first crossing the two never meet, and the day's animal keeps the other half of
-// the water (Karo, Dec 24).
+// the water.
 const NAUTILUS_GAP = 40; // room between the visitor's tail and the nautilus as it comes in
 export function nautilusPlace(frame: Frame, visitor: AnimalPlace | null): AnimalPlace | null {
   const place = AWARDS[frame].nautilus;
@@ -283,9 +283,12 @@ export const AWARDS: Record<Frame, Partial<Record<SightingKind, AnimalPlace>>> =
     // The nautilus drifting slowly through mid-water in little pulses (with a visitor: nautilusPlace).
     nautilus: { at: { x: 0, y: 360 }, swim: { from: -80, to: 800, seconds: 80, start: 0.12 }, members: [{ dx: 0, dy: 0, size: 1.75 }] },
     // On the sand: the hermit crab plodding along with its shell; the lobster (red in the Bay, blue in the Open Sea).
-    hermit: { at: { x: 0, y: 438 }, swim: { from: -70, to: 800, seconds: 110, start: 0.08 }, members: [{ dx: 0, dy: 0, size: 1.5 }] },
+    // (His drawing faces left, so he's mirrored to walk face first.)
+    hermit: { at: { x: 0, y: 438 }, swim: { from: -70, to: 800, seconds: 110, start: 0.08 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 1.5 }] },
     lobster: { at: { x: 600, y: 444 }, members: [{ dx: 0, dy: 0, size: 1.6 }] },
     bluelobster: { at: { x: 600, y: 444 }, members: [{ dx: 0, dy: 0, size: 1.6 }] },
+    // The buttercup urchin (a daily loss: Keep trying and win), sitting on the sand, his hat doing its move.
+    buttercupurchin: { at: { x: 530, y: 444 }, members: [{ dx: 0, dy: 0, size: 1.45 }] },
   },
   tall: {
     albatross: { at: { x: 0, y: 160 }, swim: { from: -110, to: 400, seconds: 26, start: 0.55 }, members: [{ dx: 0, dy: 0, size: 2.3 }] },
@@ -294,9 +297,10 @@ export const AWARDS: Record<Frame, Partial<Record<SightingKind, AnimalPlace>>> =
     barnacle: { at: { x: 229, y: 406 }, members: [{ dx: 0, dy: 0, size: 0.55 }] },
     crab: { at: { x: 40, y: 374 }, members: [{ dx: 0, dy: 0, size: 0.85 }], ifSeal: { x: 98, y: 371 } },
     nautilus: { at: { x: 0, y: 590 }, swim: { from: -70, to: 400, seconds: 50, start: 0.18 }, members: [{ dx: 0, dy: 0, size: 1.6 }] },
-    hermit: { at: { x: 0, y: 744 }, swim: { from: -60, to: 400, seconds: 70, start: 0.1 }, members: [{ dx: 0, dy: 0, size: 1.3 }] },
+    hermit: { at: { x: 0, y: 744 }, swim: { from: -60, to: 400, seconds: 70, start: 0.1 }, facing: 'left', members: [{ dx: 0, dy: 0, size: 1.3 }] },
     lobster: { at: { x: 220, y: 752 }, members: [{ dx: 0, dy: 0, size: 1.4 }] },
     bluelobster: { at: { x: 220, y: 752 }, members: [{ dx: 0, dy: 0, size: 1.4 }] },
+    buttercupurchin: { at: { x: 250, y: 738 }, members: [{ dx: 0, dy: 0, size: 1.3 }] },
   },
 };
 
@@ -336,3 +340,21 @@ export const YEAR: Record<Frame, YearPlaces> = {
   tall: { rise: { x: 236, y: 340, size: 1.05 }, rest: { x: 96, y: 688, size: 0.62, tilt: -8 }, plane: { y: 192, size: 0.75, seconds: 11 }, albatross: 96 },
 };
 
+
+// ---------- Training's visitors (docs/TRAINING-PLAN.md) ----------
+// The orca takes turns with the day's animal on its own path (no new lane, no new collisions). An
+// animal that doesn't swim across (or the whale, with its own big show) lends her the shark's lane instead.
+const ORCA_SIZE: Record<Frame, number> = { wide: 3.2, tall: 2.6 };
+export const sharesOrcaPath = (frame: Frame, animal: CreatureKind | null): animal is CreatureKind =>
+  !!animal && animal !== 'whale' && !!animalPlace(frame, animal).swim;
+export function orcaPlace(frame: Frame, animal: CreatureKind | null): AnimalPlace {
+  const lane = sharesOrcaPath(frame, animal) ? animalPlace(frame, animal) : ANIMALS[frame].shark!;
+  // She faces the way the lane goes, not the way its animal faces (the squid swims tail first).
+  const facing = lane.swim && lane.swim.from > lane.swim.to ? 'left' : undefined;
+  return { at: lane.at, swim: lane.swim, facing, members: [{ dx: 0, dy: 0, size: ORCA_SIZE[frame] }] };
+}
+// The diver behind her rock at the foot of the lighthouse cliff, in the near water (where her helmet's middle is).
+export const DIVER: Record<Frame, { x: number; y: number; size: number }> = {
+  wide: { x: 84, y: 328, size: 0.5 },
+  tall: { x: 58, y: 426, size: 0.55 },
+};

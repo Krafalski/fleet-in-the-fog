@@ -25,7 +25,7 @@
 /* On a phone the bigger boards' rows sit closer together, as in the first version: ten rows stay snug. */
 @media (max-width: 699px) { .screen.game:is([data-spots="5"], [data-spots="6"]) { --slot-h: 36px; --fog-spot-h: 34px; } }
 .game--totals { --trail: 64px; }
-.game--totals.game--practice-easy { --trail: 48px; }
+.game--totals.game--practice[data-spots="4"] { --trail: 48px; } /* a short totals row needs less room for its numbers */
 
 .play-area__board { container-type: inline-size; }
 .board { display: flex; flex-direction: column; gap: var(--space-4); }

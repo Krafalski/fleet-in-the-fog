@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training end card (mockup)</title>
+<style>
+:root{--page:#EAF4F6;--card:#F7FBFC;--text:#3D5A80;--quiet:#4C6383;--line:#C9DCE4;--gold:#E2B65A;--gold-pale:#FBF1D6;--gold-deep:#B8902F;--gold-text:#7A5200}
+body{margin:0;padding:16px;background:var(--page);color:var(--text);font:14px/1.4 Inter,system-ui,sans-serif}
+h1{font:600 22px/1.3 Fraunces,Georgia,serif;margin:0 0 4px}
+p.how{margin:0 0 14px;color:var(--quiet);max-width:900px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;align-items:start}
+.case>h2{font:500 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);margin:0 0 6px}
+.end{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 8px 24px rgba(41,50,65,.12)}
+.top{display:flex;gap:12px;align-items:center}.top>svg{flex:none}
+.top h3{font:600 20px/1.3 Fraunces,Georgia,serif;margin:0}
+.top p{margin:2px 0 0;color:var(--quiet)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.score{background:#fff;border-radius:10px;padding:8px 10px;text-align:center}
+.score b{display:block;font:600 30px/1 Fraunces,Georgia,serif}
+.score span{font-size:12px;color:var(--quiet)}
+.score.win{box-shadow:inset 0 0 0 2px var(--gold);background:var(--gold-pale)}
+.luck{margin:0 0 10px;font-size:13px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;padding:0;list-style:none}
+.badges li{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--gold-pale);box-shadow:inset 0 0 0 1px var(--gold-deep);font-size:13px;font-weight:500;color:var(--gold-text)}
+.badges li.off{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:#7D8FA6}
+.badges li.off svg{opacity:.45}
+.badges li svg{flex:none}
+.orca{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:#DCEBF1}
+.orca b{display:block;font:600 15px Fraunces,Georgia,serif}
+.orca span{font-size:13px;color:var(--quiet)}
+.orca svg .tail{transform-origin:22px 40px;animation:wag 2.6s ease-in-out infinite}
+@keyframes wag{50%{transform:rotate(-6deg)}}
+.done{display:flex;gap:8px;margin-top:12px}
+.done button{flex:1;min-height:44px;border-radius:10px;font:500 14px Inter,sans-serif;border:1px solid rgba(110,137,168,.45);background:#fff;color:var(--text)}
+.done button.main{background:#3D5A80;color:#F2FAFC;border:0}
+.q{margin-top:22px;background:var(--card);border-radius:14px;padding:12px 16px;max-width:900px}
+.q h2{font:600 17px Fraunces,Georgia,serif;margin:0 0 4px}.q li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){.orca svg .tail{animation:none}}
+</style></head><body>
+<h1>The end of a review: Our solutions</h1>
+<p class="how">The card at the top of the last step, above both whole games (anchors only until Reveal guesses). Four ways a game can end, as they'd read on a phone. The pilot (Knuth) is the helper here; the ferry captain and the mapmaker read the same with their own names and faces.</p>
+<div class="grid" id="grid"></div>
+
+<div class="q"><h2>To decide</h2><ol>
+<li><b>Badges:</b> show only the ones earned (like WordleBot), or all five with the unearned ones faded (like the grayed-out urchin)? Shown here: earned bright, the rest faded.</li>
+<li><b>The orca:</b> beating the pilot brings her (your idea). Does she join Your fleet as a rare sighting and visit the harbor that day, or stay on this card only? Shown here: a sighting.</li>
+<li><b>Ties:</b> a tie doesn't bring the orca (it's "beat the bot"); the tie gets its own badge. OK?</li>
+</ol></div>
+
+<script>
+const R = 'stroke="#3D5A80" stroke-width="2.5"';
+const FACE = (y = 0, eyes = '#2D3A4A') => `<circle cx="-8" cy="${y}" r="3" fill="${eyes}"/><circle cx="8" cy="${y}" r="3" fill="${eyes}"/><path d="M-6 ${y + 8} Q0 ${y + 12} 6 ${y + 8}" stroke="${eyes}" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="-13" cy="${y + 6}" r="2.6" fill="#F2A7A0" opacity=".7"/><circle cx="13" cy="${y + 6}" r="2.6" fill="#F2A7A0" opacity=".7"/>`;
+const PILOT_HAT = '<path d="M-22 -2 Q0 -22 22 -2 Z" fill="#2E4A6B"/><rect x="-26" y="-4" width="52" height="6" rx="3" fill="#1F3550"/><circle cx="0" cy="-10" r="3.5" fill="#E2B65A"/>';
+const robot = (size) => `<svg width="${size}" height="${size}" viewBox="-38 -58 76 84" aria-hidden="true"><line x1="0" y1="-30" x2="0" y2="-46" stroke="#3D5A80" stroke-width="2.5"/><circle cx="0" cy="-48" r="4.5" fill="#E2B65A" ${R}/>
+  <rect x="-29" y="-14" width="6" height="12" rx="2" fill="#8FA8BE" ${R}/><rect x="23" y="-14" width="6" height="12" rx="2" fill="#8FA8BE" ${R}/>
+  <rect x="-24" y="-30" width="48" height="44" rx="12" fill="#B9CCDA" ${R}/><rect x="-18" y="-22" width="36" height="28" rx="8" fill="#EEF5F8"/>${FACE(-12)}<g transform="translate(-9 -29) scale(.62)">${PILOT_HAT}</g></svg>`;
+// The orca, in the harbor style: flat, dot eye, white patch and belly, tall fin.
+const orca = (size) => `<svg width="${size}" height="${size * .62}" viewBox="0 0 120 74" aria-hidden="true">
+  <g class="tail"><path d="M24 40 L4 26 Q8 40 4 54 Z" fill="#26313D"/></g>
+  <path d="M56 22 L64 2 L72 24 Z" fill="#26313D"/>
+  <path d="M20 42 Q34 18 74 20 Q110 22 116 44 Q110 62 74 62 Q36 62 20 42 Z" fill="#26313D"/>
+  <path d="M40 54 Q70 66 104 52 Q96 62 72 63 Q50 63 40 54 Z" fill="#F7FBFC"/>
+  <ellipse cx="94" cy="34" rx="9" ry="4.5" fill="#F7FBFC" transform="rotate(-12 94 34)"/>
+  <circle cx="104" cy="41" r="2.6" fill="#F7FBFC"/><path d="M100 50 Q106 52 111 48" stroke="#F7FBFC" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M60 40 L52 56 L66 46 Z" fill="#1A222B"/></svg>`;
+const ICON = {
+  beat: '<circle cx="12" cy="12" r="11" fill="#E2B65A"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  tie: '<circle cx="12" cy="12" r="11" fill="#8FA8BE"/><path d="M7 10h10M7 14.5h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+  one: '<circle cx="12" cy="12" r="11" fill="#E2B65A"/><text x="12" y="16.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Georgia">1</text>',
+  waste: '<circle cx="12" cy="12" r="11" fill="#6FA3BE"/><path d="M6 8h12M6 12h12M6 16h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  eyes: '<circle cx="12" cy="12" r="11" fill="#3D5A80"/><path d="M5 12 Q12 5 19 12 Q12 19 5 12 Z" fill="#fff"/><circle cx="12" cy="12" r="2.6" fill="#3D5A80"/>',
+};
+const NAMES = { beat: 'Beat the pilot', tie: 'Tied with the pilot', one: 'One-guess wonder', waste: 'Nothing wasted', eyes: 'Sharp eyes' };
+const badges = (on) => '<ul class="badges" aria-label="Badges">' + Object.keys(NAMES).map((k) =>
+  `<li class="${on.includes(k) ? '' : 'off'}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${NAMES[k]}</li>`).join('') + '</ul>';
+const CASES = [
+  { tag: 'You beat the pilot', h: 'You beat Knuth!', p: 'You found it in 4. Knuth needed 5.', you: 4, him: 5, win: 'you',
+    luck: 'About the same luck for both of you: that was all skill.', on: ['beat', 'eyes'], orca: true },
+  { tag: 'A tie', h: 'Neck and neck.', p: 'You both found it in 5.', you: 5, him: 5, win: '',
+    luck: 'Today it took us the same number of guesses. Excellent job.', on: ['tie', 'waste'] },
+  { tag: 'The pilot was luckier', h: 'Knuth found it in 3; you in 5.', p: 'Five is a fine Open Sea.', you: 5, him: 3, win: 'him',
+    luck: 'Knuth\u2019s row 2 was lucky: that guess usually leaves about 19 fleets, and it left 6.', on: ['eyes'] },
+  { tag: 'The fleet slipped away', h: 'This one slipped through the fog.', p: 'Knuth found it in 5. Step back through to see where the clues were.', you: '–', him: 5, win: 'him',
+    luck: 'After your row 4 there were only 2 fleets left: you were one good guess away.', on: [] },
+];
+document.getElementById('grid').innerHTML = CASES.map((c) => `<div class="case"><h2>${c.tag}</h2><section class="end">
+  <div class="top">${robot(58)}<div><h3>${c.h}</h3><p>${c.p}</p></div></div>
+  <div class="scores"><div class="score ${c.win === 'you' ? 'win' : ''}"><b>${c.you}</b><span>You</span></div><div class="score ${c.win === 'him' ? 'win' : ''}"><b>${c.him}</b><span>Knuth</span></div></div>
+  <p class="luck">${c.luck}</p>${badges(c.on)}
+  ${c.orca ? `<div class="orca">${orca(84)}<div><b>An orca came by!</b><span>A killer play brings a killer whale. She's in Your fleet now, and visiting your harbor today.</span></div></div>` : ''}
+  <div class="done"><button>Reveal guesses</button><button class="main">Done</button></div></section></div>`).join('');
+</script>
+</body></html>

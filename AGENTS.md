@@ -1,7 +1,7 @@
 # AGENTS.md: read this first
 
 For any AI (or person) working on Fleet in the Fog. It's short on purpose. The details live in `docs/`.
-How Karo likes to work, on this project and any other: `docs/WORKING-TOGETHER.md`.
+How the designer likes to work, on this project and any other: `docs/WORKING-TOGETHER.md`.
 
 ## What this is
 A daily ship-guessing puzzle for Reddit, like Mastermind at sea. It's a React 19 + Vite + TypeScript web app, and the same game runs inside a Devvit app (Reddit) with a Hono server and Redis.
@@ -9,7 +9,7 @@ A daily ship-guessing puzzle for Reddit, like Mastermind at sea. It's a React 19
 - **Reddit version:** a separate Devvit project. It copies the game files and swaps `data/api.ts` for its own `reddit-api.ts`. A copy is kept here as `docs/reference/reddit-api.reference.ts` for reading only.
 
 ## Rules that never bend
-1. **Don't touch Devvit (the Reddit app or its server) until Karo says so.** Contest judging runs until Dec 16, 2026,
+1. **Don't touch Devvit (the Reddit app or its server) until the designer says so.** Contest judging runs until Dec 16, 2026,
    and the live game must not change. Server changes get written and tested here first.
 2. **Flag every change to `data/api.ts`, or to anything that saves**, in the change note: what changed, and whether
    the Reddit side will need the same change.
@@ -26,8 +26,15 @@ A daily ship-guessing puzzle for Reddit, like Mastermind at sea. It's a React 19
   Summaries lose detail.
 - **Data changes and screen changes go in separate commits.** Never change a test's expected answer in the same
   commit as the code it checks.
-- **Small changes:** give Karo code to paste. **Big batches:** a full `src` zip and a change note.
-- **Keep Karo's personal accounts out of anything public.** No names, usernames or links in code, commits or docs
+- **Small changes:** give the designer code to paste. **Big batches:** a full `src` zip and a change note.
+- **Keep names and family out of anything public.** `python3 tools/checks/privacy-check.py` fails if a name or a
+  family mention shows up.
+- **Comments are professional.** A comment says what the code does and why, in plain words. No anecdotes (who said
+  what, who tested it, on which day) unless a story is the only way to explain the code; that history goes in commit
+  messages and the planning docs.
+  `python3 tools/checks/comment-check.py` fails on a date or a story in a code comment.
+- **Fresh-eyes reviews:** at each milestone, a new chat reviews the repo with `docs/REVIEW-CHECKLIST.md`.
+- **Keep the designer's personal accounts out of anything public.** No names, usernames or links in code, commits or docs
   beyond what's already in LICENSE.
 
 ## Checks (run all of them, every step)
@@ -97,7 +104,7 @@ screens/      one folder per screen: game/ (board, tray, dialogs, results, hooks
   A new theme or look only changes theme.css. `css-check.py` fails if a raw color or a dark rule shows up elsewhere.
 - Some rules start with `:root ` (e.g. `:root .topbar svg`). That keeps the specificity the old dark-only rule had, so
   the same rule still wins. Leave it until that piece is restyled; then a plain selector is fine if the checks agree.
-- **Things that never move** (Karo, Dec 6): the nav bar's height on every screen; where the board starts; where
+- **Things that never move** (Dec 6): the nav bar's height on every screen; where the board starts; where
   the tray sits (phone and desktop), whatever the game, mode or moment. Fixed heights are theme tokens
   (--topbar-h, --head-h, --fog-line-h); `steady-check.js` measures 9 game states + 3 screens on phone and desktop
   and fails if any of them moves, if content spills out of a fixed-height region, or if the fog's hidden spots
@@ -116,7 +123,7 @@ screens/      one folder per screen: game/ (board, tray, dialogs, results, hooks
   layer each came from, grouped Animals / Boats and ships / Other. New animations go there too. The "come alive" moves
   were first written by a throwaway script; edit them by hand. Each rule starts with one
   `:is(…)` list of the places a move plays: the real places first, then four TEMPORARY preview places (Your fleet) to
-  remove once Karo has reviewed the moves.
+  remove once the designer has reviewed the moves.
 
 ## Saved data (details: `docs/DATA-MODEL.md`)
 - **Save facts, work out the rest.** Each fact gets one key and is written once, with `setOnce`. Streak, wins, boats due,

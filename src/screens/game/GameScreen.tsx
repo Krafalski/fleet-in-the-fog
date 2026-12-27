@@ -5,7 +5,8 @@
 // ("Show my guesses"). Practice keeps its board when it ends.
 import { useEffect, useRef, useState } from 'react';
 import { AlbatrossFlight } from './board/AlbatrossFlight';
-import { FogAnimal } from './board/FogAnimal';
+import { FogAnimal, FogAnimalLine } from './board/FogAnimal';
+import { LobsterClimb } from './board/LobsterClimb';
 import { api, newPracticeKey } from '../../data/api';
 import { loadPrefs, savePrefs } from '../../data/prefs';
 import { Board } from './board/Board';
@@ -15,6 +16,7 @@ import { WavesShape } from '../../art/icons';
 import { ShipPicker } from './tray/ShipPicker';
 import { MODES, NOON_ON, atNoon, baseOf, currentNoonDay, isCurrentBoard, isNoon, isPractice } from '../../rules/game';
 import { alreadyGuessed, canLogGuess, newGame, reducer, setupOf, slotsOf, totalGuesses } from '../../rules/reducer';
+import type { ReviewBoard } from '../../rules/review';
 import type { PracticeSetup } from '../../rules/practice';
 import type { Action } from '../../rules/reducer';
 import { testGame } from '../../dev/flags';
@@ -61,10 +63,11 @@ type Props = {
   onOpenLog: () => void;
   onOpenFleet: (focus?: string) => void;
   onPlayDay: (dateKey: string, mode: DailyMode) => void;
+  onReview: (board: ReviewBoard) => void; // Review with the pilot, from the results
 };
 
 // App gives this component a `key` of date + mode, so it starts fresh whenever either changes.
-export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFleet, onPlayDay }: Props) {
+export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFleet, onPlayDay, onReview }: Props) {
   const practice = isPractice(mode);
   const { state, dispatch, overAtOpen } = useSavedGame(dateKey, mode);
   const end = useEndSequence(practice);
@@ -186,25 +189,25 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   const carryShown = state.perSpot && (!over || ending || practice);
   const carryHeld = ending || (practice && over);
   return (
-    <main data-spots={slotsOf(state)} className={cx('screen', 'game', `game--${practice ? `practice-${state.perSpot ? 'easy' : 'hard'}` : mode}`, !state.perSpot && 'game--totals', testGame && 'is-test', replaying && 'is-replay', fading && 'is-fading', trying && 'is-trying')}>
+    <main data-spots={slotsOf(state)} className={cx('screen', 'game', `game--${mode}`, !state.perSpot && 'game--totals', testGame && 'is-test', replaying && 'is-replay', fading && 'is-fading', trying && 'is-trying')}>
       {end.endPopup && over && (
         <EndDialog state={state} practice={practice} replaying={replaying} shown={shown} onClose={end.closePopup}
           onNewGame={() => newPractice()} onKeepTrying={keepTrying} onReveal={() => dispatch({ type: 'REVEAL' })} />
       )}
-      <h2 className="visually-hidden">{gameHeading(mode, dateKey, today)}</h2>
+      <h2 className="visually-hidden">{gameHeading(state, today)}</h2>
       <p className="visually-hidden" role="status">{rowNote(state)}</p>
 
       {/* The head of the game: which game, how its marks work, and the key to them. */}
       <div className={cx('game__head', NOON_ON && 'game__head--noon')}>
-        <ModeSwitch mode={mode} onMode={(m) => onMode(atNoon(m, isNoon(mode)))} onPractice={() => onMode(loadPrefs().practice)} />
+        <ModeSwitch mode={mode} onMode={(m) => onMode(atNoon(m, isNoon(mode)))} onPractice={() => onMode('practice')} />
         {NOON_ON && !practice && <BoardSwitch noon={isNoon(mode)} onNoon={switchBoard} />}
         {practice ? (
           <PracticeSwitches setup={setupOf(state)} locked={state.guesses.length > 0 && !over} finished={over} onSetup={newPractice} onNewGame={() => newPractice()} />
         ) : (
           <Description className="mode-line">
             {baseOf(mode as DailyMode) === 'easy'
-              ? 'Bay (easy): an anchor under each ship tells you about that ship. Ships can repeat.'
-              : 'Open Sea (hard): the anchors at the end of each row count how many are right. Ships can repeat.'}
+              ? 'Bay (easy): an anchor under each ship tells you about that ship.'
+              : 'Open Sea (hard): the anchors at the end of each row count how many are right.'}
           </Description>
         )}
 
@@ -213,20 +216,25 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
 
       {/* The fog sits right on top of the board, its ghost ships over the ship columns, with the score beside it.
           Once a daily game is over it shows the fleet, above the day's results. */}
-      {fog.flight && (
-        <AlbatrossFlight key={fog.flight.key} lobster={fog.flight.lobster} landOn=".fog-animal__btn" onDone={fog.flight.done} />
-      )}
+      {/* The one on its way, and one fading out because the next row came before it landed. */}
+      {[...(fog.leaving ? [{ ...fog.leaving, done: undefined, leaving: true }] : []), ...(fog.flight ? [{ ...fog.flight, leaving: false }] : [])].map((f) => (
+        f.lobster
+          ? <LobsterClimb key={f.key} lobster={f.lobster} rows=".play-area__board .row" landOn=".fog-animal__art" onDone={f.done} leaving={f.leaving} />
+          : <AlbatrossFlight key={f.key} landOn=".fog-animal__art" onDone={f.done} leaving={f.leaving} />
+      ))}
       <div ref={end.fogLineRef} className="fog-line">
         {showPlay && <ScoreTile state={state} />}
         <FogCard state={state} boatSize={boatSizeOf(state)} sighting={fog.note} onSightingTap={fog.close} />
-        {fog.animal && <FogAnimal key={fog.animal.key} art={fog.animal.art} note={fog.animal.note} label={fog.animal.label} arriving={fog.animal.arriving} />}
+        {fog.animal && <FogAnimal key={fog.animal.key} art={fog.animal.art} arriving={fog.animal.arriving} />}
       </div>
+      {fog.animal && <FogAnimalLine note={fog.animal.note} arriving={fog.animal.arriving} />}
 
       {showPlay ? (
         <>
           {testGame && <p className="test-tag">Test game: the answer is all junks</p>}
           <div className={cx('play-area', practice && 'play-area--practice')}>
             <div className="play-area__board">
+              {replaying && <p className="play-area__replay-note">Playing again, just for fun: only your first game counts.</p>}
               <Board state={state} boatSize={boatSizeOf(state)} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={(row, spot) => dispatch({ type: 'NOTE', row, spot })} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} practice={practice} />
               {replayAsk}
               <div className={cx('play-area__carry', carryHeld && 'is-holding')} inert={carryHeld}>
@@ -258,7 +266,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
         </section>
       ) : (
         <>
-          <ResultsPanel state={state} outcome={outcome} today={today} still={overAtOpen && outcome === null} onMode={onMode} onOpenLog={onOpenLog} onOpenFleet={onOpenFleet}
+          <ResultsPanel state={state} outcome={outcome} today={today} still={overAtOpen && outcome === null} onMode={onMode} onOpenLog={onOpenLog} onOpenFleet={onOpenFleet} onReview={onReview}
             onReveal={() => dispatch({ type: 'REVEAL' })} onKeepTrying={keepTrying} onPlayDay={onPlayDay}
             onShowGuesses={() => { setAskReplay(false); setShowGuesses(true); }} />
           {/* Replay sits on the right, where Options sits during a game. */}

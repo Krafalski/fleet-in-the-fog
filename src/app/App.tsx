@@ -10,6 +10,7 @@ import { FleetScreen } from '../screens/fleet/FleetScreen';
 import { GameScreen } from '../screens/game/GameScreen';
 import { HarborLogScreen } from '../screens/harbor-log/HarborLogScreen';
 import { HelpScreen } from '../screens/help/HelpScreen';
+import { TrainingScreen } from '../screens/training/TrainingScreen';
 import { TopBar } from './TopBar';
 import { formatDate } from '../rules/dates';
 import { useHarborLight } from './harborLight';
@@ -20,14 +21,18 @@ import { harborPlay, playsBoard, playsNote } from '../dev/harborPlays';
 import { manualAsked } from '../dev/manual';
 import { ManualDialog } from '../dev/ManualDialog';
 import type { Mode } from '../model/ids';
+import type { ReviewBoard } from '../rules/review';
 
-type View = 'game' | 'log' | 'fleet' | 'help';
+type View = 'game' | 'log' | 'fleet' | 'help' | 'training';
+// Review with the pilot: which game, and the screen it was opened from (where Back goes).
+type Review = { board: ReviewBoard; from: 'game' | 'log' };
 
 export function App() {
   const today = todayKey();
   const [view, setView] = useState<View>('game');
   // Which creature or boat to show when Your fleet opens from a win-screen card.
   const [fleetFocus, setFleetFocus] = useState<string | undefined>(undefined);
+  const [review, setReview] = useState<Review | null>(null);
   // The puzzle on screen; changes when a past day is picked. ?harbor-plays opens on the board it filled.
   const [dateKey, setDateKey] = useState(() => (harborPlay ? playsBoard(today).dateKey : today));
   const [mode, setMode] = useState<Mode>(() => (harborPlay ? playsBoard(today).mode : 'easy'));
@@ -64,13 +69,14 @@ export function App() {
     onOpenLog: () => setView('log'),
     onOpenFleet: () => { setFleetFocus(undefined); setView('fleet'); },
     onOpenHelp: () => setView('help'),
+    onReview: (board: ReviewBoard, from: Review['from']) => { setReview({ board, from }); setView('training'); },
   };
   // The line under the title: the day you're playing on the board (with "Today →" on a past day), Practice
   // waters in Practice, and on the other screens a few words on what that screen is for.
   const onBoard = view === 'game';
   const pastDay = onBoard && !isPractice(mode) && !isCurrentBoard(dateKey, mode, today);
   const SCREEN_LINE = { help: 'How to play', log: 'Harbor log', fleet: 'Your fleet' } as const;
-  const subtitle = !onBoard ? SCREEN_LINE[view as 'help' | 'log' | 'fleet'] : isPractice(mode) ? 'Practice waters' : formatDate(dateKey, !pastDay);
+  const subtitle = view === 'training' ? reviewLine(review) : view !== 'game' ? SCREEN_LINE[view as 'help' | 'log' | 'fleet'] : isPractice(mode) ? 'Practice waters' : formatDate(dateKey, !pastDay);
   const onToday = pastDay ? () => { setDateKey(today); setMode(mode === 'hard' || mode === 'hard-noon' ? 'hard' : 'easy'); } : undefined;
 
   return (
@@ -88,7 +94,7 @@ export function App() {
       <div className="app-frame">
         <div className="app-bar">
           <TopBar
-            here={view === 'game' ? undefined : view}
+            here={view === 'game' || view === 'training' ? undefined : view}
             onHome={view === 'game' ? undefined : nav.onHome}
             onOpenHelp={nav.onOpenHelp} onOpenLog={nav.onOpenLog} onOpenFleet={nav.onOpenFleet}
             subtitle={subtitle}
@@ -116,11 +122,21 @@ export function App() {
       <HarborLogScreen
         today={today}
         onPick={(picked, pickedMode) => { setDateKey(picked); setMode(pickedMode); setView('game'); }}
+        onReview={(board) => nav.onReview(board, 'log')}
       />
     );
   }
   if (view === 'fleet') return <FleetScreen today={today} focus={fleetFocus} />;
   if (view === 'help') return <HelpScreen today={today} onBack={nav.onHome} />;
+  if (view === 'training' && review) {
+    return (
+      <TrainingScreen
+        board={review.board}
+        backLabel={review.from === 'log' ? 'Back to Harbor log' : 'Back to the game'}
+        onBack={() => setView(review.from)}
+      />
+    );
+  }
   return (
     <GameScreen
       key={isPractice(mode) ? mode : `${dateKey}:${mode}`}
@@ -131,9 +147,16 @@ export function App() {
       onOpenLog={() => setView('log')}
       onOpenFleet={(focus?: string) => { setFleetFocus(focus); setView('fleet'); }}
       onPlayDay={(day, dayMode) => { setDateKey(day); setMode(dayMode); }}
+      onReview={(board) => nav.onReview(board, 'game')}
     />
   );
   }
+}
+
+// The line under the title on the review: "Review · Dec 25 · Open Sea", with "at noon" for the noon board.
+function reviewLine(review: Review | null): string {
+  if (!review) return 'Review';
+  return `Review · ${formatDate(review.board.dateKey, false)} · Open Sea${review.board.mode === 'hard-noon' ? ' at noon' : ''}`;
 }
 
 export default App; // Vite's main.tsx imports App as a default export

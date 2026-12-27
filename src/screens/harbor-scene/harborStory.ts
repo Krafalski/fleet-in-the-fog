@@ -5,7 +5,7 @@ import { CREATURE_NAMES } from '../../rules/creatures';
 import type { HarborCast } from '../../rules/harbor';
 import type { SightingKind } from '../../model/player';
 
-// The biplane's banner on a year-win day (wording: Karo, Dec 24).
+// The biplane's banner on a year-win day.
 export const yearBanner = (year: 1 | 2) => `${year === 2 ? 730 : 365} safe passages! You're a champion!`;
 
 const boatName = (kind: string) => BADGES.find((b) => b.kind === kind)?.name ?? kind;
@@ -17,6 +17,7 @@ const AWARD_LINE: Record<SightingKind, string> = {
   hermit: 'A hermit crab plods across the sand.', lobster: 'A red lobster sits on the sand.', bluelobster: 'A blue lobster sits on the sand.',
   starfish: '', sanddollar: '', // told with the shore
   urchin: '', coralurchin: '', // practice only: never in the harbor
+  buttercupurchin: 'A buttercup sea urchin sits on the sand, keeping you company.',
 };
 const ANIMAL_LINE: Record<string, string> = {
   whale: 'A whale surfaces and shoves everything aside!', beluga: 'A beluga blows bubble rings.', manta: 'A manta ray glides past.',
@@ -37,6 +38,8 @@ export function harborStory(cast: HarborCast): string {
     if (cast.pier) lines.push(cast.arriving ? `Your ${boatName(cast.pier.kind)} sails into the harbor.` : `Your ${boatName(cast.pier.kind)} is at the pier.`);
     if (cast.animal) lines.push(cast.animal === 'seahorse' && cast.sighted > 1 ? `${cast.sighted} seahorses drift by.` : ANIMAL_LINE[cast.animal] ?? `${a(CREATURE_NAMES[cast.animal].toLowerCase())} swims by.`);
     if (cast.visitor && cast.visitor !== cast.animal) lines.push(VISITOR_LINE[cast.visitor] ?? `${a(CREATURE_NAMES[cast.visitor].toLowerCase())} visits.`);
+    if (cast.orca) lines.push(cast.orca.result === 'tie' ? 'An orca swims by: you tied Knuth today.' : 'An orca swims by: you beat Knuth today.');
+    if (cast.diver) lines.push('A diver peeks out from behind a rock by the lighthouse.');
     if (cast.dolphins) lines.push(cast.dolphins.kind === 'medic' ? 'The rescue dolphin brings your boat a life ring.'
       : cast.dolphins.count === 1 ? 'A dolphin swims by.' : `${cast.dolphins.count} dolphins swim by.`);
     if (cast.shore) {

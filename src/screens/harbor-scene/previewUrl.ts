@@ -40,9 +40,9 @@ import { BADGES, STEPS, trackSteps, stepKey } from '../../rules/badges';
 import { ALL_SIGHTED, VISITORS, VISITOR_KINDS, ladderOf, visitorFor } from '../../rules/sightings';
 import { todayKey } from '../../data/today';
 import { KIND_FOR, RARE_NAMES } from '../../dev/sightingNames';
-import { HARBOR_AWARDS, shoreFor, type Dolphins, type HarborBoat, type HarborCast, type HarborCup } from '../../rules/harbor';
+import { HARBOR_AWARDS, shoreFor, type Dolphins, type HarborBoat, type HarborCast, type HarborCup, type OrcaVisit } from '../../rules/harbor';
 import type { Frame } from './layout';
-import type { CreatureKind, Ship, Track } from '../../model/ids';
+import { TREASURE_KINDS, type CreatureKind, type Ship, type Track, type Treasure } from '../../model/ids';
 import type { Step } from '../../model/fleet';
 import type { SightingKind } from '../../model/player';
 
@@ -112,7 +112,7 @@ export function readPreview(search: string): Preview | null {
 
   let cast: HarborCast;
   if (ghost) {
-    cast = { kind: 'loss', ghost: { kind: 'ghost', look: track === 'sea' ? 'night' : 'color' }, awards: awardList };
+    cast = { kind: 'loss', ghost: { kind: 'ghost', look: track === 'sea' ? 'night' : 'color' }, awards: awardList, diver: q.has('diver') };
   } else {
     const pierStep = pierText ? boatStep(pierText, track) : null;
     if (pierText && !pierStep) notes.push(`${pierText}: not a boat look the harbor knows`);
@@ -124,8 +124,9 @@ export function readPreview(search: string): Preview | null {
     cast = {
       kind: 'win', harbor: track === 'sea' ? 'hard' : 'easy', fleet: readFleet(q.get('fleet'), track), animal, sighted: Math.max(1, Math.floor(Number(q.get('count')) || 1)), awards: awardList,
       pier: asBoat(pierStep), arriving: q.has('sail-in') && !!pierStep, next: asBoat(nextStep),
-      nextToGo: nextStep ? Math.max(1, Math.floor(Number(q.get('to-go')) || 7)) : null, dolphins,
+      nextBuoy: nextStep ? { toGo: Math.max(1, Math.floor(Number(q.get('to-go')) || 7)), counts: 'days' } : null, score: 3, day: todayKey(), dolphins,
       shore: readShore(q, track, awardList), visitor: readVisitor(q.get('visitor'), notes), cup: readCup(q, track),
+      orca: readOrca(q.get('orca'), notes), diver: q.has('diver'), treasure: readTreasure(q.get('treasure')),
     };
   }
 
@@ -214,6 +215,20 @@ function readFleet(text: string | null, track: Track): Ship[] {
 }
 
 // The starfish / sand dollar: named in the list = the day it comes; &shore=resident = after; &log=N = shadows.
+// ?treasure=pearl,glass: treasure waiting in Training, for the diver's note.
+function readTreasure(text: string | null): Treasure[] {
+  return (text ?? '').split(',').filter((t): t is Treasure => (TREASURE_KINDS as readonly string[]).includes(t));
+}
+
+// ?orca=beat or ?orca=tie: the orca takes turns with the day's animal (you 4 and Knuth 5, or both 5, for her note).
+function readOrca(text: string | null, notes: string[]): OrcaVisit | null {
+  if (text === null) return null;
+  if (text === 'beat') return { result: 'beat', you: 4, knuth: 5 };
+  if (text === 'tie' || text === '') return { result: 'tie', you: 5, knuth: 5 };
+  notes.push(`orca=${text}: beat or tie`);
+  return null;
+}
+
 function readShore(q: URLSearchParams, track: Track, awards: SightingKind[]) {
   const kind = track === 'sea' ? 'sanddollar' : 'starfish';
   const game = 'preview';

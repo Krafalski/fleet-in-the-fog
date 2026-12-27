@@ -1,19 +1,19 @@
-// The albatross's big moment (Karo, Dec 23): when a guess brings one (every ship right, every spot wrong), a large
+// The albatross's big moment: when a guess brings one (every ship right, every spot wrong), a large
 // albatross glides in from the right, the opposite way to the No match plane, hangs over the board for a moment,
 // then flies down to its place by the score (FogAnimal), where it stays until the next guess.
-// On the very first guess it's a lobster instead, and the lobster makes the trip alone.
+// On the first row it's a lobster instead, and the lobster climbs in (LobsterClimb).
 // Decoration over the game, never in the way of a tap; FogAnimal says it in words for screen readers.
 // With reduced motion it simply fades in at its place on the fog card.
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { cx } from '../../../ui/cx';
+import { loadPrefs } from '../../../data/prefs';
 import { Scenery } from '../../../art/Scenery';
-import { Creature } from '../../../art/Creature';
-import type { CreatureKind } from '../../../model/ids';
 
 const LANDINGS = new Set(['albatrossArrive', 'albatrossArriveStill']);
 
-// lobster: the lobster that comes instead of the albatross. landOn: the fog card's spot it flies into.
-export function AlbatrossFlight({ lobster = null, landOn, onDone }:
-  { lobster?: CreatureKind | null; landOn: string; onDone?: () => void }) {
+// landOn: the fog card's spot it flies into. leaving: the next row came first, so it fades out where it is.
+export function AlbatrossFlight({ landOn, onDone, leaving = false }: { landOn: string; onDone?: () => void; leaving?: boolean }) {
+  const [still] = useState(() => !loadPrefs().animalMoves); // its move turned off in Settings: it just appears
   const bird = useRef<HTMLDivElement>(null);
 
   // Where the landing spot is, from the middle of the screen (where the bird hangs), and how small it gets there.
@@ -36,11 +36,11 @@ export function AlbatrossFlight({ lobster = null, landOn, onDone }:
   }, [landOn]); // eslint-disable-line react-hooks/exhaustive-deps -- measured once, when it sets off
 
   return (
-    <div className="albatross-flight" aria-hidden="true">
-      <div ref={bird} className={`albatross-flight__bird${lobster ? ' is-lobster' : ''}`}
+    <div className={cx('albatross-flight', still && 'is-still', leaving && 'is-leaving')} aria-hidden="true">
+      <div ref={bird} className="albatross-flight__bird"
         onAnimationEnd={(e) => { if (e.target === e.currentTarget && LANDINGS.has(e.animationName)) onDone?.(); }}>
         <div className="albatross-flight__turn">
-          {lobster ? <Creature kind={lobster} size={3.4} /> : <Scenery kind="albatross" size={4.2} />}
+          <Scenery kind="albatross" size={4.2} />
         </div>
       </div>
     </div>

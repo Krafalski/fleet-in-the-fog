@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
-import { MiniAnchor } from '../../../art/Anchors';
-import type { Feedback } from '../../../model/game';
-import { cx } from '../../../ui/cx';
+import { MiniAnchor } from '../art/Anchors';
+import type { Feedback } from '../model/game';
+import { cx } from '../ui/cx';
 
 // Feedback dots in a fixed grid: filled = right ship, right spot. Ring = right ship, wrong spot.
 // On the newest row they light up one at a time.

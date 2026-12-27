@@ -43,18 +43,19 @@
 .fog-line > .fog-card { grid-row: 1; grid-column: 1 / -1; }
 .fog-line > .score { grid-row: 1; grid-column: 1; z-index: 3; align-self: center; justify-self: center; }
 .game--totals .fog-line > .score { grid-column: 3; }
-/* The albatross (or lobster) by the score, between it and the first hidden ship. Tap: its helper note opens under it. */
+/* The albatross (or lobster) by the score, between it and the first hidden ship; its line sits under the fog card. */
 .fog-line > .fog-animal { grid-row: 1; grid-column: 1 / -1; z-index: 4; align-self: center; justify-self: start; position: relative;
   margin-left: calc(var(--lead) + var(--space-4)); }
-.fog-animal__btn { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
-.fog-animal__btn > svg { overflow: visible; }
-.fog-animal__note { position: absolute; top: calc(100% - var(--space-4)); left: 0; z-index: 20; width: max-content; max-width: 240px;
-  padding: var(--space-8) var(--space-10); font-size: var(--fs-13); line-height: var(--lh-heading); color: var(--text);
-  background: var(--card-paper); border-radius: var(--radius-m); box-shadow: var(--shadow-card); }
+.fog-animal__art { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.fog-animal__art > svg { overflow: visible; }
+/* Two lines get tight: the line takes a little room, and may tuck slightly into the top of the first row. */
+.fog-animal__line { position: relative; z-index: 2; margin: var(--space-6) var(--space-12) calc(-1 * var(--space-4)); font-size: var(--fs-13); line-height: var(--lh-heading); text-align: center; }
+.fog-animal__line.is-waiting { visibility: hidden; }
 .fog-card { position: relative; overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: center;
   padding: var(--space-4) var(--trail) var(--space-6) var(--lead); }
 .fog-card__fleet { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
-.fog-card__label { font-size: var(--fs-12); line-height: 16px; text-align: center; }
+.fog-card__label { font-size: var(--fs-12); line-height: 16px; text-align: center;
+  position: relative; z-index: 1; } /* above the clouds: the line teaches (ships can repeat), so the fog never veils it */
 .fog-card__row { display: flex; gap: var(--slot-gap); padding: 0 var(--sea-pad); }
 .fog-spot { position: relative; width: var(--slot-w); height: var(--fog-spot-h); display: flex; align-items: center; justify-content: center; }
 .fog-spot__shape { display: flex; }
@@ -114,4 +115,7 @@
   .play-area > .tray { grid-area: tray; position: sticky; top: 12px; bottom: auto; }
 }
 
+
+/* A Replay's note above the board: it plays just for fun. */
+.play-area__replay-note { margin: 0 0 var(--space-8); font-size: var(--fs-13); line-height: var(--lh-body); text-align: center; }
 }

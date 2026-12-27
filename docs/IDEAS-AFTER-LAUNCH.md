@@ -18,13 +18,13 @@ A bug fix is NOT: a new feature, a new screen, a new setting, a new number, a re
 - **More shore animals** (Dec 3): the seahorse took the score-8 spot (done Dec 3). The sea otter and sea urchin
   could become new rare sightings later (mockups of all three exist: an otter floating with a shell, seahorses in
   pink, blue and lavender, an urchin carrying shells).
-- **Mystery rare sightings** (Dec 3, Karo): on the Rare sightings cards, hide the animal until it's sighted, so each
+- **Mystery rare sightings** (Dec 3): on the Rare sightings cards, hide the animal until it's sighted, so each
   card says "what could this be?" Use a placeholder (e.g. a small "?" in a dashed circle) so it reads as mystery,
   not as a picture that failed to load. The card text already says how to find it.
-- **Community boat counts** (Dec 3, Karo): on Reddit, a Streak fleet boat's detail card shows how many players have
+- **Community boat counts** (Dec 3): on Reddit, a Streak fleet boat's detail card shows how many players have
   earned that boat, e.g. "Rowboat · 412 sailors have one". Needs a server running total per boat (like the score
   totals), bumped once per player when they first earn it.
-- **Back up / Restore for the web version** (Dec 3, Karo; for her mom's iPad): in Settings on the fleet page,
+- **Back up / Restore for the web version** (Dec 3; for a family iPad): in Settings on the fleet page,
   (1) a save code to copy and paste (e.g. into Notes), and (2) export/import a small .json file. No server needed.
   Validate on import and confirm before overwriting. Meanwhile: "Add to Home Screen" on iPad avoids Safari's 7-day
   wipe of site data.
@@ -48,7 +48,7 @@ A bug fix is NOT: a new feature, a new screen, a new setting, a new number, a re
 - Show days to go on the next boat ("Ferry · in 3 days").
 
 ## iPad / tablet layout
-- Mom found the phone layout nicer than the iPad (which gets the desktop layout at 700px+). Try the phone layout on tablets too (e.g. touch screens up to ~1024px wide), with bigger boats.
+- A tester found the phone layout nicer than the iPad (which gets the desktop layout at 700px+). Try the phone layout on tablets too (e.g. touch screens up to ~1024px wide), with bigger boats.
 
 ## On the list (parked Dec 4 evening: rest until Monday, video only)
 - Video: record, trim, add the link on Devpost (Monday at the latest).
@@ -62,18 +62,18 @@ A bug fix is NOT: a new feature, a new screen, a new setting, a new number, a re
 - Next week: share in r/GamesOnReddit and r/Devvit; a welcome post and a how-to-play post in the subreddit.
 
 ## Desktop: what makes the phone layout better (notes for Monday, Dec 4 evening)
-Why phone wins: one straight path for the eye (top bar, key, fog, board, tray); the fog mirrors the board's columns; the score sits in the board's own column; Log guess and the hints sit right next to the ships (mom: "made play a lot easier"); the tray never moves.
+Why phone wins: one straight path for the eye (top bar, key, fog, board, tray); the fog mirrors the board's columns; the score sits in the board's own column; Log guess and the hints sit right next to the ships (a tester: "made play a lot easier"); the tray never moves.
 Desktop now: four separate zones (ship column on the left, fog centered on the page, score in its own box, Log guess as a wide bar above the board, hints below it). The eye and the mouse travel between them.
 Changes, smallest first:
 1. (Monday's one job) Fog over the board's columns only, same grid as the rows, score in the number/totals column. Mostly reusing the phone rules.
 2. Log guess + Lookout/Spyglass together beside or under the ship column, like a desktop version of the dock.
 3. Size choice as pills under the feedback choice (like phone), dropping the side buttons.
-- Karo's idea: on desktop, put Log guess right above the ship tray (next to the ships, like the phone dock).
+- an idea: on desktop, put Log guess right above the ship tray (next to the ships, like the phone dock).
 - Reddit's desktop/iPad pop-up is nearly square (screenshot Dec 4, iPad): the board runs off the bottom by row 6, and Lookout/Spyglass are below the fold. On desktop, height is the scarce thing, not width: aim to fit the key, fog, board and controls in that square frame.
-- Karo's idea: hints (Lookout, Spyglass) and Options could go in a row above the fog on desktop. To decide Monday.
+- an idea: hints (Lookout, Spyglass) and Options could go in a row above the fog on desktop. To decide Monday.
 - Practice win card: use the stacked layout on desktop/iPad too (the side-by-side version looks scattered on iPad, Dec 4 screenshot). CSS only: delete the `@media (min-width: 700px)` block under "Practice win card" in app.css.
 - Desktop/iPad Practice: the dashed Practice border runs into the bottom of the big "Solved in N! · New game" / Log guess button (Dec 4 screenshot). CSS spacing fix.
-- Dec 5: Karo prefers keeping the ship tray as a side column on desktop (squarer pop-up), with Log guess on top of the tray and the fog over the board. Mock this version first on Monday; the "phone layout centered" mock felt too tall to her.
+- Dec 5: the designer prefers keeping the ship tray as a side column on desktop (squarer pop-up), with Log guess on top of the tray and the fog over the board. Mock this version first on Monday; the "phone layout centered" mock felt too tall to her.
 - After the contest: clean up the HTML skeleton so phone and desktop share one structure (instead of duplicate Log guess / score elements that CSS shows or hides). Contest week: CSS-only.
 - Dec 5 note: the albatross is the only animal without a card (it was added before rare sightings had cards, so it never got one like the others). Monday: audit every animal and boat for the same behavior (card, hidden-until-found, note on tap, counts) and list anything that differs. Compass is fine as it is.
 - After Monday's last updates: full accessibility check (keyboard play and focus order, screen-reader labels on new/moved buttons, color contrast incl. dusk, reduced motion, touch target sizes, nothing hidden that should be announced).

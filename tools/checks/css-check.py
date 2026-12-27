@@ -1,8 +1,8 @@
 # Fails (exit 1) if the CSS breaks the theme rules (AGENTS.md, Styles):
 # - every color lives in theme.css (drawings inside data-URI images don't count)
 # - dark-look values live in theme.css too: no [data-look="dark"] rule anywhere else
-# - every { has its }: the browser build forgives a stray brace, but Vite's dev server stops (Dec 18)
-# - no variable points at itself (--a: var(--a) makes it empty, silently) (Dec 18)
+# - every { has its }: the browser build forgives a stray brace, but Vite's dev server stops
+# - no variable points at itself (--a: var(--a) makes it empty, silently)
 import re, glob, sys, os
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src')  # this file lives in tools/checks/
 bad = []

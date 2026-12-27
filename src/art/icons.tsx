@@ -60,7 +60,7 @@ export function WavesShape() {
   );
 }
 
-// The three games (Karo, Dec 24): a calm sail for the Bay, a compass for the Open Sea, a life ring for Practice.
+// The three games: a calm sail for the Bay, a compass for the Open Sea, a life ring for Practice.
 // On the mode tabs and the Up next buttons, so you can find a game without reading.
 export function GameIcon({ game, size = 18 }: { game: 'easy' | 'hard' | 'practice'; size?: number }) {
   return (

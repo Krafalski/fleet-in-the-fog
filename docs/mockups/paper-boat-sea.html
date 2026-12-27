@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Open Sea paper boat, and the new-boat card (mockup)</title>
+<style>
+:root{--page:#EAF4F6;--card:#F7FBFC;--text:#3D5A80;--quiet:#4C6383;--gold:#E2B65A;--gold-pale:#FBF1D6;--gold-text:#7A5200}
+body{margin:0;padding:16px;background:var(--page);color:var(--text);font:14px/1.4 Inter,system-ui,sans-serif}
+h1{font:600 22px/1.3 Fraunces,Georgia,serif;margin:0 0 4px}
+h2{font:600 17px/1.3 Fraunces,Georgia,serif;margin:20px 0 6px}
+p{margin:0 0 10px;color:var(--quiet);max-width:900px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{background:var(--card);border-radius:14px;padding:10px;text-align:center}
+.opt b{display:block;font:600 15px Fraunces,Georgia,serif}
+.opt span{font-size:12px;color:var(--quiet)}
+.now{outline:2px dashed #C98A8A}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.earned svg{display:block;margin:0 auto}.earned .pair svg{margin:0 0 2px}.earned{background:var(--card);border-radius:14px;padding:12px;text-align:center;box-shadow:0 8px 24px rgba(41,50,65,.12);position:relative}
+.ribbon{display:table;margin:0 auto 4px;background:var(--gold-pale);color:var(--gold-text);box-shadow:inset 0 0 0 1px #B8902F;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.earned h3{font:600 18px Fraunces,Georgia,serif;margin:6px 0 2px}
+.earned .line{margin:0;font-size:13px;color:var(--quiet)}
+.earned .pair{display:flex;justify-content:center;gap:14px;margin-top:8px;font-size:12px;color:var(--quiet)}
+.earned .pair div{display:flex;flex-direction:column;align-items:center}
+.earned .faded{opacity:.35;filter:grayscale(1)}
+.tag{position:absolute;top:8px;left:10px;font-size:11px;color:var(--quiet)}
+</style></head><body>
+<h1>The Open Sea paper boat</h1>
+<p>Open Sea boats are drawn in inverted colors. For most boats that gives a fresh palette, but the paper boat is almost all white, so it comes out almost black and reads as a bug. A few options in its place, beside the Bay's white one:</p>
+<div class="row" id="boats"></div>
+
+<h2>Saying it's a win</h2>
+<p>The card now shows the boat, its name and "Open Sea · First win". Ideas so the win is unmistakable, and so players learn each game has its own color:</p>
+<div class="cards" id="cards"></div>
+
+<script>
+const PAPER = (sail, hull, edge, extra = '') => `<path d="M20 5 L28 20 H12 Z" fill="${sail}" stroke="${edge}" stroke-width="0.8" stroke-linejoin="round"/><line x1="20" y1="5" x2="20" y2="20" stroke="${edge}" stroke-width="0.8" stroke-linecap="round"/><path d="M4 20 H36 L30 28 H10 Z" fill="${hull}" stroke="${edge}" stroke-width="0.8" stroke-linejoin="round"/>${extra}`;
+const svg = (art, w = 110, style = '') => `<svg width="${w}" height="${w * .8}" viewBox="0 0 40 32" style="${style}" aria-hidden="true">${art}</svg>`;
+const BAY = PAPER('#FBF8EF', '#F1E6CC', '#3E4A47');
+const OPTIONS = [
+  ['Bay (as now)', 'White paper', svg(BAY), ''],
+  ['Open Sea now', 'Inverted: reads as a bug', svg(BAY, 110, 'filter:invert(1) hue-rotate(180deg)'), 'now'],
+  ['A. Blue paper', 'Folded from blue paper, the Open Sea\'s color', svg(PAPER('#BFDDF2', '#8FBFE3', '#2E4A6B')), ''],
+  ['B. Sea chart', 'Folded from an old sea chart: faint lines', svg(PAPER('#F3E7C9', '#E6D3A8', '#6E5641', '<path d="M15 16 L25 16 M17 12 L23 12 M7 23 Q14 21 20 24 T33 23" stroke="#5E8FB8" stroke-width=".6" fill="none"/>')), ''],
+  ['C. Newspaper', 'Folded from yesterday\'s news: print lines', svg(PAPER('#F2F2EE', '#E2E2DC', '#3E4A47', '<path d="M16 13 H24 M15 15.5 H25 M14 18 H26 M8 23 H32 M10 25.5 H30" stroke="#8A9096" stroke-width=".6"/>')), ''],
+  ['D. Navy paper', 'Deep blue with a cream edge, like the night sea', svg(PAPER('#4A6D9C', '#2E4A6B', '#F1E6CC')), ''],
+];
+document.getElementById('boats').innerHTML = OPTIONS.map(([n, why, art, cls]) => `<div class="opt ${cls}">${art}<b>${n}</b><span>${why}</span></div>`).join('');
+const SEA = PAPER('#BFDDF2', '#8FBFE3', '#2E4A6B');
+const CARDS = [
+  ['1. A "New boat" label', `<span class="ribbon">New boat</span>${svg(SEA, 120)}<h3>Paper boat</h3><p class="line">Yours for your first Open Sea win.</p>`],
+  ['2. Plus the other game\'s color', `<span class="ribbon">New boat</span>${svg(SEA, 120)}<h3>Paper boat</h3><p class="line">Yours for your first Open Sea win.</p>
+    <div class="pair"><div>${svg(BAY, 44)}Bay: white</div><div>${svg(SEA, 44)}Open Sea: blue</div></div>`],
+  ['3. Before you earn it: the other color, faded', `<span class="ribbon">New boat</span>${svg(SEA, 120)}<h3>Paper boat</h3><p class="line">Yours for your first Open Sea win. Win the Bay for the white one.</p>
+    <div class="pair"><div class="faded">${svg(BAY, 44)}Bay: not yet</div><div>${svg(SEA, 44)}Open Sea ✓</div></div>`],
+];
+document.getElementById('cards').innerHTML = CARDS.map(([t, body]) => `<div class="earned"><span class="tag">${t}</span><div style="height:14px"></div>${body}</div>`).join('');
+</script>
+</body></html>

@@ -1,6 +1,6 @@
-# Working together: how Karo likes to work
+# Working together: how the designer likes to work
 
-How Karo likes to build things with an AI. It's written down so the next project, whatever it is, starts here instead
+How the designer likes to build things with an AI. It's written down so the next project, whatever it is, starts here instead
 of finding it all out again. Nothing in here is specific to this game.
 
 ## Pace and process
@@ -18,6 +18,8 @@ of finding it all out again. Nothing in here is specific to this game.
 - **Would a senior dev or a professor nod at it?** That's the standard. She asks for honest code reviews, including
   of the AI's own work.
 - **Best practices over shortcuts**, explained in plain words so she can defend each choice.
+- **Comments are professional:** what the code does and why. No anecdotes (who said what, who tested it, which day)
+  unless that's the only way to explain it. No names or family in anything public.
 - **Accessibility is not optional:** real buttons, labels, focus order, screen reader announcements, real tap sizes.
 - **Tests that prove it works**, plus a functional check of every screen after every change.
 - **CSS the way she likes it** (Dec 18): no BEM (too verbose, a class on everything). A few well-named component

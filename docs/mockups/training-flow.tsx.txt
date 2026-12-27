@@ -1,0 +1,82 @@
+import { createRoot } from 'react-dom/client';
+import { Boat } from '/home/claude/fog/rebuild/src/art/Boat';
+import { Pegs } from '/home/claude/fog/rebuild/src/screens/game/board/Pegs';
+import { score } from '/home/claude/fog/rebuild/src/rules/game';
+import { SHIP_KINDS } from '/home/claude/fog/rebuild/src/rules/ships';
+
+const ANSWER = [2, 4, 3, 1, 1];
+const ALL: number[][] = []; for (let n = 0; n < 7776; n++) ALL.push(Array.from({ length: 5 }, (_, i) => Math.floor(n / 6 ** i) % 6));
+const fits = (rows: number[][]) => ALL.filter((c) => rows.every((r) => { const a = score(r, ANSWER), b = score(r, c); return a.exact === b.exact && a.near === b.near; }));
+const known = (rows: number[][]) => { const l = fits(rows); return [0,1,2,3,4].map((i) => l.every((c) => c[i] === l[0][i]) ? l[0][i] : null); };
+const info = (n: number) => Math.round(100 * Math.log(7776 / n) / Math.log(7776));
+const YOU = [[0,0,2,2,4],[1,1,3,3,5],[2,4,1,3,1],[2,4,3,1,1]];
+const PILOT = [[0,0,2,2,4],[2,4,1,3,1],[2,4,3,1,1]];
+const OWN = [[0,0,1,1,2],[2,3,4,1,1],[2,4,3,1,1]];
+const SKILL = [99, 71, 94, 99], LUCK = [42, 30, 88, '—'];
+const BIG = innerWidth >= 760 && innerHeight >= 760;
+const q = new URLSearchParams(location.search); const screen = q.get('s') ?? 'row';
+
+function Board({ rows, who, step = 99, hide = false, glow = true, anchors = false }: { rows: number[][]; who: string; step?: number; hide?: boolean; glow?: boolean; anchors?: boolean }) {
+  return (<div className="tb"><div className="tb__who">{who}</div>
+    {rows.map((r, i) => { const k = known(rows.slice(0, i + 1)); const left = fits(rows.slice(0, i + 1)).length; const f = score(r, ANSWER);
+      return (<div key={i} className={'tb__row' + (i === step ? ' is-step' : '') + (i > step ? ' is-later' : '')}>
+        <span className="tb__n">{i + 1}</span>
+        {anchors ? <><Pegs feedback={{ exact: f.exact, near: f.near }} slots={5} reveal={false} /><span className="tb__bar" aria-hidden="true"><i style={{ width: `${info(left)}%` }} /></span><span className="tb__left">{left === 1 ? 'found' : `${left} left`}</span></> : <><span className="tb__sea">{r.map((s, j) => <span key={j} className={'tb__slot' + (glow && i <= step && k[j] === s ? ' is-known' : '')}>{hide ? <span className="tb__fog" /> : <Boat kind={SHIP_KINDS[s] as never} size={BIG ? 0.9 : 0.6} />}</span>)}</span>
+        <Pegs feedback={{ exact: f.exact, near: f.near }} slots={5} reveal={false} />
+        <span className="tb__left">{left === 1 ? 'found' : `${left} left`}</span></>}</div>); })}
+  </div>);
+}
+const STEPS = ['Summary', 'Row 1', 'Row 2', 'Row 3', 'Row 4', 'Same opener', 'Our solutions'];
+function Header({ at }: { at: number }) { return (<>
+  <header className="mh"><span className="mh__icons">☰ ▤</span><span className="mh__title">Fleet in <i>the Fog</i><small>Review · Open Sea · Dec 25 morning</small></span><span className="mh__icons">⚓</span></header>
+  <div className="mbar"><button>← Back to results</button><nav className="msteps" aria-label="Review steps">{STEPS.map((s, i) => <span key={s} className={i === at ? 'is-at' : i < at ? 'is-done' : ''}>{s}</span>)}</nav><span className="mpick">Pilot: Knuth ▾</span></div>
+</>); }
+function Next({ back, next }: { back: string; next: string }) { return <div className="mnav"><button>← {back}</button><button className="is-main">{next} →</button></div>; }
+
+function Summary() { return (<div className="mw"><Header at={0} />
+  <div className="msum"><h2>Your Open Sea game, Dec 25 morning</h2>
+    <div className="msum__grid"><span></span><b>You</b><b>Knuth</b>
+      <span>Skill<small>Did each guess narrow the fleets well?</small></span><em>91</em><em>99</em>
+      <span>Luck<small>Did your clues rule out more than expected?</small></span><em>53</em><em>61</em>
+      <span>Steps<small>Guesses to find the fleet</small></span><em>4</em><em>3</em></div>
+    <p className="mline">A strong game: your openers were solid, and row 3 pinned the purple. Let's walk through it.</p>
+    <Next back="Back to results" next="Row 1" /></div></div>); }
+
+function Row() { const step = 1; return (<div className="mw"><Header at={2} />
+  <div className="mr__boards"><Board rows={YOU} who="You" step={step} /><Board rows={PILOT} who="Knuth, from your clues" step={step} /></div>
+  <div className="mrow"><div className="mcard">
+      <table className="mtab"><thead><tr><th></th><th>Skill</th><th>Luck</th><th>Fleets left</th><th>Info gained</th></tr></thead>
+        <tbody>{YOU.slice(0, step + 1).map((r, i) => { const n = fits(YOU.slice(0, i + 1)).length; return <tr key={i} className={i === step ? 'is-step' : ''}><td>Row {i + 1}</td><td>{SKILL[i]}</td><td>{LUCK[i]}</td><td>{n}</td><td>{info(n)}%</td></tr>; })}</tbody></table>
+      <p className="mline">Two pairs and a single: a fair try, but none of your row 1 ships came back, so it learned which ships sail and not where. Knuth kept the red and blue to test their spots.</p>
+      <p className="mtip">Tip: keep a ship you know, and move it to learn its spot.</p></div>
+    <div className="mcard"><div className="mh3">Knuth's picks for row 2</div>
+      <ol className="mpicks">{[[[2,4,1,3,1],99,'✓ Knuth'],[[2,1,4,3,0],98,''],[[4,2,3,1,0],97,'']].map(([r, sk, tag], i) => <li key={i}><span className="tb__sea">{(r as number[]).map((s, j) => <span key={j} className="tb__slot is-small"><Boat kind={SHIP_KINDS[s] as never} size={0.55} /></span>)}</span><b>{sk as number}</b><small>{tag as string}</small></li>)}</ol>
+      <div className="mh3">Comparing our guesses</div>
+      <table className="mcmp"><tbody>
+        <tr><td>266</td><th>Fleets left, expected</th><td className="is-better">19</td></tr>
+        <tr><td>{fits(YOU.slice(0,2)).length}</td><th>Fleets left, actual</th><td className="is-better">{fits(PILOT.slice(0,2)).length}</td></tr>
+        <tr><td>0%</td><th>Chance it was the fleet</th><td className="is-better">&lt;1%</td></tr>
+        <tr><td>2.9</td><th>Steps still to go</th><td className="is-better">1.4</td></tr></tbody></table></div></div>
+  <Next back="Row 1" next="Row 3" /></div>); }
+
+function Opener() { return (<div className="mw"><Header at={5} />
+  <p className="mline mline--top">What if we both started with your row 1? From there, Knuth would have needed 3 guesses; you took 4.</p>
+  <div className="mr__boards"><Board rows={YOU} who="You" /><Board rows={PILOT} who="Knuth, from your opener" /></div>
+  <Next back="Row 4" next="Our solutions" /></div>); }
+
+function Final() { return (<div className="mw"><Header at={6} />
+  <div className="mend"><div className="mend__title">You found it in 4. Knuth needed 3.</div><div className="mbadges"><span>Nothing wasted</span><span>Sharp eyes</span></div>
+    <p className="mline">Here's how Knuth would have played on his own: a different opener, and the same fleet a row sooner. Close: well sailed.</p></div>
+  <div className="mr__boards"><Board rows={YOU} who="Your game · 4 steps · luck 53" anchors glow={false} /><Board rows={OWN} who="Knuth's own game · 3 steps · luck 61" anchors glow={false} /></div>
+  <div className="mnav"><button>← Same opener</button><button className="is-main">Reveal guesses</button><button>Done</button></div></div>); }
+
+function Entry() { return (<div className="mw"><header className="mh"><span className="mh__icons">☰ ▤</span><span className="mh__title">Fleet in <i>the Fog</i><small>Where you find it</small></span><span className="mh__icons">⚓</span></header>
+  <div className="mentry"><div className="mcard"><div className="mh3">The results, after an Open Sea game · This game</div>
+      <div className="mbtns"><button>Show my guesses</button><button>Copy result</button><button className="is-main">Review with the pilot</button></div></div>
+    <div className="mcard"><div className="mh3">The Harbor log</div>
+      {[['Dec 25','Bay ✓ 3 · Open Sea ✓ 4'],['Dec 24','Bay ✓ 4 · Open Sea ✓ 5'],['Dec 23','Bay ✓ 3 · Open Sea — not played']].map(([d, t], i) => <div key={d} className="mlog"><b>{d}</b><span>{t}</span>{i < 2 ? <button>Review</button> : <span className="mlog__none">–</span>}</div>)}</div>
+    <div className="mcard mrotate"><div className="mh3">A phone held upright</div><div className="mrot__phone">▯ ⟳</div><p>Turn your phone sideways to compare boards.</p><a>Compare here instead</a></div></div></div>); }
+
+const S: Record<string, () => JSX.Element> = { summary: Summary, row: Row, opener: Opener, final: Final, entry: Entry };
+const C = S[screen];
+createRoot(document.getElementById('root')!).render(<C />);

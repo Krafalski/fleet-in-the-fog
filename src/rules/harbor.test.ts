@@ -9,7 +9,7 @@ const GAME = `${TODAY}:easy`;
 // A finished Bay win today with nothing earned yet; each test changes what it needs.
 const facts = (over: Partial<HarborFacts> = {}): HarborFacts => ({
   game: GAME, mode: 'easy', today: TODAY, won: true, score: 4, sighted: 1, answer: [0, 1, 2, 3],
-  looksEarned: {}, looksEarnedBy: {}, sightings: {}, streak: 5, daysPlayed: 5, repairedToday: false, logWins: 0, cups: {}, nextToGo: null, ...over,
+  looksEarned: {}, looksEarnedBy: {}, sightings: {}, streak: 5, daysPlayed: 5, repairedToday: false, logWins: 0, cups: {}, nextBuoy: null, guesses: 4, review: null, ...over,
 });
 // Looks earned (all on one day, by one game).
 const looks = (keys: string[], on: string, by: string) => ({
@@ -82,12 +82,20 @@ describe('a win', () => {
     expect(harborScene(facts({ sightings })).awards).toEqual(['crab']);
     expect(harborScene(facts({ sightings, game: '2026-12-18:easy' })).awards).toEqual([]);
   });
+  test('the pair is morning with morning, noon with noon', () => {
+    const sightings = { nautilus: [{ game: `${TODAY}:hard`, on: TODAY }] }; // earned by the morning pair
+    expect(harborScene(facts({ sightings })).awards).toEqual(['nautilus']);                                            // morning Bay
+    expect(harborScene(facts({ sightings, game: `${TODAY}:easy-noon`, mode: 'easy-noon' })).awards).toEqual([]);      // noon Bay
+    const noon = { nautilus: [{ game: `${TODAY}:hard-noon`, on: TODAY }] }; // earned by the noon pair
+    expect(harborScene(facts({ sightings: noon, game: `${TODAY}:easy-noon`, mode: 'easy-noon' })).awards).toEqual(['nautilus']);
+    expect(harborScene(facts({ sightings: noon })).awards).toEqual([]);                                                // morning Bay
+  });
 });
 
 describe('a loss', () => {
   test('the ghost ship, and no boats', () => {
     expect(harborScene(facts({ won: false, ...looks(bay(3), '2026-12-10', '2026-12-10:easy') })))
-      .toEqual({ kind: 'loss', ghost: { kind: 'ghost', look: 'color' }, awards: [] });
+      .toEqual({ kind: 'loss', ghost: { kind: 'ghost', look: 'color' }, awards: [], diver: false });
   });
   test('the Open Sea ghost is the dark one', () => {
     expect(harborScene(facts({ won: false, mode: 'hard', game: `${TODAY}:hard` }))).toMatchObject({ ghost: { look: 'night' } });
@@ -153,3 +161,18 @@ describe('the starfish and sand dollar on the sand', () => {
     expect(harborScene(facts({ cups: { ...won, 'bay:2': { on: later, by: '' } }, today: later, game: `${later}:easy` }))).toMatchObject({ cup: { year: 2, won: later } });
   });
 });
+
+describe("Training's visitors", () => {
+  const sea = (over: Partial<HarborFacts> = {}) => facts({ game: `${TODAY}:hard`, mode: 'hard', answer: [0, 1, 2, 3, 4], ...over });
+  test('the diver comes to an Open Sea game that can be reviewed, won or lost; never to the Bay', () => {
+    expect(harborScene(sea({ review: { knuth: null, treasure: [] } }))).toMatchObject({ diver: true, orca: null });
+    expect(harborScene(sea({ won: false, review: { knuth: 5, treasure: [] } }))).toMatchObject({ kind: 'loss', diver: true });
+    expect(harborScene(facts())).toMatchObject({ diver: false });
+  });
+  test('the orca: as few guesses as Knuth, or fewer; her note says how many', () => {
+    expect(harborScene(sea({ guesses: 4, review: { knuth: 5, treasure: ['pearl'] } }))).toMatchObject({ orca: { result: 'beat', you: 4, knuth: 5 }, treasure: ['pearl'] });
+    expect(harborScene(sea({ guesses: 5, review: { knuth: 5, treasure: [] } }))).toMatchObject({ orca: { result: 'tie' } });
+    expect(harborScene(sea({ guesses: 6, review: { knuth: 5, treasure: [] } }))).toMatchObject({ orca: null });
+  });
+});
+

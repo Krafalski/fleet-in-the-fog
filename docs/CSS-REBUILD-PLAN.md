@@ -1,7 +1,7 @@
 # CSS rebuild: plan (Dec 6, agreed in outline; start next session)
 
 The HTML is clean, so the CSS gets rebuilt from scratch, from the outside in, instead of patched.
-Nothing goes live: Karo and her mom test the web version first.
+Nothing goes live: family testers try the web version first.
 
 ## What we keep
 - **theme.css** (palette + parts, light and dark). It's the starting point, not part of the rewrite.
@@ -45,11 +45,11 @@ Then re-run the HTML and accessibility checks and take new "before" pictures.
 - No overrides unless there's no other way (and then a one-line comment saying why). No !important, no ids.
 - Every color from theme.css. Breakpoints only the agreed ones, in one place.
 
-## The target: what Karo noticed, and what it should be
+## The target: what the designer noticed, and what it should be
 - **Results, earned cards:** the whale and the boat start at different heights / aren't centered; the sighting text
   is off and squashed together; the boat card's text is off too. Both cards: same height, art centered, text spaced.
 - **The tray** (the one we designed): ships + Log guess + Options/Lookout/Spyglass together in the tray, as in
-  Mom's mockup B. **On phones it's fixed at the bottom.** In the current pictures these sit in other places.
+  mockup B. **On phones it's fixed at the bottom.** In the current pictures these sit in other places.
 - Plus the list in REBUILD-PLAN.md ("classes with no CSS yet"): screen-reader text showing, pop-ups at the
   bottom of the page, the off-screen Replay confirm, unstyled pill groups / info cards / tray tools.
 
@@ -58,7 +58,7 @@ Then re-run the HTML and accessibility checks and take new "before" pictures.
 - Worth taking next session: the same 12 states from the Dec 6 baseline build (commit c9e21be, the look that was
   live-quality) as the "how it should feel" reference, next to the mockups in mockups/.
 
-## Targets (Karo, Dec 6)
+## Targets (Dec 6)
 - **Phone:** the layout in the Devpost submission pictures was good: `docs/reference/phone/` (s-bay, s-sea,
   s-win, s-practice-win, s-fleet, s-harbor, s-help, s-dusk, and the gallery cards 1–5).
 - **Desktop:** this morning's mockup B (the tray consolidated, beside the board):
@@ -87,14 +87,14 @@ The fix, done in the palette step:
   head / fog line / play area; phone: the tray sticks to the bottom; wide: the tray beside fog + board),
   styles/bones.css (a plain line around every box). Layout sizes are theme tokens (--gutter, --gap, --screen-w,
   --screen-w-wide, --tray-w). Functional checks: all 67 pass (the Replay confirm works again).
-- **Dec 6, steadiness (Karo's rule):** the nav bar, the board's start and the tray never move. Fixed heights as
+- **Dec 6, steadiness (the designer's rule):** the nav bar, the board's start and the tray never move. Fixed heights as
   tokens (--topbar-h 64, --head-h 164 / --head-h-wide 132, --fog-line-h 190; retuned as the inner layers land);
   a sighting's note sits over the fog card instead of pushing the board. steady-check.js: all steady.
 - **Dec 6, layer 2 (top bar and game head):** ui/ui.css (44px icon buttons, pill groups, the segmented size
   pills). Game head: hint line, Practice switches, legend (Notes pushed right). Head heights raised to fit
-  Practice's two switch rows: --head-h 200 (phone), --head-h-wide 136. Open question for Karo: daily games only
+  Practice's two switch rows: --head-h 200 (phone), --head-h-wide 136. Open question for the designer: daily games only
   need 159px on the phone, so Bay and Open Sea carry ~40px of spare room. All checks green, all steady.
-- **Dec 6, Practice labels (Karo chose b):** Practice's switches are "Each ship / Totals" and "Bay / Open Sea", so
+- **Dec 6, Practice labels (the designer chose b):** Practice's switches are "Each ship / Totals" and "Bay / Open Sea", so
   they fit on one row even on a 360px phone. --head-h back to 164 (every game needs 158–160). Desktop stays 136
   (Practice's pills are taller than the daily hint line).
 - **Dec 6, layer 3 (fog line + board, together):** they share one set of columns (row number · ships · totals),
@@ -110,16 +110,16 @@ The fix, done in the palette step:
   submission pictures); wide = tools, ships in two columns, Log guess at the bottom (mockup B). results/results.css:
   heading, stats five across, groups. The earned cards: two equal columns that stretch to the same height, the
   picture in a 64px `earned__art` box (new wrapper in EarnedCard / EarnedCards), so both titles and lines start at
-  the same place. All checks green, all steady. Karo: the remaining layers go in one pass.
-- **Dec 6, the rest of the bones, in one pass (Karo's call):** pop-ups (ui.css: one dimmed page + card; the rules
+  the same place. All checks green, all steady. the designer: the remaining layers go in one pass.
+- **Dec 6, the rest of the bones, in one pass (the designer's call):** pop-ups (ui.css: one dimmed page + card; the rules
   card's middle scrolls with its buttons pinned), game dialogs and the small board things (dialogs/dialogs.css:
   end card, Practice win card, Game options, Notes, the Replay question, the carry switch, the finished board),
   game-pieces/pieces.css (rules card, rules list, repair card, legend keys), app/welcome.css, fleet/fleet.css,
   harbor-log/log.css; top bar links and the testing ribbon in app.css; one new bones token, --bones-scrim.
-  The carry switch now says "Carry correct ships to the next row" (Karo). Every class on the page has layout now;
+  The carry switch now says "Carry correct ships to the next row". Every class on the page has layout now;
   what's left unstyled is only color and motion hooks (anchors, art looks, the plane, sea counts), which belong to
   the palette, styling and animation steps. All checks green, all steady.
-- **Dec 6, the look goes on (Karo: "I want to see the final product"):** instead of a new palette, the existing
+- **Dec 6, the look goes on ("I want to see the final product"):** instead of a new palette, the existing
   theme.css palette (from the submission) and its dark look. New `skin` layer, after components:
   styles/skin/carried.css = the first CSS with only its look kept (colors, edges, shadows, fonts, motion; made by
   tools/skin-extract.py, sub-layers skin.base / skin.app / skin.components keep the old winning order);
@@ -127,11 +127,11 @@ The fix, done in the palette step:
   and Log guess, the score, dialogs, carry switch, cards). New parts in theme.css: --segment-*, --tray-tool-*,
   --score-text / --score-label (each with a dark value). bones.css is off (kept for debugging). All checks green,
   all steady; phone, desktop and dark checked by eye. Later: fold carried.css into each component file.
-- **Dec 6, palette review (Karo):** palette approved with one change: the lantern gold is softer ("honey":
+- **Dec 6, palette review:** palette approved with one change: the lantern gold is softer ("honey":
   --lantern #E2B65A, --lantern-pale #FBF1D6, --row-current #FDF6E4, softer glows; was #F0B429 / #FFF3CC / #FFF6DC).
   Dusk's silver moonlight unchanged. Same-color duplicates now point at one palette name (test-light, sea-current,
   day-empty, log-guess-off-*, log-won-game-bg, topbar-icon-here, fog-spot). The CSS rebuild is done.
-- **Dec 6, bug fix (Karo: "embiggen the animals, they are the stars of the show"):** the earned cards draw the
+- **Dec 6, bug fix ("embiggen the animals, they are the stars of the show"):** the earned cards draw the
   animal and the boat at 2.4× (96px wide, was 1.4×), in an 84px picture box (`ART_SIZE` in EarnedCards.tsx). The
   streak-repair card beside them matches: the dolphin at the same size and height as the animal, its title the
   same size as the animal's name.

@@ -1,9 +1,9 @@
-// ?manual (Karo, Dec 24): every test address on one page, each a link that opens in a new tab, so the game you're
+// ?manual: every test address on one page, each a link that opens in a new tab, so the game you're
 // in isn't disturbed. Works anywhere. The full story of each add-on is in docs/TESTING.md: keep the two in step.
 export type ManualLink = { add: string; what: string };
 export type ManualGroup = { title: string; where: 'anywhere' | 'dev'; links: ManualLink[] };
 
-// How it all works, written so it still makes sense years from now (Karo, Dec 24).
+// How it all works, written so it still makes sense years from now.
 export const MANUAL_NOTES: string[] = [
   "Your real game is never touched. The harbor plays and ?answer= play in a separate, throwaway save ('fog-trial' in the browser's storage); your real one ('fog') stays exactly as it was.",
   "What happens to today's game with ?harbor-plays: each time the page loads, your real save is copied into the throwaway one (boats, sightings, cups, streak), and in that copy only, the chosen board is cleared and filled with test rows. So the harbor shows everything you've really earned, plus whatever the test adds.",

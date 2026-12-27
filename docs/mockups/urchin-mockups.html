@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Urchin mockups</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#E6EEF2;color:#2B3A4A;padding:20px}
+h2{font-family:Georgia,serif;font-weight:500;margin:18px 0 8px}
+p.note{margin:0 0 12px;font-size:14px;opacity:.8}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.card{background:#FBF8EF;border-radius:16px;padding:12px 14px;width:150px;text-align:center;box-shadow:0 2px 8px #0002}
+.card.dark{background:#2A2533;color:#EDE8F5}
+.card b{display:block;font-size:14px;margin-top:4px}.card small{font-size:12px;opacity:.75}
+.big{width:330px}
+svg{overflow:visible}
+/* today's wobble */
+.shell-old{transform-box:fill-box;transform-origin:50% 100%;animation:old 2.6s ease-in-out infinite}
+@keyframes old{0%,100%{transform:rotate(-9deg)}45%{transform:rotate(8deg) translateY(-.4px)}60%{transform:rotate(5deg)}}
+/* the new move: rock, hop, slide off to one side, nudged back on */
+.shell-new{transform-box:fill-box;transform-origin:50% 100%;animation:hat 6s ease-in-out infinite}
+@keyframes hat{
+ 0%{transform:rotate(-8deg)} 8%{transform:rotate(9deg)} 16%{transform:rotate(-8deg)}
+ 22%{transform:translateY(-3px) rotate(4deg)} 27%{transform:translateY(0) rotate(-2deg)}
+ 33%{transform:translateY(-2.5px) rotate(-6deg)} 38%{transform:translateY(0) rotate(3deg)}
+ 52%{transform:translate(4.5px,2.2px) rotate(32deg)} 64%{transform:translate(4.5px,2.2px) rotate(30deg)}
+ 70%{transform:translate(1px,-2px) rotate(-12deg)} 76%{transform:translate(0,0) rotate(6deg)} 84%,100%{transform:rotate(-8deg)}}
+.body-new{transform-box:fill-box;transform-origin:50% 100%;animation:nudge 6s ease-in-out infinite}
+@keyframes nudge{0%,62%{transform:none}67%{transform:translateX(1.2px) rotate(4deg)}72%{transform:translateX(0) rotate(-3deg)}78%,100%{transform:none}}
+/* the pair: hats swap */
+.hatA{transform-box:fill-box;transform-origin:50% 100%;animation:swapA 7s ease-in-out infinite}
+.hatB{transform-box:fill-box;transform-origin:50% 100%;animation:swapB 7s ease-in-out infinite}
+@keyframes swapA{0%,20%{transform:rotate(-6deg)}30%{transform:translate(4px,-7px) rotate(20deg)}40%,62%{transform:translate(9.6px,0) rotate(4deg)}72%{transform:translate(5px,-7px) rotate(-20deg)}82%,100%{transform:rotate(-6deg)}}
+@keyframes swapB{0%,20%{transform:rotate(6deg)}30%{transform:translate(-4px,-9px) rotate(-20deg)}40%,62%{transform:translate(-9.6px,0) rotate(-4deg)}72%{transform:translate(-5px,-9px) rotate(20deg)}82%,100%{transform:rotate(6deg)}}
+.lean{transform-box:fill-box;transform-origin:50% 100%;animation:lean 7s ease-in-out infinite}
+.lean2{transform-box:fill-box;transform-origin:50% 100%;animation:lean2 7s ease-in-out infinite}
+@keyframes lean{0%,22%,80%,100%{transform:none}30%,70%{transform:rotate(5deg)}}
+@keyframes lean2{0%,22%,80%,100%{transform:none}30%,70%{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<h2>1 · The loss urchin's color</h2>
+<p class="note">Practice's two on the left. Three ideas for the loss urchin. Light card on top, Storm card underneath.</p>
+<div class="row" id="colors"></div><div class="row" id="colorsDark" style="margin-top:10px"></div>
+<h2>1b · Which way up?</h2>
+<p class="note">The clamshell as it is, and turned the other way (hinge up, scallops down).</p>
+<div class="row" id="flip"></div>
+<h2>2 · The shell, sillier</h2>
+<p class="note">Today's wobble, then the new move: rock, hop, hop, slide off to one side, a nudge, back on.</p>
+<div class="row" id="moves"></div>
+<h2>3 · Practice's two urchins, as one drawing</h2>
+<p class="note">Like the compasses: the first card shows one; with both, one drawing of the pair, touching, swapping hats.</p>
+<div class="row" id="pair"></div>
+<script>
+const P={lavender:{body:'#B7A3DA',light:'#D8CCEE',spine:'#8C76B8',mouth:'#5B4A7A',shell:'#F3D9C2',ridge:'#D9A98A'},
+coral:{body:'#E98C72',light:'#F6C2B0',spine:'#C8604A',mouth:'#7A3326',shell:'#F3EBD9',ridge:'#CDB991'},
+teal:{body:'#6FB8A8',light:'#B8E0D6',spine:'#3F8A7C',mouth:'#245248',shell:'#F6E3C6',ridge:'#D9AE84'},
+indigo:{body:'#5B6AA8',light:'#A3AEDB',spine:'#39447E',mouth:'#1F2650',shell:'#F1E6D3',ridge:'#C9B08C'},
+buttercup:{body:'#F2C95C',light:'#FBE6A6',spine:'#C99A2A',mouth:'#7A5A12',shell:'#F7EEE0',ridge:'#D8B98E'}};
+const SP='M20 19 L20 7 M20 19 L13 8.6 M20 19 L27 8.6 M20 19 L9.4 12.4 M20 19 L30.6 12.4 M20 19 L7.6 17.6 M20 19 L32.4 17.6 M20 19 L8.6 23.4 M20 19 L31.4 23.4 M20 19 L16.4 9 M20 19 L23.6 9';
+function body(p){return `<path d="${SP}" stroke="${p.spine}" stroke-width="1.1" stroke-linecap="round"/>
+<ellipse cx="20" cy="20" rx="9" ry="7.4" fill="${p.body}"/><ellipse cx="17" cy="16.6" rx="3.4" ry="1.5" fill="${p.light}"/>
+<circle cx="16.8" cy="20.4" r="1.7" fill="#FBF8EF"/><circle cx="23.2" cy="20.4" r="1.7" fill="#FBF8EF"/>
+<circle cx="17.1" cy="20.6" r=".85" fill="#1F2A2A"/><circle cx="23.5" cy="20.6" r=".85" fill="#1F2A2A"/>
+<path d="M19 23.4 Q20 24.2 21 23.4" fill="none" stroke="${p.mouth}" stroke-width=".45" stroke-linecap="round"/>
+<path d="M15.4 26.8 Q15.6 28.4 16.6 27 M19.4 27.4 Q19.8 29 20.6 27.4 M23.6 26.8 Q24.4 28.4 24.6 27" fill="none" stroke="${p.spine}" stroke-width=".6" stroke-linecap="round"/>`}
+// A little clamshell: a wide scalloped fan on a small hinge, ribs from the hinge out.
+function shell(p,cls,flip){return `<g class="${cls}"><g${flip?' transform="rotate(180 20 10.5)"':''}><path d="M19.2 12.7 L20.8 12.7 L20.5 11.9 L19.5 11.9 Z" fill="${p.ridge}"/>
+<path d="M20 12.2 L16.2 10.4 Q16.2 9.2 17.2 8.9 Q17.8 8.4 18.6 8.6 Q19.3 8.1 20 8.5 Q20.7 8.1 21.4 8.6 Q22.2 8.4 22.8 8.9 Q23.8 9.2 23.8 10.4 Z" fill="${p.shell}" stroke="${p.ridge}" stroke-width=".25" stroke-linejoin="round"/>
+<path d="M20 12 L17.1 9.4 M20 12 L18.6 8.9 M20 12 L20 8.8 M20 12 L21.4 8.9 M20 12 L22.9 9.4" stroke="${p.ridge}" stroke-width=".35" stroke-linecap="round"/></g></g>`}
+function urchin(p,cls='shell-new',bodyCls='body-new',w=110,flip=false){return `<svg viewBox="4 4 32 28" width="${w}">${`<g class="${bodyCls}">${body(p)}</g>`}${shell(p,cls,flip)}</svg>`}
+const card=(art,b,s,dark)=>`<div class="card${dark?' dark':''}">${art}<b>${b}</b><small>${s}</small></div>`;
+const names={lavender:['Lavender','practice, each ship'],coral:['Coral','practice, totals'],teal:['Sea-glass teal','idea: hopeful'],indigo:['Midnight indigo','idea: moody'],buttercup:['Buttercup','idea: cheerful']};
+for(const [k,[b,s]] of Object.entries(names)){colors.innerHTML+=card(urchin(P[k]),b,s);colorsDark.innerHTML+=card(urchin(P[k]),b,s,true);}
+flip.innerHTML=card(urchin(P.buttercup,'shell-new','body-new',140),'As it is','scallops up')+card(urchin(P.buttercup,'shell-new','body-new',140,true),'Turned over','hinge up');
+moves.innerHTML=card(urchin(P.teal,'shell-old','',140),'Today','a small wobble')+card(urchin(P.teal,'shell-new','body-new',140),'New','rock, hop, slide, nudge');
+const pair=`<svg viewBox="0 2 64 30" width="290">
+<g class="lean"><g transform="translate(2 0)">${body(P.lavender)}</g></g>
+<g class="lean2"><g transform="translate(22 1)">${body(P.coral)}</g></g>
+<g transform="translate(2 0)">${shell(P.lavender,'hatA')}</g>
+<g transform="translate(22 1)">${shell(P.coral,'hatB')}</g></svg>`;
+document.getElementById('pair').innerHTML=card(urchin(P.lavender,'shell-new','body-new',110),'First one','Lavender sea urchin')+`<div class="card big">${pair}<b>Practice's sea urchins</b><small>both found: one drawing, swapping hats</small></div>`;
+</script></body></html>

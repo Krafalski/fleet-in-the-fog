@@ -1,4 +1,4 @@
-// "Still to find" drops the streak repairs once the player has had one, even after it's been used (Karo, Dec 7).
+// "Still to find" drops the streak repairs once the player has had one, even after it's been used.
 import { describe, expect, test } from 'vitest';
 import { emptyRecord, progressOf } from './progress';
 

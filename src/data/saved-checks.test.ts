@@ -1,4 +1,4 @@
-// A saved game or saved settings that don't pass their check are skipped, never used (code review, Dec 6).
+// A saved game or saved settings that don't pass their check are skipped, never used (code review).
 import { describe, expect, test } from 'vitest';
 (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {}, clear: () => {}, key: () => null, length: 0 } as Storage;
 

@@ -13,13 +13,14 @@ type Props<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   variant?: string;
+  unavailable?: boolean; // every pill says it's unavailable (aria-disabled), but still takes taps
 };
 
-export function PillGroup<T extends string>({ label, options, value, onChange, variant }: Props<T>) {
+export function PillGroup<T extends string>({ label, options, value, onChange, variant, unavailable }: Props<T>) {
   return (
     <div className={cx('pill-group', variant && `pill-group--${variant}`)} role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" className={o.className} aria-pressed={o.value === value} disabled={o.disabled} onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" className={o.className} aria-pressed={o.value === value} aria-disabled={unavailable || undefined} disabled={o.disabled} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}

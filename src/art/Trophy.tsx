@@ -4,7 +4,7 @@
 //   <Trophy metal="silver" won="2027-12-24" />    engraved with the day it was won: "December · 24", "20 · 27" on the base
 //   <Trophy boat={false} />                       just water (in the harbor, where a boat would look sunk)
 //   <Trophy treasure />                           year two: heaped with gold coins and gems, pearls spilling over
-// The year's cups (Karo, Dec 24; docs/mockups/trophy-*.html): silver for the Bay, gold for the Open Sea.
+// The year's cups (docs/mockups/trophy-*.html): silver for the Bay, gold for the Open Sea.
 import type { CSSProperties } from 'react';
 import { dateParts } from '../rules/dates';
 

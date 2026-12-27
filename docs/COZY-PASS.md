@@ -1,6 +1,6 @@
 # Cozy pass (night of Dec 6, 2026)
 
-Karo: "the old version felt more cozy." The Reddit version (Dec 4, 2026-12-04-wincard) was built and photographed
+the designer: "the old version felt more cozy." The Reddit version (Dec 4, 2026-12-04-wincard) was built and photographed
 next to the rebuild in the same states (phone and desktop, daytime and dusk), and measured: sizes, gaps, font sizes,
 animations. The new desktop tray (mockup B) was left alone on purpose. Each fix is its own commit ("Cozy pass N").
 
@@ -26,7 +26,7 @@ animations. The new desktop tray (mockup B) was left alone on purpose. Each fix 
 
 Animations were compared too: the same ones run in both versions.
 
-## Left as is (on purpose, or for Karo to decide)
+## Left as is (on purpose, or for the designer to decide)
 - The desktop top bar spans the wide layout (old: narrow). Part of the new desktop design.
 - Screen titles are the same size on every screen (old: a little smaller off the board), so the nav never shifts.
 - "Help" (new name) instead of "How to play".

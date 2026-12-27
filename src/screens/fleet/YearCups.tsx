@@ -1,4 +1,4 @@
-// The year's cups in Your fleet (rules/cups.ts; Karo, Dec 24): the Bay's silver cup and the Open Sea's gold one.
+// The year's cups in Your fleet (rules/cups.ts): the Bay's silver cup and the Open Sea's gold one.
 // Grey until won, with how far there is to go; won, engraved with the day, the paper boat afloat in it (on top of the
 // treasure, in year two).
 import { Trophy } from '../../art/Trophy';

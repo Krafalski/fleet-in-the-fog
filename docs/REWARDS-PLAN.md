@@ -2,7 +2,7 @@
 
 The boat rules decided on Dec 17 (docs/LATER.md, "Rewards rethink") were never built. The game still runs the old
 rules, so the fleet cards are right for today's code but not for what we want. This is the plan to change them.
-Karo answered the questions on Dec 18 (below). **Built Dec 19 on the `rewards` branch** (see "Status" at the end).
+the designer answered the questions on Dec 18 (below). **Built Dec 19 on the `rewards` branch** (see "Status" at the end).
 
 ## What's wrong with the old rules
 
@@ -30,7 +30,7 @@ Karo answered the questions on Dec 18 (below). **Built Dec 19 on the `rewards` b
   ("4 people tied for a 32-day streak") needs shared data, so it's Reddit only; the web version leaves that space
   blank. Not part of this branch.
 
-## Karo's answers (Dec 18)
+## the designer's answers (Dec 18)
 
 1. **"Month 2 ends" = 60 days played.** The first 60 days use traditional gamification (streak boats, repairs).
 2. **Open Sea runs one day behind the Bay** after the Paper boat: each Open Sea boat needs 1 more day than its Bay
@@ -61,7 +61,7 @@ from fighting). Small steps, each with its checks:
    card, and the Golden galleon card you spotted. Positive wording, short.
 5. **Best streak** on the fleet screen.
 6. **Docs:** TESTING.md's seed table (the `?seed=` numbers will mean new boats), DATA-MODEL.md, AGENTS.md.
-7. **Checks:** the unit tests, func-check, the fleet pictures with seeds, and a run-through with you and your mom.
+7. **Checks:** the unit tests, func-check, the fleet pictures with seeds, and a run-through with family testers.
 
 The Reddit version stays frozen; this goes there later with the rest of the web work.
 
@@ -75,15 +75,15 @@ Built on the `rewards` branch (from `css-refactor`), all checks passing:
    the day it was reached (seeded test days included). Old saves keep everything; the old rules are frozen in
    `data/legacy` for the comparison tests.
 3. **Repairs**: days 4, 25 and 40, one day each; after 60 days played they retire and unused ones become golden
-   Spyglasses (every one, Karo Dec 19). The repair card leaves Ship's stores then.
+   Spyglasses (every one, the designer Dec 19). The repair card leaves Ship's stores then.
 4. **Words**: each boat's "how" line ("7 days in a row", "30 wins after the last boat"), the look progress lines,
    "Next up" on the results card, and How to build your fleet.
 5. **Best streak** next to Days at sea (when it's longer than the current one).
 6. **Docs**: TESTING.md scenarios, DATA-MODEL.md.
 
 Noticed while building:
-- The Golden galleon breaks the 30-win rhythm on purpose (Karo, Dec 19): a full year, Bay win 360 (Open Sea 361) for
+- The Golden galleon breaks the 30-win rhythm on purpose (Dec 19): a full year, Bay win 360 (Open Sea 361) for
   an every-day player, and at least 15 wins after the Liner for anyone else. Year 2 follows 30 wins on.
 - One win now brings at most one look, so the results card's flip-through for several boats can't be reached (boats
-  from a repair are listed on the repair card). Karo: keep it, in case the rules change again (Dec 19).
+  from a repair are listed on the repair card). the designer: keep it, in case the rules change again (Dec 19).
 - Seeding (`?seed=`) still works: the boats arrive on their own seeded days, so the win card shows only today's.

@@ -46,7 +46,7 @@
 .day-game--won  { background: var(--log-won-bg); border-color: var(--log-won-edge); box-shadow: none; }
 .day-game--lost { background: transparent; box-shadow: none; }
 .day-game:active { transform: translateY(1px); }
-/* ---------- Harbor log as a ledger page (Karo's pick, Dec 2) ----------
+/* ---------- Harbor log as a ledger page (the designer's pick, Dec 2) ----------
    The week is one page of the harbor master's logbook: a leather spine, a red margin line, ruled lines.
    The date is the title of each line; the two games are written-in entries. */
 .log { --ledger-paper: var(--log-ledger-paper); --ledger-rule: var(--log-ledger-rule); --ledger-margin: var(--log-ledger-margin); --ledger-spine: var(--log-ledger-spine); --ledger-ink: var(--log-ledger-ink); --ledger-faint: var(--log-ledger-faint); --ledger-date-w: 118px; }
@@ -83,7 +83,7 @@
 :root .log  { --ledger-paper: var(--log-ledger-paper); --ledger-rule: var(--log-ledger-rule); --ledger-margin: var(--log-ledger-margin); --ledger-spine: var(--log-ledger-spine); --ledger-faint: var(--log-ledger-faint); }
 .log .day-game span { white-space: nowrap; font-size: 15px; }
 .log .day-row--today .day-row__date::after  { content: 'Today'; margin-top: 2px; align-self: flex-start; padding: 0 7px; border-radius: 999px; background: var(--log-today-tab); color: var(--log-today-date); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-/* Option 2 (Karo's pick): the red margin line runs close to the spine, the dates just inside it. */
+/* Option 2 (the designer's pick): the red margin line runs close to the spine, the dates just inside it. */
 .log__list { background-image: linear-gradient(90deg, transparent 16px, var(--ledger-margin) 16px, var(--ledger-margin) 17.5px, transparent 17.5px); }
 .log .day-row { padding-left: 26px; grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1fr); }
 /* Equal game columns whatever the text; "Slipped away" wraps onto two lines when the screen is narrow. */

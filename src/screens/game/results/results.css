@@ -46,6 +46,7 @@
 .earned__next .buoy { position: absolute; right: -24px; bottom: -2px; }
 .earned__text { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); line-height: var(--lh-heading); }
 .earned__text strong { font-size: var(--fs-17); }
+.earned__tag { padding: 1px var(--space-8); border-radius: var(--radius-pill); font-size: var(--fs-11); font-weight: var(--fw-bold); letter-spacing: 0.04em; text-transform: uppercase; }
 .earned__line { font-size: var(--fs-13); }
 .earned__flip { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: var(--space-10); font-size: var(--fs-14); }
 .earned__flip button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-round); }
@@ -63,4 +64,12 @@
 .end-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); padding-bottom: var(--space-16); }
 .end-actions--back { justify-content: flex-start; }
 
+
+/* The Bay galleon's treasure (TreasureSpill.tsx): laid over the boat's picture, in its own 112 × 98 box, so the
+   chest starts on the galleon's stern deck. The moves are in animations.css. */
+.earned__sail { position: relative; }
+.treasure-spill { position: absolute; left: 50%; top: 50%; width: 112px; height: 98px; transform: translate(-50%, -50%); pointer-events: none; }
+.treasure-spill__chest, .treasure-spill__item { position: absolute; display: block; line-height: 0; }
+.treasure-spill__chest { left: 82px; top: 43px; }
+.treasure-spill__item { left: 98px; top: 78px; }
 }

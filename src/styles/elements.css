@@ -1,4 +1,4 @@
-/* Plain HTML elements, styled from the roles in theme.css (CSS refactor phase 3, Dec 18).
+/* Plain HTML elements, styled from the roles in theme.css (CSS refactor phase 3).
    Every element on the kitchen-sink page (kitchen-sink.html) looks right here, by day and at dusk, on the page and
    on a card. Loaded under all the game's CSS (phase 4). These are this game's own defaults, copied from how the game
    draws things, not a general framework: nothing goes in here that the game does not already do.

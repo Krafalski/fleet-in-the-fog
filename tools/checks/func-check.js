@@ -52,9 +52,9 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   await tap(p.getByRole('dialog').getByRole('button', { name: 'Got it' }), 200);
   ok('K1 typing while a dialog is open places no ship', (await p.$$eval('.row.is-current .slot__boat', a => a.length)) === 0);
   await log(p, 'pygr');
-  ok('G11 albatross (+ red lobster on a first... ) lands by the score', !!(await p.$('.fog-animal__btn')), await txt(p, '.fog-animal [role=status]'));
-  await p.waitForTimeout(4500); await tap(p.locator('.fog-animal__btn').first(), 400); // it's on its way in first
-  ok('G32 tapping the animal opens its helper note', /lobster|albatross/i.test(await txt(p, '.fog-animal__note') || ''));
+  ok('G11 albatross (+ red lobster on a first... ) lands by the score', !!(await p.$('.fog-animal__art')));
+  await p.waitForTimeout(4500); // it's on its way in first
+  ok('G32 its line under the fog card says what it is', /lobster|albatross/i.test(await txt(p, '.fog-animal__line') || ''), await txt(p, '.fog-animal__line'));
   await p.locator('.row:not(.row.is-current) .slot >> nth=4').first().click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(300);
   ok('G12 tapping a logged ship raises a note flag', (await p.$$('.note-flag, .note-flag__svg')).length > 0);
   await clear(p); await log(p, 'yprg'); await p.waitForTimeout(600);
@@ -101,7 +101,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   await clear(p); await log(p, 'yprg'); await p.waitForTimeout(7500);
   ok('G29 last-row win: walrus card on the results, a real button', !!(await p.$('button.info-card--sighting')) && /walrus/i.test(await txt(p, 'button.info-card--sighting') || ''));
 
-  // ---------- one boat per win (the boat ladder, Dec 19): seeded days bring their own boats on their own days ----------
+  // ---------- one boat per win (the boat ladder): seeded days bring their own boats on their own days ----------
   p = await page('?test&fresh&seed=29&harbor-win=old'); await log(p, 'pppp'); await p.waitForTimeout(7500);
   const boat1 = await txt(p, '.earned__open strong');
   ok('G30 the 30th day: just the Houseboat on the card, no flipping', /Houseboat/.test(boat1 || '') && !(await p.$('.earned__flip button')), boat1);
@@ -117,8 +117,10 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   await tap(p.locator('.practice-preset.game-btn--hard'), 400);
   ok('P3 Play Open Sea: Totals, 5 spots, Open Sea lit', (await p.getAttribute('main', 'data-spots')) === '5' && /Totals/.test(await txt(p, '[aria-label="Marks"] [aria-pressed="true"]')) && !!(await p.$('.practice-preset.game-btn--hard[aria-pressed="true"]')));
   await log(p, 'bcgpr');
-  await tap(inGroup(p, 'Spots', /^4$/), 400);
+  // force: the locked pills say they're unavailable (aria-disabled), which Playwright reads as disabled; a tap still opens the note.
+  await inGroup(p, 'Spots', /^4$/).click({ force: true }); await p.waitForTimeout(400);
   ok('P3b after a row the picker is locked: a tap shows the note, the board stays', !!(await p.$('.practice-switches__note')) && (await p.getAttribute('main', 'data-spots')) === '5');
+  ok('P3b2 locked: the Marks and Spots pills say they are unavailable too', (await p.$$('[aria-label="Marks"] [aria-disabled="true"]')).length === 2 && (await p.$$('[aria-label="Spots"] [aria-disabled="true"]')).length === 3);
   await p.mouse.click(5, 5); await p.waitForTimeout(300);
   ok('P3c a tap elsewhere closes the note', !(await p.$('.practice-switches__note')));
   await tap(btn(p, 'Game options', { exact: true }), 300);
@@ -166,6 +168,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   await tap(btn(p, 'Your fleet', { exact: true }), 700);
   const lockedRare = (await p.$$('.info-card__art.is-locked')).length;
   ok('F1 fresh: rare sightings hidden until found', lockedRare >= 4, `${lockedRare} hidden`);
+  ok('F1b the save section is last, with a code to copy', (await txt(p, '#fleet-save-title')) === 'Save your progress' && /^FOG1/.test(await p.$eval('.save-card__code', (e) => e.value)));
   const greyed = await p.$$eval('[style*="grayscale"]', a => a.length);
   ok('F2 fresh: animals and boats greyed', greyed >= 10, `${greyed} greyed`);
   await tap(inGroup(p, 'Fleet view', /^Still to find/), 400);
@@ -220,7 +223,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
 
   // ---------- How to play + nav ----------
   // ---------- the harbor win screen (the default) ----------
-  p = await page('?answer=YPRG'); await tap(inGroup(p, 'Difficulty', /^Bay/), 300);
+  p = await page('?answer=YPRG,YPRGB'); await tap(inGroup(p, 'Difficulty', /^Bay/), 300);
   await log(p, 'yprg'); await p.waitForTimeout(6000);
   ok('W1 a win opens the harbor', !!(await p.$('.harbor-results .harbor-scene')));
   ok('W2 the harbor tells its story to screen readers', /sails into the harbor/.test(await txt(p, '.harbor-scene .visually-hidden') || ''), await txt(p, '.harbor-scene .visually-hidden'));
@@ -229,6 +232,20 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   ok('W4 then focus is on the result heading', await p.evaluate(() => document.activeElement.tagName === 'H2'));
   await tap(p.locator('.harbor-results__handle'), 1200);
   ok('W5 the handle puts the results away', (await p.getAttribute('.harbor-results', 'data-sheet')) === 'down');
+  // Teaching it on the first days (rules/harborTeaching.ts): the pill, and a ring on one thing.
+  ok('W5b a first harbor invites a tap', (await p.$$('.harbor-scene__tap-hint')).length === 1 && (await p.$$('.tap-ring:not([hidden])')).length === 1);
+  // Tap anything in the harbor: the pier boat's note (rules/harborNotes.ts).
+  { const bb = await p.locator('.harbor-scene .pier-boat').first().boundingBox(); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); } // it bobs: tap its spot
+  await p.waitForTimeout(500);
+  ok('W6 tapping the pier boat brings its note', /Nice work, you earned it/.test(await txt(p, '.tap-note') || ''), await txt(p, '.tap-note'));
+  ok('W6b and the invite pill goes', (await p.$$('.harbor-scene__tap-hint')).length === 0);
+  // The nautilus (the same score in both games) shows in both harbors of the pair, the first one too when you go back.
+  ok('W7 no nautilus before the Open Sea is played', (await p.$$('.harbor-scene .animal--nautilus')).length === 0);
+  await tap(inGroup(p, 'Difficulty', /^Open Sea/), 400);
+  await log(p, 'yprgb'); await p.waitForTimeout(6000);
+  ok('W8 the same score on the Open Sea: a nautilus in its harbor', (await p.$$('.harbor-scene .animal--nautilus')).length === 1);
+  await tap(inGroup(p, 'Difficulty', /^Bay/), 2500);
+  ok('W9 back to the Bay: its harbor has the nautilus too', (await p.$$('.harbor-scene .animal--nautilus')).length === 1);
   await p.close();
   p = await page('?fresh');
   await tap(btn(p, 'How to play', { exact: true }), 500);

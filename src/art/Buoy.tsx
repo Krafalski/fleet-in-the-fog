@@ -1,4 +1,4 @@
-// The buoy beside the next boat on the results (Karo, Dec 24): a plain channel buoy with a rounded bottom, in
+// The buoy beside the next boat on the results: a plain channel buoy with a rounded bottom, in
 // neutral sand and stone, showing how many more days or wins the boat is (rules/boatCards.ts: nextBoatCard).
 // x, y: where it goes inside a bigger drawing (the harbor), else it's its own picture.
 export function Buoy({ toGo, size = 1, x, y }: { toGo: number; size?: number; x?: number; y?: number }) {

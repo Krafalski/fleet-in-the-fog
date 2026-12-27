@@ -1,0 +1,27 @@
+const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
+const root='/tmp/rb/out'; const srv=http.createServer((q,r)=>{let f=path.join(root,q.url.split('?')[0]); if(f.endsWith('/'))f+='index.html'; const ok=fs.existsSync(f)&&fs.statSync(f).isFile(); r.setHeader('Content-Type',f.endsWith('.css')?'text/css':f.endsWith('.js')?'text/javascript':'text/html'); r.end(ok?fs.readFileSync(f):'');}).listen(5533);
+(async()=>{const b=await chromium.launch();const errs=[];
+const p=await b.newPage({viewport:{width:1300,height:950},deviceScaleFactor:1.5});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:5533/?harbor=octopus,kayak&next=canoe&to-go=27&look=light');await p.waitForTimeout(5000);
+await p.evaluate(()=>{ document.querySelectorAll('[data-paused]').forEach(()=>{});
+  const st=document.createElement('style'); st.textContent=`
+  .mock-note{position:absolute;z-index:30;width:max-content;max-width:200px;padding:10px 14px;border-radius:14px;background:#F7FBFC;color:#3D5A80;font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 4px 14px rgba(20,40,60,.22);transform:translate(-50%,calc(-100% - 12px))}
+  .mock-note b{display:block;font-family:Georgia,serif;font-weight:500;font-size:15px;margin-bottom:2px}
+  .mock-note::after{content:"";position:absolute;left:var(--tail,50%);bottom:-7px;width:14px;height:14px;background:#F7FBFC;transform:translateX(-50%) rotate(45deg);box-shadow:3px 3px 6px rgba(20,40,60,.12)}
+  .mock-hint{position:absolute;z-index:30;left:50%;top:12px;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:rgba(247,251,252,.85);color:#3D5A80;font:500 13px system-ui,sans-serif}
+  .mock-pulse{position:absolute;z-index:29;width:46px;height:46px;border-radius:50%;border:2.5px solid rgba(247,251,252,.95);transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(247,251,252,.35)}`;
+  document.head.append(st);
+  const scenes=[...document.querySelectorAll('.harbor-scene')];
+  for (const sc of scenes) {
+    const frame=sc.dataset.frame; const r0=sc.getBoundingClientRect();
+    const pick=(sel)=>{const el=sc.querySelector(sel); if(!el) return null; const r=el.getBoundingClientRect(); return {x:r.left-r0.left+r.width/2,y:r.top-r0.top,h:r.height};};
+    if(frame==='wide'){ const t=pick('.harbor-buoy'); if(t){const n=document.createElement('div'); n.className='mock-note'; n.innerHTML='<b>Canoe, next</b>27 more days in a row to earn it.'; n.style.left=t.x+'px'; n.style.top=t.y+'px'; sc.append(n); const w=n.offsetWidth, W=sc.clientWidth; const left=Math.min(Math.max(t.x-w/2,12),W-12-w); n.style.left=left+'px'; n.style.transform='translateY(calc(-100% - 12px))'; n.style.setProperty('--tail',(t.x-left)+'px');} }
+    else { const t=pick('.pier-boat'); if(t){const n=document.createElement('div'); n.className='mock-note'; n.innerHTML='<b>Kayak</b>Nice work: you earned it. It keeps the pier now.'; n.style.left=t.x+'px'; n.style.top=t.y+'px'; sc.append(n);
+        const pu=document.createElement('div'); pu.className='mock-pulse'; const a=pick('.animal'); if(a){pu.style.left=a.x+'px'; pu.style.top=(a.y+a.h/2)+'px'; sc.append(pu);} }
+      const h=document.createElement('div'); h.className='mock-hint'; h.textContent='Tap anything in the harbor'; sc.append(h); }
+  }});
+await p.waitForTimeout(300);
+const scs=p.locator('.harbor-scene'); const n=await scs.count(); let x0=1e9,y0=1e9,x1=0,y1=0;
+for(let i=0;i<n;i++){const bb=await scs.nth(i).boundingBox(); x0=Math.min(x0,bb.x);y0=Math.min(y0,bb.y);x1=Math.max(x1,bb.x+bb.width);y1=Math.max(y1,bb.y+bb.height);}
+await p.screenshot({path:'tapnotes.png',clip:{x:x0-6,y:y0-6,width:x1-x0+12,height:y1-y0+12}});
+console.log('errs',errs);await b.close();srv.close();})();

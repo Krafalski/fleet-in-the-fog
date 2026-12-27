@@ -1,4 +1,4 @@
-"""One-time move (CSS refactor phase 1, Dec 18): every animation goes into styles/animations.css.
+"""One-time move (CSS refactor phase 1): every animation goes into styles/animations.css.
 
 What moves, out of styles/skin/carried.css and styles/skin/parts.css:
 - every @keyframes;
@@ -224,7 +224,7 @@ out = ['''/* Every animation in the game, in one place (CSS refactor phase 1, De
    reduced motion changes.
 
    Animals come alive: each rule starts with one :is(...) list of the places a move plays, the real places first, then
-   four TEMPORARY preview places (Your fleet) to remove once Karo has reviewed the moves. Edit by hand. */
+   four TEMPORARY preview places (Your fleet) to remove once the moves are reviewed. Edit by hand. */
 @layer skin.base, skin.app, skin.components, skin.parts;
 ''']
 for layer in LAYERS:

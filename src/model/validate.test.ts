@@ -41,7 +41,9 @@ describe('ids', () => {
     expect(savedKind('fog:results')).toBe('results');
     expect(savedKind('fog-test:results')).toBe('results');
     expect(savedKind('fog:game:2026-11-30:easy')).toBe('game');
-    expect(savedKind('fog:practice-hard')).toBe('game');
+    expect(savedKind('fog:practice-hard')).toBe('retired');
+    expect(savedKind('fog:practice')).toBe('game');
+    expect(savedKind('fog:practice-setup')).toBe('practice-setup');
     expect(savedKind('fog:game:yesterday:easy')).toBe(null);
     expect(savedKind('other:results')).toBe(null);
   });
@@ -77,7 +79,11 @@ describe('games in progress', () => {
   const game = { dateKey: '2026-11-30', mode: 'hard', guesses: [[0, 1, 2, 3, 4]], feedback: [{ exact: 1, near: 2 }], current: [null, null, null, null, null], status: 'playing' };
   test('a good game passes, and so does an older one with fewer fields', () => expect(checkGameState(game)).toEqual([]));
   test('a Practice game has a practice key instead of a day', () => {
-    expect(checkGameState({ ...game, dateKey: 'practice-1763391234567', mode: 'practice-hard' })).toEqual([]);
+    expect(checkGameState({ ...game, dateKey: 'practice-1763391234567', mode: 'practice' })).toEqual([]);
+  });
+  test('the row each hint came on is checked', () => {
+    expect(checkGameState({ ...game, hintLog: [{ kind: 'out', ship: 2, row: 1 }, { kind: 'pinned', spot: 0, ship: 3, row: 0 }] })).toEqual([]);
+    expect(checkGameState({ ...game, hintLog: [{ kind: 'pinned', ship: 3, row: 0 }] }).length).toBe(1);
   });
   test('marks that don\'t match the rows are caught', () => {
     expect(checkGameState({ ...game, feedback: [] })).toEqual(['game: feedback and guesses have different lengths']);

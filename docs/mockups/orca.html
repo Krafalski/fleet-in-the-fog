@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The orca (mockup)</title>
+<style>
+:root{--page:#EAF4F6;--card:#F7FBFC;--text:#3D5A80;--quiet:#4C6383}
+body{margin:0;padding:16px;background:var(--page);color:var(--text);font:14px/1.4 Inter,system-ui,sans-serif}
+h1{font:600 22px/1.3 Fraunces,Georgia,serif;margin:0 0 4px}
+h2{font:600 17px/1.3 Fraunces,Georgia,serif;margin:18px 0 6px}
+p{margin:0 0 10px;color:var(--quiet);max-width:900px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tile{border-radius:12px;padding:8px;display:flex;align-items:center;justify-content:center}
+.light{background:#F7FBFC;box-shadow:inset 0 0 0 1px #C9DCE4}.water{background:#8FB7C9}.dusk{background:#3F5A72}.storm{background:#1E292E}
+.dusk svg,.storm svg{filter:drop-shadow(0 0 1.5px rgba(234,240,245,.75)) drop-shadow(0 0 5px rgba(234,240,245,.35))}
+.stage{position:relative;height:200px;border-radius:14px;overflow:hidden;background:linear-gradient(#CFE2EA 0 38%,#8FB7C9 38% 100%)}
+.stage.dusk{background:linear-gradient(#577188 0 38%,#3F5A72 38% 100%)}
+.swimmer{position:absolute;top:50%;left:-140px;animation:cross 14s linear infinite}
+.swimmer.second{animation-delay:-7s}
+@keyframes cross{0%{left:-140px}50%{left:calc(100% + 20px)}50.01%,100%{left:-140px}}
+.swimmer .bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.cp-tail{transform-origin:8px 17px;animation:tail 1.6s ease-in-out infinite}@keyframes tail{50%{transform:rotate(-6deg)}}
+.note{position:absolute;left:14px;top:12px;max-width:260px;background:#F7FBFC;border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(41,50,65,.25);font-size:13px}
+.note strong{display:block;font:600 15px Fraunces,Georgia,serif}
+.pick{background:var(--card);border-radius:14px;padding:12px 16px;max-width:900px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.swimmer,.swimmer .bob,.cp-tail{animation:none}.swimmer{left:30%}.swimmer.second{left:60%}}
+</style></head><body>
+<h1>The orca</h1>
+<p>Drawn like the harbor's whales (the same 40 by 32 drawing, flat shapes, a cream dot for an eye): sleek and long, crisp black and white (pure white, not the shark's cream), with a big white eye patch, white chin and belly, a half-egg white patch of its own on her side behind the fin, a rounded paddle of a side fin, a grey saddle behind a tall fin, and her tail straight out behind her (the blue whale's tail goes up, the humpback's down). On dark water she gets the soft glow every animal gets at dusk and in Storm.</p>
+<div class="row" id="sizes"></div>
+
+<h2>Taking turns with the day's animal</h2>
+<p>On a day you beat or tie Knuth, she and the day's animal (here the dolphin) take turns swimming across, orca first. Nothing is replaced. Tap her for the note.</p>
+<div class="stage" id="day" style="--w:100%"></div>
+<div class="stage dusk" id="dusk" style="--w:100%;margin-top:10px"></div>
+
+<div class="pick"><b>To decide:</b> her move. Shown: she swims across with a gentle bob and a tail beat, like the whale. Ideas for something of her own: a quick breach (a leap out and back in, now and then), or a tall fin cutting the water before she surfaces.</div>
+
+<script>
+const ORCA = `<g class="cp-tail"><path d="M11 16.1 Q7 16.3 4.8 16.2 Q3.6 12.6 0.2 11.4 Q0.8 14.6 2.6 16.7 Q1.2 18.8 0.8 21.4 Q3.8 19.6 4.8 17.4 Q7 17.6 11 18.8 Z" fill="#26313D"/></g>
+  <path d="M18.2 12.3 Q19.6 8 18.6 3.4 Q23 6.4 24.6 11.9 Z" fill="#26313D"/>
+  <path d="M5.5 16.9 Q12.5 12 24 11.6 Q34 11.4 38.6 15.6 Q39.1 18.6 34 19.8 Q26 21.1 15 19.7 Q9 18.9 5.5 16.9 Z" fill="#26313D"/>
+  <ellipse cx="16" cy="13.8" rx="3.2" ry=".75" transform="rotate(-14 16 13.8)" fill="#7D8A94"/>
+  <path d="M16 19.8 Q26 21.1 34 19.8 Q37.6 19 38.9 16.6 Q35 18.4 28 18.8 Q22 19.1 17 19.7 Z" fill="#F7FBFC"/>
+  <path d="M10.8 17.6 Q11.3 14.9 14 15.1 Q16.6 15.4 17.1 18.3 Q13.9 18.2 10.8 17.6 Z" transform="translate(-0.8 1.2) rotate(4.5 14 17.9)" fill="#F7FBFC"/>
+  <ellipse cx="30.4" cy="14.4" rx="3.8" ry="1.4" transform="rotate(9 30.4 14.4)" fill="#F7FBFC"/>
+  <circle cx="35.4" cy="16.1" r=".7" fill="#F1E6CC"/>
+  <path d="M26.2 19.6 Q27.8 23.4 25 25.9 Q22.8 27 22.4 25.4 Q23.8 22.8 22.2 19.9 Z" fill="#26313D"/>`;
+const DOLPHIN = `<path d="M10.9 24.6 Q8 20.9 3.2 22.2 Q5 27.2 10 26.9 Q10.6 25.6 10.9 24.6 Z" fill="#3F6E68"/><path d="M10 26.9 Q11.8 30.4 17.2 29.6 Q16.4 25.2 10.9 24.6 Q10.6 25.6 10 26.9 Z" fill="#3F6E68"/><circle cx="11" cy="24.6" r="1.2" fill="#3F6E68"/><path d="M21.6 10.6 Q19.6 6.8 14.2 6 Q16.8 9 16.5 12.9 Z" fill="#3F6E68"/><path d="M10.2 25 Q12 9 26 9 Q32 9 35 12.5 L39 14 L35 16 Q30 18 26 16.5 Q18.5 15.5 11.8 25.4 Z" fill="#3F6E68"/><path d="M35 16 Q30 18 26 16.5 Q20 15.8 15.5 21 Q21 13.5 28 14.5 Q32 15.2 35.5 14.2 L39 14 Z" fill="#9DBDB6"/><path d="M25 16 Q24.5 21 20.5 22.5 Q22.5 19 21.5 16 Z" fill="#3F6E68"/><circle cx="32" cy="12.6" r="0.8" fill="#F1E6CC"/>`;
+const svg = (art, w) => `<svg width="${w}" height="${w * .8}" viewBox="0 0 40 32" aria-hidden="true">${art}</svg>`;
+document.getElementById('sizes').innerHTML = `<div class="tile light">${svg(ORCA, 220)}</div>` +
+  ['light', 'water', 'dusk', 'storm'].map((c) => `<div class="tile ${c}">${svg(ORCA, 90)}</div>`).join('') +
+  `<div class="tile light">${svg(ORCA, 40)}</div><div class="tile storm">${svg(ORCA, 40)}</div>`;
+const stage = (id, note) => { document.getElementById(id).innerHTML =
+  `<div class="swimmer"><div class="bob">${svg(ORCA, 110)}</div></div><div class="swimmer second"><div class="bob">${svg(DOLPHIN, 90)}</div></div>` +
+  (note ? '<div class="note"><strong>Orca</strong>You tied Knuth today: you both found it in 5. A killer play brings a killer whale.</div>' : ''); };
+stage('day', true); stage('dusk', false);
+</script>
+</body></html>

@@ -1,0 +1,38 @@
+import { createRoot } from 'react-dom/client';
+import { Boat } from '/home/claude/fog/rebuild/src/art/Boat';
+import { Pegs } from '/home/claude/fog/rebuild/src/screens/game/board/Pegs';
+import { score } from '/home/claude/fog/rebuild/src/rules/game';
+import { SHIP_KINDS } from '/home/claude/fog/rebuild/src/rules/ships';
+
+const ANSWER = [2, 4, 3, 1, 1];
+const ALL: number[][] = []; for (let n = 0; n < 7776; n++) ALL.push(Array.from({ length: 5 }, (_, i) => Math.floor(n / 6 ** i) % 6));
+const fits = (rows: number[][]) => ALL.filter((c) => rows.every((r) => { const a = score(r, ANSWER), b = score(r, c); return a.exact === b.exact && a.near === b.near; }));
+const known = (rows: number[][]) => { const left = fits(rows); return [0,1,2,3,4].map((i) => left.every((c) => c[i] === left[0][i]) ? left[0][i] : null); };
+const BIG = innerWidth >= 760 && innerHeight >= 760;
+const YOU = [[0,0,2,2,4],[1,1,3,3,5],[2,4,1,3,1],[2,4,3,1,1]];
+const PILOT = [[0,0,2,2,4],[2,4,1,3,1],[2,4,3,1,1]];
+
+function Board({ rows, who, step }: { rows: number[][]; who: string; step: number }) {
+  return (
+    <div className="tb"><div className="tb__who">{who}</div>
+      {rows.map((r, i) => { const k = known(rows.slice(0, i + 1)); const left = fits(rows.slice(0, i + 1)).length; const f = score(r, ANSWER);
+        return (<div key={i} className={'tb__row' + (i === step ? ' is-step' : '') + (i > step ? ' is-later' : '')}>
+          <span className="tb__n">{i + 1}</span>
+          <span className="tb__sea">{r.map((s, j) => <span key={j} className={'tb__slot' + (i <= step && k[j] === s ? ' is-known' : '')}><Boat kind={SHIP_KINDS[s] as never} size={BIG ? 0.95 : 0.62} /></span>)}</span>
+          <Pegs feedback={{ exact: f.exact, near: f.near }} slots={5} reveal={false} />
+          <span className="tb__left">{left === 1 ? 'found' : `${left} left`}</span></div>); })}
+    </div>);
+}
+function Header() { return <header className="mh"><span className="mh__icons">☰ ▤</span><span className="mh__title">Fleet in <i>the Fog</i><small>Review · Open Sea · Dec 25 morning</small></span><span className="mh__icons">⚓</span></header>; }
+function Review({ step }: { step: number }) {
+  return (<div className="mr">
+    <div className="mr__bar"><button>← Back to results</button><span className="mr__pick">Pilot: Knuth ▾</span></div>
+    <div className="mr__boards"><Board rows={YOU} who="You" step={step} /><Board rows={PILOT} who="Knuth, from your clues" step={step} /></div>
+    <div className="mr__note"><b>Row 3 · you: {fits(YOU.slice(0,3)).length} fleets left; Knuth: found.</b> Your row 3 kept red and blue from row 1, moved them, and added purple: the glowing spot is now certain. Knuth had tried red and blue in new spots in row 2 (6 fleets left), and found it in row 3. <span className="mr__tip">Tip: pin down a ship's spot, then build around it.</span></div>
+    <div className="mr__steps"><button>← Row 2</button><span>Row 3 of 4 · From your clues ▾</span><button>Row 4 →</button></div>
+  </div>);
+}
+const q = new URLSearchParams(location.search);
+const rot = q.has('rotate');
+createRoot(document.getElementById('root')!).render(<div className="mframe"><Header />{rot ? (
+  <div className="mrot"><div className="mrot__phone">▯ ⟳</div><p>Turn your phone sideways to compare boards.</p><a href="#">Compare here instead</a></div>) : <Review step={2} />}</div>);

@@ -33,7 +33,7 @@ These names appear everywhere. Each has exactly one format.
 |---|---|---|---|---|
 | `DateKey` | `string` | `YYYY-MM-DD` | `2026-11-30` | A puzzle day. A new day starts at `NEW_GAME_TIME` in `NEW_GAME_ZONE` (midnight UTC). |
 | `DailyMode` | `'easy' \| 'hard'` | | `'easy'` | Players see **Bay** and **Open Sea**. |
-| `PracticeMode` | `'practice-easy' \| 'practice-hard'` | | | Practice Bay, Practice Open Sea. |
+| `PracticeMode` | `'practice'` | | | One practice mode (Dec 25): a practice game carries its own marks and spots (see *Practice in one save*). |
 | `Mode` | `DailyMode \| PracticeMode` | | | |
 | `Track` | `'bay' \| 'sea'` | | `'sea'` | The same two games again, for boats and wins (see Part 4, #1). |
 | `GameKey` | `string` | `${DateKey}:${DailyMode}` | `2026-11-30:hard` | One daily game. Used by results and by some sightings. |
@@ -77,7 +77,7 @@ On Devvit only the server may call it. Practice passes a made-up key (`practice-
 ### C. Player records (saved, one player)
 
 #### C1. A game (in progress or finished)
-One per daily game (`GameKey`), plus **one** Practice game in progress per size.
+One per daily game (`GameKey`), plus the one Practice game (see *Practice in one save*).
 ```ts
 type GameState = {
   dateKey: DateKey;  mode: Mode;
@@ -89,11 +89,13 @@ type GameState = {
   rounds: number;  earlierGuesses: number;         // Replay
   tries?: number[];                                // Keep trying: the row each new try starts on
   perSpot: boolean;  revealed: boolean;
+  slots?: number;                                  // Practice: its own spots (4 to 8); daily games use their mode's
+  endedOn?: DateKey;                               // Practice: the day it was finished
   notes: Record<string, NoteFlag>;                 // the player's flags, keyed "row:spot"
   markedOut: Ship[];  markedIn?: Ship[];           // long-press greying
 };
 ```
-Saved at `fog:game:<GameKey>` (daily) and `fog:practice-easy` / `fog:practice-hard`.
+Saved at `fog:game:<GameKey>` (daily) and `fog:practice` (Practice).
 
 #### C2. A result (the Harbor log)
 One per finished daily game: **the first finished try is the one that counts**, forever.
@@ -146,9 +148,8 @@ Repairs **earned** and golden Spyglasses **left** are worked out (E), never save
 ### D. Player settings (saved, one player, this device)
 ```ts
 type Prefs = {                     // fog:prefs
-  look: 'light' | 'dark' | 'auto';
+  look: 'light' | 'dark' | 'storm' | 'auto';   // Auto: daytime, or Storm when the device is dark
   carry: boolean;                  // keep right-spot ships for the next row
-  practice: PracticeMode;          // the Practice size last used
   descriptions: 'auto' | 'on' | 'off';  winsSeen: number;
   notesTip: boolean;               // the note-flag tip has been seen
   shareKeyFor: string;             // the board whose Copy result key stays shown
@@ -233,7 +234,8 @@ type PlayerRecord = {
     boats: Partial<Record<BadgeKind, DateKey>>;
     looks: Partial<Record<StepKey, { on: DateKey; by: GameKey | null }>>;   // earned + earned-by, together
     sailsIn: Partial<Record<BadgeKind, BoatLook>>;
-    admiral: DateKey | null;
+    admiral: DateKey | null;                    // retired Dec 24 (still read): the year's cups below
+    cups: Partial<Record<CupKey, { on: DateKey; by: GameKey | '' }>>;  // 'bay:1' at 365 Bay wins, 'sea:2' at 730
   };
   sightings: Partial<Record<SightingKind, Sighting[]>>;   // every rare sighting, one shape
   stores: {
@@ -243,8 +245,9 @@ type PlayerRecord = {
   };
   finds: { goldCompass: DateKey | null; silverCompass: DateKey | null };
 };
-type SightingKind = 'albatross' | 'nautilus' | 'crab' | 'hermit' | ExtraKind;
-type Sighting = { game: GameKey; on: DateKey };   // which game, and the day it happened
+type SightingKind = 'albatross' | 'nautilus' | 'crab' | 'hermit' | ExtraKind;   // ExtraKind includes the urchins: lavender and coral (practice), buttercup (a daily loss, once a game)
+type Sighting = { game: GameKey | null; on: DateKey };   // which game, and the day it happened (null: a practice urchin,
+                                                  // whose slot is the practice game's key, so it counts once a game)
 ```
 Every sighting is saved the same way, so the fleet shows them all with one piece of code, and a count is just
 `list.length`. Games in progress (C1) stay separate: they're big, and they change on every tap.
@@ -253,7 +256,7 @@ Every sighting is saved the same way, so the fleet shows them all with one piece
 ```ts
 type Settings = {
   version: 1;
-  look: 'light' | 'dark' | 'auto';  carry: boolean;  practiceSize: PracticeMode;
+  look: 'light' | 'dark' | 'auto';  carry: boolean;  practiceSetup: { perSpot: boolean; slots: number };
   descriptions: 'auto' | 'on' | 'off';  winsSeen: number;
   plane: { choice: 'on' | 'off' | null; flights: Partial<Record<PlaneBoard, number>> };
   seen: { notesTip: boolean; shareKeyFor: GameKey | null };
@@ -302,7 +305,7 @@ for `?test` and `?answer=` and changes the answer when they're there. It's safe 
 know about the address bar. The fix: the rules always give the real fleet; the test switches swap it in one place
 in `data/` (or `dev/`), outside the rules.
 
-## Open questions for Karo
+## Open questions for the designer
 - Is the Devvit server's Redis data shaped like the local version (the same keys under a user id)? I don't have the
   server code here; Part 3 is mapped from the local version.
 - Rename `easy`/`hard` to `bay`/`sea` in code (5.5, step 5)? It's the biggest naming fix, and it needs a migration.
@@ -415,10 +418,10 @@ Built on the branch and tested on the web version only. Devvit hasn't changed.
 
 ### What's saved
 Every fact is its own key, written once with `setOnce` (`data/record.ts` has the full list):
-`v2:result:<GameKey>`, `v2:boat:<kind>`, `v2:look:<StepKey>`, `v2:admiral`, `v2:sighting:<kind>:<slot>`,
+`v2:result:<GameKey>`, `v2:boat:<kind>`, `v2:look:<StepKey>`, `v2:admiral` (retired), `v2:cup:<track>:<year>`, `v2:sighting:<kind>:<slot>`,
 `v2:repair:<first day>`, `v2:golden:<GameKey>:<n>`, `v2:find:gold|silver`. Two keys change on purpose:
 `v2:sails:<kind>` (the look a boat sails in) and `v2:added` (testing extras). `v2:moved` marks a moved save.
-These stay as they were: games in progress (`game:<GameKey>`, `practice-easy`, `practice-hard`) and settings
+These stay as they were: games in progress (`game:<GameKey>`, `practice-easy`, `practice-hard`; since Dec 25 one `practice`) and settings
 (`prefs`, `planeChoice`, `planeFlights`). Settings as one shape is in LATER.md.
 
 ### How it's read
@@ -454,3 +457,19 @@ twice in a row, stopped after every possible write and then finished, and on old
 - `data/api.test.ts`: the game's rules for saving (63 tests), now reading only through the api.
 - In the browser: a real old save loaded into the new build moved to 98 facts, the old keys stayed the same, and
   the fleet showed every rare sighting, with no errors.
+
+
+## Practice in one save (Dec 25, docs/PRACTICE-ONE-SAVE-PLAN.md)
+Built.
+```ts
+type PracticeMode = 'practice';                     // one mode; marks and spots live in the game (GameState.slots, perSpot)
+// fog:practice          GameState                  the practice game: in progress (kept however long), or finished
+//                                                  (kept until the midnight after the day it ended, then a new board)
+// fog:practice-setup    { perSpot: boolean; slots: number }   the setup a new practice game uses: the last one played
+//                                                  (written with every practice save). None yet: the Open Sea (totals, 5)
+```
+- `fog:practice-easy` and `fog:practice-hard` are removed when the save code starts (built), not moved (only family
+  plays the web version). `Prefs.practice` is gone (an old save that still has it loads; it's ignored).
+- A finished game remembers when it ended (`GameState.endedOn`, stamped when it's saved finished), so the next-midnight
+  rule can be checked (rules/practice.ts: practiceKept).
+- Later, the practice pool (docs/LATER.md) adds one saved fact per practice animal found, like the urchins.

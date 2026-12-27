@@ -4,7 +4,8 @@ import type { HarborCast } from '../../rules/harbor';
 
 const win = (over: Partial<Extract<HarborCast, { kind: 'win' }>> = {}): HarborCast => ({
   kind: 'win', harbor: 'easy', fleet: [0, 1, 2, 3], animal: 'seal', sighted: 1, awards: [], pier: { kind: 'canoe', look: 'color' }, cup: null,
-  arriving: true, next: { kind: 'raft', look: 'color' }, nextToGo: 7, dolphins: null, shore: null, visitor: null, ...over,
+  arriving: true, next: { kind: 'raft', look: 'color' }, nextBuoy: { toGo: 7, counts: 'days' }, score: 3, day: '2026-12-19', dolphins: null, shore: null, visitor: null,
+  orca: null, diver: false, treasure: [], ...over,
 });
 
 describe('the harbor in words', () => {
@@ -19,6 +20,6 @@ describe('the harbor in words', () => {
     expect(line).toContain('2 dolphins swim by.');
   });
   test('a loss', () => {
-    expect(harborStory({ kind: 'loss', ghost: { kind: 'ghost', look: 'color' }, awards: [] })).toBe('The ghost ship haunts the empty harbor.');
+    expect(harborStory({ kind: 'loss', ghost: { kind: 'ghost', look: 'color' }, awards: [], diver: false })).toBe('The ghost ship haunts the empty harbor.');
   });
 });

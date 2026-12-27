@@ -3,7 +3,7 @@
 Goal: CSS that's easy to theme and easy to read. A small set of shared color roles that every theme fills in, base
 styles for plain elements, then each component styled by nesting inside one sensible class. BEM goes.
 
-Ground rules (Karo):
+Ground rules:
 - Its own branch, never main. Controlled: classes (and maybe a few IDs) change, the HTML structure doesn't. Fix
   something structural only if we genuinely run into it.
 - Pixel-perfect against the baseline, except where a better way is worth a small change. Those changes are named
@@ -30,7 +30,7 @@ Ground rules (Karo):
      exact where they fit a fixed box), `--shadow-card`, `--shadow-lift`, `--ring-line`, `--ring-highlight`,
      `--ring-highlight-inset`, `--glow-highlight`.
    - The sizes moved a few pixels on purpose (before/after pictures sent Dec 18); the "things never move" check passes.
-3. **Kitchen-sink page** (built Dec 18, waiting for Karo's review): `dev/kitchen-sink.html` in the project folder (open it
+3. **Kitchen-sink page** (built Dec 18, waiting for the designer's review): `dev/kitchen-sink.html` in the project folder (open it
    on the dev server at /dev/kitchen-sink.html) shows every plain HTML element, by day and at dusk, on the page and on a
    card. Its styles are `src/styles/elements.css` (layer `elements`), from the roles only. The idea that fixes the
    dusk bugs for good: **each surface sets the text colors for what sits on it** (`--fg`, `--fg-quiet`, `--fg-link`):
@@ -42,13 +42,13 @@ Ground rules (Karo):
    Auto; the old "Dark" label is now "Dusk"). The parts were drafted with `tools/draft-theme.py --write` (it maps each
    day color into the storm palette and writes between the START/END markers), then the misses were tuned by hand in
    the "tuned by hand" list above the draft: the draft skips any name already there, so rerunning it is safe.
-   The little fleet has its own night set in storm (Karo, Dec 18): jewel tones on harbor-gray #626C79 hulls. The six
+   The little fleet has its own night set in storm (Dec 18): jewel tones on harbor-gray #626C79 hulls. The six
    starter ships' colors are theme names (`--ship-*`), pointed at by `styles/skin/ships.css` via the art's own colors
    and `data-kind` on the ship's svg; by day and at dusk they are the art's colors.
    Hand-tuned so far: the playing row, the tray and the strip behind the ship buttons, the fog card (one dark bar, like dusk), the test board, and the Harbor log ledger. Storm does not inherit
    from dusk. Pictures: `LOOKS=storm node tools/checks/visual-check.js`.
 4. **Base under the game** (a lower CSS layer), then delete the old rules it now covers, a few at a time, comparing.
-   Step 1 done (Dec 18): `styles/elements.css` is loaded as the `elements` layer, under everything. Karo's call: the
+   Step 1 done (Dec 18): `styles/elements.css` is loaded as the `elements` layer, under everything. the designer's call: the
    base is **this game's look, not a general framework**, so wherever it leaked into the game it was changed to match
    the game rather than the game opting out. Taken out of the base for that reason: the button shadow, 44px minimum
    height and rounding; the link underline offset; the 15px page size (the game is 16px); the icon width limit; small
@@ -70,7 +70,7 @@ Ground rules (Karo):
    the day buttons' card color (kept, with a note). Lesson: a reset in a later layer can be undoing an earlier rule, so
    every batch still gets its comparison run. The `cursor: pointer` lines left are on things that are not buttons
    (a label, the fog card, board slots, tap targets) and stay.
-   **Adjusted after step 1 (Dec 18, with Karo):**
+   **Adjusted after step 1 (Dec 18, with the designer):**
    - The base is copied from how the game already draws things; the kitchen sink mirrors the game, it is not a design
      to aim for. Nothing goes in the base that the game does not already do.
    - Lighter checks per batch: style-diff on the 2-3 states the batch touches (3-4 min), the full run (all states,
@@ -78,7 +78,7 @@ Ground rules (Karo):
    - One base file: `styles/base.css` folds into `styles/elements.css` (step 2), then old rules the base now covers
      are deleted a few at a time (step 3 onward).
    - Stormy night is a side project: polish it any time, it does not hold up the refactor.
-5. **Checkpoint:** Karo checks it; code review.
+5. **Checkpoint:** the designer checks it; code review.
    **Phase 5 code review (Dec 18), everything since `css-baseline`:**
    Fixed during the review: `kbd` was styled in three places that half-cancelled each other (ui.css, the skin, the
    base); now one rule in the base. Removed a text-selection color the base had added (the game never had one), a
@@ -100,7 +100,7 @@ Ground rules (Karo):
    6. **Stormy night:** 43 part colors are still the tool's first draft, unreviewed.
    7. **Small:** the hidden game heading picks up the heading font (never drawn; it is style-diff's one standing
       difference). One-time tools (`move-animations.py`, `strip-bare-button.py`) could move to `tools/once/`.
-   **Karo's proposed nesting order (Dec 18): outside in**, as in the Dec 6 rebuild: the page and app shell (top bar,
+   **the designer's proposed nesting order (Dec 18): outside in**, as in the Dec 6 rebuild: the page and app shell (top bar,
    screen frame), then each screen's containers and their sizes and places, then the components inside, and the board
    last. Each step folds a component's look (from the skin files) and layout into one nested block, deletes what it
    replaces, and runs the comparison on the states that show it. Goal: good, maintainable code to showcase, with the

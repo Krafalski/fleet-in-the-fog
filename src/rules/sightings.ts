@@ -2,7 +2,7 @@
 // as a plain list; the win card, the harbor, the Harbor log and Your fleet all ask this file, so changing an animal
 // is a one-line edit. (The drawings: art/Creature.tsx. Where each one swims in the harbor: harbor-scene/layout.ts.)
 //
-// Bay: baby animals. Open Sea: more serious ones (the seahorses aside). Decided by Karo, Dec 22 2026.
+// Bay: baby animals. Open Sea: more serious ones (the seahorses aside).
 import type { BaseMode, CreatureKind, Mode } from '../model/ids';
 import type { GameState } from '../model/game';
 import { isPractice } from './game';
@@ -22,7 +22,7 @@ export const LADDERS: Record<BaseMode, { animals: CreatureKind[]; beyond: Creatu
 };
 
 // Practice goes further, for games that take more than the board's rows (Lookouts and Spyglasses add to the score):
-// each daily ladder, then more animals, then a sea urchin, an unusual visitor found only in practice (Karo, Dec 24).
+// each daily ladder, then more animals, then a sea urchin, an unusual visitor found only in practice.
 type Ladder = { animals: CreatureKind[]; beyond: CreatureKind };
 export const PRACTICE_LADDERS: Record<BaseMode, Ladder> = {
   easy: { animals: [...LADDERS.easy.animals, 'jellyfish', 'turtle', 'anglerfish', 'dumbo'], beyond: 'urchin' },

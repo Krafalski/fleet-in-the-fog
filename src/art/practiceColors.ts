@@ -1,5 +1,5 @@
 // Practice's crossover animals (rules/sightings.ts: crossoverIn) in colors of their own, so a daily player never
-// mistakes one for the other harbor's: pastels with marks under each ship, deep jewels with totals only (Karo, Dec 24).
+// mistakes one for the other harbor's: pastels with marks under each ship, deep jewels with totals only.
 // Each swaps a drawing's colors (art/Creature.tsx) one for one; the eyes keep theirs.
 import type { BaseMode, CreatureKind } from '../model/ids';
 

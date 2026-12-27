@@ -24,11 +24,15 @@ export type GameState = {
   earlierGuesses: number;      // guesses made in rounds before this one
   perSpot: boolean;            // feedback marks under each ship (true) or totals at the end of the row
   slots?: number;              // Practice: how many spots it has (rules/practice.ts). Daily games: their mode's size
+  endedOn?: string;            // Practice: the day it was finished (it's kept until the midnight after: rules/practice.ts)
   revealed: boolean;           // after a daily loss, the fleet stays in the fog until the player asks to see it
   // Spyglass (Hard, and Practice with totals only): spots a right-spot ship and locks it in place for the rest of the game.
   locked: (Ship | null)[];     // locked[i] = the ship locked in spot i, or null
   spyglasses: number;          // spyglasses used in this game
   spyglassPoints: number;      // what they added to the score (0 for a golden one, 2 for a regular one)
+  // When each hint came (for Training): row = how many rows of this round were logged when it was used (0 = before
+  // the first). Games saved before this was kept have none: their hints count as known from the start.
+  hintLog?: HintUse[];
   // The player's own note flags on finished rows, keyed "row:spot". The game never checks them.
   notes: Record<string, NoteFlag>;
   markedOut: Ship[];           // ships the player marked as out with a long press (notes only; still pickable)
@@ -39,3 +43,9 @@ export type GameState = {
 
 // ● sure it's right here · ○ in the fleet but somewhere else · ✕ not in the fleet (same idea as the anchors)
 export type NoteFlag = 'exact' | 'near' | 'no';
+
+// A Lookout ruled a ship out, or a spyglass pinned a ship in its spot (the solver's clue shapes, plus the row).
+export type HintUse =
+  | { kind: 'out'; ship: Ship; row: number }
+  | { kind: 'pinned'; spot: number; ship: Ship; row: number };
+

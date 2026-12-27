@@ -1,13 +1,15 @@
 // Words about the game for screen readers: the game's heading, and what the newest row's marks say.
 import { formatDate } from '../../rules/dates';
-import { MODES, isCurrentBoard } from '../../rules/game';
+import { MODES, isCurrentBoard, isPractice } from '../../rules/game';
+import { slotsOf } from '../../rules/reducer';
 import { SHIP_KINDS, SHIP_NAMES } from '../../rules/ships';
-import type { Mode } from '../../model/ids';
 import type { GameState } from '../../model/game';
 
-// "Today's fleet, Bay", "Practice fleet, Open Sea", "Bay fleet, Nov 30, 2026". The top bar already shows the date.
-export function gameHeading(mode: Mode, dateKey: string, today: string): string {
-  if (mode === 'practice-easy' || mode === 'practice-hard') return `Practice fleet, ${mode === 'practice-easy' ? 'Bay' : 'Open Sea'}`;
+// "Today's fleet, Bay", "Practice fleet, Open Sea", "Bay fleet, 2026". The top bar already shows the date.
+// Practice names its own setup: "Practice fleet, 6 spots, totals only".
+export function gameHeading(state: Pick<GameState, 'mode' | 'dateKey' | 'perSpot' | 'slots'>, today: string): string {
+  const { mode, dateKey } = state;
+  if (isPractice(mode)) return `Practice fleet, ${slotsOf(state)} spots, ${state.perSpot ? 'marks under each ship' : 'totals only'}`;
   const noon = mode === 'easy-noon' || mode === 'hard-noon' ? 'noon ' : '';
   return isCurrentBoard(dateKey, mode, today) ? `Today's ${noon}fleet, ${MODES[mode].label}` : `${MODES[mode].label} ${noon}fleet, ${formatDate(dateKey)}`;
 }

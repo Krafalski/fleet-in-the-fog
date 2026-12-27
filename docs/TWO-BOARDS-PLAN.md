@@ -1,9 +1,9 @@
 # Two boards a day (web only): the plan (Dec 19)
 
-Why: Karo's mom wishes there were more than one game a day, and Practice isn't as engaging. So the web version gets a
+Why: A family tester wishes there were more than one game a day, and Practice isn't as engaging. So the web version gets a
 second daily board at noon. Reddit stays at one a day. **Built Dec 19.**
 
-## Decided (Karo, Dec 19)
+## Decided (Dec 19)
 
 - **Web only, behind a switch.** One true/false setting turns the noon boards on (web) or off (Reddit).
 - **Four boards a day:** Bay and Open Sea at midnight, Bay and Open Sea again at noon. Noon is in the same clock the
@@ -18,7 +18,7 @@ second daily board at noon. Reddit stays at one a day. **Built Dec 19.**
 ## How the boards are made
 
 Each board comes from a seed of the date and the game (rules/game.ts: puzzleForDate). The noon board is the same
-recipe with its own seed. Karo's idea: use the date 10 or 20 years back ("today's game from 10 years ago"). That
+recipe with its own seed. an idea: use the date 10 or 20 years back ("today's game from 10 years ago"). That
 works, since the game started in 2026, so those days are never played otherwise. A seed with "noon" in it does the
 same with no date arithmetic. Pick one when building.
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { boatList, newestBoat, nextHarborBoat, nextBoatCard, nextNewBoat, stepLabel, stepName, withArticle } from './boatCards';
+import { boatList, newStepCard, newestBoat, nextHarborBoat, nextBoatCard, nextNewBoat, stepLabel, stepName, withArticle } from './boatCards';
 import { BADGES, STEPS, stepKey, type Ladder } from './badges';
 import type { Wins } from '../model/fleet';
 
@@ -11,7 +11,7 @@ const streakBoats = STEPS.filter((s) => s.track === 'bay' && s.need <= 30).map(s
 
 describe('the boat card when nothing new came today', () => {
   test('a new player: the paper boat is next, on the first win', () => {
-    expect(nextBoatCard('bay', {}, at({}, { bay: 0, sea: 0 }, 0, 0))).toEqual({ kind: 'paper', title: 'Next up: Paper boat', line: '0/1 Bay win', toGo: 1 });
+    expect(nextBoatCard('bay', {}, at({}, { bay: 0, sea: 0 }, 0, 0))).toEqual({ kind: 'paper', title: 'Next up: Paper boat', line: '0/1 Bay win', toGo: 1, counts: 'wins' });
   });
   test('the streak is further from done: show the streak', () => {
     const looks = earned(['paper:color', 'kayak:color', 'rowboat:color']);
@@ -54,6 +54,20 @@ describe('a boat look\'s label', () => {
     const paperSea2 = STEPS.find((s) => s.kind === 'paper' && s.track === 'sea' && s.year === 2)!;
     expect(stepLabel(paperBay)).toBe('Bay · First win');
     expect(stepLabel(paperSea2)).toBe('Open Sea · jewel tones');
+  });
+});
+
+describe('the card for a look just earned', () => {
+  const step = (kind: string, track: 'bay' | 'sea', year: 1 | 2 = 1) => STEPS.find((s) => s.kind === kind && s.track === track && s.year === year)!;
+  test('says what earned it, as a sentence', () => {
+    expect(newStepCard(step('paper', 'sea'), true)).toEqual({ tag: 'New boat', line: 'Yours for your first Open Sea win.' });
+    expect(newStepCard(step('kayak', 'bay'), true).line).toBe('Yours for 2 days in a row in the Bay.');
+    expect(newStepCard(step('ferry', 'bay'), true).line).toBe('Yours for 30 more Bay wins.');
+    expect(newStepCard(step('galleon', 'bay'), true).line).toBe('Yours for a full year: 360 Bay wins.');
+    expect(newStepCard(step('paper', 'bay', 2), false).line).toBe('Yours in gold, for another year in the Bay.');
+  });
+  test("a boat already in the fleet in its other look is a new look, not a new boat", () => {
+    expect(newStepCard(step('paper', 'sea'), false).tag).toBe('New look');
   });
 });
 

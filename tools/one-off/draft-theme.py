@@ -1,4 +1,4 @@
-"""Draft a dark theme from the daytime colors (Dec 18; used for Stormy night).
+"""Draft a dark theme from the daytime colors (used for Stormy night).
 
 Every name in theme.css's :root whose value holds a literal color (and isn't one of the roles the theme already
 sets) gets a first-draft value, worked out from its daytime color:

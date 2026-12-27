@@ -47,7 +47,7 @@ Three layers, each with one job:
    are theme roles in `theme.css`, so Light, Dusk and Storm come free. Written in the new CSS style from day one
    (nested, roles only): the first real test of the CSS refactor's phase 6.
 
-**Your boat comes alive at the pier** with its own moving parts, as on its card (Karo, Dec 19): the paddle
+**Your boat comes alive at the pier** with its own moving parts, as on its card (Dec 19): the paddle
 steamer's wheel turns, stacks puff, sails ripple, the lightship's lamp glows, the cargo ship's lobster dives.
 
 **Motion** lives with the rest in `styles/animations.css` (a Harbor group): animals drift slowly across their zone
@@ -70,7 +70,7 @@ Most spots just scale; a few rows (the horizon fleet's spacing, say) get a wide 
 
 ## The preview page
 
-`?harbor=` shows any scene, without playing a game, **on any address** (the live site too, so Karo can check it
+`?harbor=` shows any scene, without playing a game, **on any address** (the live site too, so the designer can check it
 on her phone and iPad). It only draws a picture and never saves anything; easy to take away later.
 
 - One comma list of names; every name is unique, so the page knows what each is:
@@ -108,7 +108,7 @@ on her phone and iPad). It only draws a picture and never saves anything; easy t
    hide or show them. The cast comes from the real game (useHarborCast + api.loadHarborFacts). The old win cards
    are replaced; the repair offer stays as a card. Browsers 600px wide or more (desktop, any iPad): the harbor
    breaks out of the game's column to a wide picture (so it takes the wide frame) and the results are a column down
-   the middle (harbor-scene.css, the @media rule). The top bar stays where it is: the harbor scrolls it off screen, and scrolling up brings it back (Karo, Dec 19).
+   the middle (harbor-scene.css, the @media rule). The top bar stays where it is: the harbor scrolls it off screen, and scrolling up brings it back (Dec 19).
 7. The whale day (its own step). **Done Dec 19**: it rises in the middle, spouting; the fleet splits (two left, the
    rest right, riding up and sliding off); the pier is knocked askew; your boat bobs aside. Then it all settles and
    the whale stays up, breathing and spouting. The pushes are rows in layout.ts (BOATS whale).
@@ -117,7 +117,7 @@ on her phone and iPad). It only draws a picture and never saves anything; easy t
    wanders, spins round, sinks, drifts off, comes back; its cat-head sails swish. Slow fades only. Places in
    layout.ts (BOATS ghost); on the results screen it plays once the fleet is shown.
 9. A tweak pass on phone, iPad (both ways) and desktop. Then it replaces the old win screen.
-   **The default win screen from Dec 19** (Karo). The old one is kept at `?harbor-win=old`. Built in: the spoken
+   **The default win screen from Dec 19**. The old one is kept at `?harbor-win=old`. Built in: the spoken
    line for screen readers (harborStory.ts, tested) and motion pausing while the tab is hidden or the harbor is
    scrolled out of view. The fleet on the horizon stays still (not won yet).
 
@@ -157,7 +157,7 @@ haunting) gets its own keyframes in that actor's block.
 - Practice keeps its own small pop-up (the floating animal and Play again). The harbor is for the daily game: it's
   the reward for showing up, which is what makes it special.
 - When the seal is on his rock, the crab goes onto the pier instead (layout table: `ifSeal`). The seal sits higher,
-  on the top middle of the dark rock, his own little rock in the same color, so he's simply lying on it (Karo's
+  on the top middle of the dark rock, his own little rock in the same color, so he's simply lying on it (the designer's
   markup, Dec 19).
 - Busy days: no cap. A win brings one animal (seal, manta, turtle, octopus, seahorses, shark, beluga, whale) plus
   any of the moment awards (albatross, crabs, lobsters, walruses, nautilus, starfish, sand dollar, barnacle). The
@@ -165,7 +165,7 @@ haunting) gets its own keyframes in that actor's block.
 - Swiping the sheet up slides the whole harbor up with it (by about the sky's height), so the lighthouse, the fleet
   and the pier stay in view above the cards. No shrinking: the animals keep their size and keep swimming below.
 - Bay and Open Sea each get their own harbor, as the win screen works now: pick a game, see its harbor. The crab and
-  nautilus (earned by the two games together) show in both of that day's harbors (Karo, Dec 19).
+  nautilus (earned by the two games together) show in both of that day's harbors (Dec 19).
 - Archive games get a harbor too, with the latest boat you've earned at the pier and the next boat in the distance.
   Animals and moment awards show as usual (an archive whale gets the whole show). Only boats don't move forward.
 - The boat sails in on the day you win it, every time you open that harbor that day (rewatch as often as you like).
@@ -178,16 +178,16 @@ haunting) gets its own keyframes in that actor's block.
   (done Dec 19).** Later maybe 2 or 3 sharks or mantas, 2 octopuses, 3 turtles; only ever 1 whale or beluga. Each is
   just more members in the animal's row of the layout table. The cast carries `sighted`; the results screen will
   fill it from the sightings counts it already loads (useResultsData).
-- Depth (Karo, Dec 19): the lighter water is further out, the darker water near. An animal that comes up stays in
+- Depth (Dec 19): the lighter water is further out, the darker water near. An animal that comes up stays in
   the darker water (the turtle nibbles at its top edge), or it would have to shrink to look far away.
 - Maybe later, if the seal needs a showier entrance: he rolls in on a giant beach ball in front of the lighthouse,
   down the stone steps and onto his rock; the ball rolls off, sinks and is gone. Not needed yet.
-- **Done Dec 19:** a stone path from the pier to the lighthouse, redrawn from Karo's markup: staggered stone steps climb
+- **Done Dec 19:** a stone path from the pier to the lighthouse, redrawn from the designer's markup: staggered stone steps climb
   left from the pier's end along the rock (off the left edge on a phone), then a second flight to the door (layout.ts
   stage `steps`; stone colors are theme roles): up onto the seal's rock, a little landing on its back
   half (the seal keeps the front), then steps curling round the cliff to the door. Backdrop rows in the layout table.
   After the animals.
-- Dolphins (Karo, Dec 19), swimming the other way, right to left with the ships, unlike every other animal:
+- Dolphins (Dec 19), swimming the other way, right to left with the ships, unlike every other animal:
   - The rescue dolphin on the day a streak repair is used.
   - Streak dolphins: 1 at a 10-day streak, 2 at 20, 3 at 30, then round again (1 at 40, 2 at 50, 3 at 60 ...).
     Never on a day a boat comes: then they come the next day instead.
@@ -198,18 +198,18 @@ haunting) gets its own keyframes in that actor's block.
     and swims on in just its nurse's hat (the ring stays). Dolphins swim in front of the boats.
   - **Done Dec 19** (rules/harbor.ts dolphinsToday, tested; preview: `dolphin&dolphins=2`, `rescue-dolphin`). The
     results screen fills streak, days played and "repaired today" from what it already loads, in step 6.
-- The moment awards, in 2 or 3 batches, simple moves only (Karo, Dec 19).
+- The moment awards, in 2 or 3 batches, simple moves only (Dec 19).
   **Batch 1 done Dec 19**: albatross (gliding across the sky), walruses (breathing on the pier, behind your boat),
   barnacle (clinging to the last post), crab (scuttling on the seal's rock). Places: layout.ts AWARDS.
   **Batch 2 done Dec 19**: nautilus (pulsing along mid-water), hermit crab (plodding across the sand), lobster (red
   in the Bay, blue in the Open Sea, scuttling on the sand).
   **Batch 3 done Dec 19** (rules/harbor.ts shoreFor, tested; layout.ts SHORE; preview `&log=3`, `starfish`,
-  `&shore=resident`): starfish (Bay) and sand dollar (Open Sea), Karo's easter egg:
+  `&shore=resident`): starfish (Bay) and sand dollar (Open Sea), the designer's easter egg:
   - While working toward one: a pale cream shadow on the sand for each Harbor log win so far in that game (1 to 4).
   - The day the 5th brings it: all five swim across, in color (that day only).
   - Forever after: one starfish sits on the sand in the Bay's harbor, one sand dollar in the Open Sea's.
-- Hull contrast (Karo, Dec 19): at dusk the Canoe's dark green hull nearly vanished into the water. **Done Dec 19**:
+- Hull contrast (Dec 19): at dusk the Canoe's dark green hull nearly vanished into the water. **Done Dec 19**:
   a soft light edge round every boat in the harbor (pier boat and fleet), its color a theme role per look
   (`--scene-hull-edge`). In every look it is the sky's own color: an edge against the water, nothing against the sky
-  (Karo: an oar glowing in the sky looked odd).
+  (an oar glowing in the sky looked odd).
 - Later (day 2): touch things in the harbor and they react (an animal swims faster for a moment, and so on).

@@ -35,7 +35,7 @@ Every day a new fleet sails in, hidden in fog. You name each ship and its place 
 ## Accomplishments I'm proud of
 
 - It feels like a finished game: day and dusk looks, smooth transitions, and a top bar that stays put on every screen.
-- Wording that's kind and positive throughout, play-tested with friends and family (my mom liked it best on her phone).
+- Wording that's kind and positive throughout, play-tested with friends and family (testers liked it best on their phones).
 - It's accessible: keyboard play, screen-reader labels on every ship and mark, and calmer motion for people who ask for it.
 - A fleet of over 20 boats and a ladder of sea creatures, all drawn for this game.
 

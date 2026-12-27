@@ -4,8 +4,13 @@ import { useEffect, useState } from 'react';
 import { api } from '../../data/api';
 import { sightingBucket } from '../../rules/sightings';
 import { baseOf } from '../../rules/game';
-import { harborScene, type HarborCast } from '../../rules/harbor';
-import { nextBoatCard } from '../../rules/boatCards';
+import { harborScene, type HarborCast, type Review } from '../../rules/harbor';
+import { canReview } from '../../rules/review';
+import { treasuresFor } from '../../rules/treasures';
+import { playGame, warmReview } from '../../data/solver';
+import { loadChest } from '../../data/chest';
+import { nextBoatCard, type NextBoatCard } from '../../rules/boatCards';
+import type { NextBuoy } from '../../rules/harbor';
 import { trackFor } from '../../rules/badges';
 import type { DailyMode } from '../../model/ids';
 import type { GameState } from '../../model/game';
@@ -30,6 +35,7 @@ export function useHarborCast({ state, won, points, progress, sightings, today, 
     api.loadHarborFacts?.(mode, today).then((x) => { if (live) setExtras(x); });
     return () => { live = false; };
   }, [mode, today, reload]);
+  const review = useReview(state);
   if (!extras) return null;
   return harborScene({
     game: `${state.dateKey}:${mode}`, mode, today, won, score: points,
@@ -38,6 +44,33 @@ export function useHarborCast({ state, won, points, progress, sightings, today, 
     looksEarned: progress.looksEarned, looksEarnedBy: progress.looksEarnedBy,
     sightings: extras.sightings, repairedToday: extras.repairedToday, logWins: extras.logWins,
     streak: progress.streak ?? 0, daysPlayed: progress.ladder?.daysPlayed ?? 0, cups: progress.cups,
-    nextToGo: nextBoatCard(trackFor(mode), progress.looksEarned, progress.ladder)?.toGo ?? null,
+    nextBuoy: buoyOf(nextBoatCard(trackFor(mode), progress.looksEarned, progress.ladder)),
+    guesses: state.guesses.length, review,
   });
+}
+
+// Training's side of an Open Sea harbor, once the fleet is shown: Knuth plays the same fleet (in the worker, so the
+// harbor never waits), which brings the orca, and the diver's note names any treasure not yet collected. Then the
+// worker gets the rest of the review ready, so it opens with everything in place.
+function useReview(state: GameState): Review | null {
+  const reviewable = canReview(state.mode) && (state.status === 'won' || (state.status === 'lost' && state.revealed));
+  const [done, setDone] = useState<{ game: GameState; review: Review } | null>(null);
+  useEffect(() => {
+    if (!reviewable) return;
+    let live = true;
+    playGame('knuth', state).then((rows) => {
+      if (!live) return;
+      const collected = !!loadChest()[`${state.dateKey}:${state.mode}`];
+      setDone({ game: state, review: { knuth: rows.length, treasure: collected ? [] : treasuresFor(state, rows.length) } });
+      warmReview(state);
+    });
+    return () => { live = false; };
+  }, [reviewable, state]);
+  if (!reviewable) return null;
+  return done?.game === state ? done.review : { knuth: null, treasure: [] };
+}
+
+// The next boat card's count, as the harbor's buoy (null: nothing to count).
+function buoyOf(card: NextBoatCard | null): NextBuoy | null {
+  return card && card.toGo !== null && card.counts ? { toGo: card.toGo, counts: card.counts } : null;
 }

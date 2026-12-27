@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training badges as sea treasures, and where they live (mockup)</title>
+<style>
+:root{--page:#EAF4F6;--card:#F7FBFC;--text:#3D5A80;--quiet:#4C6383;--line:#C9DCE4;--gold:#E2B65A;--gold-pale:#FBF1D6}
+body{margin:0;padding:16px;background:var(--page);color:var(--text);font:14px/1.4 Inter,system-ui,sans-serif}
+h1{font:600 22px/1.3 Fraunces,Georgia,serif;margin:0 0 4px}
+h2{font:600 17px/1.3 Fraunces,Georgia,serif;margin:18px 0 6px}
+p{margin:0 0 10px;color:var(--quiet);max-width:900px}
+.treasures{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:var(--card);border-radius:14px;padding:12px}
+.t{text-align:center;font-size:12px}.t b{display:block;font-size:13px;font-weight:600;color:var(--text)}
+.t svg{display:block;margin:0 auto 4px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;align-items:start}
+.phone{background:#fff;border-radius:22px;padding:10px;box-shadow:0 8px 24px rgba(41,50,65,.14)}
+.phone>h3{font:500 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);margin:2px 4px 8px}
+.screen{background:var(--page);border-radius:14px;padding:10px;min-height:330px}
+.bar{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:10px;padding:6px 10px;font-size:13px}
+.bar .chest{margin-left:auto;display:flex;align-items:center;gap:4px;font-weight:600;font-size:12px;padding:3px 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
+.card{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:8px}
+.card h4{font:600 15px Fraunces,Georgia,serif;margin:0 0 6px}
+.shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:11px;color:var(--quiet)}
+.shelf .n{display:block;font-weight:600;color:var(--text);font-size:13px}
+.shelf .off svg{opacity:.3;filter:grayscale(1)}
+.muted{color:var(--quiet);font-size:12px;margin:6px 0 0}
+.log-rows div{display:flex;justify-content:space-between;background:#fff;border-radius:8px;padding:6px 8px;margin-top:4px;font-size:12px}
+.dim{opacity:.55}
+.pick{margin-top:18px;background:var(--card);border-radius:14px;padding:12px 16px;max-width:900px}
+.pick li{margin:4px 0}
+</style></head><body>
+<h1>Training badges as sea treasures</h1>
+<p>Your idea: each badge is something you'd find on the seabed, not a plain icon, and none of them is an animal, so they never mix up with sightings. A first draft of who's who:</p>
+<div class="treasures" id="treasures"></div>
+
+<h2>Where they live</h2>
+<p>Not in Your fleet (it's full enough). Three ways, from lightest to most:</p>
+<div class="phones">
+  <div class="phone"><h3>A. On the end card only</h3><div class="screen" id="a"></div></div>
+  <div class="phone"><h3>B. A treasure chest in Training</h3><div class="screen" id="b"></div></div>
+  <div class="phone"><h3>C. A shelf in the Harbor log</h3><div class="screen" id="c"></div></div>
+</div>
+
+<div class="pick"><b>My pick: B.</b> Treasures stay where they're earned, Your fleet stays as it is, and the chest gives a reason to come back to Training. What's saved is tiny: how many of each, in this browser (like your settings), with no change to the saved games.
+<ol><li>A: nothing saved, nothing to come back to.</li><li>B: the chest sits in Training's top bar; tap it for the shelf. Treasures not found yet are faded outlines (like the grayed-out urchin).</li><li>C: the same shelf at the bottom of the Harbor log, beside the days the treasures came from.</li></ol></div>
+
+<script>
+const T = {
+  pearl: ['A pearl', 'Beat the pilot', `<path d="M8 34 Q8 12 30 10 Q52 12 52 34 Z" fill="#E8C9C2" stroke="#3D5A80" stroke-width="2.5"/><path d="M16 30 L22 14 M30 30 V11 M44 30 L38 14" stroke="#C9A69E" stroke-width="2"/>
+    <path d="M6 36 Q30 48 54 36 Q52 46 30 50 Q8 46 6 36 Z" fill="#E8C9C2" stroke="#3D5A80" stroke-width="2.5"/><circle cx="30" cy="35" r="7" fill="#FBFAF6" stroke="#3D5A80" stroke-width="2"/><circle cx="27.5" cy="32.5" r="2" fill="#fff"/>`],
+  coral: ['Coral', 'Tied with the pilot', `<path d="M30 52 V30 M30 38 Q20 34 18 20 M30 34 Q40 30 42 16 M18 26 Q12 24 11 16 M42 22 Q48 20 50 12 M30 30 Q30 20 28 12" stroke="#3D5A80" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M30 52 V30 M30 38 Q20 34 18 20 M30 34 Q40 30 42 16 M18 26 Q12 24 11 16 M42 22 Q48 20 50 12 M30 30 Q30 20 28 12" stroke="#EE8E7A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M20 52 h20" stroke="#3D5A80" stroke-width="3" stroke-linecap="round"/>`],
+  bottle: ['A message in a bottle', 'One-guess wonder', `<g transform="rotate(-28 30 30)"><rect x="22" y="6" width="10" height="9" rx="2" fill="#B07D4F" stroke="#3D5A80" stroke-width="2"/><path d="M23 15 h8 v6 q8 4 8 12 v16 q0 4 -4 4 h-16 q-4 0 -4 -4 v-16 q0 -8 8 -12 Z" fill="#BFE0D8" stroke="#3D5A80" stroke-width="2.5"/>
+    <rect x="21" y="30" width="12" height="16" rx="2" fill="#F4E6C4" transform="rotate(6 27 38)"/><path d="M23 34 h8 M23 38 h7 M23 42 h6" stroke="#B09A6E" stroke-width="1.2" transform="rotate(6 27 38)"/></g>`],
+  conch: ['A conch shell', 'Nothing wasted', `<path d="M10 40 Q8 20 26 12 Q40 6 50 16 Q40 18 44 26 Q52 36 42 44 Q30 52 18 48 Z" fill="#F2C7A5" stroke="#3D5A80" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M20 44 Q30 34 30 22 M28 46 Q38 38 40 28" stroke="#D99A78" stroke-width="2" fill="none"/><path d="M14 40 Q22 36 24 28" stroke="#E9A1A0" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+  glass: ['Sea glass', 'Sharp eyes', `<path d="M14 22 L30 12 L46 20 L48 38 L30 48 L14 40 Z" fill="#9DD3C1" stroke="#3D5A80" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 24 L30 18 L38 22" stroke="#E6F6F0" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+};
+const icon = (k, size) => `<svg width="${size}" height="${size}" viewBox="0 0 60 60" aria-hidden="true">${T[k][2]}</svg>`;
+document.getElementById('treasures').innerHTML = Object.keys(T).map((k) => `<div class="t">${icon(k, 56)}<b>${T[k][0]}</b>${T[k][1]}</div>`).join('');
+const COUNTS = { pearl: 3, coral: 2, bottle: 0, conch: 5, glass: 4 };
+const shelf = () => `<div class="shelf">${Object.keys(T).map((k) => `<div class="${COUNTS[k] ? '' : 'off'}">${icon(k, 40)}<span class="n">${COUNTS[k] ? '×' + COUNTS[k] : '—'}</span>${T[k][0].replace(/^A |^An /, '')}</div>`).join('')}</div>`;
+document.getElementById('a').innerHTML = `<div class="card"><h4>You beat Knuth!</h4><p class="muted" style="margin:0 0 8px">You found it in 4. Knuth needed 5.</p>
+  <div style="display:flex;gap:10px">${icon('pearl', 44)}${icon('glass', 44)}</div><p class="muted">A pearl and a piece of sea glass. They're just for today.</p></div>`;
+document.getElementById('b').innerHTML = `<div class="bar"><span><b>Knuth</b>, the harbor pilot ▾</span><span class="chest"><svg width="20" height="18" viewBox="0 0 40 34" aria-hidden="true"><path d="M4 14 Q4 4 20 4 Q36 4 36 14 Z" fill="#B07D4F" stroke="#3D5A80" stroke-width="2.5"/><rect x="4" y="14" width="32" height="17" rx="2" fill="#C99A4B" stroke="#3D5A80" stroke-width="2.5"/><rect x="17" y="11" width="6" height="8" rx="1.5" fill="#E2B65A" stroke="#3D5A80" stroke-width="1.5"/></svg> 14</span></div>
+  <div class="card"><h4>Your treasure chest</h4>${shelf()}<p class="muted">From 9 reviews. Beat the pilot for a pearl; find a fleet in one guess for the message in a bottle.</p></div>
+  <div class="card dim"><h4>Summary</h4><p class="muted" style="margin:0">(the review goes on below)</p></div>`;
+document.getElementById('c').innerHTML = `<div class="card"><h4>Harbor log · December</h4><div class="log-rows"><div><span>Dec 26 · Open Sea</span><span>${icon('pearl', 18)}</span></div><div><span>Dec 25 · Open Sea</span><span>${icon('conch', 18)}${icon('glass', 18)}</span></div><div><span>Dec 24 · Open Sea</span><span></span></div></div></div>
+  <div class="card"><h4>Treasures from Training</h4>${shelf()}</div>`;
+</script>
+</body></html>

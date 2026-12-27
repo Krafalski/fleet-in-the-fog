@@ -5,9 +5,11 @@ import { cx } from '../../../ui/cx';
 
 // The words on a card: the title, then one line. Shared with the boat card that flips (EarnedCards).
 // sail: the phase of the flipping boat card's sail-out / sail-in (the CSS animates on data-sail).
-export function EarnedText({ title, line, className, sail }: { title: ReactNode; line: ReactNode; className?: string; sail?: string }) {
+// tag: a small label over the title, like "New boat".
+export function EarnedText({ title, line, className, sail, tag }: { title: ReactNode; line: ReactNode; className?: string; sail?: string; tag?: string }) {
   return (
     <span className={cx('earned__text', className)} data-sail={sail}>
+      {tag && <span className="earned__tag">{tag}</span>}
       <strong>{title}</strong>
       <span className="earned__line">{line}</span>
     </span>

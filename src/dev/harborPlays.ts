@@ -1,4 +1,4 @@
-// ?harbor-plays=… (Karo, Dec 24): test today's live board with your real harbor, without touching your real game.
+// ?harbor-plays=…: test today's live board with your real harbor, without touching your real game.
 // Works anywhere (your live site, a phone), like ?answer=. Each page load copies your real save into the trial save
 // ('fog-trial'), clears the chosen board there, and fills it so one tap on Log guess shows the moment:
 //   loss       every row but the last a miss; the last row holds one more miss (then Keep trying, Reveal, the ghost)

@@ -69,13 +69,14 @@
 .score__btn { color: var(--score-text); }
 .score__btn small { font-weight: var(--fw-semibold); color: var(--score-label); }
 .score__btn strong { font-family: var(--font-display); font-weight: var(--fw-semibold); font-style: italic; }
-.mode-line { color: var(--text-muted-on-page); }
+.mode-line, .fog-animal__line { color: var(--text-muted-on-page); }
 .legend { color: var(--legend-key-text); }
 .is-quiet { visibility: hidden; }
 
 /* The earned cards say where a tap takes you (the words are now in a span, so the old "> div" rule missed them). */
 .earned__slot--tap .earned__text::after { content: 'See in fleet →'; display: block; margin-top: var(--space-4); font-size: var(--fs-12); font-weight: var(--fw-bold); color: var(--text-quiet); }
 .earned__slot--animal .earned__text::after { content: 'See your sightings →'; }
+.earned__tag { background: var(--highlight); color: var(--text); }
 /* The results panel keeps a little room on each side, like a card. */
 .day-panel { padding-inline: var(--space-14); }
 
@@ -102,11 +103,15 @@
    yet is a dashed outline with its picture hidden; something found (or a setting that's on) glows gold; the settings
    are plain paper. Titles in the display face. */
 .info-card { background: var(--info-card-empty-bg); color: var(--text); border: 2px dashed var(--card-dashed-edge); box-shadow: none; }
-.info-card--look, .info-card--switch { background: var(--card-paper); border: 2px solid transparent; box-shadow: 0 1px 2px var(--shadow-color); }
+.info-card--look, .info-card--switch, .info-card--save { background: var(--card-paper); border: 2px solid transparent; box-shadow: 0 1px 2px var(--shadow-color); }
 .info-card.is-lit { background: var(--highlight-pale); border: 2px solid var(--highlight); box-shadow: var(--glow-highlight); }
 .info-card__art.is-locked { visibility: hidden; }
 .info-card__text strong { font-family: var(--font-display); font-weight: var(--fw-regular); font-size: var(--fs-17); }
 .info-card__line { color: var(--text-quiet); }
+.save-card__summary { background: var(--card-raised); }
+.save-card__summary dt, .save-card__summary dd { color: var(--text); } /* on the card, not the page */
+.save-card__status { color: var(--text-quiet); }
+.play-area__replay-note { color: var(--text-muted-on-page); }
 .info-card.is-focus { box-shadow: 0 0 0 3px var(--highlight), 0 0 18px var(--highlight-glow); }
 .screen-head p, .fleet__section-head p { color: var(--text-muted-on-page); }
 
@@ -166,9 +171,9 @@
    the top of its tower show. */
 :root .harbor__boat[data-kind="submarine"]::after { bottom: 6px; height: 34px; width: 74px;
   background: var(--harbor-waterline) no-repeat top center / 50px 8px, linear-gradient(var(--water), var(--water)) no-repeat center 4px / 74px calc(100% - 4px); }
-/* Picked, the sea turns see-through so you can make out the whole submarine below the surface. The sea stays still
-   inside the tile's border; only the waves on top lap. */
-:root .harbor__boat[data-kind="submarine"][aria-pressed="true"]::after { bottom: 3px; height: 38px; width: 70px; border-radius: 0 0 11px 11px; transform: translateX(-50%); background: var(--harbor-waterline-picked) no-repeat 50% 0 / 50px 8px, linear-gradient(var(--water-clear), var(--water-clear)) no-repeat center 4px / 70px calc(100% - 4px); }
+/* Picked, the submarine surfaces: it rises through the water (animations.css) and floats with its hull showing. The
+   sea stays inside the tile's border; only the waves on top lap. */
+:root .harbor__boat[data-kind="submarine"][aria-pressed="true"]::after { bottom: 3px; height: 24px; width: 70px; border-radius: 0 0 11px 11px; transform: translateX(-50%); background: var(--harbor-waterline-picked) no-repeat 50% 0 / 50px 8px, linear-gradient(var(--water), var(--water)) no-repeat center 4px / 70px calc(100% - 4px); }
 
 .harbor__boat[data-kind="submarine"]::after { z-index: 1; }
 /* The chosen boat sits on a pale tile, where the usual waterline vanishes: draw it darker there. */
@@ -178,3 +183,18 @@
 
 /* The seal's nose: a theme color, so it can show at night (Stormy night). */
 @layer skin.parts { .cp-seal-nose { fill: var(--seal-nose); } }
+
+/* Training's review: boards and tables are solid cards like every other card (dusk cards stay light, so their text
+   stays dark); only what sits right on the page (the steps, the opener line, notes) takes the page's text color. */
+@layer skin.parts {
+  .training :is(.training-card, .review-board) { background: var(--card-paper); color: var(--text); border: none; box-shadow: 0 1px 2px var(--shadow-color); }
+  .training__step { color: var(--text-on-page); font-weight: var(--fw-medium); }
+  .training__step.is-at { color: var(--text); }
+  .training__body > .training-card__line, .training__note { color: var(--text-on-page); }
+  .review-row__n, .review-board__left-head { color: var(--text-quiet); }
+  .helper-pick { padding: 2px var(--space-8) 2px 2px; border-radius: var(--radius-pill); background: var(--card-paper); color: var(--text); box-shadow: 0 1px 2px var(--shadow-color); }
+  .helper-pick select { border: none; background: transparent; color: inherit; font: inherit; font-weight: var(--fw-semibold); }
+  .helper-art.is-thinking .helper-art__light { animation: helperThink 1.2s ease-in-out infinite; }
+  @keyframes helperThink { 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .helper-art.is-thinking .helper-art__light { animation: none; } }
+}

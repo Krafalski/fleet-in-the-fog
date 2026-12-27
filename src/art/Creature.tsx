@@ -7,6 +7,7 @@ import { Children, cloneElement, isValidElement, type CSSProperties, type ReactE
 import type { ColorSwap } from './practiceColors';
 import type { BaseMode, CreatureKind } from '../model/ids';
 import { cx } from '../ui/cx';
+import { urchinDrawing } from './Urchins';
 
 export type CreatureLook = 'color' | 'locked';
 
@@ -60,30 +61,10 @@ function seahorse(p: SeahorsePalette): ReactElement {
   );
 }
 
-// The sea urchin, practice's unusual visitor, in either color: a round body in its spines, a small proud smile, and a
-// shell perched on its head that wobbles (.cp-shell). Lavender for practice under each ship, coral for totals only.
-type UrchinPalette = { body: string; light: string; spine: string; mouth: string; shell: string; ridge: string };
-const URCHIN_LAVENDER: UrchinPalette = { body: '#B7A3DA', light: '#D8CCEE', spine: '#8C76B8', mouth: '#5B4A7A', shell: '#F3D9C2', ridge: '#D9A98A' };
-const URCHIN_CORAL: UrchinPalette = { body: '#E98C72', light: '#F6C2B0', spine: '#C8604A', mouth: '#7A3326', shell: '#F3EBD9', ridge: '#CDB991' };
-const URCHIN_SPINES = 'M20 19 L20 7 M20 19 L13 8.6 M20 19 L27 8.6 M20 19 L9.4 12.4 M20 19 L30.6 12.4 M20 19 L7.6 17.6 '
-  + 'M20 19 L32.4 17.6 M20 19 L8.6 23.4 M20 19 L31.4 23.4 M20 19 L16.4 9 M20 19 L23.6 9';
-function urchin(p: UrchinPalette): ReactElement {
-  return (
-    <><path d={URCHIN_SPINES} stroke={p.spine} strokeWidth="1.1" strokeLinecap="round" />
-      <ellipse cx="20" cy="20" rx="9" ry="7.4" fill={p.body} /><ellipse cx="17" cy="16.6" rx="3.4" ry="1.5" fill={p.light} />
-      <circle cx="16.8" cy="20.4" r="1.7" fill="#FBF8EF" /><circle cx="23.2" cy="20.4" r="1.7" fill="#FBF8EF" />
-      <circle cx="17.1" cy="20.6" r="0.85" fill="#1F2A2A" /><circle cx="23.5" cy="20.6" r="0.85" fill="#1F2A2A" />
-      <path d="M19 23.4 Q20 24.2 21 23.4" fill="none" stroke={p.mouth} strokeWidth="0.45" strokeLinecap="round" />
-      <path d="M15.4 26.8 Q15.6 28.4 16.6 27 M19.4 27.4 Q19.8 29 20.6 27.4 M23.6 26.8 Q24.4 28.4 24.6 27" fill="none" stroke={p.spine} strokeWidth="0.6" strokeLinecap="round" />
-      <g className="cp-shell"><path d="M17.4 12.4 Q20 8.2 22.8 12.4 Z" fill={p.shell} />
-        <path d="M18.6 12.2 L19.6 9.6 M20.2 12.2 L20.2 9.2 M21.6 12.2 L20.8 9.6" stroke={p.ridge} strokeWidth="0.4" strokeLinecap="round" /></g></>
-  );
-}
-
 const DRAWINGS: Record<CreatureKind, ReactElement> = {
-  // Pink seahorse (Dec 3): round head + tapering snout with a nose bulb, crest bumps, fan fin, belly plates,
+  // Pink seahorse: round head + tapering snout with a nose bulb, crest bumps, fan fin, belly plates,
   // spiral tail. Scaled 7% so its tall, narrow shape carries the same weight as its neighbours. It has four views for
-  // its twirl (Dec 18): side (facing right), front, the side again mirrored (facing left), and back. Only the first
+  // its twirl: side (facing right), front, the side again mirrored (facing left), and back. Only the first
   // shows at rest; parts.css turns it through the others.
   seahorse: seahorse(PINK),
   seal: (
@@ -166,7 +147,7 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
       </g>
     </>
   ),
-  // A barnacle stuck sideways to a ship's hull (Karo's redraw): scalloped ribbed shell, a frilly collar,
+  // A barnacle stuck sideways to a ship's hull (the redraw): scalloped ribbed shell, a frilly collar,
   // and four little plates pursed shut like lips.
   barnacle: (
     <>
@@ -302,7 +283,7 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
   nessie: (
     <><path d="M27.5 27 Q27 13 31 8.5" fill="none" stroke="#6E9B7A" strokeWidth="3.4" strokeLinecap="butt" /><ellipse cx="33.6" cy="7.6" rx="3.8" ry="2.4" fill="#6E9B7A" /><line x1="31.6" y1="5.6" x2="31.2" y2="3.6" stroke="#6E9B7A" strokeWidth="0.9" strokeLinecap="round" /><line x1="33.4" y1="5.3" x2="33.4" y2="3.3" stroke="#6E9B7A" strokeWidth="0.9" strokeLinecap="round" /><path d="M13.2 27 Q18.5 10.5 23.8 27 Z" fill="#6E9B7A" /><path d="M3.7 27 Q8 15 12.3 27 Z" fill="#6E9B7A" /><path d="M0.9 27 Q1 19.5 3.2 23.5" fill="none" stroke="#6E9B7A" strokeWidth="1.4" strokeLinecap="round" /><circle cx="34.6" cy="7" r="0.7" fill="#1F2A2A" /><path d="M34.6 8.9 Q36 9.1 36.9 8.2" fill="none" stroke="#1F2A2A" strokeWidth="0.5" strokeLinecap="round" /><circle cx="17" cy="20.5" r="0.9" fill="#B4CCC5" /><circle cx="20" cy="22" r="0.7" fill="#B4CCC5" /><circle cx="8" cy="21.5" r="0.7" fill="#B4CCC5" /><path d="M0 25.5 Q3.3 24 6.6 25.5 T13.3 25.5 T20 25.5 T26.6 25.5 T33.3 25.5 T40 25.5 V29 H0 Z" fill="#9DBDB6" /><path d="M0.6 25.5 Q3.3 24 6.6 25.5 T13.3 25.5 T20 25.5 T26.6 25.5 T33.3 25.5 T39.4 25.5" fill="none" stroke="#3F6E68" strokeWidth="1" strokeLinecap="round" /></>
   ),
-  // The back flipper mirrors the front one (Karo, Dec 17).
+  // The back flipper mirrors the front one.
   turtle: (
     <><path d="M10 19.5 L5 20 L10 21.5 Z" fill="#3F6E68" /><path d="M15.5 21.4 Q10 22.8 8 27 Q14.5 26.2 18 22.6 Z" fill="#3F6E68" /><path d="M31 17 Q33 13.3 36.5 14 Q39.2 15 38 17.8 Q36.5 19.8 32 19.8 Z" fill="#3F6E68" /><path d="M8 20 H33 Q30 23.8 21 23.8 Q11 23.8 8 20 Z" fill="#E3B98F" /><path d="M27 21.5 Q32.5 23 34.5 28 Q28 27 24 22.8 Z" fill="#3F6E68" /><path d="M9 20.3 Q10 9 21 9 Q31.5 9 32.5 20.3 Z" fill="#8A5A3C" /><path d="M15.5 10.3 L13.5 20 M21 9 V20 M26.5 10.3 L28.5 20 M10.3 15.5 Q21 13.5 31.7 15.5" fill="none" stroke="#E3B98F" strokeWidth="0.6" strokeLinecap="round" /><circle cx="36" cy="15.8" r="0.7" fill="#F1E6CC" /></>
   ),
@@ -310,7 +291,7 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
     <><path className="cp-fluke" d="M10.9 24.6 Q8 20.9 3.2 22.2 Q5 27.2 10 26.9 Q10.6 25.6 10.9 24.6 Z" fill="#3F6E68" /><path className="cp-fluke cp-fluke--b" d="M10 26.9 Q11.8 30.4 17.2 29.6 Q16.4 25.2 10.9 24.6 Q10.6 25.6 10 26.9 Z" fill="#3F6E68" /><circle cx="11" cy="24.6" r="1.2" fill="#3F6E68" /><path d="M21.6 10.6 Q19.6 6.8 14.2 6 Q16.8 9 16.5 12.9 Z" fill="#3F6E68" /><path d="M10.2 25 Q12 9 26 9 Q32 9 35 12.5 L39 14 L35 16 Q30 18 26 16.5 Q18.5 15.5 11.8 25.4 Z" fill="#3F6E68" /><path d="M35 16 Q30 18 26 16.5 Q20 15.8 15.5 21 Q21 13.5 28 14.5 Q32 15.2 35.5 14.2 L39 14 Z" fill="#9DBDB6" /><path d="M25 16 Q24.5 21 20.5 22.5 Q22.5 19 21.5 16 Z" fill="#3F6E68" /><circle cx="32" cy="12.6" r="0.8" fill="#F1E6CC" /><g transform="rotate(9 27 9.6)"><path d="M27 9.6 L27.6 4.6 Q30.6 2.8 34 5.2 L34.2 10.6 Q30.5 8.6 27 9.6 Z" fill="#FBF8EF" stroke="#8FA09B" strokeWidth="0.6" strokeLinejoin="round" /><path d="M27.1 8.3 Q30.6 7 34.1 8.9" fill="none" stroke="#2E4A6B" strokeWidth="0.8" strokeLinecap="round" /><path d="M30.8 5.5 Q30 4.2 29.2 4.8 Q28.6 5.5 30.6 6.5 Q32.7 5.9 32.3 5 Q31.7 4.2 30.8 5.5 Z" fill="#B5543B" /></g><g className="cp-ring"><LifeRing /></g></>
   ),
   // Baby turtle (Bay, score 5): a hatchling scampering along. No pale belly band: it read as a surfboard; a dark green rim along the top of
-  // his shell, so he stands out against the light water (Karo).
+  // his shell, so he stands out against the light water.
   babyturtle: (
     <><path d="M9.4 19.6 L6 20.6 L9.6 21.2 Z" fill="#8DAA5E" /><path className="cp-flipper-back" d="M12.6 20.4 Q8.4 23 5.4 25.4 Q10.4 25.8 14.4 21.8 Z" fill="#8DAA5E" /><path d="M30 18.4 Q31.4 16.6 32.6 16.4" stroke="#8DAA5E" strokeWidth="2.6" strokeLinecap="round" /><circle cx="33.6" cy="15.6" r="3.2" fill="#8DAA5E" /><path d="M9 21 Q11 13 20 12.4 Q28.6 12.8 31 21 Z" fill="#5E8F4E" /><path d="M9.4 20.4 Q11.2 13.3 20 12.8 Q28.4 13.1 30.6 20.4" fill="none" stroke="#3E6634" strokeWidth="0.9" strokeLinecap="round" /><path d="M9.6 20.6 Q20 23.2 30.4 20.6 Q20 21.6 9.6 20.6 Z" fill="#4A7A3E" /><path d="M14.6 14.6 L16 18 L20 17.4 L24 18 L25.6 14.6 M16 18 L13.6 20.8 M20 17.4 V12.6 M24 18 L26.6 20.8" fill="none" stroke="#F0D27A" strokeWidth="0.6" strokeLinecap="round" strokeLinejoin="round" /><path className="cp-flipper-front" d="M26 21.2 Q31 22.4 34.8 25.8 Q29.6 26.2 24.6 22.4 Z" fill="#8DAA5E" /><circle cx="34.6" cy="14.8" r="1.2" fill="#FBF8EF" /><circle cx="34.9" cy="14.9" r="0.65" fill="#1F2A2A" /><circle cx="35.2" cy="14.5" r="0.22" fill="#FBF8EF" /><path d="M35 17.4 Q35.9 17.8 36.6 17.2" fill="none" stroke="#1F2A2A" strokeWidth="0.45" strokeLinecap="round" /></>
   ),
@@ -326,7 +307,7 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
   jellyfish: (
     <><circle cx="20" cy="11" r="11" fill="#F2B8F0" opacity="0.18" /><circle cx="20" cy="10.5" r="8" fill="#F2B8F0" opacity="0.25" /><path d="M13 14 Q11.4 17.6 13 21 T13 28 M17 14 Q15.6 18 17 22 T16.6 30 M23 14 Q24.4 18 23 22 T23.4 30 M27 14 Q28.6 17.6 27 21 T27 28" fill="none" stroke="#C98BD9" strokeWidth="0.8" strokeLinecap="round" /><path d="M19 14 Q17.6 19 19.4 23 Q21 26.4 19.4 30 M21 14 Q22.4 19 20.8 23.4 Q19.6 26.6 21.2 29.4" fill="none" stroke="#E3A6EC" strokeWidth="1.5" strokeLinecap="round" /><path d="M10 14 Q10 4 20 4 Q30 4 30 14 Q27.5 12.8 25 14 Q22.5 12.8 20 14 Q17.5 12.8 15 14 Q12.5 12.8 10 14 Z" fill="#C98BD9" /><ellipse cx="20" cy="8.4" rx="6" ry="2.8" fill="#EBC7F2" opacity="0.8" /><circle cx="14" cy="11" r="0.55" fill="#F3D6F7" /><circle cx="26" cy="11" r="0.55" fill="#F3D6F7" /><circle cx="17.6" cy="10.6" r="0.6" fill="#1F2A2A" /><circle cx="22.4" cy="10.6" r="0.6" fill="#1F2A2A" /><path d="M19.2 11.8 Q20 12.4 20.8 11.8" fill="none" stroke="#1F2A2A" strokeWidth="0.4" strokeLinecap="round" /></>
   ),
-  // Dumbo octopus (Bay, past the last row): "Peachy" (Karo, Dec 24): a round head, ear fins it flaps to hover
+  // Dumbo octopus (Bay, past the last row): "Peachy": a round head, ear fins it flaps to hover
   // (.cp-fin), a soft webbed skirt (.cp-skirt), blush and a little smile; the same simple eyes as everyone else.
   dumbo: (
     <><g className="cp-fin cp-fin--l"><path d="M12.4 10.8 Q6.4 4.6 3.8 8.4 Q3 12.4 8.4 13.6 Q11 13.8 12.8 12.6 Z" fill="#F4A28C" /><path d="M11 11 Q7.2 7.6 5.4 9" fill="none" stroke="#E88A74" strokeWidth="0.5" strokeLinecap="round" /></g>
@@ -363,8 +344,10 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
   puffer: (
     <><g transform="translate(21 17) scale(0.78) translate(-21 -17)"><g className="cp-spines" stroke="#B98222" strokeWidth="0.8" strokeLinecap="round"><path d="M28.6 17.0 L32.0 17.0" /><path d="M27.9 19.5 L31.0 20.7" /><path d="M26.1 21.6 L28.4 23.8" /><path d="M23.3 22.9 L24.4 25.7" /><path d="M20.2 23.2 L19.9 26.1" /><path d="M17.2 22.4 L15.5 25.0" /><path d="M14.9 20.6 L12.1 22.4" /><path d="M13.6 18.3 L10.2 18.9" /><path d="M13.6 15.7 L10.2 15.1" /><path d="M14.9 13.4 L12.1 11.6" /><path d="M17.2 11.6 L15.5 9.0" /><path d="M20.2 10.8 L19.9 7.9" /><path d="M23.3 11.1 L24.4 8.3" /><path d="M26.1 12.4 L28.4 10.2" /><path d="M27.9 14.5 L31.0 13.3" /></g><path d="M12.6 17 L7.6 13 Q8.6 17 7.6 21 Z" fill="#D9A441" /><path d="M19 10.6 Q21 8.6 23 10.6 Z" fill="#D9A441" /><ellipse cx="21" cy="17" rx="9" ry="7" fill="#E8C35A" /><path d="M13.4 19 Q21 25.6 29.4 19.6 Q26 23.4 21 23.8 Q15.6 23.4 13.4 19 Z" fill="#FBF3DC" /><circle cx="17" cy="13.4" r="0.7" fill="#B98222" /><circle cx="20.4" cy="12.2" r="0.7" fill="#B98222" /><circle cx="23.6" cy="13.2" r="0.7" fill="#B98222" /><circle cx="16.6" cy="16.4" r="0.7" fill="#B98222" /><circle cx="19.8" cy="15.6" r="0.7" fill="#B98222" /><path d="M20 18 Q17.6 20.8 18.8 22 Q20.6 20.4 21 18.6 Z" fill="#D9A441" /><circle cx="26.4" cy="15" r="2" fill="#FBF8EF" /><circle cx="26.9" cy="15.1" r="1" fill="#1F2A2A" /><path className="cp-mouth-happy" d="M28.6 18.2 Q29.9 19.8 31.1 18.1" fill="none" stroke="#8A5A3C" strokeWidth="0.6" strokeLinecap="round" /><ellipse className="cp-mouth-puff" cx="29.9" cy="18.6" rx="0.75" ry="0.6" fill="none" stroke="#8A5A3C" strokeWidth="0.55" /><ellipse cx="24.6" cy="18.4" rx="1.1" ry="0.6" fill="#F2A08C" opacity="0.6" /></g></>
   ),
-  urchin: urchin(URCHIN_LAVENDER),
-  coralurchin: urchin(URCHIN_CORAL),
+  // The sea urchins: lavender and coral in practice, buttercup for losses (art/Urchins.tsx).
+  urchin: urchinDrawing('urchin'),
+  coralurchin: urchinDrawing('coralurchin'),
+  buttercupurchin: urchinDrawing('buttercupurchin'),
 };
 
 // The Open Sea's versions of animals both harbors share (rules/sightings.ts): a blue whale with a shimmering spout,

@@ -50,12 +50,12 @@ export function PracticeSwitches({ setup, locked, finished, onSetup, onNewGame }
       </div>
       <div className="practice-switches__row">
         <span className="practice-switches__label">Make your own</span>
-        <PillGroup label="Marks" value={setup.perSpot ? 'spots' : 'totals'} onChange={(v) => choose(withMarks(setup, v === 'spots'))}
+        <PillGroup label="Marks" unavailable={locked} value={setup.perSpot ? 'spots' : 'totals'} onChange={(v) => choose(withMarks(setup, v === 'spots'))}
           options={[{ value: 'spots', label: 'Each ship' }, { value: 'totals', label: 'Totals' }]} />
       </div>
       <div className="practice-switches__row">
         <span className="practice-switches__label">Spots</span>
-        <PillGroup label="Spots" value={String(setup.slots)} onChange={(v) => choose({ ...setup, slots: Number(v) })}
+        <PillGroup label="Spots" unavailable={locked} value={String(setup.slots)} onChange={(v) => choose({ ...setup, slots: Number(v) })}
           options={spotsFor(setup.perSpot).map((n) => ({ value: String(n), label: String(n), className: `spots-pill spots-pill--${n}` }))} />
         <span className="practice-switches__count">{practiceGuesses(setup)} guesses</span>
       </div>

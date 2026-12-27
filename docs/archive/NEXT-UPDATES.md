@@ -114,6 +114,6 @@ Also (Nov 26): **Crab** (smirking, a bit lopsided): win both games on one puzzle
 Also (Nov 26, built): the last batch of creatures. After this the creature list is closed and the Devvit port comes next.
 - **Walrus** (grey-blue, Bay) and **pink walrus** (Open Sea): win on the very last row of the first try. Counted.
 - **Red lobster** (Bay) and **blue lobster** (Open Sea): an albatross on the very first guess. Counted, like the albatross (daily games and past days, not Practice).
-- **Barnacle** (Karo's sideways redraw): lose, tap Keep trying, and lose that first redo too. One-time.
+- **Barnacle** (the designer's sideways redraw): lose, tap Keep trying, and lose that first redo too. One-time.
 - **Starfish** / **sand dollar**: 5 Bay / 5 Open Sea wins in Past games, the first win on each past day. One-time, so a year of archive play earns the same one an early player has.
 - Crab redrawn with serious, ouch-sized pincers; starfish given an outline and shading.

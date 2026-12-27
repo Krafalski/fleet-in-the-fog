@@ -84,4 +84,21 @@
 .compass-stack > svg:first-child { left: 18px; top: -2px; }
 .compass-stack > svg:last-child { left: 0; top: 4px; }
 
+
+/* Save your progress (SaveSection.tsx): the art and title on one line, then the code box, buttons and summary under them. */
+.info-card--save { flex-wrap: wrap; }
+.info-card--save .info-card__text { flex: 1; min-width: 0; }
+.save-card__body { display: flex; flex-direction: column; gap: var(--space-8); flex-basis: 100%; min-width: 0; }
+.save-card__code { width: 100%; min-height: 138px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--fs-13); word-break: break-all; resize: vertical; }
+.save-card__status, .save-card__problem { font-size: var(--fs-13); line-height: var(--lh-body); }
+.save-card__status:empty { display: none; }
+.save-card__problem { font-weight: var(--fw-semibold); }
+.save-card__summary { padding: var(--space-12); border-radius: var(--radius-m); }
+.save-card__summary h3 { font-size: var(--fs-15); font-weight: var(--fw-semibold); }
+.save-card__summary dl { margin: 0; font-size: var(--fs-15); }
+.save-card__summary dl > div { display: flex; justify-content: space-between; gap: var(--space-8); padding: var(--space-6) 0; border-bottom: 1px solid var(--line-soft); }
+.save-card__summary dd { margin: 0; font-weight: var(--fw-semibold); text-align: right; }
+.save-card__choices { display: flex; gap: var(--space-8); }
+.save-card__choices > * { flex: 1; width: auto; }
+
 }

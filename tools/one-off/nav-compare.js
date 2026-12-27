@@ -1,4 +1,4 @@
-// Every route, old (Reddit, Dec 4) vs new (rebuild). For each scenario: do the steps, then report where you are.
+// Every route, old (Reddit) vs new (rebuild). For each scenario: do the steps, then report where you are.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const serve = (root, port) => http.createServer((q, r) => { const f = path.join(root, q.url.split('?')[0]); r.end(fs.existsSync(f) ? fs.readFileSync(f) : ''); }).listen(port);
 const S = [serve('/tmp/old/out', 5281), serve('/tmp/rb/out', 5282)];

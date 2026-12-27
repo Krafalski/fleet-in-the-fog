@@ -10,7 +10,7 @@
 The goal: swap what's saved (DATA-MODEL.md) without changing what anyone sees, and end with tests that prove it.
 
 ## Before starting (found in today's check)
-1. **Back up the real saves first.** Hers and Mom's, exported to files, before any new code opens them.
+1. **Back up the real saves first.** the testers', exported to files, before any new code opens them.
 2. **Test on its own storage.** The rebuild uses a different save-key prefix (or a different web address) than
    the version they play daily, so a migration bug can't touch a real save.
 3. **Two clock bugs to fix on purpose, with tests:** api.ts reads the clock directly in two places.

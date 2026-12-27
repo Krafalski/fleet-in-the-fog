@@ -1,6 +1,6 @@
 # Practice: choose the spots (built Dec 24)
 
-What Karo decided (mockup: docs/mockups/practice-spots-mockup.html, round 3), and how to build it so it stays tidy.
+What the designer decided (mockup: docs/mockups/practice-spots-mockup.html, round 3), and how to build it so it stays tidy.
 The daily games don't change.
 
 ## What the player sees
@@ -9,7 +9,7 @@ The daily games don't change.
 - **Make your own:** Each ship or Totals, then Spots: 4 to 8 with Each ship, 4 to 6 with Totals (7 and 8 aren't
   offered with Totals at all, not grayed out).
 - **Guesses:** Each ship: 6 at 4 spots, one more per spot (10 at 8). Totals: 8 at 4, 10 at 5, 12 at 6.
-- **Colors (Karo, Dec 24, mockups first):** the Play buttons follow the game colors (Bay light with dark text, Open Sea
+- **Colors (Dec 24, mockups first):** the Play buttons follow the game colors (Bay light with dark text, Open Sea
   dark with light text) and get the gold ring when chosen. A preset lights up whenever the picker matches it (Each
   ship + 4 lights Bay; Totals + 5 lights Open Sea), and neither lights up for anything else. Each ship / Totals
   always has one chosen. Spots: each number gets its own chosen color (gold, moonlight silver, burnt peach, …), so a

@@ -3,10 +3,12 @@
 //   <Boat kind="junk" />                    game ship, full color
 //   <Boat kind="ghost" look="locked" />     badge boat, greyed out
 //   <Boat kind="paper" look="year2" size={2} />
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import type { ShipKind, BadgeKind } from '../model/ids';
 import type { BoatLook } from '../model/fleet';
+import { recolor } from './recolor';
+import { BAY_PAINT, PAPER_SEA, PUFF, SEA_PAINT, invertedColor } from './seaPaint';
 
 // Spare boats: drawn and ready, not used by the game yet.
 export type SpareKind = 'barge' | 'dhow' | 'lifeboat' | 'powerboat' | 'carrier' | 'cruise';
@@ -18,6 +20,10 @@ export const SPARE_NAMES: Record<SpareKind, string> = {
   barge: 'Barge', dhow: 'Dhow', lifeboat: 'Lifeboat', powerboat: 'Powerboat', carrier: 'Aircraft carrier', cruise: 'Cruise ship',
 };
 
+// A color change for the drawing helpers below, which draw their own elements (identity unless a look repaints).
+type Paint = (hex: string) => string;
+const same: Paint = (hex) => hex;
+
 // ---------- Moving parts ----------
 // Parts that can move are labeled here: paddles rock, sails ripple, flags flutter, stacks puff, the paddle wheel turns,
 // the lightship's lamp blinks, and boats with none of these bob. They stay still unless a place turns them on
@@ -28,37 +34,37 @@ function Part({ k, o, children }: { k: string; o: [number, number]; children: Re
 }
 // The container ship's deckhand: a little red lobster on the top containers. When the ship comes alive it swan dives
 // off the stern, splashes, climbs back up behind the containers and does it again. Drawn behind the ship, so the hull
-// and containers hide the climb.
-function Lobster() {
+// and containers hide the climb. paint: how a repainted look changes its colors (see recolor in art/recolor.tsx).
+function Lobster({ paint = same }: { paint?: Paint }) {
   return (
     <>
       <Part k="lobster" o={[28, 9]}>
         <g transform="translate(28 10) scale(0.6) translate(-28 -10)">
-          <path d="M23.6 8.2 L22.2 6.8 L22.2 9.6 Z" fill="#8E2318" />
-          <ellipse cx="26.4" cy="8.3" rx="3" ry="1.4" fill="#C8382A" />
-          <path d="M25 7 V9.6 M26.6 6.9 V9.7" stroke="#8E2318" strokeWidth="0.5" />
-          <ellipse cx="29.6" cy="8" rx="1.4" ry="1.15" fill="#C8382A" />
-          <path d="M30 7.2 Q31 5.8 31.8 5.6" stroke="#C8382A" strokeWidth="0.9" strokeLinecap="round" fill="none" />
-          <ellipse cx="32.3" cy="5.4" rx="1.2" ry="0.75" fill="#C8382A" />
-          <path d="M25.2 9.4 L24.8 10.4 M27 9.5 L27 10.4 M28.6 9.2 L29 10.4" stroke="#8E2318" strokeWidth="0.55" strokeLinecap="round" />
-          <circle cx="30.3" cy="7.5" r="0.38" fill="#1F2A2A" />
-          <path d="M30.8 7.2 Q32.8 6.6 34 7.6" stroke="#8E2318" strokeWidth="0.4" strokeLinecap="round" fill="none" />
+          <path d="M23.6 8.2 L22.2 6.8 L22.2 9.6 Z" fill={paint('#8E2318')} />
+          <ellipse cx="26.4" cy="8.3" rx="3" ry="1.4" fill={paint('#C8382A')} />
+          <path d="M25 7 V9.6 M26.6 6.9 V9.7" stroke={paint('#8E2318')} strokeWidth="0.5" />
+          <ellipse cx="29.6" cy="8" rx="1.4" ry="1.15" fill={paint('#C8382A')} />
+          <path d="M30 7.2 Q31 5.8 31.8 5.6" stroke={paint('#C8382A')} strokeWidth="0.9" strokeLinecap="round" fill="none" />
+          <ellipse cx="32.3" cy="5.4" rx="1.2" ry="0.75" fill={paint('#C8382A')} />
+          <path d="M25.2 9.4 L24.8 10.4 M27 9.5 L27 10.4 M28.6 9.2 L29 10.4" stroke={paint('#8E2318')} strokeWidth="0.55" strokeLinecap="round" />
+          <circle cx="30.3" cy="7.5" r="0.38" fill={paint('#1F2A2A')} />
+          <path d="M30.8 7.2 Q32.8 6.6 34 7.6" stroke={paint('#8E2318')} strokeWidth="0.4" strokeLinecap="round" fill="none" />
         </g>
       </Part>
       <Part k="splash" o={[37.5, 28]}>
-        <circle cx="36" cy="26.6" r="0.8" fill="#FFFFFF" stroke="#7FA8BC" strokeWidth="0.4" />
-        <circle cx="37.6" cy="25.6" r="1" fill="#FFFFFF" stroke="#7FA8BC" strokeWidth="0.4" />
-        <circle cx="39.2" cy="26.6" r="0.8" fill="#FFFFFF" stroke="#7FA8BC" strokeWidth="0.4" />
+        <circle cx="36" cy="26.6" r="0.8" fill={paint('#FFFFFF')} stroke={paint('#7FA8BC')} strokeWidth="0.4" />
+        <circle cx="37.6" cy="25.6" r="1" fill={paint('#FFFFFF')} stroke={paint('#7FA8BC')} strokeWidth="0.4" />
+        <circle cx="39.2" cy="26.6" r="0.8" fill={paint('#FFFFFF')} stroke={paint('#7FA8BC')} strokeWidth="0.4" />
       </Part>
     </>
   );
 }
 // Smoke from each stack top: three puffs, one after another, that rise and fade (hidden until a boat comes alive).
-function Puffs({ at }: { at: [number, number][] }) {
+function Puffs({ at, paint = same }: { at: [number, number][]; paint?: Paint }) {
   return (
     <g className="bp-puffs" aria-hidden="true">
       {at.flatMap(([x, y], i) => [0, 1, 2].map((j) => (
-        <circle key={`${i}-${j}`} className="bp-puff" cx={x} cy={y} r="1.6" fill="#A7B2B0"
+        <circle key={`${i}-${j}`} className="bp-puff" cx={x} cy={y} r="1.6" fill={paint(PUFF)}
           style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${j * 0.9 + i * 0.35}s` }} />
       )))}
     </g>
@@ -173,8 +179,8 @@ const DRAWINGS: Record<BoatKind, ReactElement> = {
 const LOOKS: Record<BoatLook, CSSProperties> = {
   color: {},
   locked: { filter: 'grayscale(1)', opacity: 0.3 },        // not earned yet
-  sea: { filter: 'invert(1) hue-rotate(180deg)' },         // Open Sea, year 1: inverse colors
-  year2: { filter: 'invert(1) hue-rotate(180deg)' },       // older saves: same as 'sea'
+  sea: { filter: 'invert(1) hue-rotate(180deg)' },         // Open Sea, year 1: inverse colors, unless the boat has
+  year2: { filter: 'invert(1) hue-rotate(180deg)' },       // its own Open Sea colors (art/seaPaint.ts); older saves: same as 'sea'
   year3: { filter: 'grayscale(1) contrast(1.15)' },        // older saves only
   gold: {},                                                 // drawn through a gold filter (see Treasure below)
   jewel: {},                                                // drawn through a gem filter (see Treasure below)
@@ -242,7 +248,7 @@ export function Boat({ kind, look = 'color', size = 1, label }:
       viewBox="0 0 40 32"
       width={40 * size}
       height={32 * size}
-      style={LOOKS[look]}
+      style={ownSeaColors(kind, look) ? undefined : LOOKS[look]}
       data-boat={look}
       data-kind={kind}
       role={label ? 'img' : undefined}
@@ -251,8 +257,53 @@ export function Boat({ kind, look = 'color', size = 1, label }:
     >
       {kind === 'ghost' && look !== 'locked' ? <GhostGlow night={look === 'night'} />
         : look === 'gold' || look === 'jewel' ? <Treasure kind={kind} look={look} />
-        : DRAWINGS[kind]}
+        : drawingFor(kind, look)}
     </svg>
+  );
+}
+
+// ---------- Each boat's own Open Sea colors (and the silver Bay galleon) ----------
+const isSea = (look: BoatLook) => look === 'sea' || look === 'year2';
+function ownSeaColors(kind: BoatKind, look: BoatLook): boolean {
+  return isSea(look) && (kind === 'paper' || SEA_PAINT[kind] !== undefined);
+}
+const HELPERS = new Set<unknown>([Puffs, Lobster]);
+function drawingFor(kind: BoatKind, look: BoatLook): ReactNode {
+  if (isSea(look) && kind === 'paper') return <PaperSea />;
+  const sea = isSea(look) ? SEA_PAINT[kind] : undefined;
+  if (sea) return recolor(DRAWINGS[kind], sea, invertedColor, HELPERS);
+  const bay = look === 'color' ? BAY_PAINT[kind] : undefined;
+  if (bay) return recolor(DRAWINGS[kind], bay, (hex) => hex, HELPERS);
+  return DRAWINGS[kind];
+}
+
+// The paper boat on the Open Sea: folded from patterned paper, a blue diamond lattice over a peach sail and a
+// lavender hull, with the Bay boat's edges.
+function PaperSea() {
+  const id = `paper-lattice-${useId().replace(/:/g, '')}`;
+  const { sail, hull, lattice, edge } = PAPER_SEA;
+  const piece = (d: string, color: string) => (
+    <>
+      <path d={d} fill={color} />
+      <path d={d} fill={`url(#${id})`} />
+      <path d={d} fill="none" stroke={edge} strokeWidth="0.8" strokeLinejoin="round" />
+    </>
+  );
+  return (
+    <>
+      <defs>
+        <pattern id={id} width="5" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0 0 L5 5 M5 0 L0 5" stroke={lattice} strokeWidth="0.35" />
+          <circle cx="2.5" cy="0" r="0.5" fill={lattice} />
+          <circle cx="2.5" cy="5" r="0.5" fill={lattice} />
+        </pattern>
+      </defs>
+      <Part k="bob" o={[20, 28]}>
+        {piece('M20 5 L28 20 H12 Z', sail)}
+        <line x1="20" y1="5" x2="20" y2="20" stroke={edge} strokeWidth="0.8" strokeLinecap="round" />
+        {piece('M4 20 H36 L30 28 H10 Z', hull)}
+      </Part>
+    </>
   );
 }
 

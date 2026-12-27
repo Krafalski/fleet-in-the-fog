@@ -1,6 +1,6 @@
 // Animal sightings: one creature per winning score, a grid for each game (the Bay's ladder, then the Open Sea's:
 // rules/sightings.ts), each with how many were seen. Tap one to see its note; the note's space is always there, so
-// the page doesn't jump. (A placeholder layout, Dec 22: the real design comes later.)
+// the page doesn't jump. (A placeholder layout: the real design comes later.)
 import { useState } from 'react';
 import { Creature } from '../../art/Creature';
 import type { Sighting } from './fleetTypes';

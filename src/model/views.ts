@@ -1,4 +1,4 @@
-// Worked-out views: built from a player's saved records each time they're asked for, never saved themselves.
+// Worked-out views: built from a player's saved records each time they're needed, never saved themselves.
 // Types only. See docs/DATA-MODEL.md, Part 3 (E).
 import type { BaseMode, ExtraKind, Ship, Status } from './ids';
 import type { Feedback } from './game';
@@ -58,6 +58,7 @@ export type RepairDone = { streak: number; boats: string[] };
 export type Outcome = {
   streak: number; newBadges: string[]; nautilus?: number; crab?: number; hermit?: number;
   barnacle?: boolean; starfish?: boolean; sanddollar?: boolean; walrus?: number;
+  buttercup?: number; // a daily loss: the buttercup urchin came (how many now)
 };
 
 // Numbers for the fleet screen. Averages count solved puzzles only; null = nothing to average yet.

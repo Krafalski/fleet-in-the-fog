@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training helper characters (mockup, round 2)</title>
+<style>
+:root{--page:#EAF4F6;--card:#F7FBFC;--text:#3D5A80;--quiet:#4C6383}
+body{margin:0;padding:16px;background:var(--page);color:var(--text);font:14px/1.4 Inter,system-ui,sans-serif}
+h1{font:600 22px/1.3 Fraunces,Georgia,serif;margin:0 0 4px}
+h2{font:600 17px/1.3 Fraunces,Georgia,serif;margin:18px 0 6px}
+p{margin:0 0 10px;color:var(--quiet)}
+.cast{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--card);border-radius:14px;padding:12px}
+.cast div{text-align:center;font-size:13px}.cast b{display:block;font-weight:600}
+table{border-collapse:separate;border-spacing:6px;width:100%}
+th{font-weight:500;font-size:12px;color:var(--quiet);text-align:center}
+td{border-radius:10px;text-align:center;padding:6px 2px;font-size:11px}
+td svg{display:block;margin:0 auto}
+td span{display:block;margin-top:2px}
+.ok{font-weight:600}
+.harbor{position:relative;height:250px;border-radius:14px;overflow:hidden;background:linear-gradient(#CFE2EA 0 46%,#8FB7C9 46% 100%)}
+.harbor.dusk{background:linear-gradient(#577188 0 46%,#3F5A72 46% 100%)}
+.diver{position:absolute;left:52%;top:40%;animation:bob 3.2s ease-in-out infinite}.harbor{height:220px;margin-top:4px}.waver{transform-origin:-22px 2px;animation:wave 1.6s ease-in-out infinite}@keyframes wave{50%{transform:rotate(-18deg)}}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.ring{position:absolute;left:calc(52% - 12px);top:calc(40% - 6px);width:104px;height:104px;border-radius:50%;border:2.5px solid rgba(247,251,252,.95);animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(247,251,252,.55)}70%,100%{box-shadow:0 0 0 16px rgba(247,251,252,0)}}
+.note{position:absolute;left:4%;top:8%;max-width:200px;background:#F7FBFC;border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(41,50,65,.25);font-size:13px;color:#3D5A80}
+.note strong{display:block;font:600 15px Fraunces,Georgia,serif}
+.note u{color:#28629A}
+.waves{position:absolute;left:0;right:0;top:44%;height:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.think .light{animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.diver,.ring,.think .light,.waver{animation:none}}
+</style></head><body>
+<h1>The helpers, round 2</h1>
+<p>One character for each helper, and the diver in the harbor as the way into Training. Each has a thin rim, dark blue on light backgrounds and pale on dark ones, so it stands out from every background (3:1 or more, the bar for shapes that matter). Their lights blink while they think.</p>
+
+<div class="cast">
+  <div id="c-robot"></div><div id="c-buoy"></div><div id="c-toaster"></div>
+</div>
+
+<h2>Contrast on every background</h2>
+<p>The number is the rim or the body against what's behind it, whichever stands out more. 3.0 or more passes.</p>
+<table id="table"></table>
+
+<h2>The diver: a deep dive from the harbor (round 3)</h2>
+<p>After you finish the day's Open Sea, she bobs up in the harbor. Tap her for the note; tap the note to open Training. On the first days she gets the tap ring like everything else.</p>
+<div class="pair">
+  <div><b>1. With a body</b>, waving from the water: helmet, a little suit, one arm up.<div class="harbor" id="h-body"></div></div>
+  <div><b>2. Behind a rock</b>: just the helmet and two gloved hands over the top, peeking.<div class="harbor" id="h-rock"></div></div>
+</div>
+<div class="pair" style="margin-top:10px">
+  <div>With a body, at dusk<div class="harbor dusk" id="h-body-dusk"></div></div>
+  <div>Behind a rock, at dusk<div class="harbor dusk" id="h-rock-dusk"></div></div>
+</div>
+
+<script>
+const HATS = {
+  pilot: '<path d="M-22 -2 Q0 -22 22 -2 Z" fill="#2E4A6B"/><rect x="-26" y="-4" width="52" height="6" rx="3" fill="#1F3550"/><circle cx="0" cy="-10" r="3.5" fill="#E2B65A"/>',
+  captain: '<path d="M-20 -2 Q-22 -20 0 -20 Q22 -20 20 -2 Z" fill="#FFFFFF" stroke="var(--rim)" stroke-width="2"/><rect x="-21" y="-6" width="42" height="5" fill="#2E4A6B"/><path d="M-22 -1 Q0 6 22 -1 L18 2 Q0 8 -18 2 Z" fill="#1F2A2A"/><path d="M-5 -13 h10" stroke="#E2B65A" stroke-width="2.5" stroke-linecap="round"/>',
+  mapmaker: '<ellipse cx="0" cy="-2" rx="27" ry="5" fill="#A88B57"/><path d="M-17 -2 Q-17 -24 0 -24 Q17 -24 17 -2 Z" fill="#C9AE78"/><rect x="-17" y="-8" width="34" height="4" fill="#3F7D6B"/>',
+};
+const FACE = (y = 0, eyes = '#2D3A4A') => `<circle cx="-8" cy="${y}" r="3" fill="${eyes}"/><circle cx="8" cy="${y}" r="3" fill="${eyes}"/><path d="M-6 ${y + 8} Q0 ${y + 12} 6 ${y + 8}" stroke="${eyes}" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="-13" cy="${y + 6}" r="2.6" fill="#F2A7A0" opacity=".7"/><circle cx="13" cy="${y + 6}" r="2.6" fill="#F2A7A0" opacity=".7"/>`;
+const R = 'stroke="var(--rim)" stroke-width="2.5"';
+const BODIES = {
+  robot: () => `<line x1="0" y1="-30" x2="0" y2="-46" stroke="var(--rim)" stroke-width="2.5"/><circle class="light" cx="0" cy="-48" r="4.5" fill="#E2B65A" ${R}/>
+    <rect x="-29" y="-14" width="6" height="12" rx="2" fill="#8FA8BE" ${R}/><rect x="23" y="-14" width="6" height="12" rx="2" fill="#8FA8BE" ${R}/>
+    <rect x="-24" y="-30" width="48" height="44" rx="12" fill="#B9CCDA" ${R}/><rect x="-18" y="-22" width="36" height="28" rx="8" fill="#EEF5F8"/>${FACE(-12)}
+    <g transform="translate(-9 -29) scale(.62)">${HATS.pilot}</g>`,
+  buoy: () => `<rect x="9" y="-40" width="7" height="10" rx="2" fill="#3D5A80" ${R}/><circle class="light" cx="12.5" cy="-43" r="4.5" fill="#E2B65A" ${R}/>
+    <path d="M-18 -30 L18 -30 L24 10 L-24 10 Z" fill="#D9534F" ${R} stroke-linejoin="round"/><path d="M-20.6 -12 L20.6 -12 L22.1 -2 L-22.1 -2 Z" fill="#FFFFFF"/>
+    <path d="M-18 -30 L18 -30 L24 10 L-24 10 Z" fill="none" ${R} stroke-linejoin="round"/>${FACE(-20, '#2D1E1E')}
+    <path d="M-30 13 Q-15 7 0 13 Q15 19 30 13" stroke="#6FA3BE" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g transform="translate(-6 -30) scale(.6)">${HATS.captain}</g>`,
+  toaster: () => `<rect class="light" x="-12" y="-36" width="10" height="16" rx="3" fill="#E7C08A" ${R}/><rect class="light" x="3" y="-31" width="10" height="11" rx="3" fill="#E7C08A" ${R}/>
+    <rect x="26" y="-8" width="6" height="4" rx="2" fill="#6E89A8"/><rect x="-22" y="14" width="8" height="4" rx="2" fill="#6E89A8"/><rect x="14" y="14" width="8" height="4" rx="2" fill="#6E89A8"/>
+    <rect x="-26" y="-24" width="52" height="38" rx="12" fill="#C7D6E0" ${R}/>${FACE(-6)}
+    <g transform="translate(-16 -24) scale(.62)">${HATS.mapmaker}</g>`,
+  diver: () => `<circle class="light" cx="21" cy="-31" r="3.5" fill="#E2B65A" ${R}/><circle cx="0" cy="-8" r="26" fill="#C99A4B" ${R}/><circle cx="0" cy="-8" r="17" fill="#8C6A33"/><circle cx="0" cy="-8" r="14" fill="#DCEBF1"/>
+    ${FACE(-11)}<circle cx="-25" cy="-8" r="5" fill="#B3863C" ${R}/><circle cx="25" cy="-8" r="5" fill="#B3863C" ${R}/><rect x="-20" y="15" width="40" height="8" rx="3" fill="#A87C38" ${R}/>`,
+};
+const svg = (kind, size, rim = '#3D5A80', think = false) =>
+  `<svg class="${think ? 'think' : ''}" style="--rim:${rim}" width="${size}" height="${size}" viewBox="-38 -58 76 84" aria-hidden="true">${BODIES[kind]()}</svg>`;
+
+const CAST = [['robot', 'The harbor pilot', 'Knuth: the worst case, as small as it gets'], ['buoy', 'The ferry captain', 'Steady: only fleets that still fit'], ['toaster', 'The mapmaker', 'Explorer: the guess that tells the most']];
+for (const [k, name, how] of CAST) document.getElementById('c-' + k).innerHTML = `${svg(k, 96, '#3D5A80', true)}<b>${name}</b>${how}`;
+
+// Contrast (WCAG): a dark rim on light backgrounds, a pale rim on dark ones.
+function lum(h) { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const DARK_RIM = '#3D5A80', PALE_RIM = '#E6EEF5';
+const BGS = [['Card (day)', '#F7FBFC', DARK_RIM], ['Harbor (day)', '#8FB7C9', DARK_RIM], ['Card (dusk)', '#F7FBFC', DARK_RIM], ['Harbor (dusk)', '#3F5A72', PALE_RIM], ['Card (Storm)', '#2B2233', PALE_RIM], ['Harbor (Storm)', '#1E292E', PALE_RIM]];
+const BODY = { robot: '#B9CCDA', buoy: '#D9534F', toaster: '#C7D6E0', diver: '#C99A4B' };
+let html = '<tr><th></th>' + BGS.map(([n]) => `<th>${n}</th>`).join('') + '</tr>';
+for (const k of ['robot', 'buoy', 'toaster', 'diver']) {
+  html += `<tr><th>${k === 'diver' ? 'Diver' : CAST.find((c) => c[0] === k)[1].replace('The ', '')}</th>`;
+  for (const [, bg, rim] of BGS) {
+    const best = Math.max(ratio(rim, bg), ratio(BODY[k], bg));
+    const fg = lum(bg) > 0.3 ? '#3D5A80' : '#F2FAFC';
+    html += `<td style="background:${bg};color:${fg}">${svg(k, 54, rim)}<span class="ok">${best.toFixed(1)} ${best >= 3 ? '✓' : '✗'}</span></td>`;
+  }
+  html += '</tr>';
+}
+document.getElementById('table').innerHTML = html;
+
+const WAVES = '<svg class="waves" viewBox="0 0 400 14" preserveAspectRatio="none"><path d="M0 8 Q25 0 50 8 T100 8 T150 8 T200 8 T250 8 T300 8 T350 8 T400 8" stroke="rgba(255,255,255,.5)" stroke-width="2" fill="none"/></svg>';
+const NOTE = '<div class="note"><strong>The diver</strong>Take a deep dive: see how the pilot would play today\'s Open Sea. <u>Open Training</u></div>';
+// The diver with a body: the helmet on a round suit, belt, boots hidden in the water, one arm waving.
+const suited = (rim) => `<svg width="80" height="104" viewBox="-40 -40 80 104" style="--rim:${rim}" aria-hidden="true">
+  <g class="waver"><path d="M-20 4 Q-34 -6 -32 -22" stroke="#D9C7A0" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="-32" cy="-24" r="6" fill="#C99A4B" stroke="var(--rim)" stroke-width="2.5"/></g>
+  <path d="M20 6 Q30 18 26 30" stroke="#D9C7A0" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="26" cy="32" r="6" fill="#C99A4B" stroke="var(--rim)" stroke-width="2.5"/>
+  <path d="M-22 6 Q-24 50 -16 60 L16 60 Q24 50 22 6 Q0 -4 -22 6 Z" fill="#D9C7A0" stroke="var(--rim)" stroke-width="2.5"/>
+  <rect x="-22" y="34" width="44" height="6" fill="#4C6383"/><rect x="-4" y="33" width="8" height="8" rx="1.5" fill="#E2B65A"/>
+  <g transform="translate(0 -8) scale(.82)">${BODIES.diver()}</g>
+  <rect x="-40" y="48" width="80" height="16" fill="var(--sea)"/><path d="M-40 48 Q-30 43 -20 48 T0 48 T20 48 T40 48" stroke="rgba(255,255,255,.6)" stroke-width="2" fill="none"/></svg>`;
+// Behind a rock: the helmet and two gloves over the top of a rounded rock.
+const rocked = (rim) => `<svg width="110" height="96" viewBox="-55 -50 110 96" style="--rim:${rim}" aria-hidden="true">
+  <g transform="translate(0 -6) scale(.85)">${BODIES.diver()}</g>
+  <path d="M-52 46 Q-50 6 -20 2 Q0 -6 22 2 Q50 6 54 46 Z" fill="#8C9AA0" stroke="var(--rim)" stroke-width="2.5"/>
+  <path d="M-30 18 Q-14 10 4 16" stroke="#A9B6BB" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="-22" cy="4" r="6.5" fill="#C99A4B" stroke="var(--rim)" stroke-width="2.5"/><circle cx="22" cy="4" r="6.5" fill="#C99A4B" stroke="var(--rim)" stroke-width="2.5"/>
+  <path d="M-55 38 Q-40 32 -25 38 T5 38 T35 38 T65 38 L65 46 L-55 46 Z" fill="var(--sea)"/></svg>`;
+const put = (id, art, ring, note) => { document.getElementById(id).innerHTML = WAVES + (ring ? '<div class="ring"></div>' : '') + `<div class="diver">${art}</div>` + (note ? NOTE : ''); };
+document.querySelectorAll('.harbor').forEach((h) => h.style.setProperty('--sea', h.classList.contains('dusk') ? '#3F5A72' : '#8FB7C9'));
+put('h-body', suited('#3D5A80'), true, true);
+put('h-rock', rocked('#3D5A80'), false, false);
+put('h-body-dusk', suited('#E6EEF5'), false, false);
+put('h-rock-dusk', rocked('#E6EEF5'), false, false);
+</script>
+</body></html>

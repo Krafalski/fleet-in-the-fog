@@ -8,6 +8,7 @@
 //   checkSaved('fog:results', value)  →  []                        (fine)
 //                                     →  ['2026-11-31:easy: dateKey is not a real day']
 import type { BadgeKind, CreatureKind, DailyMode, ExtraKind, Mode } from './ids';
+import { TREASURE_KINDS } from './ids';
 import type { BoatLook, StepLook } from './fleet';
 import type { NoteFlag } from './game';
 import type { Descriptions, Look } from './settings';
@@ -21,11 +22,11 @@ const BADGE_KINDS: Record<BadgeKind, true> = {
 };
 // Boats saved in the fleet also include the dark ghost ship (from an Open Sea loss), which is a badge but not a drawing.
 const SAVED_BOATS = new Set<string>([...Object.keys(BADGE_KINDS), 'ghostDark']);
-const EXTRA_KINDS: Record<ExtraKind, true> = { barnacle: true, starfish: true, sanddollar: true, lobster: true, bluelobster: true, walrus: true, pinkwalrus: true, urchin: true, coralurchin: true };
+const EXTRA_KINDS: Record<ExtraKind, true> = { barnacle: true, starfish: true, sanddollar: true, lobster: true, bluelobster: true, walrus: true, pinkwalrus: true, urchin: true, coralurchin: true, buttercupurchin: true };
 const STEP_LOOKS: Record<StepLook, true> = { color: true, sea: true, gold: true, jewel: true };
 const BOAT_LOOKS: Record<BoatLook, true> = { color: true, locked: true, sea: true, gold: true, jewel: true, year2: true, year3: true, night: true };
 const DAILY_MODES: Record<DailyMode, true> = { easy: true, hard: true, 'easy-noon': true, 'hard-noon': true };
-const MODES: Record<Mode, true> = { easy: true, hard: true, 'easy-noon': true, 'hard-noon': true, 'practice-easy': true, 'practice-hard': true };
+const MODES: Record<Mode, true> = { easy: true, hard: true, 'easy-noon': true, 'hard-noon': true, practice: true };
 const NOTE_FLAGS: Record<NoteFlag, true> = { exact: true, near: true, no: true };
 const LOOKS: Record<Look, true> = { light: true, dark: true, storm: true, auto: true };
 const DESCRIPTIONS: Record<Descriptions, true> = { auto: true, on: true, off: true };
@@ -36,7 +37,7 @@ export const CREATURE_KINDS: Record<CreatureKind, true> = {
   nessie: true, turtle: true, medic: true, crab: true, hermit: true, barnacle: true, starfish: true, sanddollar: true,
   lobster: true, bluelobster: true, walrus: true, pinkwalrus: true, seahorse: true,
   babyturtle: true, sailfish: true, narwhal: true, jellyfish: true, dumbo: true, anglerfish: true, sunfish: true, seadragon: true, whaleshark: true, humpback: true, puffer: true,
-  urchin: true, coralurchin: true,
+  urchin: true, coralurchin: true, buttercupurchin: true,
 };
 const SHIPS = 6; // ships are numbers 0-5
 
@@ -113,7 +114,10 @@ export function checkResults(v: unknown): Problems {
   return out;
 }
 
-// A game in progress (fog:game:<GameKey>, fog:practice-easy, fog:practice-hard). Older saves may lack the newer
+// Practice's spots (rules/practice.ts: 4 to 8).
+const isSpots = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 4 && (v as number) <= 8;
+
+// A game in progress (fog:game:<GameKey>, fog:practice). Older saves may lack the newer
 // fields (the game fills them in from a fresh board), so only fields that are there are checked, except the core.
 export function checkGameState(v: unknown): Problems {
   if (!isObject(v)) return ['game: is not an object'];
@@ -136,6 +140,10 @@ export function checkGameState(v: unknown): Problems {
   if (v.spyglasses !== undefined && !isCount(v.spyglasses)) say(out, w, 'spyglasses is not a count');
   if (v.spyglassPoints !== undefined && !isCount(v.spyglassPoints)) say(out, w, 'spyglassPoints is not a count');
   if (v.tries !== undefined) checkList(out, `${w}.tries`, v.tries, isCount, 'a row number');
+  if (v.hintLog !== undefined) checkList(out, `${w}.hintLog`, v.hintLog, (h) => isObject(h) && isCount(h.row) && isShip(h.ship)
+    && (h.kind === 'out' || (h.kind === 'pinned' && isCount(h.spot))), 'a hint: { kind, ship, row }');
+  if (v.slots !== undefined && !isSpots(v.slots)) say(out, w, 'slots is not 4 to 8 spots');
+  if (v.endedOn !== undefined && !isDateKey(v.endedOn)) say(out, w, 'endedOn is not a day');
   if (v.notes !== undefined) checkMap(out, `${w}.notes`, v.notes, (k) => /^\d+:\d+$/.test(k), 'a row:spot', known(NOTE_FLAGS), 'a note flag');
   if (v.markedOut !== undefined) checkList(out, `${w}.markedOut`, v.markedOut, isShip, 'a ship');
   if (v.markedIn !== undefined) checkList(out, `${w}.markedIn`, v.markedIn, isShip, 'a ship');
@@ -151,6 +159,8 @@ const stock = (where: string) => (v: unknown): Problems =>
 // Every key the game saves today, by its name after the store prefix ('fog:' or 'fog-test:').
 // Each check gets the parsed value and returns what's wrong with it ([] = fine).
 const CHECKS: Record<string, (v: unknown) => Problems> = {
+  // The setup a new practice game uses (rules/practice.ts): marks and spots.
+  'practice-setup': (v) => (isObject(v) && typeof v.perSpot === 'boolean' && isSpots(v.slots) && (v.perSpot || v.slots <= 6) ? [] : ['practice-setup: is not { perSpot, slots } (4 to 8 spots; 4 to 6 with totals)']),
   results: checkResults,
   badges: (v) => { const o: Problems = []; checkMap(o, 'badges', v, (k) => SAVED_BOATS.has(k), 'a boat', isDateKey, 'a day'); return o; },
   boatLooks: (v) => { const o: Problems = []; checkMap(o, 'boatLooks', v, isStepKey, 'a boat look', isDateKey, 'a day'); return o; },
@@ -173,18 +183,22 @@ const CHECKS: Record<string, (v: unknown) => Problems> = {
     && v.used.every((u) => isObject(u) && isDateKey(u.day) && known(DAILY_MODES)(u.mode))
     ? [] : ['spyglass: is not { added, used: [{ day, mode }] }']),
   planeFlights: (v) => { const o: Problems = []; checkMap(o, 'planeFlights', v, known(PLANE_BOARDS), 'a board', isCount, 'a count'); return o; },
+  chest: (v) => { const o: Problems = []; checkMap(o, 'chest', v, isGameKey, 'a game', (x) => Array.isArray(x) && x.every((t) => (TREASURE_KINDS as readonly unknown[]).includes(t)), 'a list of treasures'); return o; },
   planeChoice: (v) => (v === 'on' || v === 'off' ? [] : ['planeChoice: is not on or off']),
   // Settings are read on top of the defaults, so any field may be missing; the ones that are there must fit.
   prefs: (v) => {
     if (!isObject(v)) return ['prefs: is not an object'];
     const o: Problems = [];
     if (v.carry !== undefined && typeof v.carry !== 'boolean') say(o, 'prefs', 'carry is not true or false');
-    if (v.practice !== undefined && v.practice !== 'practice-easy' && v.practice !== 'practice-hard') say(o, 'prefs', 'practice is not a Practice size');
+    // practice (the Practice size last used) was dropped: an old save that still has it is fine, and it's ignored.
     if (v.notesTip !== undefined && typeof v.notesTip !== 'boolean') say(o, 'prefs', 'notesTip is not true or false');
+    if (v.animalMoves !== undefined && typeof v.animalMoves !== 'boolean') say(o, 'prefs', 'animalMoves is not true or false');
     if (v.look !== undefined && !known(LOOKS)(v.look)) say(o, 'prefs', 'look is not light, dark, storm or auto');
     if (v.shareKeyFor !== undefined && typeof v.shareKeyFor !== 'string') say(o, 'prefs', 'shareKeyFor is not text');
     if (v.descriptions !== undefined && !known(DESCRIPTIONS)(v.descriptions)) say(o, 'prefs', 'descriptions is not auto, on or off');
     if (v.winsSeen !== undefined && !isCount(v.winsSeen)) say(o, 'prefs', 'winsSeen is not a count');
+    if (v.harborTips !== undefined && !(isObject(v.harborTips) && typeof v.harborTips.since === 'string' && Array.isArray(v.harborTips.taught)
+      && v.harborTips.taught.every((k: unknown) => typeof k === 'string') && typeof v.harborTips.anyTap === 'boolean')) say(o, 'prefs', 'harborTips is not { since, taught, anyTap }');
     return o;
   },
   // Older saves, read once and carried over (see readBoatLooks in data/api.ts).
@@ -198,7 +212,9 @@ export function savedKind(key: string): string | null {
   if (!m) return null;
   const rest = m[1];
   if (rest.startsWith('game:')) return isGameKey(rest.slice(5)) ? 'game' : null;
-  if (rest === 'practice-easy' || rest === 'practice-hard') return 'game';
+  if (rest === 'practice') return 'game'; // the one practice save
+  // The old practice saves (one per size): the game removes them when it starts (data/api.ts).
+  if (rest === 'practice-easy' || rest === 'practice-hard') return 'retired';
   return rest;
 }
 
@@ -207,6 +223,7 @@ export function savedKind(key: string): string | null {
 export function checkSaved(key: string, value: unknown): Problems {
   const kind = savedKind(key);
   if (kind === null) return [`${key}: is not a game key`];
+  if (kind === 'retired') return []; // about to be removed: nothing to check
   if (kind === 'game') return checkGameState(value).map((p) => `${key} ${p}`);
   const check = CHECKS[kind];
   if (!check) return [`${key}: is not a known kind of save`];

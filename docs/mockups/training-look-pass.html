@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training: the look pass (mockup)</title>
+<style>
+:root{--page:#EAF4F6;--ink:#3D5A80;--quiet:#4C6383}
+body{margin:0;padding:16px;background:var(--page);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+h1{font:600 24px/1.25 Fraunces,Georgia,serif;margin:0 0 4px}
+h2{font:600 19px/1.3 Fraunces,Georgia,serif;margin:28px 0 4px}
+h3{font:600 15px/1.3 Fraunces,Georgia,serif;margin:0 0 6px}
+p.lead{margin:0 0 12px;color:var(--quiet);max-width:760px}
+.choice{display:inline-block;padding:2px 10px;border-radius:999px;background:#FBF1D6;color:#7A5200;font-weight:600;font-size:12px;margin-right:6px}
+.row3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(520px,1fr))}
+.pair{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(520px,1fr))}
+button.replay{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #6E89A8;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+
+/* one themed screen */
+.screen{--page:#EAF4F6;--card:#F7FBFC;--text:#3D5A80;--quiet:#4C6383;--line:#98B0C6;--soft:rgba(152,176,198,.35);--hl:#E2B65A;--hlpale:#FBF1D6;--rim:#3D5A80;--slot:#C9D8E3;
+  background:var(--page);color:var(--text);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.screen.dusk{--page:#577188;--card:#F7FBFC;--text:#3D5A80;--quiet:#4C6383;--hl:#AFC2D4;--hlpale:#E6EEF5;--onpage:#F2FAFC}
+.screen.storm{--page:#17121C;--card:#2B2233;--text:#E6E0EC;--quiet:#B4A9C2;--line:#5B4F69;--soft:rgba(91,79,105,.55);--hl:#8EA2BE;--hlpale:#2C3445;--rim:#E6EEF5;--slot:#3A3046}
+.screen .label{font-size:12px;font-weight:600;color:var(--onpage,var(--text));opacity:.9}
+.top{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:13px;font-weight:600;white-space:nowrap}
+.helper{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border-radius:999px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:13px;font-weight:600}
+.helper svg{display:block}
+.chest{margin-left:auto}
+.card{min-width:0;background:var(--card);border-radius:14px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.bhead h3{margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bhead small{font-size:11px;color:var(--quiet)}
+.r{display:flex;align-items:center;gap:5px;min-height:30px;padding:1px 3px;border-radius:8px;border:1px solid transparent}
+.r.step{border-color:var(--line)}
+.r .n{width:12px;font-size:11px;color:var(--quiet)}
+.sea{display:flex;gap:2px;flex:1}
+.s{flex:1;max-width:22px;height:20px;border-radius:5px;background:var(--slot);display:grid;place-items:center}
+.s.known{background:var(--hlpale);box-shadow:inset 0 0 0 2px var(--hl),0 0 8px var(--hl)}
+.s.sure{outline:1px dashed var(--hl);outline-offset:-2px}
+.s.out svg{opacity:.35}
+.pegs{display:grid;grid-template-columns:repeat(3,6px);gap:1px;width:20px}
+.pegs i{width:6px;height:6px;border-radius:50%;background:var(--text)}.pegs i.w{background:none;box-shadow:inset 0 0 0 1.5px var(--text)}.pegs i.o{background:var(--quiet);opacity:.35;transform:scale(.6)}
+.left{width:4.5ch;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px}
+table{width:100%;border-collapse:collapse}td,th{padding:2px 3px;text-align:right}th[scope=row]{text-align:left}
+tbody tr:nth-child(odd){background:var(--soft)}
+.fact{font-size:11px;margin:6px 0 0}
+
+/* thinking */
+.think .light{animation:blink 1.2s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
+.wait .s{background:transparent;box-shadow:inset 0 0 0 1px var(--line);animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.45}}
+.fogrow{position:relative}
+.fogrow .s{background:rgba(230,238,245,.7)}
+.fogrow .ghost{opacity:.5;filter:grayscale(1)}
+.fogrow .cloud{position:absolute;inset:-4px 10% -4px 14%;border-radius:20px;background:rgba(230,238,245,.85);filter:blur(6px);pointer-events:none;transition:opacity .9s ease,transform 1.2s ease}
+.fogrow.lift .cloud{opacity:0;transform:scaleX(1.6)}
+
+/* phone upright */
+.phone{width:300px;border-radius:28px;border:8px solid #2B3440;overflow:hidden}
+.tabs{display:flex;gap:4px}.tabs b{flex:1;text-align:center;padding:6px 0;border-radius:999px;font-size:12px;background:var(--card)}.tabs b.on{background:var(--hlpale);box-shadow:inset 0 0 0 1.5px var(--hl)}
+
+/* orca */
+.harbor{position:relative;height:150px;border-radius:14px;overflow:hidden;background:linear-gradient(#CFE2EA 0 40%,#6F9DB4 40% 100%)}
+.harbor .surface{position:absolute;left:0;right:0;top:40%;height:2px;background:rgba(255,255,255,.55)}
+.fin{position:absolute;top:calc(40% - 13px);left:-40px;animation:glide 7s linear infinite}
+.fin .wake{position:absolute;left:-26px;top:9px;width:34px;height:8px;border-top:2px solid rgba(255,255,255,.75);border-radius:50% 50% 0 0}
+@keyframes glide{0%{left:-40px;opacity:1}55%{left:55%;opacity:1}62%{left:60%;opacity:0}100%{left:60%;opacity:0}}
+.orcaA{position:absolute;top:58%;left:-90px;animation:swimA 7s linear infinite}
+@keyframes swimA{0%,58%{left:-90px;opacity:0}60%{opacity:1}100%{left:110%;opacity:1}}
+.orcaB{position:absolute;top:52%;left:-90px;animation:swimB 7s ease-in-out infinite}
+@keyframes swimB{0%{left:-90px;top:58%}40%{top:58%}50%{top:36%}60%{top:58%}100%{left:110%;top:58%}}
+.splash{position:absolute;top:calc(40% - 10px);left:44%;width:30px;height:12px;border-top:3px solid rgba(255,255,255,.9);border-radius:50%;opacity:0;animation:splash 7s ease-in-out infinite}
+@keyframes splash{0%,47%{opacity:0;transform:scale(.4)}52%{opacity:1;transform:scale(1)}62%,100%{opacity:0;transform:scale(1.4)}}
+/* the orca, both moves in one harbor: a 16 s loop. 0-50%: the day's animal swims across, her fin zips back and forth
+   at the surface. 50-100%: her turn, she swims in and leaps up into the sky, with a splash out and a splash back in. */
+.harbor2{position:relative;height:220px;border-radius:14px;overflow:hidden;background:linear-gradient(#CFE2EA 0 42%,#6F9DB4 42% 100%)}
+.harbor2 .surface{position:absolute;left:0;right:0;top:42%;height:2px;background:rgba(255,255,255,.55)}
+.turtle{position:absolute;top:66%;left:-60px;animation:turtle 16s linear infinite}
+@keyframes turtle{0%{left:-60px;opacity:1}46%{left:105%;opacity:1}47%,100%{left:105%;opacity:0}}
+.zip{position:absolute;top:calc(42% - 13px);left:20%;animation:zip 16s ease-in-out infinite}
+.zip .wake{position:absolute;top:9px;width:34px;height:8px;border-top:2px solid rgba(255,255,255,.8);border-radius:50% 50% 0 0}
+.zip .wake.r{left:-28px}.zip .wake.l{left:16px;opacity:0}
+@keyframes zip{0%{left:15%;opacity:0}3%{opacity:1}14%{left:70%;transform:scaleX(1)}16%{transform:scaleX(-1)}28%{left:20%;transform:scaleX(-1)}30%{transform:scaleX(1)}42%{left:65%;opacity:1}46%,100%{left:65%;opacity:0}}
+.leap{position:absolute;left:-100px;top:64%;animation:leapX 16s linear infinite}
+.leap .body{animation:leapY 16s linear infinite}
+.leap .tilt{animation:leapTilt 16s linear infinite;transform-origin:50% 50%}
+@keyframes leapX{0%,50%{left:-100px;opacity:0}51%{opacity:1}100%{left:110%;opacity:1}}
+@keyframes leapY{0%,66%{transform:translateY(0)}70%{transform:translateY(-62px)}75%{transform:translateY(-118px)}80%{transform:translateY(-62px)}84%,100%{transform:translateY(0)}}
+@keyframes leapTilt{0%,66%{transform:rotate(0)}69%{transform:rotate(-32deg)}75%{transform:rotate(0)}81%{transform:rotate(30deg)}85%,100%{transform:rotate(0)}}
+.orca-tail{transform-box:fill-box;transform-origin:100% 50%;animation:tail 1.1s ease-in-out infinite}
+@keyframes tail{50%{transform:rotate(-14deg)}}
+.splash2{position:absolute;top:calc(42% - 22px);width:44px;height:26px;opacity:0}
+.splash2 i{position:absolute;bottom:0;width:6px;height:14px;border-radius:6px 6px 2px 2px;background:#fff}
+.splash2 i:nth-child(1){left:6px;transform:rotate(-30deg)}.splash2 i:nth-child(2){left:19px;height:20px}.splash2 i:nth-child(3){left:32px;transform:rotate(30deg)}
+.splash2 b{position:absolute;bottom:-3px;left:0;width:44px;height:8px;border-radius:50%;border-top:3px solid #fff}
+.splash2.out{left:calc(38% + 12px);animation:splashOut 16s ease-out infinite}
+.splash2.in{left:calc(72% - 4px);animation:splashIn 16s ease-out infinite}
+@keyframes splashOut{0%,67%{opacity:0;transform:scale(.4)}69%{opacity:1;transform:scale(1)}74%,100%{opacity:0;transform:scale(1.3)}}
+@keyframes splashIn{0%,82%{opacity:0;transform:scale(.4)}84%{opacity:1;transform:scale(1)}89%,100%{opacity:0;transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<h1>Training: the look pass</h1>
+<p class="lead">Four things to look at and pick from. Nothing here is built yet. The numbers and words on the boards are from the test game.</p>
+
+<h2>1. The finished look, by day, dusk and Storm</h2>
+<p class="lead"><span class="choice">Proposed</span>The dashed outlines were scaffolding. Boards and tables become solid cards, like every other card in the game. That also fixes the faint text at dusk: dusk cards stay light, so their text stays dark, and only the labels sitting right on the page turn pale. The dashed "helper" box becomes the helper himself, in his cap, next to his name.</p>
+<div class="row3" id="looks"></div>
+
+<h2>2. While the helper thinks</h2>
+<p class="lead">Most rows come back in a blink. A row 1 after a Lookout can take two or three seconds, so it needs a calm "working on it". Both start the moment you step to a row. <button class="replay" id="replay">Play again</button></p>
+<div class="pair">
+  <div><h3>A. His light blinks <span class="choice">simple</span></h3><p class="lead">His antenna light blinks in the top bar, and his waiting row is empty slots that breathe softly. When his row arrives, the light stops.</p><div id="thinkA"></div></div>
+  <div><h3>B. Out of the fog <span class="choice">more going on</span></h3><p class="lead">His light blinks, and his waiting row is fog: pale ghost ships behind a cloud, like the fog card. When his row arrives, the cloud parts and his ships are there.</p><div id="thinkB"></div></div>
+</div>
+
+<h2>3. A phone held upright</h2>
+<p class="lead"><span class="choice">Proposed</span>Today an upright phone shows "turn your phone" with a "Compare here instead" button. Proposed: skip the question and show one board at a time with You and Knuth tabs at the top, the step's tables stacked underneath. Turning the phone sideways still shows both boards together.</p>
+<div style="display:flex;gap:18px;flex-wrap:wrap" id="phones"></div>
+
+<h2>4. The orca's own move, round 2</h2>
+<p class="lead">Both moves in one harbor, taking turns with the day's animal (a turtle here). While the turtle swims across, only her fin shows, zipping back and forth along the surface with a wake. On her turn she swims in and leaps up into the sky, with a white splash where she leaves the water and another where she comes back in. Her tail rocks the whole time (in the game it already does; the first mockup's orca was a still drawing). <button class="replay" id="replay2">Play again</button></p>
+<div class="harbor2" id="orcaBoth"></div>
+
+<script>
+const COLORS = ['#E8B83A', '#7B5BA6', '#C8382A', '#2E8B57', '#3A6FB0', '#E27A8A']; // fisher, junk, mailboat, schooner, tug, yacht
+const boat = (s) => `<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 9 h14 l-2 4 h-10 z" fill="#2D3A4A"/><path d="M8 1 v8 h-5 z" fill="${COLORS[s]}"/><path d="M9 3 v6 h4 z" fill="${COLORS[s]}" opacity=".75"/></svg>`;
+const HAT = '<path d="M-22 -2 Q0 -22 22 -2 Z" fill="#2E4A6B"/><rect x="-26" y="-4" width="52" height="6" rx="3" fill="#1F3550"/><circle cx="0" cy="-10" r="3.5" fill="#E2B65A"/>';
+const FACE = '<circle cx="-8" cy="-12" r="3" fill="#2D3A4A"/><circle cx="8" cy="-12" r="3" fill="#2D3A4A"/><path d="M-6 -4 Q0 0 6 -4" stroke="#2D3A4A" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+const R = 'stroke="var(--rim)" stroke-width="2.5"';
+const robot = (think) => `<svg class="${think ? 'think' : ''}" width="30" height="30" viewBox="-38 -58 76 84"><line x1="0" y1="-30" x2="0" y2="-46" ${R}/><circle class="light" cx="0" cy="-48" r="5" fill="#E2B65A" ${R}/><rect x="-24" y="-30" width="48" height="44" rx="12" fill="#B9CCDA" ${R}/><rect x="-18" y="-22" width="36" height="28" rx="8" fill="#EEF5F8"/>${FACE}<g transform="translate(-9 -29) scale(.62)">${HAT}</g></svg>`;
+const pegs = (e, n) => { let h = ''; for (let i = 0; i < 5; i++) h += `<i class="${i < e ? '' : i < e + n ? 'w' : 'o'}"></i>`; return `<span class="pegs">${h}</span>`; };
+const row = (n, ships, e, nr, left, marks = [], cls = '') => `<div class="r ${cls}"><span class="n">${n}</span><span class="sea">${ships.map((s, i) => `<span class="s ${marks[i] || ''}">${s === null ? '' : boat(s)}</span>`).join('')}</span>${pegs(e, nr)}<span class="left">${left}</span></div>`;
+const YOU = [[4,4,5,3,1],[2,0,0,0,1],[0,1,2,4,3],[0,1,2,3,4]];
+const HIM = [[0,5,1,2,1],[4,4,0,0,2],[0,4,1,2,4]];
+function boards(helperRow3 = null) {
+  return `<div class="boards">
+    <div class="card"><div class="bhead"><h3>You</h3><small>Left</small></div>
+      ${row(1, YOU[0], 1, 2, '1,290')}${row(2, YOU[1], 0, 3, '58', ['', 'sure', 'sure', 'sure', 'sure'])}${row(3, YOU[2], 3, 2, '2', ['known', 'sure', 'known', 'sure', 'sure'], 'step')}
+    </div>
+    <div class="card"><div class="bhead"><h3>Knuth, from your clues</h3><small>Left</small></div>
+      ${row(1, HIM[0], 1, 2, '1,290')}${row(2, HIM[1], 0, 3, '65', ['sure', 'sure', '', '', ''])}${helperRow3 ?? row(3, HIM[2], 2, 2, '9', ['sure', 'sure', 'sure', '', 'sure'], 'step')}
+    </div></div>`;
+}
+const tables = `<div class="tables"><div class="card"><h3>Your stats</h3><table><tr><td></td><th>Skill</th><th>Luck</th><th>Left</th></tr><tbody><tr><th scope=row>Row 1</th><td>97</td><td>25</td><td>1,290</td></tr><tr><th scope=row>Row 2</th><td>94</td><td>88</td><td>58</td></tr><tr><th scope=row>Row 3</th><td>92</td><td>92</td><td>2</td></tr></tbody></table><p class="fact">Five different ships. You kept three ships from row 2 and tried no new ships. It ruled out the coral yacht.</p></div>
+  <div class="card"><h3>Comparing our guesses</h3><table><tr><th>You</th><td></td><th>Knuth</th></tr><tbody><tr><td>92</td><th>Skill</th><td>99</td></tr><tr><td>92</td><th>Luck</th><td>8</td></tr><tr><td>9</td><th>Expected</th><td>6</td></tr><tr><td>2</td><th>Actual</th><td>9</td></tr></tbody></table></div></div>`;
+const topBar = (think) => `<div class="top"><span class="pill">✕ Back</span><span class="helper">${robot(think)} Knuth ▾</span><span class="pill chest">🧰 2</span></div>`;
+document.getElementById('looks').innerHTML = [['day', 'Day'], ['dusk', 'Dusk'], ['storm', 'Storm']].map(([k, name]) =>
+  `<div><div class="screen ${k}"><span class="label">${name}</span>${topBar(false)}${boards()}${tables}</div></div>`).join('');
+
+// thinking
+const waiting = row(3, [null, null, null, null, null], 0, 0, '—', [], 'step wait');
+const fogRow = (ghosts, lifted, ships) => `<div class="r step fogrow ${lifted ? 'lift' : ''}"><span class="n">3</span><span class="sea">${(lifted ? ships : ghosts).map((s, i) => `<span class="s ${lifted ? '' : ''}">${lifted ? boat(s) : `<span class="ghost">${boat(s)}</span>`}</span>`).join('')}</span>${lifted ? pegs(2, 2) : pegs(0, 0)}<span class="left">${lifted ? '9' : '—'}</span><span class="cloud"></span></div>`;
+function play() {
+  const A = document.getElementById('thinkA'), B = document.getElementById('thinkB');
+  A.innerHTML = `<div class="screen">${topBar(true)}${boards(waiting)}</div>`;
+  let ghosts = [1, 3, 5, 0, 2];
+  B.innerHTML = `<div class="screen">${topBar(true)}${boards(fogRow(ghosts, false))}</div>`;
+  const spin = setInterval(() => { ghosts = ghosts.map(() => Math.floor(Math.random() * 6)); B.querySelector('.fogrow').outerHTML = fogRow(ghosts, false); }, 600);
+  setTimeout(() => {
+    A.innerHTML = `<div class="screen">${topBar(false)}${boards()}</div>`;
+    clearInterval(spin);
+    B.innerHTML = `<div class="screen">${topBar(false)}${boards(fogRow(HIM[2], false).replace('fogrow ', 'fogrow '))}</div>`;
+    const r = B.querySelector('.fogrow'); r.outerHTML = fogRow(HIM[2], true, HIM[2]).replace(' lift', '');
+    requestAnimationFrame(() => requestAnimationFrame(() => B.querySelector('.fogrow').classList.add('lift')));
+  }, 2600);
+}
+document.getElementById('replay').onclick = play; play();
+
+// phone upright
+const oneBoard = (who) => who === 'you'
+  ? `<div class="card"><div class="bhead"><h3>You</h3><small>Left</small></div>${row(1, YOU[0], 1, 2, '1,290')}${row(2, YOU[1], 0, 3, '58', ['', 'sure', 'sure', 'sure', 'sure'])}${row(3, YOU[2], 3, 2, '2', ['known', 'sure', 'known', 'sure', 'sure'], 'step')}</div>`
+  : `<div class="card"><div class="bhead"><h3>Knuth, from your clues</h3><small>Left</small></div>${row(1, HIM[0], 1, 2, '1,290')}${row(2, HIM[1], 0, 3, '65', ['sure', 'sure', '', '', ''])}${row(3, HIM[2], 2, 2, '9', ['sure', 'sure', 'sure', '', 'sure'], 'step')}</div>`;
+document.getElementById('phones').innerHTML = ['you', 'helper'].map((w) => `<div class="phone"><div class="screen" style="border-radius:0">${topBar(false)}
+  <div class="tabs"><b class="${w === 'you' ? 'on' : ''}">You</b><b class="${w === 'helper' ? 'on' : ''}">Knuth</b></div>${oneBoard(w)}
+  <div style="display:grid;gap:8px;font-size:11px">${tables.replace('class="tables"', 'style="display:grid;gap:8px"')}</div></div></div>`).join('');
+
+// orca
+const ORCA = `<svg width="84" height="67" viewBox="0 0 40 32"><g class="orca-tail"><path d="M11 16.1 Q7 16.3 4.8 16.2 Q3.6 12.6 0.2 11.4 Q0.8 14.6 2.6 16.7 Q1.2 18.8 0.8 21.4 Q3.8 19.6 4.8 17.4 Q7 17.6 11 18.8 Z" fill="#26313D"/></g><path d="M18.2 12.3 Q19.6 8 18.6 3.4 Q23 6.4 24.6 11.9 Z" fill="#26313D"/><path d="M5.5 16.9 Q12.5 12 24 11.6 Q34 11.4 38.6 15.6 Q39.1 18.6 34 19.8 Q26 21.1 15 19.7 Q9 18.9 5.5 16.9 Z" fill="#26313D"/><path d="M16 19.8 Q26 21.1 34 19.8 Q37.6 19 38.9 16.6 Q35 18.4 28 18.8 Q22 19.1 17 19.7 Z" fill="#F7FBFC"/><ellipse cx="30.4" cy="14.4" rx="3.8" ry="1.4" transform="rotate(9 30.4 14.4)" fill="#F7FBFC"/><path d="M26.2 19.6 Q27.8 23.4 25 25.9 Q22.8 27 22.4 25.4 Q23.8 22.8 22.2 19.9 Z" fill="#26313D"/></svg>`;
+const FIN = `<svg width="24" height="16" viewBox="17 3 9 9.5"><path d="M18.2 12.3 Q19.6 8 18.6 3.4 Q23 6.4 24.6 11.9 Z" fill="#26313D"/></svg>`;
+const TURTLE = `<svg width="56" height="34" viewBox="0 0 56 34"><ellipse cx="26" cy="18" rx="18" ry="11" fill="#5E8C5A"/><ellipse cx="26" cy="16" rx="13" ry="8" fill="#7FAE6E"/><circle cx="47" cy="17" r="5" fill="#8FB97F"/><ellipse cx="14" cy="28" rx="6" ry="3" fill="#8FB97F"/><ellipse cx="38" cy="28" rx="6" ry="3" fill="#8FB97F"/></svg>`;
+const SPLASH = '<i></i><i></i><i></i><b></b>';
+function orcas() {
+  document.getElementById('orcaBoth').innerHTML = `<div class="surface"></div><div class="turtle">${TURTLE}</div>
+    <div class="zip">${FIN}<span class="wake r"></span></div>
+    <div class="leap"><div class="body"><div class="tilt">${ORCA}</div></div></div>
+    <span class="splash2 out">${SPLASH}</span><span class="splash2 in">${SPLASH}</span>`;
+}
+document.getElementById('replay2').onclick = orcas; orcas();
+</script>
+</body></html>

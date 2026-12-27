@@ -1,4 +1,4 @@
-// Checks for the Dec 6 review fixes: double taps log one row; pop-ups hold and return keyboard focus.
+// Checks for the review fixes: double taps log one row; pop-ups hold and return keyboard focus.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const srv = http.createServer((q, r) => { const f = path.join(process.env.ROOT || '/tmp/rb/out', q.url.split('?')[0]); r.end(fs.existsSync(f) ? fs.readFileSync(f) : ''); }).listen(5156);
 (async () => { const b = await chromium.launch(); const out = {};

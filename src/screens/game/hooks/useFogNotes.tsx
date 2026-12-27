@@ -8,8 +8,11 @@ import { loadPrefs, savePrefs } from '../../../data/prefs';
 import { descriptionsShown } from '../../../data/tips';
 import { FLAG_TAP } from '../../../dev/flags';
 import type { GameState } from '../../../model/game';
+import type { CreatureKind } from '../../../model/ids';
 import { usePrefs } from '../../../data/usePrefs';
 
+
+const LEAVE_MS = 450; // an animal still on its way fades out this fast when the next row is logged (animations.css)
 
 export function useFogNotes(state: GameState, over: boolean) {
   // How many albatrosses the player has sighted. null = no note; 0 = a Practice albatross (shown, not counted).
@@ -18,11 +21,19 @@ export function useFogNotes(state: GameState, over: boolean) {
   const [flightKey, setFlightKey] = useState(0); // each new albatross flies in again (AlbatrossFlight)
   const [flying, setFlying] = useState(false); // on its way to the fog card: its note waits until it lands
   const [line, setLine] = useState(''); // "Lookout: …" / "Spyglass: …"
+  const [leaving, setLeaving] = useState<{ key: number; lobster: CreatureKind | null } | null>(null); // fading out early
+  useEffect(() => {
+    if (!leaving) return;
+    const t = window.setTimeout(() => setLeaving(null), LEAVE_MS);
+    return () => window.clearTimeout(t);
+  }, [leaving]);
 
   // A logged guess: show its albatross (or lobster), if it brought one. It flies in (AlbatrossFlight), then it and
   // its note stay on the fog card until the next guess is logged.
   function sawAlbatross(count: number | null | undefined, lobsters: number | null | undefined) {
     const brought = count !== undefined && count !== null;
+    // Still on its way when the next row is logged: it fades out instead of vanishing mid-move.
+    if (flying) setLeaving({ key: flightKey, lobster: lobster !== null ? lobsterKind : null });
     setLobster(brought ? lobsters ?? null : null);
     setAlbatross(brought ? count : null);
     setFlying(brought);
@@ -40,15 +51,14 @@ export function useFogNotes(state: GameState, over: boolean) {
   useEffect(() => { if (anyFlag && !tipSeen) markTipSeen(); }, [anyFlag, tipSeen]); // eslint-disable-line react-hooks/exhaustive-deps
   const showTip = !tipSeen && descriptionsShown(prefs) && !state.perSpot && state.guesses.length > 0 && !over;
 
-  // The animal by the score (FogAnimal): its picture, and the helper note a tap opens.
+  // The animal by the score (FogAnimal), and its line under the fog card.
   const lobsterKind = sea ? 'bluelobster' as const : 'lobster' as const;
   const animal = albatross === null ? null : {
     key: flightKey,
     arriving: flying,
-    label: lobster !== null ? `${sea ? 'Blue' : 'Red'} lobster` : 'Albatross',
     art: lobster !== null ? <Creature kind={lobsterKind} size={0.85} /> : <Scenery kind="albatross" size={0.85} />,
     note: lobster !== null
-      ? <><strong>{lobster > 1 ? 'Another' : 'A'} {sea ? 'blue' : 'red'} lobster!</strong> Every ship right, every spot wrong, on your very first guess.{lobster > 1 ? ` That's ${lobster} in your fleet.` : " It's in your fleet now."}</>
+      ? <><strong>{lobster > 1 ? 'Another' : 'A'} {sea ? 'blue' : 'red'} lobster!</strong> Every ship right, every spot wrong, on your first row.{lobster > 1 ? ` That's ${lobster} in your fleet.` : " It's in your fleet now."}</>
       : albatross === 0
       ? <><strong>An albatross!</strong> Every ship right, every spot wrong. Practice ones are just for fun.</>
       : albatross === 1
@@ -70,5 +80,5 @@ export function useFogNotes(state: GameState, over: boolean) {
     done: () => setFlying(false),
   } : null;
 
-  return { note, close, animal, sawAlbatross, say: setLine, clear, flight };
+  return { note, close, animal, sawAlbatross, say: setLine, clear, flight, leaving };
 }

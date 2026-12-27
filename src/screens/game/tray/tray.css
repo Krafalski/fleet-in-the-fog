@@ -36,7 +36,7 @@
   .tray { padding: var(--space-10); grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "middle" "main"; }
   .picker, .keep-playing--tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
   .picker__btn, .keep-playing__btn { height: 66px; }
-  /* Bigger ships on desktop, so they read easily from a normal seat (Karo's mom, Dec 7). */
+  /* Bigger ships on desktop, so they read easily from a normal seat. */
   .picker__btn { height: 82px; }
   .picker__btn svg { width: 56px; }
   .keep-playing--tray > :first-child { grid-column: 1 / -1; }

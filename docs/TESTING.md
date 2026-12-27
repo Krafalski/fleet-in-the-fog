@@ -267,6 +267,8 @@ motion from the start. The full list also sits at the top of `src/screens/harbor
 | `&cycle=animals` | Steps through this game's animals, score 1 up to the one past the last row (add `&game=sea` for the Open Sea's), then the dolphins and the rescue dolphin |
 | `&cycle=visitors` | Steps through every weekday visitor (seal, sea dragon, sunfish, whale shark, humpback) |
 | `&visitor=sunfish` | The day's visitor, swimming the other way: `seal`, `seadragon`, `sunfish`, `whaleshark`, `humpback`, or `day` for today's |
+| `&orca=beat` | The orca, taking turns with the day's animal (`beat` or `tie`, for her tap note). Training works it out for real later |
+| `&diver` | The diver peeking from her rock by the lighthouse (after the day's Open Sea); tap her for the way into Training |
 | `&parrot` | The share parrot on the grass by the lighthouse (as after Copy result) |
 
 Every option and its values are also listed on the preview page itself, under the wide frame (**Options**).
@@ -313,3 +315,11 @@ noon fleet says "at 12" and can't be opened yet; past days' noon fleets are alwa
 the streak; winning both counts one day for the boats. To turn the noon fleets off (Reddit): `NOON_BOARDS = false` in
 `src/data/config.ts`.
 
+## Privacy check
+`python3 tools/checks/privacy-check.py` fails if a personal name or a family mention shows up in the code or the docs
+(the repo is public). Run it before every zip.
+
+## Comment check
+`python3 tools/checks/comment-check.py` fails if a code comment reads like a diary (a date, or who said or tested what).
+
+For a full review from a new chat, see `docs/REVIEW-CHECKLIST.md`.

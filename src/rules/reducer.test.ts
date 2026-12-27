@@ -110,22 +110,17 @@ describe('alreadyGuessed', () => {
 
 describe('practice actions', () => {
   test('giving up ends the game and shows the answer', () => {
-    const s = reducer(newGame('practice-1', 'practice-hard'), { type: 'GAVE_UP', answer: [0, 1, 2, 3, 4] });
+    const s = reducer(newGame('practice-1', 'practice'), { type: 'GAVE_UP', answer: [0, 1, 2, 3, 4] });
     expect(s.status).toBe('lost');
     expect(s.answer).toEqual([0, 1, 2, 3, 4]);
   });
   test('a practice game takes its own marks and spots, and its rows follow them', () => {
-    const s = newGame('practice-1', 'practice-easy', [], { perSpot: false, slots: 6 });
+    const s = newGame('practice-1', 'practice', [], { perSpot: false, slots: 6 });
     expect(s.perSpot).toBe(false);
     expect(s.slots).toBe(6);
     expect(s.current).toHaveLength(6);
     expect(boardRows(s)).toBe(12); // totals: two a spot
-    expect(boardRows(newGame('practice-1', 'practice-easy', [], { perSpot: true, slots: 8 }))).toBe(8); // one a spot plus one, up to 8
-  });
-  test('a practice game saved before sizes keeps its mode\'s size and every row it already played', () => {
-    const old = { ...newGame('practice-1', 'practice-hard'), guesses: new Array(8).fill([0, 1, 2, 3, 4]) };
-    expect(old.slots).toBeUndefined();
-    expect(boardRows(old)).toBe(9); // 7 by the new rule, but 8 are played and a 9th is underway
+    expect(boardRows(newGame('practice-1', 'practice', [], { perSpot: true, slots: 8 }))).toBe(8); // one a spot plus one, up to 8
   });
   test('each mode starts with its own feedback style', () => {
     expect(newGame('2026-11-17', 'easy').perSpot).toBe(true);
@@ -189,6 +184,27 @@ describe('spyglass', () => {
     expect(s.spyglassPoints).toBe(2);
     s = reducer(s, { type: 'REPLAY' });
     expect(s.current.slice(0, 2)).toEqual([3, 3]);
+  });
+});
+
+describe('when each hint came', () => {
+  const row: Action = { type: 'GUESS_SCORED', guess: [0, 1, 2, 3, 4], feedback: { exact: 0, near: 1 }, status: 'playing', answer: null };
+  test('each Lookout and spyglass keeps the number of rows logged before it', () => {
+    const s = play(newGame('2026-11-18', 'hard'), { type: 'HINT_GIVEN', ship: 5 }, row, row,
+      { type: 'SPYGLASS', spot: 1, ship: 3, cost: 2 }, { type: 'HINT_GIVEN', ship: 2 });
+    expect(s.hintLog).toEqual([
+      { kind: 'out', ship: 5, row: 0 },
+      { kind: 'pinned', spot: 1, ship: 3, row: 2 },
+      { kind: 'out', ship: 2, row: 2 },
+    ]);
+  });
+  test('a Replay carries them in, known from the first row', () => {
+    const s = play(newGame('2026-11-18', 'hard'), row, { type: 'HINT_GIVEN', ship: 5 }, { type: 'REPLAY' });
+    expect(s.hintLog).toEqual([{ kind: 'out', ship: 5, row: 0 }]);
+  });
+  test('a ship already ruled out logs nothing new', () => {
+    const s = play(newGame('2026-11-18', 'hard'), { type: 'HINT_GIVEN', ship: 5 }, { type: 'HINT_GIVEN', ship: 5 });
+    expect(s.hintLog).toHaveLength(1);
   });
 });
 
@@ -279,7 +295,7 @@ describe('keep trying after a loss', () => {
   });
 
   test('Practice Bay under each ship: 5 rows (like the Bay), then 15 after Keep trying', () => {
-    const s = reducer({ ...lostBay(), mode: 'practice-easy', perSpot: true }, { type: 'KEEP_TRYING' });
+    const s = reducer({ ...lostBay(), mode: 'practice', perSpot: true, slots: 4 }, { type: 'KEEP_TRYING' });
     expect(boardRows(s)).toBe(15);
   });
 });

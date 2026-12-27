@@ -2,7 +2,7 @@
 //   v2:result:<GameKey>            DayResult            the game that counts, written once
 //   v2:boat:<kind>                 { on }               a boat earned
 //   v2:look:<StepKey>              { on, by }           a boat look earned, and the game that earned it
-//   v2:admiral                     { on }               the Fleet Admiral cup (retired Dec 24: the cups below)
+//   v2:admiral                     { on }               the Fleet Admiral cup (retired for the cups below)
 //   v2:cup:<track>:<year>          { on, by }           a year's cup ('bay:1' at 365 Bay wins), and the game that won it
 //   v2:sighting:<kind>:<slot>      { game, on }         a rare sighting (slot: see sightingSlot)
 //   v2:repair:<first mended day>   { on, days, cost }   a streak repair used

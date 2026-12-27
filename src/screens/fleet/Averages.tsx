@@ -12,7 +12,7 @@ export function Averages({ stats }: { stats: Stats }) {
         <caption>Averages per solved puzzle</caption>
         <thead>
           {/* Two header rows, so it's plain which numbers are yours and which are everyone's. */}
-          {/* Your three columns sit in a box of their own (.you), Everyone just outside it (Karo, Dec 24). */}
+          {/* Your three columns sit in a box of their own (.you), Everyone just outside it. */}
           <tr><td /><th scope="colgroup" colSpan={3} className="averages__group you you--top">You</th><th scope="col" rowSpan={2}>Everyone</th></tr>
           <tr><td /><th scope="col" className="you you--first">Guesses</th><th scope="col" className="you">Hints</th><th scope="col" className="you you--last">Score</th></tr>
         </thead>

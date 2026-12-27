@@ -47,6 +47,8 @@ export function FogCard({ state, boatSize, sighting = null, onSightingTap }: { s
   // While the fleet is hidden, each spot shows a faint ship shape. They are picked at random
   // and have nothing to do with the answer; every so often one of them changes.
   const [shapes, setShapes] = useState<Ship[]>(() => Array.from({ length: slots }, randomShip));
+  // A new practice game with a different number of spots: one shape for each spot again.
+  if (shapes.length !== slots) setShapes(Array.from({ length: slots }, randomShip));
   // The shape that was just replaced: it fades out slowly underneath while the new one fades in.
   const [outgoing, setOutgoing] = useState<{ spot: number; ship: Ship; id: number } | null>(null);
   useEffect(() => {
@@ -68,7 +70,7 @@ export function FogCard({ state, boatSize, sighting = null, onSightingTap }: { s
     return () => window.clearInterval(timer);
   }, [lifting]);
 
-  let label = `${slots} ships are out in the fog`;
+  let label = `${slots} ships are out in the fog. Ships can repeat.`;
   if (state.status === 'won') label = 'The fog lifts. Here is the fleet.';
   if (state.status === 'lost') label = hidden ? 'The fleet is still out there in the fog' : 'The fog lifts. This was the fleet.';
 

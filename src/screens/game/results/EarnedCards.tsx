@@ -9,8 +9,9 @@ import { Buoy } from '../../../art/Buoy';
 import { Creature } from '../../../art/Creature';
 import { creatureName } from '../../../rules/creatures';
 import { stepKey } from '../../../rules/badges';
-import type { NextBoatCard } from '../../../rules/boatCards';
+import type { NewStepCard, NextBoatCard } from '../../../rules/boatCards';
 import { EarnedCard, EarnedText } from './EarnedCard';
+import { TreasureSpill } from './TreasureSpill';
 import type { BaseMode, CreatureKind, BadgeKind } from '../../../model/ids';
 import type { Step, BoatLook } from '../../../model/fleet';
 
@@ -24,6 +25,9 @@ const AUTO_FLIP_MS = 3200;
 const AUTO_FLIP_ROUNDS = 3;
 const SAIL_OUT_MS = 320; // how long a boat takes to sail off the card before the next one sails in
 
+// On a loss, the animal's card shows the buttercup urchin, who comes to keep you company (art/Urchins.tsx).
+const LOSS_FRIEND: CreatureKind = 'buttercupurchin';
+
 type Props = {
   boxRef: RefObject<HTMLDivElement | null>;
   minHeight?: number;               // after a repair: keep the cards' height, so the page doesn't shift
@@ -34,13 +38,13 @@ type Props = {
   sightedLine: string;
   repair: ReactNode;                // the repair card, when there is one
   steps: Step[];                    // boat looks this game earned, biggest first
-  stepLabel: (step: Step) => string;
+  cardFor: (step: Step) => NewStepCard; // its label (New boat / New look) and what earned it
   ghost: { kind: string; name: string; look: BoatLook } | null;
   quiet: NextBoatCard | null;
   onOpenFleet: (kind: string) => void;
 };
 
-export function EarnedCards({ boxRef, minHeight, won, animalStill = false, creature, harbor, sightedLine, repair, steps, stepLabel, ghost, quiet, onOpenFleet }: Props) {
+export function EarnedCards({ boxRef, minHeight, won, animalStill = false, creature, harbor, sightedLine, repair, steps, cardFor, ghost, quiet, onOpenFleet }: Props) {
   // More than one step on the same day (a new boat and new colors, say): flip through them, biggest first.
   const [stepAt, setStepAt] = useState(0);
   const newStep = steps[Math.min(stepAt, steps.length - 1)];   // the one on the card
@@ -80,10 +84,13 @@ export function EarnedCards({ boxRef, minHeight, won, animalStill = false, creat
 
   return (
     <div className="earned" ref={boxRef} style={minHeight ? { minHeight } : undefined}>
-        <EarnedCard variant="animal" lit={won} still={animalStill} onOpen={() => onOpenFleet(creature)}
-          art={<Creature kind={creature} harbor={harbor} look={won ? 'color' : 'locked'} size={ART_SIZE} />}
-          title={won ? creatureName(creature, harbor) : 'No sighting'}
-          line={won ? sightedLine : 'An animal shows up when you solve it'} />
+        {won ? (
+          <EarnedCard variant="animal" lit still={animalStill} onOpen={() => onOpenFleet(creature)}
+            art={<Creature kind={creature} harbor={harbor} size={ART_SIZE} />} title={creatureName(creature, harbor)} line={sightedLine} />
+        ) : (
+          <EarnedCard variant="animal" lit onOpen={() => onOpenFleet(LOSS_FRIEND)}
+            art={<Creature kind={LOSS_FRIEND} size={ART_SIZE} />} title={creatureName(LOSS_FRIEND, harbor)} line="A sea urchin came by to keep you company." />
+        )}
         {repair ? repair : newStep ? (
           <div className="earned__slot earned__slot--tap is-lit"
             onKeyDown={(e) => { if (steps.length > 1 && e.key === 'ArrowRight') flip(1); if (steps.length > 1 && e.key === 'ArrowLeft') flip(-1); }}
@@ -98,8 +105,9 @@ export function EarnedCards({ boxRef, minHeight, won, animalStill = false, creat
                   </svg>
                 )}
                 <Boat key={stepKey(newStep)} kind={newStep.kind as BadgeKind} look={newStep.look} size={ART_SIZE} />
+                {newStep.kind === 'galleon' && newStep.look === 'color' && <TreasureSpill key={stepKey(newStep)} />}
               </span>
-              <EarnedText className="earned__sail" sail={sail || undefined} title={newStep.name} line={stepLabel(newStep)} />
+              <EarnedText className="earned__sail" sail={sail || undefined} tag={cardFor(newStep).tag} title={newStep.name} line={cardFor(newStep).line} />
             </button>
             {steps.length > 1 && (
                 <span className="earned__flip">

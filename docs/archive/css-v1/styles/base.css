@@ -61,7 +61,7 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid
 #fleet-creatures, #fleet-boats { scroll-margin-top: 12px; }
 /* ---------- Two tracks in the fleet ---------- */
 /* Tappable things look tappable: white buttons with a thin soft-blue edge and a soft, even drop shadow
-   (Karo's pick, Nov 27: no thick bottom edge), sinking a little when pressed. Dark buttons get the same shadow. */
+   (the designer's pick, Nov 27: no thick bottom edge), sinking a little when pressed. Dark buttons get the same shadow. */
 .outline-btn { background: var(--button); border: 1px solid var(--button-edge); box-shadow: var(--button-shadow); transition: transform 80ms ease, box-shadow 80ms ease; }
 .outline-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: var(--button-shadow-pressed); }
 .primary-btn:not(:disabled) { box-shadow: var(--primary-btn-shadow); }

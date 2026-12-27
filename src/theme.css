@@ -47,7 +47,7 @@
   --test-board: #6B1F2A; --test-peg: #8E4651; --test-light: var(--card-paper);
   /* highlight */
   /* gold: only for rewards and the current row. Brighter and cleaner than before, so it reads as treasure. */
-  --highlight: #E2B65A;      /* current-row glow (honey: softer than the first #F0B429, Karo Dec 6) */
+  --highlight: #E2B65A;      /* current-row glow (honey: softer than the first #F0B429) */
   --highlight-pale: #FBF1D6; /* selected / earned backgrounds */
   --highlight-deep: #B8902F; /* selected outlines */
   --highlight-text: #7A5200;    /* gold text that passes contrast */
@@ -59,7 +59,7 @@
   --wave-current-back: #A9CCDD; --wave-current-front: #6FA3BE;
   --wave-past-back: #C9DCE4;    --wave-past-front: #9CC0D1;
   --wave-empty-back: #DCE6EB;   --wave-empty-front: #D3E3EB;
-  /* ---------- type scale (CSS refactor phase 2, Dec 18): use these, not raw numbers ---------- */
+  /* ---------- type scale (CSS refactor phase 2): use these, not raw numbers ---------- */
   --fs-10: 10px; --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px;
   --fs-15: 15px; --fs-17: 17px; --fs-20: 20px; --fs-24: 24px; --fs-30: 30px;
   --lh-tight: 1;       /* one line: buttons, numbers */
@@ -68,17 +68,17 @@
   --lh-body: 1.4;      /* reading text */
   --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
   --tracking-s: 0.04em; --tracking-m: 0.08em; --tracking-l: 0.12em;   /* letter spacing, for small capitals */
-  /* ---------- corner rounding (Dec 18) ---------- */
+  /* ---------- corner rounding ---------- */
   --radius-s: 6px;      /* small: chips, tags, little boxes */
   --radius-m: 10px;     /* buttons and tiles */
   --radius-l: 14px;     /* cards */
   --radius-xl: 18px;    /* big panels, dialogs, the tray */
   --radius-pill: 999px; /* pills: fully round ends */
   --radius-round: 50%;  /* circles */
-  /* ---------- spacing: one rhythm for padding, margins and gaps (Dec 18) ---------- */
+  /* ---------- spacing: one rhythm for padding, margins and gaps ---------- */
   --space-2: 2px; --space-4: 4px; --space-6: 6px; --space-8: 8px; --space-10: 10px;
   --space-12: 12px; --space-14: 14px; --space-16: 16px; --space-20: 20px; --space-24: 24px;
-  /* ---------- shadows, rings and glows (Dec 18) ---------- */
+  /* ---------- shadows, rings and glows ---------- */
   --shadow-card: 0 8px 24px var(--shadow-color);     /* cards and the tray beside the board */
   --shadow-lift: 0 12px 40px var(--shadow-color);    /* dialogs and the welcome card, lifted highest */
   --ring-line: 0 0 0 1px var(--line);                /* a thin edge */
@@ -135,12 +135,19 @@
   --fleet-repair-bg: var(--card-paper);
   --fog-card-bg: var(--card);
   --fog-card-cloud: var(--cloud);
-  --fog-card-label: var(--text-quiet-on-page);   /* the line over the fog ("4 ships are out in the fog"), veiled by the drifting cloud */
+  --fog-card-label: var(--text);   /* the line over the fog ("4 ships are out in the fog. Ships can repeat."): full strength, since it teaches a rule */
   --fog-card-glow: var(--fog-glow);
   --fog-card-spot: var(--fog-spot);
   --fog-ship-filter: grayscale(1) blur(0.4px);
   --fog-ship-opacity: 0.3;
   --fog-spot-found-bg: var(--highlight-pale);
+  --review-known-bg: var(--highlight-pale);   /* a spot every fleet left agrees on, in Training's review */
+  --review-sure-ring: var(--highlight-deep);  /* a ship surely in the fleet, its spot still open */
+  --helper-rim: #3D5A80;                      /* Training's helpers: a thin rim so they stand out on the cards */
+  --orca-splash: #FFFFFF;                     /* the orca's splashes and her fin's wake */
+  --orca-fin-edge: transparent;               /* her zipping fin's edge: none by day, pale on dark water */
+  --review-bar-fill: var(--text-quiet);        /* the review's bar: how far the clues have narrowed the fleets */
+  --review-bar-locked: var(--highlight);       /* ...and its second part: spots known */
   --fog-spot-found-ring: 0 0 0 2px var(--highlight);
   --fog-spot-shadow: var(--fog-glow) 0px 0px 14px 6px;
   --fog-wisps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cfilter id='b' x='-50%' y='-50%' width='200%' height='200%'%3E%3CfeGaussianBlur stdDeviation='27'/%3E%3C/filter%3E%3Crect width='400' height='800' fill='%23DFECF1'/%3E%3Cg filter='url(%23b)' fill='white' opacity='0.92'%3E%3Cellipse cx='60' cy='120' rx='190' ry='56'/%3E%3Cellipse cx='340' cy='330' rx='200' ry='53'/%3E%3Cellipse cx='80' cy='560' rx='210' ry='58'/%3E%3Cellipse cx='330' cy='740' rx='190' ry='51'/%3E%3C/g%3E%3C/svg%3E");
@@ -241,11 +248,11 @@
 
   --win-pill-edge: var(--highlight);
   /* ---------- parts added with the CSS rebuild ---------- */
-  /* Each game's colors (Karo, Dec 24): the Bay light with dark text, the Open Sea dark with light text. On the chosen
+  /* Each game's colors: the Bay light with dark text, the Open Sea dark with light text. On the chosen
      mode tab and the Up next buttons; Practice is the Bay's, with a dashed edge. */
   --averages-you-bg: rgba(61, 90, 128, 0.07); /* Your fleet, averages: the box round your own columns */
   --averages-you-edge: rgba(61, 90, 128, 0.35);
-  /* Practice: each number of spots has its own color when chosen (Karo, Dec 24). */
+  /* Practice: each number of spots has its own color when chosen. */
   --spots-4: #F2C45A;  /* gold */
   --spots-5: #A9B8C7;  /* moonlight */
   --spots-5-edge: #7F92A6;
@@ -287,6 +294,13 @@
   --scene-beam: transparent;                        /* the lighthouse beam: only at night */
   --scene-next-boat-opacity: 0.7;  --scene-next-boat-filter: url(#harbor-next-light);  /* the next boat, gray in the fog */
   --scene-bubble: rgba(255, 255, 255, 0.8);         /* the beluga's bubble rings */
+  --diver-rim: #3D5A80;             /* Training's diver: her rim, dark on day water (art/Diver.tsx) */
+  --harbor-anchor: #2E2433;         /* the pier boat's anchor coming up before its lap: plum-black iron, day and dusk */
+  --tap-ring: var(--card-paper);    /* the teaching ring in the harbor: pale on day and dusk water */
+  --orca-glow: none;                /* the orca on dark water: none by day */
+  /* Training's treasures (art/Treasures.tsx): each one's own edge, soft on light cards (cards stay light at dusk). */
+  --treasure-ink: #3D5A80; --treasure-pearl-edge: #7D62A8; --treasure-pearl-ring: #3D5A80;
+  --treasure-coral-edge: #D0664C; --treasure-conch-edge: #A88356; --treasure-glass-edge: #5E9C87;
   --scene-grip: rgba(255, 255, 255, 0.9);           /* the results sheet's handle, over the harbor */
   --scene-hull-edge: var(--scene-sky-horizon);     /* the soft edge round each boat: the sky's own color, so it shows
                                                       against the water and vanishes against the sky (every look) */
@@ -334,6 +348,8 @@
   --highlight-deep: #8DA2B6;
   --highlight-glow: rgba(225, 236, 246, 0.55);
   --highlight-text: #34506E;
+  --review-sure-ring: var(--highlight-pale); /* the deep moonlight is too faint on dusk's slots */
+  --orca-fin-edge: #E6EEF5;                  /* her zipping fin, edged so it shows on the dark water */
   /* the row being played: a touch of moonlight on dusky water */
   --row-current: color-mix(in srgb, var(--page) 62%, #E6EEF5);
   --sea-current: color-mix(in srgb, var(--page) 86%, white);
@@ -465,14 +481,18 @@
   --scene-beam: rgba(246, 196, 83, 0.18);
   --scene-next-boat-opacity: 0.6;  --scene-next-boat-filter: url(#harbor-next-dusk);
   --scene-bubble: rgba(240, 230, 240, 0.6);
+  --diver-rim: #E6EEF5;             /* pale on dusk water */
+  --orca-glow: drop-shadow(0 0 1.5px rgba(234, 240, 245, 0.75)) drop-shadow(0 0 5px rgba(234, 240, 245, 0.35));
   --scene-shadow-opacity: 0.55;  --scene-shadow-filter: url(#harbor-shadow-dusk);
 }
 
-/* ---------- Stormy night (a test theme, Dec 18: proper dark mode, only on the kitchen-sink page so far) ----------
+/* ---------- Stormy night (a test theme: proper dark mode, only on the kitchen-sink page so far) ----------
    Near-black with a plum undertone; the cards are dark too, so text on cards turns light (the surfaces handle it).
    The highlight is a storm glow: grey-blue instead of gold or moonlight. Only the roles are set, so the game's own
    parts aren't ready for it yet. */
 [data-look="storm"] {
+  --helper-rim: #E6EEF5;       /* Training's helpers stand out on Storm's dark cards */
+  --orca-fin-edge: #E6EEF5;    /* her zipping fin, edged so it shows on Storm's dark water */
   --averages-you-bg: rgba(230, 224, 236, 0.06);
   --averages-you-edge: rgba(230, 224, 236, 0.32);
   color-scheme: dark;          /* the browser's own controls (radio buttons, scroll bars) go dark too */
@@ -533,8 +553,15 @@
   --scene-beam: rgba(233, 238, 247, 0.35);
   --scene-next-boat-opacity: 0.6;  --scene-next-boat-filter: url(#harbor-next-storm);  /* lifted, so the gray shows on the night */
   --scene-bubble: rgba(200, 212, 232, 0.5);
+  --diver-rim: #E6EEF5;             /* pale on Storm water */
+  --harbor-anchor: var(--scene-sun); /* moonlight on Storm's dark water */
+  --tap-ring: var(--scene-sun);       /* moonlight too: Storm's cards are dark */
+  --orca-glow: drop-shadow(0 0 1.5px rgba(234, 240, 245, 0.75)) drop-shadow(0 0 5px rgba(234, 240, 245, 0.35));
+  /* Training's treasures on Storm's dark cards: pale edges, the pearl ringed in white. */
+  --treasure-ink: #E6EEF5; --treasure-pearl-edge: #A88FD0; --treasure-pearl-ring: #FFFFFF;
+  --treasure-coral-edge: #E6EEF5; --treasure-conch-edge: #F2E4D0; --treasure-glass-edge: #E6EEF5;
   --scene-shadow-opacity: 0.45;  --scene-shadow-filter: url(#harbor-shadow-storm);
-  /* The little fleet at night (Karo, Dec 18): jewel tones on harbor-gray hulls, so the hulls and masts stand clear of
+  /* The little fleet at night: jewel tones on harbor-gray hulls, so the hulls and masts stand clear of
      the dark water. Sapphire tug, dusty-rose yacht, emerald schooner, amethyst junk, garnet mailboat, citrine fisher. */
   --ship-ink: #626C79; --ship-slate: #626C79; --ship-slate-deep: #626C79;
   --ship-tug: #2A4E96; --ship-tug-trim: #4A72BE;

@@ -24,6 +24,8 @@ import { answerLine, parseDays, seedDays } from '../dev/devUrl';
 import type { DailyMode, Ship } from '../model/ids';
 import type { GameState } from '../model/game';
 import type { DayResult } from '../model/player';
+// Practice set up like the Bay (marks under each ship, 4 spots), for the practice tests below.
+const BAY_SIZE = { perSpot: true, slots: 4 };
 
 const TODAY = '2027-06-15';
 // What the game would show, read through the api (tests don't look at how things are saved).
@@ -312,7 +314,7 @@ describe('the albatross', () => {
     expect(shuffled.length).toBe(4);
     const first = await api.submitGuess(newGame(day, 'easy'), shuffled);
     expect(first.albatross).toBe(1);
-    // A second one in the same game is still the same sighting (decided Dec 6: one game can't count twice).
+    // A second one in the same game is still the same sighting (one game can't count twice).
     const again = await api.submitGuess(newGame(day, 'easy'), shuffled);
     expect(again.albatross).toBe(1);
     // One in another game counts again.
@@ -331,38 +333,39 @@ describe('the albatross', () => {
     let key = '';
     let guess: number[] = [];
     for (let i = 0; i < 500 && !key; i++) {
-      const { code } = puzzleForDate(`practice-${i}`, 'practice-easy');
+      const { code } = puzzleForDate(`practice-${i}`, 'practice', 4);
       const g = [code[1], code[2], code[3], code[0]];
       if (g.every((ship, spot) => ship !== code[spot])) { key = `practice-${i}`; guess = g; }
     }
-    const out = await api.submitGuess(newGame(key, 'practice-easy'), guess);
+    const out = await api.submitGuess(newGame(key, 'practice', [], BAY_SIZE), guess);
     expect(out.albatross).toBe(0);
     expect((await api.loadProgress(TODAY)).albatrossCount).toBe(0);
   });
 });
 
 describe('practice Bay rows', () => {
-  // Plays practice-1 under each ship: five guesses that miss, then the given last guess.
-  async function playSix(last: 'right' | 'wrong') {
+  // Practice under each ship at 4 spots has 5 rows (one more than its spots, like the Bay: rules/practice.ts).
+  // Plays practice-1: four guesses that miss, then the given last guess.
+  async function playFive(last: 'right' | 'wrong') {
     const { puzzleForDate } = await import('../rules/game');
     const key = 'practice-1';
-    const { code } = puzzleForDate(key, 'practice-easy');
+    const { code } = puzzleForDate(key, 'practice', 4);
     const miss = code.map((ship) => (ship + 1) % 5);
-    let state = newGame(key, 'practice-easy');
-    for (let i = 0; i < 6; i++) {
-      const guess = i === 5 && last === 'right' ? code : miss;
+    let state = newGame(key, 'practice', [], BAY_SIZE);
+    for (let i = 0; i < 5; i++) {
+      const guess = i === 4 && last === 'right' ? code : miss;
       const out = await api.submitGuess(state, guess);
       state = { ...state, guesses: [...state.guesses, guess], status: out.status };
     }
     return state;
   }
-  test('a 6th wrong guess under each ship ends the game (no 8 rows)', async () => {
-    expect((await playSix('wrong')).status).toBe('lost');
+  test('a 5th wrong guess ends the game', async () => {
+    expect((await playFive('wrong')).status).toBe('lost');
   });
-  test('winning on the 6th guess is a win, and the board stays at 6 rows', async () => {
-    const state = await playSix('right');
+  test('winning on the 5th guess is a win, and the board stays at 5 rows', async () => {
+    const state = await playFive('right');
     expect(state.status).toBe('won');
-    expect(boardRows(state)).toBe(6);
+    expect(boardRows(state)).toBe(5);
   });
 });
 
@@ -427,7 +430,7 @@ describe('the answer line in the console', () => {
 
 describe('spyglass', () => {
   // A Hard game today with one guess that has the first ship in the right spot.
-  async function hardWithRightSpot(mode: 'hard' | 'practice-hard' = 'hard'): Promise<GameState> {
+  async function hardWithRightSpot(mode: 'hard' | 'practice' = 'hard'): Promise<GameState> {
     const { puzzleForDate } = await import('../rules/game');
     const key = mode === 'hard' ? TODAY : 'practice-9';
     const { code } = puzzleForDate(key, mode);
@@ -478,7 +481,7 @@ describe('spyglass', () => {
   });
   test('Practice never spends golden ones; it always costs 2', async () => {
     await winToday(); // 2 golden
-    const used = await api.useSpyglass(await hardWithRightSpot('practice-hard'), TODAY);
+    const used = await api.useSpyglass(await hardWithRightSpot('practice'), TODAY);
     expect(used?.cost).toBe(2);
     expect((await api.loadProgress(TODAY)).goldenSpyglasses).toBe(2);
   });
@@ -561,6 +564,13 @@ describe('the nautilus and the compass', () => {
     expect((await api.recordResult(four('hard'), TODAY)).crab).toBe(undefined as unknown as number);
   });
 
+  test('the crab pairs morning with morning and noon with noon', async () => {
+    const four = (mode: DailyMode) => { const f = finished('won', mode); return { ...f, guesses: [...f.guesses, f.guesses[0]] }; };
+    await api.recordResult(four('easy'), TODAY);                                     // morning Bay in 4
+    expect((await api.recordResult(finished('won', 'hard-noon'), TODAY)).crab).toBe(undefined as unknown as number); // noon Open Sea in 3: not its pair
+    await api.recordResult(four('easy-noon'), TODAY);                                // noon Bay in 4: now the noon pair has one
+    expect((await api.loadProgress(TODAY)).crabCount).toBe(1);
+  });
   test('a hint does not buy a crab: guesses only', async () => {
     await winToday('easy');
     const out = await api.recordResult({ ...finished('won', 'hard'), hintsUsed: 2 }, TODAY);
@@ -634,13 +644,25 @@ describe('barnacle, starfish, sand dollar, lobsters, walruses', () => {
 
   test('a practice win far past its rows brings a sea urchin, once a game; nearer ones count nothing', async () => {
     const practice = (perSpot: boolean, hints: number, dateKey = 'practice-1'): GameState =>
-      ({ ...newGame(dateKey, 'practice-easy', [], { perSpot, slots: 4 }), status: 'won', guesses: [[0, 0, 0, 0], [0, 0, 0, 0]], hintsUsed: hints });
+      ({ ...newGame(dateKey, 'practice', [], { perSpot, slots: 4 }), status: 'won', guesses: [[0, 0, 0, 0], [0, 0, 0, 0]], hintsUsed: hints });
     await api.recordResult(practice(true, 6), TODAY);            // score 8: the anglerfish, not counted
     expect((await extras()).urchin.count).toBe(0);
     await api.recordResult(practice(true, 8), TODAY);            // score 10: the lavender urchin
     await api.recordResult(practice(true, 9), TODAY);            // the same game again: still one
     await api.recordResult(practice(false, 13, 'practice-2'), TODAY); // totals, score 15: the coral urchin
     expect([(await extras()).urchin.count, (await extras()).coralurchin.count]).toEqual([1, 1]);
+  });
+
+  test('a daily loss: the buttercup urchin comes, once a game, whatever happens after', async () => {
+    expect((await api.recordResult(finished('lost'), TODAY)).buttercup).toBe(1);
+    await api.recordResult({ ...finished('lost'), tries: [6] } as GameState, TODAY); // the same game's Keep trying: still one
+    expect((await api.recordResult(finished('lost', 'hard'), TODAY)).buttercup).toBe(2); // the Open Sea's loss: another
+    expect((await extras()).buttercupurchin.count).toBe(2);
+  });
+  test('a win brings no buttercup urchin, and nor does a Replay lost after the win', async () => {
+    expect((await api.recordResult(finished('won'), TODAY)).buttercup).toBe(undefined as unknown as number);
+    await api.recordResult({ ...finished('lost'), rounds: 2 }, TODAY); // the win is the game that counts
+    expect((await extras()).buttercupurchin.count).toBe(0);
   });
 
   test('lost the first Keep trying too: a barnacle, once ever (not for the first loss alone)', async () => {
@@ -738,5 +760,21 @@ describe('Harbor light (Light / Dark / Auto)', () => {
     expect(isDark()).toBe(true);
     setLook('light');
     expect(isDark()).toBe(false);
+  });
+});
+
+describe('a finished day whose board is not on this device', () => {
+  test('opens as a Replay: a fresh board, and the first game still counts', async () => {
+    seed(3);
+    const day = addDays(TODAY, -2);
+    const game = await api.loadGame(day, 'easy');
+    expect(game.guesses).toEqual([]);
+    expect(game.rounds).toBe(2);
+    expect(game.earlierGuesses).toBe(4);
+    expect((await api.loadDay(day)).easy?.guesses).toBe(4);
+  });
+  test('a day never played opens as a plain fresh game', async () => {
+    const game = await api.loadGame(addDays(TODAY, -2), 'easy');
+    expect(game.rounds).toBe(1);
   });
 });
