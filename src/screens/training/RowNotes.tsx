@@ -1,9 +1,9 @@
 // One row's notes: skill, luck, fleets left and info gained for each of your rows so far, then what this row did,
 // any hints used before it, a tip when one fits, and what you could have known.
 import { useMemo } from 'react';
-import { couldHaveKnown, factLine, hintLines, tipFor } from '../../rules/solver/explain';
+import { couldHaveKnown, factLine, hintLines, OLD_HINTS_NOTE, tipFor } from '../../rules/solver/explain';
 import { infoGained } from '../../rules/solver/fleets';
-import type { ReviewRow } from '../../rules/solver/fromGame';
+import { hintRowsGuessed, type ReviewRow } from '../../rules/solver/fromGame';
 import type { RowScore } from '../../rules/solver/stats';
 import type { GameState } from '../../model/game';
 
@@ -42,6 +42,7 @@ export function RowNotes({ game, row, rows, scores }: Props) {
         </tbody>
       </table>
       {lines.hints.map((line) => <p key={line} className="training-card__line">{line}</p>)}
+      {lines.hints.length > 0 && hintRowsGuessed(game) && <p className="training-card__known">{OLD_HINTS_NOTE}</p>}
       {lines.fact && <p className="training-card__line">{lines.fact}</p>}
       {lines.tip && <p className="training-card__tip">Tip: {lines.tip}</p>}
       {lines.known.map((line) => <p key={line} className="training-card__known">{line}</p>)}

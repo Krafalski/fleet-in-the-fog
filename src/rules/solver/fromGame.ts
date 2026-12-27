@@ -7,11 +7,13 @@ import { slotsOf } from '../reducer';
 import { allFleets, fleetsLeft, type Clue, type Fleet } from './fleets';
 import { puzzleForDate, score } from '../game';
 
-// When each hint came. Games saved before hints kept their row count them as known from the start (row 0).
+// When each hint came. Games saved before hints kept their row count them only before the last row: the latest they
+// could have come, so the review never claims you knew something sooner than you did.
 export function hintsOf(game: GameState): HintUse[] {
   if (game.hintLog) return game.hintLog;
-  const out: HintUse[] = game.ruledOut.map((ship) => ({ kind: 'out', ship, row: 0 }));
-  const pinned: HintUse[] = (game.locked ?? []).flatMap((ship, spot) => (ship === null ? [] : [{ kind: 'pinned', spot, ship, row: 0 }]));
+  const row = Math.max(0, game.guesses.length - 1);
+  const out: HintUse[] = game.ruledOut.map((ship) => ({ kind: 'out', ship, row }));
+  const pinned: HintUse[] = (game.locked ?? []).flatMap((ship, spot) => (ship === null ? [] : [{ kind: 'pinned', spot, ship, row }]));
   return [...out, ...pinned];
 }
 

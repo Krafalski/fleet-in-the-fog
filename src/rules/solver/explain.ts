@@ -122,5 +122,5 @@ export function luckLine(yours: RowScore[], helpers: RowScore[], helperName: str
   return `Your row ${unluckiest + 1} was unlucky: ${usually(yours[unluckiest])}.`;
 }
 
-// For an older save, whose hints are counted from the start.
-export const OLD_HINTS_NOTE = 'This game was saved before hints kept their row, so its hints count from the start.';
+// For an older save, whose hints are counted only before the last row (fromGame.ts: hintsOf).
+export const OLD_HINTS_NOTE = "This game was saved before hints kept the row they were used on, so they're counted just before the last row.";

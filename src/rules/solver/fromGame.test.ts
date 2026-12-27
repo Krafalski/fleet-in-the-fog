@@ -18,9 +18,11 @@ describe('the clues before each row', () => {
     expect(cluesBefore(g, 1).some((c) => c.kind === 'out')).toBe(false);
     expect(cluesBefore(g, 2)[0]).toEqual({ kind: 'out', ship: 1 });
   });
-  test("an older save's hints count from the start, and it says so", () => {
+  test("an older save's hints count only before its last row (never sooner than they came), and it says so", () => {
     const g = { ...game(), ruledOut: [4 as const], locked: [null, 2 as const, null, null, null], hintLog: undefined };
-    expect(hintsOf(g)).toEqual([{ kind: 'out', ship: 4, row: 0 }, { kind: 'pinned', spot: 1, ship: 2, row: 0 }]);
+    const last = g.guesses.length - 1;
+    expect(hintsOf(g)).toEqual([{ kind: 'out', ship: 4, row: last }, { kind: 'pinned', spot: 1, ship: 2, row: last }]);
+    expect(cluesBefore(g, 0)).toEqual([]); // row 1 knew nothing yet
     expect(hintRowsGuessed(g)).toBe(true);
     expect(hintRowsGuessed(game())).toBe(false);
   });
