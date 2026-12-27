@@ -32,8 +32,11 @@ export class BitWriter {
 
 export class BitReader {
   private at = 0; // bits read
+  private readonly bytes: Uint8Array;
 
-  constructor(private readonly bytes: Uint8Array) {}
+  constructor(bytes: Uint8Array) {
+    this.bytes = bytes;
+  }
 
   bits(width: number): number {
     let v = 0;

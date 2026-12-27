@@ -17,7 +17,7 @@
 .mode-line { font-size: var(--fs-12); line-height: var(--lh-body); text-align: center; }
 /* Practice's two choices, in its place: side by side, wrapping on a narrow phone. */
 /* Three short rows that fit the head's height (the same as the daily games', so the board doesn't move). */
-.practice-switches { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.practice-switches { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-6); } /* room between the rows, so one row's pills never touch the next row's track */
 .practice-switches__row { display: grid; grid-template-columns: 6.5em auto auto; align-items: center; gap: var(--space-8); }
 .practice-switches__label { text-align: right; font-size: var(--fs-13); font-weight: var(--fw-semibold); }
 .practice-switches .pill-group { padding: 3px; border-radius: var(--radius-pill); gap: var(--space-2); }
