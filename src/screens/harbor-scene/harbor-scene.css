@@ -94,7 +94,6 @@
     .tap-note__action { align-self: flex-start; min-height: 44px; margin-top: var(--space-6); padding: 0 var(--space-16); }
     &.is-below::after { top: -6px; bottom: auto; }
   }
-  @keyframes tapNote { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
 
   /* Teaching it, on the first days (rules/harborTeaching.ts; the live demo: docs/mockups/harbor-tap-ring-demo.html):
      a quiet pill at the top, and a soft ring pulsing around one thing (TapRing follows it as it moves). */
@@ -107,7 +106,6 @@
   .tap-ring ellipse { fill: none; }
   .tap-ring__line { stroke: color-mix(in srgb, var(--tap-ring) 95%, transparent); stroke-width: 2.5; }
   .tap-ring__glow { stroke: var(--tap-ring); stroke-width: 2; animation: tapRing 2.2s ease-out infinite; }
-  @keyframes tapRing { 0% { stroke-width: 2; stroke-opacity: 0.55; } 70%, 100% { stroke-width: 26; stroke-opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .tap-note, .tap-ring__glow { animation: none; } .tap-ring__glow { stroke-opacity: 0; } }
 
   /* The year-win toggle has no picture of its own (the cup is the mouse's way in): reached by keyboard, it shows.
@@ -249,3 +247,8 @@
 }
 
 }
+
+/* The tap note's and the teaching ring's keyframes: at the top level, since a minifier (lightningcss, in the build)
+   rejects @keyframes nested inside a style rule. */
+@keyframes tapNote { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tapRing { 0% { stroke-width: 2; stroke-opacity: 0.55; } 70%, 100% { stroke-width: 26; stroke-opacity: 0; } }
