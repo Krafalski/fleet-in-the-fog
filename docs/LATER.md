@@ -799,5 +799,229 @@ Reddit only (not a web bug)
 
 ## The treasure chest in the save code (Dec 27)
 - The chest (`fog:chest`, data/chest.ts) isn't in the save code yet, so a load on another device starts with an empty
-  chest. Add it at the end of the code (lists are append-only), with a test.
+  chest. Add it at the end of the code (lists are append-only), with a test. The same for the practice chest
+  (`fog:practiceAnimals`, data/practiceChest.ts, Dec 29).
 
+
+## Review mode notes (from Dec 27, about a day of playing)
+Notes only while the designer test drives; code changes only for bugs (each fix noted here with its commit).
+- (Dec 27, a 9-row Open Sea game, score 20, with about 4 Lookouts and 4 spyglasses) The finished board doesn't show
+  the hints used (which ships the Lookouts ruled out, which spots the spyglasses pinned, and when). It should.
+- (same game) Hints should cost skill. Today a hint gets no skill score of its own, and each row's skill is judged
+  against the fleets left with the hints already counted (docs/TRAINING-PLAN.md, "With Lookouts and spyglasses"), so
+  4 Lookouts and 4 spyglasses left her skill at 94. Decide how hints count: in skill, as their own line on the
+  Summary (for example "Hints: 4 Lookouts, 4 spyglasses"), or both.
+- (Dec 27) The finished board (Show my guesses) should have a button into the review with Knuth too.
+- (Dec 27) The review needs a key: what the glow, the dashed ring and the dimmed ship mean, and where the hints were
+  used. The hint lines ("Lookout: the coral yacht ruled out, 1,290 to 446 fleets.") show only under Your stats on the
+  row each hint came before, which is easy to miss; consider marking those rows on the boards too.
+- Bug, fixed Dec 27: Knuth's board "from your clues" kept adding rows after his pick was the fleet (rows 5 to 9 all
+  "found"). It now stops at the row where he'd have found it, and Comparing our guesses shows — for him after that.
+- Bug, fixed Dec 27: on the winning row, "you could have known" said every ship "had to be in" its spot and "You
+  didn't place it there after that". The last row has nothing to add, so it says nothing now (with a test).
+- (Dec 27) Show the hints on the boards too, on the rows they came before, not only as lines under Your stats.
+- (Dec 27) "You could have known" needs its reasoning: which rows ruled out the other spots, step by step. The
+  designer's example: "Row 4 eliminated the blue tug from spots 3 and 5. Row 5 eliminated it from spot 4, leaving only
+  spot 2." Idea: a short and a detailed explanation, with buttons to switch.
+- (Dec 27) A spyglass used when only the fleet was left ("Spyglass: the blue tug in spot 2, 1 to 1 fleets") told
+  nothing new. Worth saying kindly in the review (it cost points and the fleet was already certain).
+- Bug, fixed Dec 27: the orca swam backwards on the squid's lane (the squid swims tail first, so his lane is marked
+  "facing left" while it goes right; she copied it). She now faces the way her lane goes (with a test).
+- Bug, fixed Dec 27: her dorsal fin was hidden. The zipping fin's class (orca__fin) was the same as the dorsal fin's in
+  her drawing, so its animation hid and moved the real one. Renamed (orca__zip).
+- Fixed Dec 27: her splashes are crisp white drops with a ring, like the mockup, at the line where the far water meets
+  the near water; her zipping fin has a pale edge at dusk and in Storm; she's drawn in front of the boats, so her leap
+  passes in front of the pier boat.
+- (Dec 27) "Ships should swim in front of the buoy": which ships? Answer (Dec 29): all of them, since every ship is
+  pulling into the pier. If a ship would ever need to pass behind it for depth, nudge the buoy a few pixels up or down
+  so the illusion holds.
+  Checked Dec 29: already true in the code. The buoy is drawn before the fleet, the pier boat (sailing in too) and the
+  whale's shove, so every ship passes in front of it, in both frames. Only the small gray next boat sits behind it, on
+  purpose: it waits far out in the fog, and the buoy marks it. No change made.
+- (Dec 27) On each row step, a suggested next row: Knuth's pick for the row after (from your clues so far), with a
+  note saying what kind of guess it is, "try to guess the fleet" (it could be the fleet) or "look for more info" (it
+  can't be, but it narrows the most). The math is already there: it's his pick for the next row.
+- (Dec 27) The ship slots on the review boards could be a little lighter (seen in Storm), so the ships stand out.
+- Fixed Dec 27: the orca's lone fin is far out, so it's drawn behind the pier boat; during her leap she's close, so
+  she's drawn in front of the boats (HarborOrcaFin and HarborOrca, drawn at those two depths).
+- (Dec 27, later, not a bug) Harbor tap notes: don't queue them. If someone taps a lot, let every note come up where
+  it was tapped and fade on its own.
+- (Dec 27) The treasure chest: tapping a treasure should say why it's earned (each has its line in
+  rules/treasures.ts, "why"), and maybe which games brought it (the chest keeps them by game).
+- (Dec 27) Practice, Open Sea, about 880 px wide: "overlap and squishy" near the top (the practice switches, the
+  legend, the tray and the fog card). Which part? Asked. The fog card's line fits on one line there (checked).
+- (Dec 27, question) Where are practice wins' animals kept? Answer: practice shows its animal just for fun and doesn't
+  count it; the one thing it keeps is the sea urchin (a practice win far past the board's rows), under Rare
+  sightings on the fleet page. Maybe worth saying so in Practice.
+- Fixed Dec 27: in Practice, the rows of switches sat 2 px apart, so the "Each ship / Totals" track touched the Open
+  Sea button above it (a dark overlap, easiest to see in Storm). The rows are 6 px apart now.
+- (Dec 27, later) A little treasure chest in Practice: the practice animals you've seen so far, the ones you haven't
+  yet grayed out. (Practice doesn't keep its animals today, so this needs them saved: which ones, not how many.)
+  It reuses Training's treasure chest (screens/training/TreasureShelf.tsx): the same button, the same shelf layout and
+  the same behavior; tapping an animal says what brought it, like "Sailfish: found in 6" (the score that sighted it).
+- Bug, fixed Dec 27: the GitHub build failed (TS1294): BitReader in data/saveCodeBits.ts used a constructor
+  parameter property, which the project's erasableSyntaxOnly setting doesn't allow. It's a plain field now. The
+  local type check was missing that setting (and verbatimModuleSyntax), so it didn't catch it; it has both now.
+- Bug, fixed Dec 27: the GitHub build failed in the CSS minifier (lightningcss: "Unknown at rule: @keyframes"): two
+  @keyframes (tapNote, tapRing) sat inside the .harbor-scene rule. CSS nesting is fine everywhere else; only @keyframes
+  can't nest in a style rule. They're at the top level of harbor-scene.css now, and tools/checks/css-check.py catches
+  it from now on.
+- (Dec 27) A welcome page for Training, shown the first 3 times, with a "Don't show this again" checkbox (Settings can
+  turn it back on). Like WordleBot's: what this is (compare your guesses with 3 helpers); each helper with their
+  picture and one sentence (Knuth: a mathematician who in the 1970s found a way to solve Mastermind in five guesses or
+  fewer; the mapmaker; the ferry captain); how to step through the rows; what the glow, the dashed ring, the dimmed
+  ships and the numbers mean; and the treasures you can find, with their pictures.
+- (Dec 27) Next and Back are on every step, but at the bottom, so on a long board they're below the screen and easy
+  to miss. Keep them in reach while keeping the step bar for jumping. The designer's pick (Dec 28): in the top bar,
+  between the helper's name and the treasure chest (an easy reach, and the top bar already stays put). Just arrows
+  (← →) at every size: the step bar right below already names the steps. Give them names for screen readers
+  ("Back to Row 1", "Next: Row 3"). Earlier idea:
+  right under the step bar, sticky as the page scrolls.
+- (Dec 27, question answered, not a bug) A spot glowed gold after a single row (on another player's opener, the first
+  ship yellow). Checked by brute force: one row can make a spot certain, e.g. four of one ship and a single, where
+  the single gets a wrong-spot mark and so does the four: then the four's ship must sit in the single's spot. The math
+  is exact (every fleet left agrees). What's missing is the why, so the glow needs its reasoning (see the "could
+  have known" note): for example "Yellow is in the fleet but not in spots 2 to 5 (row 1), so it's in spot 1."
+  The designer wants the glow to be clear the moment it appears; to settle in the clarity pass.
+- (Dec 27) Overall: a lot of information; a clarity pass to explain everything better is coming.
+- (Dec 27, plan) Walk through another player's game together, row by row (a screenshot of it), to see what each
+  step says and where it needs to explain more. Someone else's game, so the review isn't shaped around one way of
+  solving.
+
+- Bug, fixed Dec 27 (found walking through another player's game): her game was saved before hints kept their row,
+  and the review counted all her Lookouts and spyglasses as known before row 1. So row 1 showed only 3 fleets left and
+  the yellow fisher certain in spot 1 (from a spyglass she used later), and Knuth's own game, given the same hints from
+  the start, "needed 2". Older saves now count their hints only before the last row, the latest they could have come,
+  so the review never claims something was known sooner than it was; the note says so on that row and on the
+  Summary. Games played from today on keep each hint's row, so this only touches older games.
+- (Dec 27, important) "Knuth, from your clues" should work like WordleBot: his board always copies your rows so far and
+  adds his own next row. Row 1 step: your row 1, then his pick for row 2. Row 2 step: your rows 1 and 2, then his pick
+  for row 3. So he keeps correcting to whatever you played, one row ahead. (Today his board shows, at each row, what
+  he'd have played instead of you; his picks are already worked out, so this is mostly how the board is drawn.) His
+  copied rows should look like yours (maybe softer), and his own pick stand out. Our solutions stays as it is: each of
+  you start to finish. Goes with the "suggested next row" note.
+  Decide then: once your rows leave only the fleet, his next row is the fleet at every later step. Suggested: stop at
+  his first find, with a line like "Knuth would have found it on row 6" (as his board stops today).
+- (Dec 27) The two bars (Our solutions, before Reveal guesses) aren't explained anywhere: add a key, or a heading over
+  the first row. The gold one counts spots known, so it should be 5 blocks (one per spot), not a continuous bar; the
+  other runs from thousands of fleets to one, so it stays a bar.
+  The first bar reads backwards (seen in Storm, where it's lilac): it fills as you narrow, so many fleets left shows as
+  almost empty. Either flip it (full when every fleet is possible, shrinking toward the find, like fog clearing) or
+  label it as progress ("how close"). Settle in the mockup with the key.
+- (Dec 27) "Reveal guesses" on Our solutions is easy to miss. Move it to the top: overlapping the top edge of the boards, between the
+  heading card and the boards, or beside the heading, in a more noticeable (contrasting) style.
+- (Dec 27) Under Knuth's next row, a line on why he plays it, measured against the row before: "Knuth keeps two ships
+  in the same place, moves one to a different place, and tries two new ships. This lets him confirm that …". The
+  first part can be worked out exactly (kept in place, moved, new). The "confirm that" part needs care: it could name
+  what each answer would tell him (for example "if the fisher's anchor stays, it's in spot 1"), or the sure thing
+  ("whatever the anchors say, no more than 9 fleets will be left"). Settle the wording with the walkthrough.
+- (Dec 27) The marks are hard to read without a key (asked in Storm): the dashed ring ("surely in the fleet, spot
+  still open") read as "not in this spot?" or "might be here". And in Storm the certain glow is moonlight blue, so it
+  doesn't read as "gold = certain" the way the day look does; check that the key's words and pictures match each look.
+- (Dec 27) The dashed ring marks a kind of ship, not a count: both fishers in a row get it when at least one fisher is
+  surely in the fleet with its spot open. It read as "two yellows, one in the right spot, but which?". The knowledge
+  already counts (at least N of each ship, read out to screen readers); show the count somewhere ("at least 2 fishers")
+  and keep the per-spot reasoning for the explanation.
+- (Dec 27) Knuth's board reads as if he threw away his own certainties: his row 3 had three glowing spots, and his row
+  4 dropped them. Two causes: his row 4 answers your rows 1 to 3, not his row 3, so his row 3's certainties were never
+  his to keep (the WordleBot-style board fixes this); and Knuth sometimes plays a row that can't be the fleet on
+  purpose, to learn more, which looks like ignoring what's known even when it's right. That second case needs saying
+  in words (the "why he plays it" line). No solution chosen yet.
+- (Dec 27, idea) The designer's sticking point: knowing which ships, not where. Ideas to help, in the review and maybe
+  as a game helper: (1) a per-spot grid (each spot, which ships can still go there, from the fleets left); (2) a tip
+  that names the move: "compare two rows that differ in only a couple of spots: the change in right-spot anchors says
+  whether the moved ships were right". Worked example from her noon game: rows 5 and 6 differ only in spots 3 and 4,
+  and the anchors drop by 2, so both ships were right in row 5.
+- (Dec 27) After Knuth would have found the fleet (from your clues), Comparing our guesses shows "—" for him on your
+  later rows. Correct, but it reads as broken: say it instead. The designer's wording: "Already solved" (or similar,
+  for example "Already solved on row 5"), in place of each dash.
+- (Dec 27) A row that tells you nothing new scores skill 0 (her row 6: 2 fleets left before and after). True on the
+  scale, but harsh to see; consider kinder words or a floor in how it's shown, and let the "could have known" line
+  explain it ("Only 2 fleets fit; playing one of them would have had a 1 in 2 chance").
+- (Dec 27, idea) Harbor: tapping the lighthouse opens the fleet page.
+- (Dec 27, idea) Practice: ask Knuth to suggest your next row, with a short explainer. Its cost: leaning toward no
+  animal sighting for that game (rather than points).
+- (Dec 27, idea, later: "a day 3 item") A big explainer that shows how Knuth plays today's fleet: start with all 7,776
+  fleets (a field of tiny dots is light enough for a page), then each row and what it cuts away, in plain groups ("no
+  fleet with a yellow ship in spot 1 fits", "these five ships in any order are out"), highlighting a few interesting
+  cases rather than every step. As the fleets drop to 6 or 3, show the ones left and ask: will he guess one of them,
+  or something else that narrows better? Then the same for the other two helpers.
+- (Dec 28, later) Baby turtle: he looks like he's struggling the whole time. Give his swim a rest beat: his legs stop,
+  his head dips a little, he glides slowly a short way, then his head comes back up and he paddles on as usual.
+- (Dec 28, later) Pufferfish: his entry is so slow that at first it looks like there's no animal of the day. Bring him
+  in faster, then let him slow to his usual pace once he's in view.
+- (Dec 28, example for the "why he plays it" line) Her Dec 28 Open Sea, row 2: Knuth plays three yellow fishers, a
+  red mailboat and one new ship (a green schooner). She'd love him to explain it: how a row like that splits the
+  fleets left (here, 1,384 down to 122) better than other rows, for example what three of one ship tells you about
+  how many fishers there are, and why one new ship rather than none or two.
+  Same game, row 3, a clear teaching pair: from the same clues (your rows 1 and 2), her row 3 left 78 fleets and pinned
+  no fisher, while Knuth's row 3 left 8 and pinned two fishers in their spots (2 and 3). The line should say what his
+  row did that hers didn't: which ships he moved or kept, and how that pinned the fishers.
+  Row 4 shows the board's confusion: his row 3 says 8 and his row 4 says 8, which read as "he played and nothing
+  changed". They're different 8s: his row 4 answers your rows 1 to 3 (78 fleets), so it took 78 down to 8 (hers took
+  78 to 60), on purpose with two ships already ruled out (it can't be the fleet). The WordleBot-style board, and
+  naming that kind of row ("a row to learn more, not to win"), would both clear it up.
+- (Dec 28) Review: tap any row on your board to go to that row's step (row 1 to row 6 and back).
+- (Dec 28, idea) Open Sea: carry down the ships you're sure of, the way the Bay carries rows. Maybe only ships you've
+  marked "here" with a note flag carry into the next row. It must be obvious why they're there (so it doesn't look like
+  a glitch: for example the note flag shows on the carried ship), and easy to undo when you change your mind: placing
+  another ship over it, or one tap, never anything finicky. Check how the Bay's carry setting works first and reuse it.
+  Placing another ship over a carried one also ends the carry: it stops carrying down from then on, until you mark a
+  ship "here" again.
+- Bug, fixed Dec 28: a ship in a spot already known to hold a different ship still got the dashed "surely in the
+  fleet, spot open" ring (her row 8: the coral yacht in spot 5, when spot 5 was known to be the tug). The ring now only
+  goes on ships in spots that are still open (with a test). Such a ship gets no mark for now; a "wrong here" mark could
+  come with the key.
+- Keep: Lookout taking a ruled-out ship off the row being built felt good in play. Don't lose it in later changes.
+- Dec 28 noon (lost in 10, with Lookout and 2 free spyglasses): good example game for Training. Look at where rows 6 to 10 stalled.
+- Key (Training marks): say plainly that no mark means "not known yet", not "wrong". A dashed ring only goes on ships that are certainly in the fleet.
+- Orca in the sightings on the Fleet View: today the orca only appears in the harbor and isn't in the sightings list (rules/sightings.ts). Add it with its own card and art, and decide what counts as seeing her (the leap, or the fin too).
+
+### Order after review mode (agreed Dec 29)
+1. Training, smaller items; treasures and sightings; harbor (including ships in front of the buoy).
+2. Knuth: the WordleBot-style board, the key, the welcome page, the clarity pass.
+3. Bigger ideas, later.
+
+- Done Dec 29 (step 1, Training's smaller items): arrows in the step bar, tap a row, hint slots with a pop-up (review
+  boards and the finished board), the Summary's Hints line (hints don't change skill), Knuth's board lined up with yours
+  plus his next row, "Already solved", "No new info", lighter Storm slots, Reveal guesses at the top, Review with Knuth
+  on the finished board. See docs/TRAINING-PLAN.md, "The smaller items".
+- Open question from building it: on a row step, Comparing our guesses still compares your row with what Knuth would
+  have played on that same row, but his board now shows his next row instead, so the row his numbers describe isn't on
+  the board. Options: show his same-row pick in the Compare card, or compare against his next row.
+- Dec 29 evening, answer to the open question above: on row steps show only your numbers (drop Comparing our
+  guesses there; Knuth restarts from your clues each row, so per-row comparisons mislead). Our solutions: no hiding,
+  both games show their ships; the bars move to their own "race to the fleet" card (fleets left, spots locked in).
+  Mockup: docs/mockups/training-solutions-open.html. Built Dec 29; the Summary keeps Knuth's numbers.
+- Done Dec 29: the orca in Your fleet's Rare sightings (after the buttercup urchin), total count only, no results-page
+  card (wins go to the harbor). Saved when she comes to the harbor (api.sightOrca, once a game). Her black parts now
+  carry the light edge at dusk and in Storm everywhere she's drawn, harbor included.
+- Done Dec 29: the chest says why (docs/mockups/chest-why.html). Each treasure on the shelf can be picked; the box
+  under it says what it's for and which games found it (newest first, five named, then "and N more"), or how to find
+  one. The chest opens on the first treasure found. The old "Review an Open Sea game to find more" line is gone.
+- Idea (Dec 29): make the early "Look: Poster" mockup a real look, beside Light, Dark and Storm. Travel-poster style:
+  a chunky display title, a peach sunset sky with the lighthouse and ships on the horizon, a teal sea board, and a
+  wooden tray with a gold "Ring it in" bar. Source: the designer's early design artifact (LookPoster.dc.html).
+  Works with the look system (data-look + theme.css tokens); the title font and the wood would be the new pieces.
+  Keep from it: "Ring it in" as the log button's words in this look (with a bell), the little red-and-white buoys as
+  the feedback marks, its warm colors, and the big header with the lighthouse.
+- Done Dec 29: the practice chest (docs/mockups/practice-chest.html). A chest under Practice's switches ("4 of 25");
+  its shelf shows the Bay's and the Open Sea's practice animals in their practice colors, the ones not found greyed,
+  with a box at the top: "Sailfish: found in 6. Open Sea practice, first on Dec 27." or the score that brings one (the
+  urchins stay a mystery). Each animal once; saved on every practice win from now on (practice kept nothing before).
+- Done Dec 29: the baby turtle rests. A 4.2 s cycle: six strokes with his bob, then his flippers stop swept back, his
+  head dips and he glides, drifting back a little as he slows, then paddles on (styles/animations.css).
+- Done Dec 29: the pufferfish comes in quicker, then eases to his usual pace (a timing curve on his swim only). Wide
+  harbor: 4 s after he sets off he's about 86 px into view (was about 20).
+- Done Dec 29: harbor tap notes no longer queue. Each tap opens its note at once, beside any still showing, and each
+  fades on its own; tapping the same thing again moves its note; up to 4 at once (a fifth closes the oldest).
+- Done Dec 29: the lighthouse leads to Your fleet. Its note keeps its line and gets a "See your fleet" button, like the
+  diver's "Take a deep dive", so tapping around the harbor (and the first-visit tips) never jumps away by surprise.
+- Done Dec 29: Training's welcome card and the marks key (docs/mockups/training-welcome-key.html). The card opens the
+  first 3 times Training opens (prefs.trainingWelcome counts them), with the helpers, the treasures, the key, and
+  "Don't show this again"; Settings has a switch to bring it back. The key also sits under the boards on row steps,
+  closed, as "What the marks mean". Wording: glowing = "from the clues so far, this spot is now known"; dashed =
+  "reading the anchors so far, you could work out that this kind of ship is in the fleet, but not yet where".
+- Bug, fixed Dec 29: the GitHub build failed (TS2339: 'orca' does not exist on a loss's cast, in useHarborCast). The
+  local type check missed it because React's types aren't installed there, so values from hooks were untyped. The
+  local check now uses typed stand-ins for the hooks; with them it catches this exact error.

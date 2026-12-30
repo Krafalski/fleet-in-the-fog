@@ -36,7 +36,7 @@ export function useHarborCast({ state, won, points, progress, sightings, today, 
     return () => { live = false; };
   }, [mode, today, reload]);
   const review = useReview(state);
-  const cast = extras && harborScene({
+  const cast: HarborCast | null = extras && harborScene({
     game: `${state.dateKey}:${mode}`, mode, today, won, score: points,
     sighted: sightings?.[sightingBucket(points, baseOf(mode))] ?? 1,
     answer: state.answer ?? [],
@@ -47,7 +47,7 @@ export function useHarborCast({ state, won, points, progress, sightings, today, 
     guesses: state.guesses.length, review,
   });
   // When the orca comes, she's saved as a sighting too (once a game), for Your fleet's Rare sightings.
-  const orca = !!cast?.orca;
+  const orca = cast?.kind === 'win' && !!cast.orca;
   useEffect(() => { if (orca) api.sightOrca?.(state, today); }, [orca, state, today]);
   return cast || null;
 }

@@ -458,3 +458,30 @@ orca. 5. The look pass. 6. The screen's weight, and the thinking state. Then the
 ## "How the pilot thinks" (Dec 25)
 - A small info button beside the helper menu opens a plain-English card on how that helper picks its guesses
   (Knuth, Steady, Explorer each get their own). Draft words in the chat of Dec 25; read together in the words step.
+
+## The smaller items (done)
+Mockup: docs/mockups/training-small-items.html.
+- Back and Next arrows at the end of the step bar (StepBar.tsx), named for screen readers ("Next: Row 3").
+- Your rows are buttons to their step (a button fills the row, under the hint slots).
+- Hint slots (game-pieces/HintSlots.tsx, rules/hintCount.ts): two small slots at the end of each row, with the tray's
+  Lookout and Spyglass icons and a count past one; tapping shows "You used 3 spyglasses on this row." On the review
+  boards and the finished board, only in games that used hints. The finished board's end column widens for them
+  (--trail-extra), and the fog line above uses the same columns.
+- Hints and the score: the Summary has its own line ("Hints: 1 Lookout, 3 spyglasses"); skill stays as it was.
+- The helper's board on a row step works like WordleBot's (rules/nextRow.ts): your rows so far, copied and softer, then
+  its pick for the next row, dashed, with a line saying what kind of row it is ("could be the fleet: one of the 2
+  fleets left, a 1 in 2 chance" or "a row to learn more"). Once one of its picks is the fleet, its board stops there
+  ("Knuth would have found it on row 6"), and Comparing our guesses says "Already solved on row 6" in its column.
+- A row that told nothing new shows "No new info" in place of skill 0, and its fact line says it left the same fleets.
+- Lighter ship slots in Storm (--review-slot).
+- Our solutions: Reveal guesses sits right under the result card, overlapping its edge; the result line is centered.
+- The finished board has "Review with Knuth →" (Open Sea games).
+
+## Row steps and Our solutions, open (done)
+Mockup: docs/mockups/training-solutions-open.html.
+- Row steps show your numbers only. "Comparing our guesses" is gone (moved to trash/): the helper starts again from
+  your clues each row, so its numbers for a row you already played say little. The helper's next row says how far it
+  would narrow the fleets ("It would narrow the 28 fleets left to 1"), which is the information it reveals.
+- Our solutions hides nothing: both whole games show their ships. Under them, the race to the fleet (RaceCard.tsx):
+  fleets left after each row, as a bar that shrinks, and spots locked in, as blocks; real tables for screen readers.
+- The Summary keeps the helper's skill, luck and guesses beside yours.
