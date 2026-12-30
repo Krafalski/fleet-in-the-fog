@@ -13,7 +13,7 @@ describe('the treasure chest', () => {
     keepTreasures('2026-12-26:hard', ['pearl', 'glass']);
     keepTreasures('2026-12-27:hard', ['coral']);
     keepTreasures('2026-12-27:hard', ['pearl']); // reviewed again: no change
-    expect(chestCounts(loadChest())).toEqual({ pearl: 1, coral: 1, conch: 0, glass: 1 });
+    expect(chestCounts(loadChest())).toEqual({ pearl: 1, coral: 1, conch: 0, glass: 1, 'pearl-steady': 0, 'coral-steady': 0, 'pearl-explorer': 0, 'coral-explorer': 0 });
   });
   test('a broken save opens as an empty chest', () => {
     storage.set([...storage.keys()][0], '{"not a day": ["pearl"]}');

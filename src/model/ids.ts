@@ -56,5 +56,6 @@ export type CreatureKind = 'seal' | 'dolphin' | 'shark' | 'whale' | 'manta' | 'o
 export type ExtraKind = 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus' | 'urchin' | 'coralurchin' | 'buttercupurchin' | 'orca';
 
 // Training's treasures, found by reviewing an Open Sea game (rules/treasures.ts) and kept in the chest (data/chest.ts).
-export const TREASURE_KINDS = ['pearl', 'coral', 'conch', 'glass'] as const;
+// Append only (saves keep these names): 'pearl' and 'coral' are Knuth's, from before each helper had their own.
+export const TREASURE_KINDS = ['pearl', 'coral', 'conch', 'glass', 'pearl-steady', 'coral-steady', 'pearl-explorer', 'coral-explorer'] as const;
 export type Treasure = (typeof TREASURE_KINDS)[number];

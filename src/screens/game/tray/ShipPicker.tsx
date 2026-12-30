@@ -44,7 +44,7 @@ export function ShipPicker({ ships, ruledOut, disabled, onPick, noted = [], onTo
             onPointerCancel={cancel}
             onContextMenu={(e) => e.preventDefault()}
             disabled={disabled || out}
-            aria-label={`${SHIP_NAMES[kind]}${out ? ', ruled out' : mine ? ', marked out by you' : ''}`}
+            aria-label={`${SHIP_NAMES[kind]}${out ? ', ruled out' : mine ? ', greyed out, still playable' : ''}`}
           >
             <Boat kind={kind} look={out || mine ? 'locked' : 'color'} />
             {/* Two short lines so the names fit six across: the color, then the ship. */}

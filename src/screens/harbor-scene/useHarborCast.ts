@@ -5,7 +5,7 @@ import { api } from '../../data/api';
 import { sightingBucket } from '../../rules/sightings';
 import { baseOf } from '../../rules/game';
 import { harborScene, type HarborCast, type Review } from '../../rules/harbor';
-import { canReview } from '../../rules/review';
+import { HELPERS, canReview } from '../../rules/review';
 import { treasuresFor } from '../../rules/treasures';
 import { playGame, warmReview } from '../../data/solver';
 import { loadChest } from '../../data/chest';
@@ -61,10 +61,11 @@ function useReview(state: GameState): Review | null {
   useEffect(() => {
     if (!reviewable) return;
     let live = true;
-    playGame('knuth', state).then((rows) => {
+    Promise.all(HELPERS.map((h) => playGame(h.id, state))).then((games) => {
       if (!live) return;
+      const steps = Object.fromEntries(HELPERS.map((h, i) => [h.id, games[i].length]));
       const collected = !!loadChest()[`${state.dateKey}:${state.mode}`];
-      setDone({ game: state, review: { knuth: rows.length, treasure: collected ? [] : treasuresFor(state, rows.length) } });
+      setDone({ game: state, review: { knuth: steps.knuth, treasure: collected ? [] : treasuresFor(state, steps) } });
       warmReview(state);
     });
     return () => { live = false; };

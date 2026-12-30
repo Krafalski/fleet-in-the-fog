@@ -1025,3 +1025,40 @@ Notes only while the designer test drives; code changes only for bugs (each fix 
 - Bug, fixed Dec 29: the GitHub build failed (TS2339: 'orca' does not exist on a loss's cast, in useHarborCast). The
   local type check missed it because React's types aren't installed there, so values from hooks were untyped. The
   local check now uses typed stand-ins for the hooks; with them it catches this exact error.
+- Fixed Dec 29 (evening): the pier boat, sailing in or lapping out and back, passed in front of the beluga. It's now
+  drawn before every animal (after the fleet, the shore and the cup), so animals always swim in front of it. The
+  orca's lone fin stays behind it; the dolphins and the orca's leap stay in front.
+- Done Dec 29 (evening): a row that finds nothing (no anchors) greys its ships in the tray, still playable, like a ✕
+  flag does; a long press brings one back. Any row, not only row 1 (the same logic holds). The greyed ships read out as
+  "greyed out, still playable" (was "marked out by you", which also covered flag-greyed ones). Lookout's ruled-out
+  ships stay unplayable, as before (they were paid for).
+- Done Dec 29 (evening): the starfish or sand dollar resting on the sand does its card's move now and then (the
+  starfish's arms curl and uncurl, the sand dollar turns round and back): one move, then a random rest of 1 to 10
+  seconds (HarborAnimals.tsx: ShoreResident). Still with reduced motion.
+- Done Dec 29 (evening): on a row step, your next row (dimmed) shows its fleets left, to set beside the helper's next
+  row; rows after it still wait. The resting starfish and sand dollar now rest 1 to 5 seconds between moves.
+- (Dec 29, clarity pass) The glow only marks a ship sitting in its known spot. A known spot holding the wrong ship has
+  no mark, so "the red mailboat had to be in spot 3" (her noon row 4: tug in spot 3, mailboat in 4) read as a
+  contradiction with the glowing tug (spot 5, correct). Idea: on a known spot with the wrong ship, a small faint ghost
+  of the ship that belongs there. Mock up first.
+- (Dec 29, notes) Training's welcome card order: the general description and helpers first, then "What the marks
+  mean", then the treasures at the bottom (they're the least important of the three). Today the treasures come
+  before the key (WelcomeCard.tsx).
+- (Dec 29, notes) The treasure chest button should call out what's new: either show this game's finds on the button
+  (and the totals once opened), or mark it when there's something new to look at (a small "new" dot or "+1", and the
+  new treasure highlighted on the shelf). Mock up the options.
+- (Dec 29, idea, the designer's vision for the treasures) A pearl and a coral for each helper: beat Knuth / Steady /
+  Explorer for that helper's pearl, tie for their coral (3 pearls, 3 corals; conch and sea glass stay one each). Each
+  pearl's color nods to its helper: Knuth a classic white pearl with a steel-blue sheen, Explorer a black pearl
+  (Tahitian, with a peacock-green sheen), Steady a pink pearl (stronger than real ones, leaning coral). Two new coral
+  drawings beside today's, from her reference screenshot of coral kinds (ask her to send it again). Needs: each
+  helper's own game played for the treasures (the worker already plays all three), new treasure kinds in the chest's
+  save and check (old pearls and corals count as Knuth's), the shelf at 8, the welcome card and the end card's badges.
+  Mock up the drawings first.
+- Decided Dec 29: the helper treasures, ready to build (docs/mockups/helper-treasures.html, option B; helper-cues.html).
+  Pearls: Knuth white with a steel-blue sheen in today's purple clam; Steady pink in a gray clam; Explorer gray-purple
+  in a pink clam. Corals: Knuth today's branching coral; Steady a red pom-pom coral in his exact red; Explorer a teal
+  bubble coral. Cues on the helpers: Knuth's antenna light purple and his ears the coral's steel; Steady's cap band
+  pink; Explorer's hat teal.
+
+- Done Dec 29: each helper has their own pearl and coral (white, pink, black pearls; branching, pom-pom, bubble corals), measured against that helper's own game, and the helper color cues. Old saves keep 'pearl' and 'coral' as Knuth's.

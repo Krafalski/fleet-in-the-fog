@@ -1,9 +1,10 @@
-// Opening a review collects its treasures, once per game (data/chest.ts): they're measured against Knuth's own game on
-// the same fleet, whichever helper you're comparing with.
+// Opening a review collects its treasures, once per game (data/chest.ts): each helper's pearl or coral is measured
+// against that helper's own game on the same fleet, whichever helper you're comparing with.
 import { useEffect, useState } from 'react';
 import { playGame } from '../../../data/solver';
 import { keepTreasures, loadChest, type Chest } from '../../../data/chest';
 import { treasuresFor, type Treasure } from '../../../rules/treasures';
+import { HELPERS } from '../../../rules/review';
 import type { GameState } from '../../../model/game';
 
 export type Treasures = {
@@ -16,8 +17,8 @@ export function useTreasures(game: GameState | null | undefined, key: string): T
   const [chest, setChest] = useState(loadChest);
   useEffect(() => {
     if (!game) return;
-    playGame('knuth', game).then((rows) => {
-      const treasures = treasuresFor(game, rows.length);
+    Promise.all(HELPERS.map((h) => playGame(h.id, game))).then((games) => {
+      const treasures = treasuresFor(game, Object.fromEntries(HELPERS.map((h, i) => [h.id, games[i].length])));
       setChest(keepTreasures(key, treasures));
       setFound(treasures);
     });

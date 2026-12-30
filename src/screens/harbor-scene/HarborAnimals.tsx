@@ -1,7 +1,7 @@
 // Today's animal in the harbor (a win brings one). Where it goes and how it swims: layout.ts (ANIMALS).
 // Groups, each with one job: .animal places it, .swim carries it across the harbor, .trip is a once-per-crossing
 // errand (the turtle's swim up to the surface), .move is its own motion (styles/animations.css, the harbor scene).
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Creature, LifeRing, SealBall } from '../../art/Creature';
 import { Scenery } from '../../art/Scenery';
 import type { AnimalPlace, ShorePlaces, Stage } from './layout';
@@ -87,7 +87,7 @@ export function SealBallFlight({ place, stage }: { place: AnimalPlace; stage: St
 // The starfish (Bay) or sand dollar (Open Sea) on the sand: pale shadows, the day's parade, or the one that stays.
 export function HarborShore({ shore, places }: { shore: Shore; places: ShorePlaces }) {
   if (shore.show === 'parade') return <HarborAnimal kind={shore.kind} place={places.parade} count={5} />;
-  if (shore.show === 'resident') return <HarborAnimal kind={shore.kind} place={places.resident} />;
+  if (shore.show === 'resident') return <ShoreResident kind={shore.kind} place={places.resident} />;
   return (
     <g className="shadows">
       {places.shadows.slice(0, shore.count).map((m, i) => (
@@ -95,6 +95,22 @@ export function HarborShore({ shore, places }: { shore: Shore; places: ShorePlac
       ))}
     </g>
   );
+}
+
+// The starfish or sand dollar resting on the sand does its card's move now and then: the starfish curls and
+// uncurls its arms, the sand dollar turns all the way round and back (styles/animations.css, .shore-resident). One
+// move, then a rest of 1 to 5 seconds, picked at random each time, so it never looks like a clock. Still with
+// reduced motion.
+const SHORE_MOVE_MS = { starfish: 6400, sanddollar: 6500 };
+const shoreRestMs = (random = Math.random()) => 1000 + Math.round(random * 4000);
+function ShoreResident({ kind, place }: { kind: Shore['kind']; place: AnimalPlace }) {
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setTimeout(() => setMoving(!moving), moving ? SHORE_MOVE_MS[kind] : shoreRestMs());
+    return () => window.clearTimeout(t);
+  }, [moving, kind]);
+  return <g className={moving ? 'shore-resident is-moving' : 'shore-resident'}><HarborAnimal kind={kind} place={place} /></g>;
 }
 
 // The leafy sea dragon sheds a few leaves as it passes: each lets go at the same point of every crossing, drifts down

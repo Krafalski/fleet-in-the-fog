@@ -131,6 +131,15 @@ export function HarborScene({ cast, frame: forced, parrot = false, onReview, onF
             {/* The year's cup: bursting up on a year-win day, or resting on the sand (tap it). Drawn early, so every
                 animal passes in front of it; only the biplane flies over everything. */}
             {cup && <YearCup key={yearOn ? 'rising' : 'resting'} cup={cup} places={YEAR[frame]} rising={yearOn} onTap={toggleYear} />}
+            {/* The orca's fin on the day's animal's turn: far out, so behind the pier boat. */}
+            {cast.orca && <HarborOrcaFin place={orcaPlace(frame, cast.animal)} stage={stage} />}
+            {/* The pier boat, sailing in or lapping out and back too: behind every animal that swims past it. */}
+            {cast.pier && <PlacedBoat kind={cast.pier.kind as BoatKind} look={cast.pier.look} spot={boats.pier}
+              className={cast.arriving ? 'pier-boat is-arriving' : lap.lapping ? 'pier-boat is-lap' : 'pier-boat'} from={stage.w - boats.pier.x + 20}
+              shove={whale ? boats.whale.pier : undefined}>
+              {lap.lapping && <PierAnchor size={boats.pier.size} />}
+            </PlacedBoat>}
+            {teach.ring === 'pier' && <TapRing selector={selectorFor('pier', cast)} />}
             {awards.map((k) => {
               const place = k === 'nautilus' ? nautilusPlace(frame, visitor) : AWARDS[frame][k];
               if (!place) return null;
@@ -149,16 +158,8 @@ export function HarborScene({ cast, frame: forced, parrot = false, onReview, onF
             {visitor && <HarborAnimal kind={cast.visitor!} place={visitor} harbor={cast.harbor} />}
             {visitor && cast.visitor === 'seadragon' && <ShedLeaves place={visitor} sand={stage.sand} />}
             {seal && ANIMALS[frame].seal && <SealBallFlight place={ANIMALS[frame].seal!} stage={stage} />}
-            {/* The orca's fin on the day's animal's turn: far out, so behind the pier boat. */}
-            {cast.orca && <HarborOrcaFin place={orcaPlace(frame, cast.animal)} stage={stage} />}
-            {cast.pier && <PlacedBoat kind={cast.pier.kind as BoatKind} look={cast.pier.look} spot={boats.pier}
-              className={cast.arriving ? 'pier-boat is-arriving' : lap.lapping ? 'pier-boat is-lap' : 'pier-boat'} from={stage.w - boats.pier.x + 20}
-              shove={whale ? boats.whale.pier : undefined}>
-              {lap.lapping && <PierAnchor size={boats.pier.size} />}
-            </PlacedBoat>}
-            {teach.ring === 'pier' && <TapRing selector={selectorFor('pier', cast)} />}
             {/* The orca (beat or tied Knuth): she and the day's animal take turns on its path, she goes first. Drawn in
-                front of the boats, so her leap passes in front of the pier boat. */}
+                front of the boats, like every animal, so her leap passes in front of the pier boat. */}
             {cast.orca && <HarborOrca place={orcaPlace(frame, cast.animal)} stage={stage} />}
             {/* The dolphins swim in front of the boats. */}
             {cast.dolphins && ANIMALS[frame][cast.dolphins.kind] &&

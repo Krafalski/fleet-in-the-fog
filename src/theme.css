@@ -302,6 +302,7 @@
   /* Training's treasures (art/Treasures.tsx): each one's own edge, soft on light cards (cards stay light at dusk). */
   --treasure-ink: #3D5A80; --treasure-pearl-edge: #7D62A8; --treasure-pearl-ring: #3D5A80;
   --treasure-coral-edge: #D0664C; --treasure-conch-edge: #A88356; --treasure-glass-edge: #5E9C87;
+  --treasure-gray-clam-edge: #6B7280; --treasure-pink-clam-edge: #C25E79; --treasure-pompom-edge: #9E2A2A; --treasure-bubble-edge: #2E6E62;
   --scene-grip: rgba(255, 255, 255, 0.9);           /* the results sheet's handle, over the harbor */
   --scene-hull-edge: var(--scene-sky-horizon);     /* the soft edge round each boat: the sky's own color, so it shows
                                                       against the water and vanishes against the sky (every look) */
@@ -562,6 +563,7 @@
   /* Training's treasures on Storm's dark cards: pale edges, the pearl ringed in white. */
   --treasure-ink: #E6EEF5; --treasure-pearl-edge: #A88FD0; --treasure-pearl-ring: #FFFFFF;
   --treasure-coral-edge: #E6EEF5; --treasure-conch-edge: #F2E4D0; --treasure-glass-edge: #E6EEF5;
+  --treasure-gray-clam-edge: #DADDE3; --treasure-pink-clam-edge: #F6C3CF; --treasure-pompom-edge: #F3D2CE; --treasure-bubble-edge: #CDEDE4;
   --scene-shadow-opacity: 0.45;  --scene-shadow-filter: url(#harbor-shadow-storm);
   /* The little fleet at night: jewel tones on harbor-gray hulls, so the hulls and masts stand clear of
      the dark water. Sapphire tug, dusty-rose yacht, emerald schooner, amethyst junk, garnet mailboat, citrine fisher. */

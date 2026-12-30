@@ -273,6 +273,17 @@ export function reducer(state: GameState, action: Action): GameState {
 // Which ships the player's ✕ flags rule out. A ship is out only when, in some finished row, every one of it in
 // that row has a ✕ (✕ on two of three coral yachts means "only one coral", so coral stays). Any ● or ○ on a
 // ship, in any row, means it's in the fleet, so its ✕ flags never grey it.
+// Ships in a row that found nothing (no anchors at all): none of them is in the fleet. The tray greys them, still
+// pickable, the way a ✕ flag does (screens/game/hooks/useGreyedShips.ts).
+export function noMatchShips(state: Pick<GameState, 'guesses' | 'feedback'>): Ship[] {
+  const out = new Set<Ship>();
+  state.guesses.forEach((guess, row) => {
+    const f = state.feedback[row];
+    if (f && f.exact + f.near === 0) guess.forEach((ship) => out.add(ship));
+  });
+  return [...out];
+}
+
 export function flaggedOut(state: Pick<GameState, 'guesses' | 'notes'>): Ship[] {
   const notes = state.notes ?? {};
   const inFleet = new Set<Ship>();

@@ -10,6 +10,7 @@ import type { HarborCast } from './harbor';
 import type { SightingKind } from '../model/player';
 import type { Treasure } from '../model/ids';
 import { TREASURES } from './treasures';
+import { helperName } from './review';
 
 export type NoteKey = 'pier' | 'next' | 'fleet' | 'animal' | 'visitor' | 'dolphins' | 'shore' | 'ghost' | 'parrot' | 'orca' | 'diver'
   | 'lighthouse' | 'dock' | 'rocks' | 'sand' | `award:${SightingKind}`;
@@ -20,7 +21,10 @@ export type HarborNote = { key: NoteKey; title: string; line: string; action?: '
 // The diver: the way into Training. With treasure waiting, she says so: "You tied Knuth today! Take a deep dive to
 // collect your coral."
 function diverNote(treasure: Treasure[]): HarborNote {
-  const lead = treasure.includes('pearl') ? 'You beat Knuth today! ' : treasure.includes('coral') ? 'You tied Knuth today! ' : '';
+  // The lead names the best result: beating Knuth, tying him, then beating another helper.
+  const beat = TREASURES.find((t) => t.helper && t.found.endsWith('pearl') && treasure.includes(t.kind));
+  const lead = treasure.includes('pearl') ? 'You beat Knuth today! ' : treasure.includes('coral') ? 'You tied Knuth today! '
+    : beat?.helper ? `You beat ${helperName(beat.helper)} today! ` : '';
   const line = treasure.length
     ? `${lead}Take a deep dive to collect your ${treasureNames(treasure)}.`
     : "Take a deep dive: see how Knuth, the harbor pilot, would play this Open Sea.";

@@ -50,8 +50,11 @@ function ReviewBoard({ side, title, rows, slots, step, hints, onRow, copies, lin
       </div>
       <ol className="review-board__rows">
         {rows.map((row, i) => {
+          const nextRow = step === undefined ? -1 : step + 1;
           const later = step !== undefined && i > step;
-          const after = later ? null : row.after; // a later row's numbers wait until you step to it
+          const after = later ? null : row.after; // a later row's marks wait until you step to it
+          // ...but the row right after shows its fleets left, to set beside the helper's next row.
+          const left = later && i !== nextRow ? null : row.after;
           const marks = row.ships && after ? slotMarks(after.known, row.ships) : null;
           const isNext = copies !== undefined && i === copies;
           return (
@@ -73,7 +76,7 @@ function ReviewBoard({ side, title, rows, slots, step, hints, onRow, copies, lin
                 ))}
               </span>
               <Pegs feedback={row.feedback} slots={slots} reveal={false} />
-              <span className="review-row__left">{leftText(after?.left ?? null, !!after && row.feedback?.exact === slots)}</span>
+              <span className="review-row__left">{leftText(left?.left ?? null, !!left && row.feedback?.exact === slots)}</span>
               {hints && <HintSlots count={hints[i] ?? { lookouts: 0, spyglasses: 0 }} />}
             </li>
           );

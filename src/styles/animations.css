@@ -1144,6 +1144,9 @@
 .harbor-scene .animal--hermit .move { transform-origin: 50% 90%; animation: harborPlod 1.6s ease-in-out infinite; }
 .harbor-scene :is(.animal--lobster, .animal--bluelobster) .move { animation: harborScuttle 6.5s ease-in-out -2s infinite; }
 
+/* The one resting on the sand after that does its card's move now and then (HarborAnimals.tsx: ShoreResident). */
+.harbor-scene .shore-resident.is-moving .cp-arm { transform-origin: 20px 17.5px; animation: starfishCling 6400ms ease-in-out 1; }
+.harbor-scene .shore-resident.is-moving .cp--sanddollar { transform-origin: 20px 17px; animation: sandDollarSpin 6500ms ease-in-out 1; }
 /* The starfish / sand dollar parade, the day the 5th Harbor log win brings one: five tumbling across together. */
 @keyframes harborTumble { to { transform: rotate(360deg); } }
 .harbor-scene :is(.animal--starfish, .animal--sanddollar) .swim .move { transform-origin: 50% 50%; animation: harborTumble 5s linear infinite; }

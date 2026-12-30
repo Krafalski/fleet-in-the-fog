@@ -49,6 +49,6 @@ describe("the harbor's tap notes", () => {
     expect(tie.find((n) => n.key === 'diver')?.line).toMatch(/deep dive/);
     expect(harborNotes(win()).some((n) => n.key === 'orca' || n.key === 'diver')).toBe(false);
     const waiting = harborNotes(win({ diver: true, treasure: ['coral', 'conch'] })).find((n) => n.key === 'diver');
-    expect(waiting).toEqual({ key: 'diver', title: 'The diver', line: 'You tied Knuth today! Take a deep dive to collect your coral and conch.', action: 'review' });
+    expect(waiting).toEqual({ key: 'diver', title: 'The diver', line: 'You tied Knuth today! Take a deep dive to collect your conch and branching coral.', action: 'review' });
   });
 });

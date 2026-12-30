@@ -1,8 +1,9 @@
-// Ships greyed in the tray: ruled out by ✕ flags (see flaggedOut), plus long-pressed ones. A long press also
-// brings a flag-greyed ship back, without touching the flags. Greying from a flag waits a moment (so tapping
+// Ships greyed in the tray: the ships of a row that found nothing (noMatchShips), ruled out by ✕ flags (see
+// flaggedOut), plus long-pressed ones. All stay pickable. A long press also brings a greyed ship back, without
+// touching the flags. Greying from a flag waits a moment (so tapping
 // through the flags doesn't flicker the tray); coming back is instant.
 import { useEffect, useState } from 'react';
-import { flaggedOut } from '../../../rules/reducer';
+import { flaggedOut, noMatchShips } from '../../../rules/reducer';
 import type { Ship } from '../../../model/ids';
 import type { GameState } from '../../../model/game';
 
@@ -18,5 +19,6 @@ export function useGreyedShips(state: GameState): Ship[] {
     return () => window.clearTimeout(t);
   }, [xShips]);
   const keptIn = state.markedIn ?? [];
-  return [...new Set([...(settledX ? settledX.split(',').map(Number) : []).filter((x) => !keptIn.includes(x)), ...(state.markedOut ?? [])])];
+  const ruledOut = [...noMatchShips(state), ...(settledX ? settledX.split(',').map(Number) : [])].filter((x) => !keptIn.includes(x));
+  return [...new Set([...ruledOut, ...(state.markedOut ?? [])])];
 }

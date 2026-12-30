@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { alreadyGuessed, boardRows, canLogGuess, flaggedOut, newGame, reducer, totalGuesses, tryOfRow } from './reducer';
+import { alreadyGuessed, boardRows, canLogGuess, flaggedOut, newGame, noMatchShips, reducer, totalGuesses, tryOfRow } from './reducer';
 import type { Action } from './reducer';
 import type { Ship } from '../model/ids';
 import type { GameState } from '../model/game';
@@ -338,6 +338,14 @@ describe('keyboard arrows', () => {
     s = reducer({ ...s, cursor: 0 }, { type: 'BACKSPACE' });
     expect(s.current).toEqual([null, 2, 3, null]);
     expect(s.cursor).toBe(0);
+  });
+});
+
+describe('a row that found nothing', () => {
+  test('greys every ship in it; rows with any anchor grey nothing', () => {
+    const feedback = [{ exact: 0, near: 0 }, { exact: 1, near: 0 }];
+    expect(noMatchShips({ guesses: [[1, 1, 2, 2], [3, 3, 4, 4]], feedback })).toEqual([1, 2]);
+    expect(noMatchShips({ guesses: [[3, 3, 4, 4]], feedback: [{ exact: 0, near: 1 }] })).toEqual([]);
   });
 });
 

@@ -4,28 +4,83 @@
 import { useId, type ReactElement } from 'react';
 import type { Treasure } from '../rules/treasures';
 
-function Pearl() {
+// Each helper's pearl in its own clam (docs/mockups/helper-treasures.html): Knuth's white pearl with a steel-blue
+// sheen in the purple clam, Steady's pink pearl in a gray one, Explorer's gray-purple "black" pearl in a pink one.
+type Clam = { edge: string; outer: string; inner: string; rays: string; lower: string; ridges: string };
+type PearlColors = { body: string; ring: string; sheen: [string, string, string]; shine: string };
+const CLAMS: Record<'purple' | 'gray' | 'pink', Clam> = {
+  purple: { edge: 'var(--treasure-pearl-edge)', outer: '#B9A3DA', inner: '#EAE1F6', rays: '#D3C3EA', lower: '#CDBCE6', ridges: '#B9A3DA' },
+  gray: { edge: 'var(--treasure-gray-clam-edge)', outer: '#A8AEBA', inner: '#E8EAEE', rays: '#C9CDD5', lower: '#BCC2CC', ridges: '#9BA2AF' },
+  pink: { edge: 'var(--treasure-pink-clam-edge)', outer: '#EFA3B6', inner: '#FCE4EA', rays: '#F4C3CF', lower: '#F5B8C6', ridges: '#E68FA6' },
+};
+const PEARLS: Record<'white' | 'pink' | 'black', PearlColors> = {
+  white: { body: '#EEF2F6', ring: '#5C7A99', sheen: ['#D6E4F0', '#B9CCE0', '#E9F1F7'], shine: '#FFFFFF' },
+  pink: { body: '#F7B9C4', ring: '#C9607A', sheen: ['#FFD9C9', '#F49AAE', '#FBD0DA'], shine: '#FFF4F6' },
+  black: { body: '#7D7690', ring: '#4E4862', sheen: ['#8FC7B8', '#A99AD6', '#B7A6C9'], shine: '#EEEAF6' },
+};
+
+function Pearl({ clam, pearl }: { clam: Clam; pearl: PearlColors }) {
   const sheen = useId();
   return (
     <>
-      <defs><linearGradient id={sheen} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F9D3E3"/><stop offset="0.5" stopColor="#D9CCF2"/><stop offset="1" stopColor="#CFEFE4"/></linearGradient></defs>
-      <path d="M40 54 L8 40 Q8 14 40 8 Q72 14 72 40 Z" fill="#B9A3DA" stroke="var(--treasure-pearl-edge)" strokeWidth="2.5" strokeLinejoin="round"/>
-      <path d="M40 52 L13 39 Q14 18 40 13 Q66 18 67 39 Z" fill="#EAE1F6"/>
+      <defs><linearGradient id={sheen} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={pearl.sheen[0]}/><stop offset="0.5" stopColor={pearl.sheen[1]}/><stop offset="1" stopColor={pearl.sheen[2]}/></linearGradient></defs>
+      <path d="M40 54 L8 40 Q8 14 40 8 Q72 14 72 40 Z" fill={clam.outer} stroke={clam.edge} strokeWidth="2.5" strokeLinejoin="round"/>
+      <path d="M40 52 L13 39 Q14 18 40 13 Q66 18 67 39 Z" fill={clam.inner}/>
       <path d="M40 52 L16 26 Q26 16 34 14 Z" fill="#DDF1EA" opacity="0.8"/><path d="M40 52 L46 14 Q56 16 62 23 Z" fill="#F6E0EC" opacity="0.9"/>
-      <path d="M40 52 L22 20 M40 52 L40 14 M40 52 L58 20 M40 52 L15 30 M40 52 L65 30" stroke="#D3C3EA" strokeWidth="2" strokeLinecap="round"/>
-      <circle cx="40" cy="43" r="10.5" fill="#F7E1E8" stroke="var(--treasure-pearl-ring)" strokeWidth="2.4"/>
+      <path d="M40 52 L22 20 M40 52 L40 14 M40 52 L58 20 M40 52 L15 30 M40 52 L65 30" stroke={clam.rays} strokeWidth="2" strokeLinecap="round"/>
+      <circle cx="40" cy="43" r="10.5" fill={pearl.body} stroke={pearl.ring} strokeWidth="2.4"/>
       <path d="M32.5 46 A9 9 0 0 1 44 34.5" stroke={`url(#${sheen})`} strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.95"/>
-      <circle cx="36.5" cy="39.5" r="2.6" fill="#fff"/>
-      <path className="treasure__glint" d="M49 33 L50.2 36.3 L53.5 37.5 L50.2 38.7 L49 42 L47.8 38.7 L44.5 37.5 L47.8 36.3 Z" fill="#fff" stroke="#B9A3DA" strokeWidth="0.8"/>
-      <path d="M10 50 Q14 47 18 51 Q22 47 26 51 Q30 47 34 51 Q38 47 42 51 Q46 47 50 51 Q54 47 58 51 Q62 47 66 51 Q70 48 71 50 Q68 66 40 70 Q12 66 10 50 Z" fill="#CDBCE6" stroke="var(--treasure-pearl-edge)" strokeWidth="2.5" strokeLinejoin="round"/>
-      <path d="M22 54 Q28 62 34 66 M40 54 V68 M58 54 Q52 62 46 66" stroke="#B9A3DA" strokeWidth="2" fill="none" strokeLinecap="round"/>
-      <path d="M20 56 Q30 62 38 63" stroke="#F3E9FA" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.8"/>
+      <circle cx="36.5" cy="39.5" r="2.6" fill={pearl.shine}/>
+      <path className="treasure__glint" d="M49 33 L50.2 36.3 L53.5 37.5 L50.2 38.7 L49 42 L47.8 38.7 L44.5 37.5 L47.8 36.3 Z" fill="#fff" stroke={clam.outer} strokeWidth="0.8"/>
+      <path d="M10 50 Q14 47 18 51 Q22 47 26 51 Q30 47 34 51 Q38 47 42 51 Q46 47 50 51 Q54 47 58 51 Q62 47 66 51 Q70 48 71 50 Q68 66 40 70 Q12 66 10 50 Z" fill={clam.lower} stroke={clam.edge} strokeWidth="2.5" strokeLinejoin="round"/>
+      <path d="M22 54 Q28 62 34 66 M40 54 V68 M58 54 Q52 62 46 66" stroke={clam.ridges} strokeWidth="2" fill="none" strokeLinecap="round"/>
+      <path d="M20 56 Q30 62 38 63" stroke="#FFFFFF" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.4"/>
+    </>
+  );
+}
+
+// Steady's coral: a short vine whose tips end in round clusters of little bumps, in his own red.
+const POMPOM_STEMS = 'M40 62 Q38 50 30 42 Q26 36 22 26 M38 50 Q40 32 38 16 M40 54 Q50 44 56 22 M44 48 Q56 44 64 36 M32 46 Q22 44 16 40';
+const POMPOM_TIPS: [number, number][] = [[22, 26], [38, 16], [56, 22], [64, 36], [16, 40]];
+const BUMPS: [number, number][] = [[-3, -2], [2.5, -3], [3, 2], [-2.5, 3], [0, 0]];
+function PompomCoral() {
+  return (
+    <>
+      <path d={POMPOM_STEMS} stroke="var(--treasure-pompom-edge)" strokeWidth="6" fill="none" strokeLinecap="round"/>
+      <path d={POMPOM_STEMS} stroke="#D9534F" strokeWidth="3" fill="none" strokeLinecap="round"/>
+      {POMPOM_TIPS.map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <circle cx={x} cy={y} r="7.5" fill="#D9534F" stroke="var(--treasure-pompom-edge)" strokeWidth="2"/>
+          {BUMPS.map(([dx, dy]) => <circle key={`${dx}-${dy}`} cx={x + dx} cy={y + dy} r="2.1" fill="#F2897C"/>)}
+        </g>
+      ))}
+      <path d="M26 68 Q28 60 40 60 Q52 60 54 68 Z" fill="#A9B6BB" stroke="var(--treasure-ink)" strokeWidth="2.5" strokeLinejoin="round"/>
+    </>
+  );
+}
+
+// Explorer's coral: a low mound of round teal bulbs, the bigger ones in front.
+const BULBS: [number, number, number][] = [[24, 44, 9], [40, 38, 10], [56, 44, 9], [32, 50, 9], [48, 50, 9], [16, 54, 7], [64, 54, 7], [40, 54, 9]];
+function BubbleCoral() {
+  return (
+    <>
+      {BULBS.map(([x, y, r]) => (
+        <g key={`${x}-${y}`}>
+          <circle cx={x} cy={y} r={r} fill="#5DB3A0" stroke="var(--treasure-bubble-edge)" strokeWidth="2"/>
+          <circle cx={x - r * 0.35} cy={y - r * 0.4} r={r * 0.3} fill="#B6E5D8" opacity="0.85"/>
+        </g>
+      ))}
+      <path d="M10 66 Q12 59 40 59 Q68 59 70 66 Z" fill="#A9B6BB" stroke="var(--treasure-ink)" strokeWidth="2.5" strokeLinejoin="round"/>
     </>
   );
 }
 
 const DRAWINGS: Record<Treasure, () => ReactElement> = {
-  pearl: Pearl,
+  pearl: () => <Pearl clam={CLAMS.purple} pearl={PEARLS.white} />,
+  'pearl-steady': () => <Pearl clam={CLAMS.gray} pearl={PEARLS.pink} />,
+  'pearl-explorer': () => <Pearl clam={CLAMS.pink} pearl={PEARLS.black} />,
+  'coral-steady': PompomCoral,
+  'coral-explorer': BubbleCoral,
   coral: () => (
     <>
       <g stroke="var(--treasure-coral-edge)" strokeWidth="12" fill="none" strokeLinecap="round" strokeLinejoin="round">
