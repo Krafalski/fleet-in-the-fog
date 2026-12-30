@@ -25,6 +25,10 @@ export function keepTreasures(gameKey: string, found: Treasure[]): Chest {
   return next;
 }
 
+// The games that found a treasure, newest first ("2026-12-28:hard-noon", ...).
+export const gamesWith = (chest: Chest, kind: Treasure): string[] =>
+  Object.keys(chest).filter((game) => chest[game].includes(kind)).sort().reverse();
+
 export function chestCounts(chest: Chest): Record<Treasure, number> {
   const counts = Object.fromEntries(TREASURES.map((t) => [t.kind, 0])) as Record<Treasure, number>;
   for (const found of Object.values(chest)) for (const t of found) counts[t]++;

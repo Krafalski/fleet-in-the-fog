@@ -45,13 +45,15 @@ export type CreatureKind = 'seal' | 'dolphin' | 'shark' | 'whale' | 'manta' | 'o
   // Practice's unusual visitors, past the end of its ladders (rules/sightings.ts: PRACTICE_LADDERS).
   | 'urchin' | 'coralurchin'
   // The buttercup urchin, who comes with any daily loss (art/Urchins.tsx).
-  | 'buttercupurchin';
+  | 'buttercupurchin'
+  // The orca, who comes when an Open Sea win takes no more guesses than Knuth's own game (art/Orca.tsx).
+  | 'orca';
 
 // The newer rare sightings, saved together today (see docs/DATA-MODEL.md, Part 3, C4):
 // the barnacle (lost the first Keep trying too, once), the starfish and sand dollar (5 Bay / 5 Open Sea wins from
 // the Harbor log, once each), the lobsters (an albatross on the very first guess) and the walruses (a win on the
 // very last row). Lobsters and walruses count up.
-export type ExtraKind = 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus' | 'urchin' | 'coralurchin' | 'buttercupurchin';
+export type ExtraKind = 'barnacle' | 'starfish' | 'sanddollar' | 'lobster' | 'bluelobster' | 'walrus' | 'pinkwalrus' | 'urchin' | 'coralurchin' | 'buttercupurchin' | 'orca';
 
 // Training's treasures, found by reviewing an Open Sea game (rules/treasures.ts) and kept in the chest (data/chest.ts).
 export const TREASURE_KINDS = ['pearl', 'coral', 'conch', 'glass'] as const;

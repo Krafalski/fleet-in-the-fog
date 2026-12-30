@@ -35,6 +35,7 @@ describe("the harbor's tap notes", () => {
   test("a loss's harbor: the ghost ship and what came, then the scenery", () => {
     const notes = harborNotes({ kind: 'loss', ghost: { kind: 'ghost', look: 'color' }, awards: ['hermit', 'buttercupurchin'], diver: false });
     expect(notes.map((n) => n.key)).toEqual(['ghost', 'award:hermit', 'award:buttercupurchin', 'lighthouse', 'dock', 'rocks', 'sand']);
+    expect(note(notes, 'lighthouse')?.action).toBe('fleet'); // the lighthouse leads to Your fleet
     expect(note(notes, 'award:buttercupurchin')?.line).toBe('He came to keep you company.');
   });
   test('the sand is just sand', () => {

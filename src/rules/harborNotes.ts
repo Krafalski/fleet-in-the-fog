@@ -13,8 +13,9 @@ import { TREASURES } from './treasures';
 
 export type NoteKey = 'pier' | 'next' | 'fleet' | 'animal' | 'visitor' | 'dolphins' | 'shore' | 'ghost' | 'parrot' | 'orca' | 'diver'
   | 'lighthouse' | 'dock' | 'rocks' | 'sand' | `award:${SightingKind}`;
-// action: the note leads somewhere ('review': the diver's deep dive opens Training).
-export type HarborNote = { key: NoteKey; title: string; line: string; action?: 'review' };
+// action: the note leads somewhere ('review': the diver's deep dive opens Training; 'fleet': the lighthouse opens Your
+// fleet, like the lighthouse at the top of every screen).
+export type HarborNote = { key: NoteKey; title: string; line: string; action?: 'review' | 'fleet' };
 
 // The diver: the way into Training. With treasure waiting, she says so: "You tied Knuth today! Take a deep dive to
 // collect your coral."
@@ -35,7 +36,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 // The scenery, the same in every harbor. Not the water or the sky: too big to be a button.
 const SCENERY: HarborNote[] = [
-  { key: 'lighthouse', title: 'Lighthouse', line: 'Remote work, alright.' },
+  { key: 'lighthouse', title: 'Lighthouse', line: 'Remote work, alright.', action: 'fleet' },
   { key: 'dock', title: 'The pier', line: 'Keeps the current boat.' },
   { key: 'rocks', title: 'Rocks and stairs', line: 'Carved hundreds of years ago. No one knows who built them, or how.' },
   { key: 'sand', title: 'Sand', line: "It's just sand." },

@@ -10,11 +10,16 @@ import type { Treasure } from '../model/ids';
 export type { Treasure };
 
 // found: how the end card names it in a sentence ("You found a pearl and a piece of sea glass.").
-export const TREASURES: { kind: Treasure; name: string; found: string; badge: string; why: string }[] = [
-  { kind: 'pearl', name: 'Pearl', found: 'a pearl', badge: 'Beat the pilot', why: 'You found the fleet in fewer guesses than Knuth.' },
-  { kind: 'coral', name: 'Coral', found: 'a sprig of coral', badge: 'Tied with the pilot', why: 'You and Knuth found it in the same number of guesses.' },
-  { kind: 'conch', name: 'Conch', found: 'a conch shell', badge: 'Nothing wasted', why: 'Every guess could have been the fleet.' },
-  { kind: 'glass', name: 'Sea glass', found: 'a piece of sea glass', badge: 'Sharp eyes', why: 'Every ship you had pinned down stayed in its spot.' },
+// why: what a found one was for. how: how to find one, while none has been found (the chest says each).
+export const TREASURES: { kind: Treasure; name: string; found: string; badge: string; why: string; how: string }[] = [
+  { kind: 'pearl', name: 'Pearl', found: 'a pearl', badge: 'Beat the pilot', why: 'You found the fleet in fewer guesses than Knuth.',
+    how: 'Find the fleet in fewer guesses than Knuth.' },
+  { kind: 'coral', name: 'Coral', found: 'a sprig of coral', badge: 'Tied with the pilot', why: 'You and Knuth found it in the same number of guesses.',
+    how: 'Find the fleet in the same number of guesses as Knuth.' },
+  { kind: 'conch', name: 'Conch', found: 'a conch shell', badge: 'Nothing wasted', why: 'Every guess could have been the fleet.',
+    how: 'Make every guess one that could still be the fleet.' },
+  { kind: 'glass', name: 'Sea glass', found: 'a piece of sea glass', badge: 'Sharp eyes', why: 'Every ship you had pinned down stayed in its spot.',
+    how: "Once a ship's spot is certain, keep it there in every later row." },
 ];
 
 // What a finished game earns. knuthSteps: Knuth's own game on the same fleet, with your hints at the same rows.

@@ -22,7 +22,7 @@ const BADGE_KINDS: Record<BadgeKind, true> = {
 };
 // Boats saved in the fleet also include the dark ghost ship (from an Open Sea loss), which is a badge but not a drawing.
 const SAVED_BOATS = new Set<string>([...Object.keys(BADGE_KINDS), 'ghostDark']);
-const EXTRA_KINDS: Record<ExtraKind, true> = { barnacle: true, starfish: true, sanddollar: true, lobster: true, bluelobster: true, walrus: true, pinkwalrus: true, urchin: true, coralurchin: true, buttercupurchin: true };
+const EXTRA_KINDS: Record<ExtraKind, true> = { barnacle: true, starfish: true, sanddollar: true, lobster: true, bluelobster: true, walrus: true, pinkwalrus: true, urchin: true, coralurchin: true, buttercupurchin: true, orca: true };
 const STEP_LOOKS: Record<StepLook, true> = { color: true, sea: true, gold: true, jewel: true };
 const BOAT_LOOKS: Record<BoatLook, true> = { color: true, locked: true, sea: true, gold: true, jewel: true, year2: true, year3: true, night: true };
 const DAILY_MODES: Record<DailyMode, true> = { easy: true, hard: true, 'easy-noon': true, 'hard-noon': true };
@@ -31,13 +31,13 @@ const NOTE_FLAGS: Record<NoteFlag, true> = { exact: true, near: true, no: true }
 const LOOKS: Record<Look, true> = { light: true, dark: true, storm: true, auto: true };
 const DESCRIPTIONS: Record<Descriptions, true> = { auto: true, on: true, off: true };
 const PLANE_BOARDS: Record<PlaneBoard, true> = { bay: true, sea: true, 'practice-bay': true, 'practice-sea': true };
-// Not used below, but kept so a new creature can't be forgotten when sightings move to one shape.
+// Every creature, so a new one can't be forgotten: the practice chest's check uses it.
 export const CREATURE_KINDS: Record<CreatureKind, true> = {
   seal: true, dolphin: true, shark: true, whale: true, manta: true, octopus: true, nautilus: true, squid: true, beluga: true,
   nessie: true, turtle: true, medic: true, crab: true, hermit: true, barnacle: true, starfish: true, sanddollar: true,
   lobster: true, bluelobster: true, walrus: true, pinkwalrus: true, seahorse: true,
   babyturtle: true, sailfish: true, narwhal: true, jellyfish: true, dumbo: true, anglerfish: true, sunfish: true, seadragon: true, whaleshark: true, humpback: true, puffer: true,
-  urchin: true, coralurchin: true, buttercupurchin: true,
+  urchin: true, coralurchin: true, buttercupurchin: true, orca: true,
 };
 const SHIPS = 6; // ships are numbers 0-5
 
@@ -184,6 +184,13 @@ const CHECKS: Record<string, (v: unknown) => Problems> = {
     ? [] : ['spyglass: is not { added, used: [{ day, mode }] }']),
   planeFlights: (v) => { const o: Problems = []; checkMap(o, 'planeFlights', v, known(PLANE_BOARDS), 'a board', isCount, 'a count'); return o; },
   chest: (v) => { const o: Problems = []; checkMap(o, 'chest', v, isGameKey, 'a game', (x) => Array.isArray(x) && x.every((t) => (TREASURE_KINDS as readonly unknown[]).includes(t)), 'a list of treasures'); return o; },
+  // The practice chest (data/practiceChest.ts): "easy:whale" → { score, on }, the win that first brought it.
+  practiceAnimals: (v) => {
+    const o: Problems = [];
+    const isFindKey = (k: string) => { const [harbor, kind] = k.split(':'); return (harbor === 'easy' || harbor === 'hard') && known(CREATURE_KINDS)(kind); };
+    checkMap(o, 'practiceAnimals', v, isFindKey, 'a practice animal', (x) => isObject(x) && isCount(x.score) && x.score > 0 && isDateKey(x.on), '{ score, on }');
+    return o;
+  },
   planeChoice: (v) => (v === 'on' || v === 'off' ? [] : ['planeChoice: is not on or off']),
   // Settings are read on top of the defaults, so any field may be missing; the ones that are there must fit.
   prefs: (v) => {

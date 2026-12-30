@@ -216,5 +216,5 @@ export function ResultsPanel({ state, outcome, today, onMode, onOpenLog, onOpenF
   if (!inHarbor || !harborCast) return panel;
   const peek = won ? `Fleet found · Score ${points}` : 'The fleet slipped away';
   const review = onReview && reviewMode ? () => onReview({ dateKey: state.dateKey, mode: reviewMode }) : undefined;
-  return <HarborResults game={`${state.dateKey}:${state.mode}`} cast={harborCast} peek={peek} parrot={shared} onReview={review}>{panel}</HarborResults>;
+  return <HarborResults game={`${state.dateKey}:${state.mode}`} cast={harborCast} peek={peek} parrot={shared} onReview={review} onFleet={() => onOpenFleet()}>{panel}</HarborResults>;
 }

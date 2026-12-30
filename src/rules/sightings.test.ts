@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ALL_SIGHTED, LADDERS, PRACTICE_LADDERS, crossoverIn, ladderOf, practiceSightingFor, sightingBucket, sightingFor, topScore, visitorDays, visitorFor } from './sightings';
+import { ALL_SIGHTED, LADDERS, PRACTICE_LADDERS, crossoverIn, ladderOf, practiceScoreOf, practiceShelf, practiceSightingFor, sightingBucket, sightingFor, topScore, visitorDays, visitorFor } from './sightings';
 import { CREATURE_NAMES } from './creatures';
 import { PRACTICE_COLORS } from '../art/practiceColors';
 import { MODES } from './game';
@@ -55,5 +55,14 @@ describe('sightings', () => {
     expect(crossovers('easy')).toEqual(['jellyfish', 'turtle', 'anglerfish']);
     expect(crossovers('hard')).toEqual(['octopus', 'babyturtle', 'dumbo']);
     for (const base of ['easy', 'hard'] as const) for (const k of crossovers(base)) expect(PRACTICE_COLORS[base][k]).toBeTruthy();
+  });
+});
+
+describe('the practice chest shelf', () => {
+  test("each harbor's practice animals, in score order, with the score that brings each", () => {
+    expect(practiceShelf('hard')).toHaveLength(15);
+    expect(practiceShelf('easy').at(-1)).toBe('urchin');
+    expect(practiceScoreOf('hard', 'sailfish')).toBe(6);
+    expect(practiceScoreOf('hard', 'coralurchin')).toBe(null);
   });
 });

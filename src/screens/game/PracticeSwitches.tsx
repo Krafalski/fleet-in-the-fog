@@ -9,6 +9,7 @@ import { PillGroup } from '../../ui/PillGroup';
 import { GameIcon } from '../../art/icons';
 import { MODES, MODE_LIST } from '../../rules/game';
 import { PRACTICE_PRESETS, practiceGuesses, presetOf, spotsFor, withMarks, type PracticeSetup } from '../../rules/practice';
+import { PracticeChest } from './PracticeChest';
 import { cx } from '../../ui/cx';
 
 // locked: mid-game (a row played, not over yet). finished: the game is over, so any choice starts the next fleet.
@@ -59,6 +60,7 @@ export function PracticeSwitches({ setup, locked, finished, onSetup, onNewGame }
           options={spotsFor(setup.perSpot).map((n) => ({ value: String(n), label: String(n), className: `spots-pill spots-pill--${n}` }))} />
         <span className="practice-switches__count">{practiceGuesses(setup)} guesses</span>
       </div>
+      <PracticeChest />
       {note && (
         <div ref={noteRef} className="practice-switches__note" role="status">
           Start a new game to change these.

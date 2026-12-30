@@ -4,7 +4,7 @@ import { score } from '../game';
 import { SHIP_KINDS, SHIP_NAMES } from '../ships';
 import type { GameState } from '../../model/game';
 import type { Ship } from '../../model/ids';
-import { couldHaveKnown, factLine, hintLines, luckLine, shapeOf, summaryLine, tipFor } from './explain';
+import { couldHaveKnown, factLine, hintLines, luckLine, shapeOf, skillText, summaryLine, tipFor } from './explain';
 import { fleetsAfter } from './fromGame';
 import { knowledgeOf } from './knowledge';
 import type { RowScore } from './stats';
@@ -55,5 +55,14 @@ describe('the words', () => {
     expect(luckLine([luck(40)], [luck(50), luck(90, 19, 6)], 'Knuth')).toBe("Knuth's row 2 was lucky: that guess usually leaves about 19 fleets, and it left 6.");
     expect(luckLine([luck(20, 40, 58)], [luck(45)], 'Knuth')).toBe('Your row 1 was unlucky: that guess usually leaves about 40 fleets, and it left 58.');
     expect(luckLine([luck(80)], [luck(40)], 'Knuth')).toBe(null); // you were the lucky one: nothing to add
+  });
+});
+
+describe('skill in words', () => {
+  const base = { skill: 0, luck: 50, expected: 2, left: 2, chance: 0, bits: 0 };
+  test('a row that told nothing new says so, and any other row shows its number', () => {
+    expect(skillText(base)).toBe('No new info');
+    expect(skillText({ ...base, skill: 40, bits: 1, left: 1 })).toBe('40');
+    expect(skillText({ ...base, left: 1 })).toBe('0');
   });
 });

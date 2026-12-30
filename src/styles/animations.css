@@ -285,6 +285,8 @@
   88%, 100% { transform: none; }
 }
 /* Crab: its pincers clack like castanets, three taps and a stop, and it lifts one leg and sets it down. */
+/* The orca, tapped on her Rare sightings card: her tail rocks, as in the harbor. */
+:is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fog-animal__art > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg) .orca__tail { transform-box: fill-box; transform-origin: 100% 50%; animation: harborOrcaTail 1.6s ease-in-out infinite; }
 :is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fog-animal__art > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg) .cp-pinch { animation: crabClack 3000ms ease-in-out infinite; }
 :is(.earned__slot--animal.is-lit:not(.is-still) .earned__art > svg, .repair.is-lit > svg, .day-panel .info-card--sighting.is-lit .info-card__art > svg, .fog-sighting > svg, .fog-animal__art > svg, .fleet .info-card--sighting[aria-pressed="true"] .info-card__art > svg, .sighting.is-today > svg) .cp-leg { transform-origin: 27.4px 22.4px; animation: crabLeg 3000ms ease-in-out infinite; }
 @keyframes crabClack {
@@ -821,6 +823,8 @@
 .harbor-scene .orca__ring { fill: none; stroke: var(--orca-splash); stroke-width: 3; stroke-linecap: round; }
 /* On dark water (dusk, Storm) her fin gets a pale edge, so it doesn't sink into the sea. */
 .harbor-scene .orca__zip-fin { stroke: var(--orca-fin-edge); stroke-width: 0.7; stroke-linejoin: round; }
+/* Her black parts, edged the same way wherever she's drawn (none by day), drawn under the fill so she keeps her shape. */
+.orca__ink { stroke: var(--orca-fin-edge); stroke-width: 0.8; stroke-linejoin: round; paint-order: stroke; }
 .harbor-scene .orca__wake { fill: none; stroke: var(--orca-splash); stroke-width: 2; stroke-linecap: round; }
 @keyframes harborOrcaZip {
   0%, 51% { opacity: 0; transform: translateX(var(--zip-a)); }
@@ -887,12 +891,15 @@
 @keyframes harborLureSway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(8deg); } }
 .harbor-scene .cp-lure-glow { transform-box: fill-box; transform-origin: 50% 50%; animation: harborLureGlow 1.6s ease-in-out infinite; }
 @keyframes harborLureGlow { 0%, 100% { opacity: 0.25; transform: none; } 50% { opacity: 0.75; transform: scale(1.5); } }
-/* Baby turtle: quick, eager paddling, a little bob with each stroke. */
-.harbor-scene .animal--babyturtle .move { animation: harborPaddleBob 0.45s ease-in-out infinite; }
-@keyframes harborPaddleBob { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(-3deg); } }
-.harbor-scene .cp-flipper-front { transform-box: fill-box; transform-origin: 5% 5%; animation: harborPaddle 0.45s ease-in-out infinite; }
-.harbor-scene .cp-flipper-back { transform-box: fill-box; transform-origin: 95% 10%; animation: harborPaddle 0.45s ease-in-out -0.22s infinite; }
-@keyframes harborPaddle { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(18deg); } }
+/* Baby turtle: quick, eager paddling, a little bob with each stroke, then a rest: six strokes, then his flippers stop,
+   his head dips and he glides, drifting back a little as he slows, before his head comes up and he paddles on.
+   One 4.2 s cycle holds both, so the strokes and the rest stay in step. */
+.harbor-scene .animal--babyturtle .move { animation: harborTurtleSwim 4.2s ease-in-out infinite; }
+@keyframes harborTurtleSwim { 0.0% { transform: none; } 5.67% { transform: translateY(-3px) rotate(-3deg); } 11.33% { transform: none; } 17.0% { transform: translateY(-3px) rotate(-3deg); } 22.67% { transform: none; } 28.33% { transform: translateY(-3px) rotate(-3deg); } 34.0% { transform: none; } 39.67% { transform: translateY(-3px) rotate(-3deg); } 45.33% { transform: none; } 51.0% { transform: translateY(-3px) rotate(-3deg); } 56.67% { transform: none; } 62.33% { transform: translateY(-3px) rotate(-3deg); } 68.0% { transform: none; } 78% { transform: translate(-4px, 1.5px) rotate(5deg); } 92% { transform: translate(-8px, 1px) rotate(4deg); } 100% { transform: none; } }
+.harbor-scene .cp-flipper-front { transform-box: fill-box; transform-origin: 5% 5%; animation: harborTurtleStrokes 4.2s ease-in-out infinite; }
+.harbor-scene .cp-flipper-back { transform-box: fill-box; transform-origin: 95% 10%; animation: harborTurtleStrokes 4.2s ease-in-out -0.12s infinite; }
+/* The strokes, then the flippers held still, swept back, through the rest. */
+@keyframes harborTurtleStrokes { 0.0% { transform: rotate(-22deg); } 5.67% { transform: rotate(18deg); } 11.33% { transform: rotate(-22deg); } 17.0% { transform: rotate(18deg); } 22.67% { transform: rotate(-22deg); } 28.33% { transform: rotate(18deg); } 34.0% { transform: rotate(-22deg); } 39.67% { transform: rotate(18deg); } 45.33% { transform: rotate(-22deg); } 51.0% { transform: rotate(18deg); } 56.67% { transform: rotate(-22deg); } 62.33% { transform: rotate(18deg); } 68.0% { transform: rotate(-22deg); } 100% { transform: rotate(-22deg); } }
 /* Narwhal: a slow, lazy roll, so the tusk tips up and down like it's pointing at things. */
 .harbor-scene .animal--narwhal .move { transform-origin: 55% 55%; animation: harborNarwhalRoll 5.5s ease-in-out infinite; }
 @keyframes harborNarwhalRoll { 0%, 100% { transform: translateY(2px) rotate(-7deg); } 50% { transform: translateY(-4px) rotate(7deg); } }
@@ -955,6 +962,10 @@
    spines shooting out, holds it, pulls the spines back in, and shrinks back to small. On his card he stays small and happy. Spines hidden otherwise; puffed, his smile becomes a
    little 'o'. */
 .cp--puffer :is(.cp-spines, .cp-mouth-puff) { opacity: 0; }
+/* He comes in quicker, so the harbor never looks empty while he's still a speck at the edge, then eases to his usual
+   pace: about a fifth of his crossing in the first tenth of its time (the curve's start is four times as steep as a
+   steady swim; the rest runs a little under it). */
+.harbor-scene .animal--puffer > .swim { animation-timing-function: cubic-bezier(0.05, 0.2, 0.2, 0.3); }
 .harbor-scene .animal--puffer .move { transform-origin: 50% 50%; animation: harborPuff var(--seconds) ease-in-out var(--start) infinite; }
 .harbor-scene .animal--puffer .cp-spines { transform-box: view-box; transform-origin: 52.5% 53%; animation: harborSpines var(--seconds) linear var(--start) infinite; }
 @keyframes harborPuff { 0%, 38% { transform: none; } 40% { transform: scale(2.8); } 41% { transform: scale(2.45); } 42%, 52% { transform: scale(2.6); } 56% { transform: scale(2.6); } 62%, 100% { transform: none; } }

@@ -2,13 +2,13 @@
 // the same fleet, whichever helper you're comparing with.
 import { useEffect, useState } from 'react';
 import { playGame } from '../../../data/solver';
-import { chestCounts, keepTreasures, loadChest } from '../../../data/chest';
+import { keepTreasures, loadChest, type Chest } from '../../../data/chest';
 import { treasuresFor, type Treasure } from '../../../rules/treasures';
 import type { GameState } from '../../../model/game';
 
 export type Treasures = {
   found: Treasure[] | null;        // this game's treasures, or null while Knuth plays
-  chest: Record<Treasure, number>; // everything in the treasure chest
+  chest: Chest;                    // everything in the treasure chest, by game
 };
 
 export function useTreasures(game: GameState | null | undefined, key: string): Treasures {
@@ -22,5 +22,5 @@ export function useTreasures(game: GameState | null | undefined, key: string): T
       setFound(treasures);
     });
   }, [game, key]);
-  return { found, chest: chestCounts(chest) };
+  return { found, chest };
 }

@@ -3,7 +3,6 @@
 // The screen only shows: the state comes from useTraining, and each step's parts are their own components.
 // Placeholders ([…] and —) stand where the numbers and words will go.
 import { useEffect, useRef } from 'react';
-import { CompareGuesses } from './CompareGuesses';
 import { EndCard } from './EndCard';
 import { HelperPick } from './HelperPick';
 import { TreasureChest } from './TreasureShelf';
@@ -14,7 +13,9 @@ import { TrainingBoards } from './TrainingBoards';
 import { useTraining, type HelperGame, type Training, type Who } from './hooks/useTraining';
 import { helperName, stepLabel } from '../../rules/review';
 import type { ReviewBoard, ReviewStep } from '../../rules/review';
-import { emptyRows, type ReviewRow } from '../../rules/solver/fromGame';
+import { emptyRows } from '../../rules/solver/fromGame';
+import { helperBoard } from '../../rules/nextRow';
+import { anyHints, hintsAt, hintsInAll } from '../../rules/hintCount';
 import { slotsOf } from '../../rules/reducer';
 import { cx } from '../../ui/cx';
 
@@ -43,7 +44,7 @@ export function TrainingScreen({ board, backLabel, onBack }: Props) {
             <span aria-hidden="true">✕</span> {backLabel}
           </button>
           {training.status === 'ready' && <HelperPick helper={training.helper} onPick={training.setHelper} thinking={thinking(training, step)} />}
-          {training.status === 'ready' && <TreasureChest counts={training.chest} />}
+          {training.status === 'ready' && <TreasureChest chest={training.chest} />}
         </div>
         {training.status === 'ready' && <StepBar steps={training.steps} at={at} onGo={training.goTo} />}
       </div>
@@ -69,8 +70,10 @@ export function TrainingScreen({ board, backLabel, onBack }: Props) {
   );
 }
 
-function stepBody(step: ReviewStep, { game, yours, pickFor, gameOf, scoreFor, found }: ReadyTraining, name: string) {
-  const boards = { slots: slotsOf(game) };
+function stepBody(step: ReviewStep, { game, steps: allSteps, goTo, yours, pickFor, gameOf, scoreFor, found }: ReadyTraining, name: string) {
+  const hints = anyHints(hintsInAll(game)) ? game.guesses.map((_, row) => hintsAt(game, row)).concat(hintsAt(game, game.guesses.length)) : null;
+  const boards = { slots: slotsOf(game), hints };
+  const toRow = (row: number) => goTo(allSteps.findIndex((s) => s.kind === 'row' && s.row === row));
   const whole = (kind: HelperGame) => gameOf(kind) ?? emptyRows(3);
   const steps = (kind: HelperGame) => gameOf(kind)?.length ?? null;
   const scores = (who: Who, n: number) => Array.from({ length: n }, (_, row) => scoreFor(who, row));
@@ -79,14 +82,12 @@ function stepBody(step: ReviewStep, { game, yours, pickFor, gameOf, scoreFor, fo
     case 'summary':
       return <SummaryCard game={game} helperName={name} helperSteps={steps('own')} scores={overall} />;
     case 'row': {
-      const helper = fromClues(pickFor, step.row, slotsOf(game));
+      const helper = helperBoard(game, yours, step.row, pickFor, name);
       return (
         <>
-          <TrainingBoards {...boards} helperTitle={`${name}, from your clues`} step={step.row} helperRows={helper.rows} yourRows={yours} />
-          <div className="training__cards">
-            <RowNotes game={game} row={step.row} rows={yours} scores={scores('you', step.row + 1)} />
-            <CompareGuesses helperName={name} you={scoreFor('you', step.row)} helper={helper.done ? null : scoreFor('clues', step.row)} />
-          </div>
+          <TrainingBoards {...boards} helperTitle={`${name}, from your clues`} step={step.row} yourRows={yours} onYourRow={toRow}
+            helperRows={helper.rows} helperCopies={helper.copies} helperLine={helper.line} />
+          <RowNotes game={game} row={step.row} rows={yours} scores={scores('you', step.row + 1)} />
         </>
       );
     }
@@ -100,27 +101,18 @@ function stepBody(step: ReviewStep, { game, yours, pickFor, gameOf, scoreFor, fo
         </>
       );
     case 'solutions':
-      return <EndCard game={game} helperName={name} yourRows={yours} helperRows={whole('own')} helperSteps={steps('own')} scores={overall} found={found} />;
+      return <EndCard game={game} helperName={name} yourRows={yours} helperRows={whole('own')} helperSteps={steps('own')} scores={overall} found={found} hints={hints} />;
   }
 }
 
 type ReadyTraining = Extract<Training, { status: 'ready' }>;
 
-// The helper's rows from your clues, up to the row shown. It stops at the first pick that is the fleet: it would have
-// won there, so later rows have nothing to show (done: the row shown comes after that win).
-function fromClues(pickFor: ReadyTraining['pickFor'], upTo: number, slots: number): { rows: ReviewRow[]; done: boolean } {
-  const rows: ReviewRow[] = [];
-  for (let row = 0; row <= upTo; row++) {
-    const pick = pickFor(row) ?? emptyRows(1)[0];
-    rows.push(pick);
-    if (pick.feedback?.exact === slots) return { rows, done: row < upTo };
-  }
-  return { rows, done: false };
-}
-
 // The helper is still working out what this step shows: its light blinks.
-function thinking({ game, pickFor, gameOf }: ReadyTraining, step: ReviewStep | null): boolean {
-  if (step?.kind === 'row') return !fromClues(pickFor, step.row, slotsOf(game)).done && pickFor(step.row) === null;
+function thinking({ game, yours, pickFor, gameOf }: ReadyTraining, step: ReviewStep | null): boolean {
+  if (step?.kind === 'row') {
+    const board = helperBoard(game, yours, step.row, pickFor, '');
+    return board.rows.some((r) => r.ships === null);
+  }
   if (step?.kind === 'opener') return gameOf('opener') === null;
   return gameOf('own') === null;
 }

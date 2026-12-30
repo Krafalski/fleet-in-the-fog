@@ -44,6 +44,10 @@ export function fleetsAfter(game: GameState, row: number, guess: Fleet = game.gu
   return fleetsLeft([...cluesFor(game, row, rows), rowClue(game, guess)], allFleets(guess.length));
 }
 
+// True when a guess could still be the fleet before a row: it fits every clue so far.
+export const fitsClues = (game: GameState, row: number, guess: Fleet) =>
+  fleetsLeft(cluesFor(game, row), allFleets(guess.length)).some((f) => f.every((ship, i) => ship === guess[i]));
+
 // True when a guess is the day's fleet: a game played by a helper ends there.
 export const isFleet = (game: GameState, guess: Fleet) => guess.every((ship, i) => ship === fleetOf(game)[i]);
 

@@ -16,7 +16,8 @@ import { WavesShape } from '../../art/icons';
 import { ShipPicker } from './tray/ShipPicker';
 import { MODES, NOON_ON, atNoon, baseOf, currentNoonDay, isCurrentBoard, isNoon, isPractice } from '../../rules/game';
 import { alreadyGuessed, canLogGuess, newGame, reducer, setupOf, slotsOf, totalGuesses } from '../../rules/reducer';
-import type { ReviewBoard } from '../../rules/review';
+import { canReview, type ReviewBoard } from '../../rules/review';
+import { anyHints, hintsAt, hintsInAll } from '../../rules/hintCount';
 import type { PracticeSetup } from '../../rules/practice';
 import type { Action } from '../../rules/reducer';
 import { testGame } from '../../dev/flags';
@@ -188,6 +189,10 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   // It keeps its place (hidden) during the end banner, and in Practice once the game is over, so nothing jumps.
   const carryShown = state.perSpot && (!over || ending || practice);
   const carryHeld = ending || (practice && over);
+  // The finished board: its hints at the end of each row (when it used any), and a way into the review.
+  const finishedHints = showGuesses && anyHints(hintsInAll(state)) ? state.guesses.map((_, row) => hintsAt(state, row)) : null;
+  const reviewMode = showGuesses && canReview(state.mode) ? state.mode : null;
+
   return (
     <main data-spots={slotsOf(state)} className={cx('screen', 'game', `game--${mode}`, !state.perSpot && 'game--totals', testGame && 'is-test', replaying && 'is-replay', fading && 'is-fading', trying && 'is-trying')}>
       {end.endPopup && over && (
@@ -257,8 +262,9 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
         <section className="board-final" aria-label="Finished board">
           <button type="button" className="outline-btn" onClick={() => { setAskReplay(false); setShowGuesses(false); }}>Back to the day's results</button>
           <p className="board-final__tag">Finished board · {state.status === 'won' ? 'solved' : 'slipped away'} · can't be changed</p>
-          <Board state={state} boatSize={boatSizeOf(state)} onTapSlot={() => {}} />
+          <Board state={state} boatSize={boatSizeOf(state)} onTapSlot={() => {}} hints={finishedHints} />
           <Legend perSpot={!!state.perSpot} onNotes={() => setNotesOpen(true)} />
+          {reviewMode && <button type="button" className="primary-btn board-final__review" onClick={() => onReview({ dateKey: state.dateKey, mode: reviewMode })}>Review with Knuth →</button>}
           {/* A long board scrolls: the way back is at the bottom too (left, where Replay sits on the right). */}
           <div className="end-actions end-actions--back">
             <button type="button" className="outline-btn" onClick={() => { setAskReplay(false); setShowGuesses(false); }}>Back</button>

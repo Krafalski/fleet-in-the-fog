@@ -16,6 +16,7 @@ Object.defineProperty(storage, 'length', { get: () => Object.keys(storage).lengt
 (globalThis as unknown as { localStorage: Storage }).localStorage = storage;
 
 import { api, devSeedResult, resetToday } from './api';
+import { loadPracticeChest } from './practiceChest';
 import { addDays } from '../rules/dates';
 import { BADGES } from '../rules/badges';
 import { boardRows, newGame } from '../rules/reducer';
@@ -653,6 +654,14 @@ describe('barnacle, starfish, sand dollar, lobsters, walruses', () => {
     expect([(await extras()).urchin.count, (await extras()).coralurchin.count]).toEqual([1, 1]);
   });
 
+  test("a practice win puts its animal in the practice chest, the first time, with the score that brought it", async () => {
+    const practice = (hints: number, dateKey: string): GameState =>
+      ({ ...newGame(dateKey, 'practice', [], { perSpot: false, slots: 5 }), status: 'won', guesses: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], hintsUsed: hints });
+    await api.recordResult(practice(4, 'practice-1'), TODAY);              // totals, score 6: the sailfish
+    await api.recordResult(practice(4, 'practice-2'), addDays(TODAY, 1)); // found again later: still the first
+    expect(loadPracticeChest()).toEqual({ 'hard:sailfish': { score: 6, on: TODAY } });
+  });
+
   test('a daily loss: the buttercup urchin comes, once a game, whatever happens after', async () => {
     expect((await api.recordResult(finished('lost'), TODAY)).buttercup).toBe(1);
     await api.recordResult({ ...finished('lost'), tries: [6] } as GameState, TODAY); // the same game's Keep trying: still one
@@ -663,6 +672,13 @@ describe('barnacle, starfish, sand dollar, lobsters, walruses', () => {
     expect((await api.recordResult(finished('won'), TODAY)).buttercup).toBe(undefined as unknown as number);
     await api.recordResult({ ...finished('lost'), rounds: 2 }, TODAY); // the win is the game that counts
     expect((await extras()).buttercupurchin.count).toBe(0);
+  });
+
+  test('the orca, seen in the harbor: saved once a game, never from practice', async () => {
+    await api.sightOrca!(finished('won', 'hard'), TODAY);
+    await api.sightOrca!(finished('won', 'hard'), TODAY); // the same game again: still one
+    await api.sightOrca!({ ...finished('won', 'hard'), mode: 'practice' } as GameState, TODAY);
+    expect((await extras()).orca).toEqual({ first: TODAY, count: 1 });
   });
 
   test('lost the first Keep trying too: a barnacle, once ever (not for the first loss alone)', async () => {

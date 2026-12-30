@@ -36,8 +36,7 @@ export function useHarborCast({ state, won, points, progress, sightings, today, 
     return () => { live = false; };
   }, [mode, today, reload]);
   const review = useReview(state);
-  if (!extras) return null;
-  return harborScene({
+  const cast = extras && harborScene({
     game: `${state.dateKey}:${mode}`, mode, today, won, score: points,
     sighted: sightings?.[sightingBucket(points, baseOf(mode))] ?? 1,
     answer: state.answer ?? [],
@@ -47,6 +46,10 @@ export function useHarborCast({ state, won, points, progress, sightings, today, 
     nextBuoy: buoyOf(nextBoatCard(trackFor(mode), progress.looksEarned, progress.ladder)),
     guesses: state.guesses.length, review,
   });
+  // When the orca comes, she's saved as a sighting too (once a game), for Your fleet's Rare sightings.
+  const orca = !!cast?.orca;
+  useEffect(() => { if (orca) api.sightOrca?.(state, today); }, [orca, state, today]);
+  return cast || null;
 }
 
 // Training's side of an Open Sea harbor, once the fleet is shown: Knuth plays the same fleet (in the worker, so the

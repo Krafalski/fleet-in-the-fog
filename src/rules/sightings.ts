@@ -29,6 +29,14 @@ export const PRACTICE_LADDERS: Record<BaseMode, Ladder> = {
   hard: { animals: [...LADDERS.hard.animals, 'octopus', 'babyturtle', 'dumbo', 'anglerfish'], beyond: 'coralurchin' },
 };
 
+// Every animal a harbor's practice can bring, in score order: what the practice chest shows (data/practiceChest.ts).
+export const practiceShelf = (base: BaseMode): CreatureKind[] => [...PRACTICE_LADDERS[base].animals, PRACTICE_LADDERS[base].beyond];
+// The score that brings a practice animal, or null for the one past the end (any higher score: kept a mystery).
+export function practiceScoreOf(base: BaseMode, kind: CreatureKind): number | null {
+  const at = PRACTICE_LADDERS[base].animals.indexOf(kind);
+  return at < 0 ? null : at + 1;
+}
+
 // A practice animal that belongs to the other harbor's daily ladder (an Open Sea animal in Bay practice, and the other
 // way round): drawn in colors of its own (art/practiceColors.ts), so it's never confused with the daily one.
 export const crossoverIn = (base: BaseMode, kind: CreatureKind): boolean =>

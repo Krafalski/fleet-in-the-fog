@@ -6,7 +6,7 @@ const storage = new Map<string, string>();
   getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => { storage.set(k, v); },
 };
 
-import { chestCounts, keepTreasures, loadChest } from './chest';
+import { chestCounts, gamesWith, keepTreasures, loadChest } from './chest';
 
 describe('the treasure chest', () => {
   test("a game's treasures are kept once, however often it's reviewed", () => {
@@ -18,5 +18,13 @@ describe('the treasure chest', () => {
   test('a broken save opens as an empty chest', () => {
     storage.set([...storage.keys()][0], '{"not a day": ["pearl"]}');
     expect(loadChest()).toEqual({});
+  });
+});
+
+describe('which games found a treasure', () => {
+  test('newest first, only the games that found it', () => {
+    const chest = { '2026-12-26:hard': ['pearl' as const], '2026-12-28:hard-noon': ['pearl' as const, 'glass' as const], '2026-12-27:hard': ['coral' as const] };
+    expect(gamesWith(chest, 'pearl')).toEqual(['2026-12-28:hard-noon', '2026-12-26:hard']);
+    expect(gamesWith(chest, 'conch')).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
-// Our solutions: the result line and badges, then both games as anchors only (no spoilers), until Reveal guesses.
-import { useState } from 'react';
+// Our solutions: the result line and badges, then both whole games, ships showing (your own rows are no secret), then
+// the race to the fleet.
 import { TrainingBoards } from './TrainingBoards';
+import { RaceCard } from './RaceCard';
 import { complete, type GameScores } from './SummaryCard';
 import { luckLine, shapeOf } from '../../rules/solver/explain';
 import type { ReviewRow } from '../../rules/solver/fromGame';
@@ -8,15 +9,16 @@ import { slotsOf } from '../../rules/reducer';
 import { TreasureDrawing } from '../../art/Treasures';
 import { TREASURES, treasureList, type Treasure } from '../../rules/treasures';
 import type { GameState } from '../../model/game';
+import type { HintCount } from '../../rules/hintCount';
 
 type Props = {
   game: GameState; helperName: string; scores: GameScores;
   found: Treasure[] | null; // this game's treasures, or null while Knuth plays
   yourRows: ReviewRow[]; helperRows: ReviewRow[]; helperSteps: number | null; // the helper's own game (null steps while it plays)
+  hints: HintCount[] | null; // the hints used on each row, when the game used any
 };
 
-export function EndCard({ game, helperName, yourRows, helperRows, helperSteps, scores, found }: Props) {
-  const [revealed, setRevealed] = useState(false);
+export function EndCard({ game, helperName, yourRows, helperRows, helperSteps, scores, found, hints }: Props) {
   const steps = game.guesses.length;
   const you = complete(scores.you), own = complete(scores.own);
   const luck = you && own ? luckLine(you, own, helperName) : null;
@@ -41,11 +43,9 @@ export function EndCard({ game, helperName, yourRows, helperRows, helperSteps, s
         {helperRows[0]?.ships && <p className="training-card__line">{helperName} opened with {shapeOf(helperRows[0].ships).toLowerCase()}.</p>}
         {luck && <p className="training-card__line">{luck}</p>}
       </section>
-      <TrainingBoards yourRows={yourRows} slots={slotsOf(game)}
-        helperTitle={`${helperName}'s own game`} helperRows={helperRows} look={revealed ? 'ships' : 'anchors'} />
-      <button type="button" className="outline-btn end-card__reveal" aria-pressed={revealed} onClick={() => setRevealed(!revealed)}>
-        {revealed ? 'Hide guesses' : 'Reveal guesses'}
-      </button>
+      <TrainingBoards yourRows={yourRows} slots={slotsOf(game)} hints={hints}
+        helperTitle={`${helperName}'s own game`} helperRows={helperRows} />
+      <RaceCard helperName={helperName} yourRows={yourRows} helperRows={helperRows} slots={slotsOf(game)} />
     </>
   );
 }

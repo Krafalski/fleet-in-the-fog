@@ -142,6 +142,7 @@
   --fog-ship-opacity: 0.3;
   --fog-spot-found-bg: var(--highlight-pale);
   --review-known-bg: var(--highlight-pale);   /* a spot every fleet left agrees on, in Training's review */
+  --review-slot: var(--line-soft);            /* a ship's slot on Training's boards */
   --review-sure-ring: var(--highlight-deep);  /* a ship surely in the fleet, its spot still open */
   --helper-rim: #3D5A80;                      /* Training's helpers: a thin rim so they stand out on the cards */
   --orca-splash: #FFFFFF;                     /* the orca's splashes and her fin's wake */
@@ -517,6 +518,7 @@
   --line: #3A3044;
   --line-dashed: #4A3F57;
   --line-soft: #5B4F69;
+  --review-slot: #6F6282;      /* Training's ship slots: lifted off the dark card so the ships stand out */
   --line-strong: #8C809B;
   --disabled: #2F2738;
   --ruled-out: #221B28;

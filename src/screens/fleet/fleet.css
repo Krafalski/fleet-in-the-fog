@@ -44,6 +44,9 @@
 
 /* Animal sightings: four across, each with its two counts (Bay, Open Sea) under it; the chosen one's note below. */
 .sightings-harbor + .sightings-harbor { margin-top: var(--space-10); }
+/* Rare sightings' groups (All waters, Bay, Open Sea, Practice): their cards keep the screen's own spacing. */
+.rare-group { display: flex; flex-direction: column; gap: var(--space-12); }
+.rare-group .sightings-harbor__title { margin: 0; }
 .sightings-harbor__title { margin: 0 0 var(--space-4); font-size: var(--fs-13); }
 .sightings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); padding: var(--space-8); border-radius: var(--radius-xl); }
 .sightings--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

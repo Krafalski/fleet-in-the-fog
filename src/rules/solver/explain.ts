@@ -48,7 +48,9 @@ export function factLine(game: GameState, row: number, left: number, who: 'You' 
   if (ruled.length) parts.push(`It ruled out ${list(ruled.map(name))}.`);
   parts.push(left === 1
     ? 'Only the fleet was left.'
-    : `${count(left)} fleets left (it could have left up to ${count(worstCase(guess, before))}).`);
+    : left === before.length
+      ? `It left the same ${count(left)} fleets as before. Playing one of them would have had a 1 in ${count(left)} chance to win.`
+      : `${count(left)} fleets left (it could have left up to ${count(worstCase(guess, before))}).`);
   return parts.join(' ');
 }
 // The hints used just before a row, each with what it did: "Lookout: the coral yacht ruled out, 266 to 120 fleets."
@@ -68,6 +70,10 @@ export function hintLines(game: GameState, row: number): string[] {
       : `Spyglass: ${name(h.ship)} in spot ${h.spot + 1}, ${count(from)} to ${count(to)} fleets.`];
   });
 }
+
+// A row's skill in words for the tables: a row that told nothing new (the same fleets left after it as before)
+// scores 0, which reads harsher than it is, so it says "No new info".
+export const skillText = (s: RowScore) => (s.bits === 0 && s.left > 1 ? 'No new info' : String(s.skill));
 
 // One tip, when one fits the row: the first that applies, or none.
 export function tipFor(game: GameState, row: number, known: Knowledge | null): string | null {

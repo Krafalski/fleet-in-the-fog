@@ -35,13 +35,14 @@ export function knownSince(byRow: Knowledge[], slots: number): (number | null)[]
 }
 
 // How each ship in a row looks once its clues are in: 'known' (every fleet left has it in this spot: it glows),
-// 'sure' (surely in the fleet, spot still open: a softer mark), 'out' (in no fleet left: dimmed), or null.
+// 'sure' (surely in the fleet, and this spot is still open: a softer mark), 'out' (in no fleet left: dimmed), or null
+// (nothing sure to say; also a ship sitting in a spot that's known to hold a different ship).
 export type SlotMark = 'known' | 'sure' | 'out' | null;
 export function slotMarks(known: Knowledge, ships: Ship[]): SlotMark[] {
   return ships.map((ship, i) => {
     if (known.spots[i] === ship) return 'known';
     if (known.ruledOut.includes(ship)) return 'out';
-    return known.atLeast[ship] > 0 ? 'sure' : null;
+    return known.atLeast[ship] > 0 && known.spots[i] === null ? 'sure' : null;
   });
 }
 

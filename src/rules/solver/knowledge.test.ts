@@ -32,6 +32,8 @@ describe("what's certain", () => {
   test("each ship in a row: glowing where it's known, softer where it's surely in, dimmed where it's out", () => {
     const k = knowledgeOf([[1, 2, 3, 3, 0], [1, 3, 2, 3, 0], [1, 3, 3, 2, 5]], 5);
     expect(slotMarks(k, [1, 3, 4, 5, 1])).toEqual(['known', 'sure', 'out', null, 'sure']);
+    // a ship in the fleet, but in a spot known to hold another ship: no "surely here" ring
+    expect(slotMarks(k, [3, 3, 4, 5, 1])[0]).toBe(null);
   });
   test('the same, in words', () => {
     const k = knowledgeOf([[1, 2, 3, 3, 0], [1, 3, 2, 3, 0], [1, 3, 3, 2, 5]], 5);

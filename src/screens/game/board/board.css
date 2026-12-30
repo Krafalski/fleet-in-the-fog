@@ -12,8 +12,9 @@
 :where(.screen.game) {
   --slots: 4; --slot-max: 66px; --slot-h: 54px; --slot-gap: 6px; --sea-pad: 6px;
   --lead: 40px; --trail: 14px; /* lead: room for the row numbers, and the word SCORE above them */
-  --board-cols: var(--lead) minmax(0, 1fr) var(--trail);
-  --slot-w: min(var(--slot-max), (100cqw - var(--lead) - var(--trail) - 2 * var(--sea-pad) - (var(--slots) - 1) * var(--slot-gap)) / var(--slots));
+  --trail-extra: 0px; /* the finished board's hint slots */
+  --board-cols: var(--lead) minmax(0, 1fr) calc(var(--trail) + var(--trail-extra));
+  --slot-w: min(var(--slot-max), (100cqw - var(--lead) - var(--trail) - var(--trail-extra) - 2 * var(--sea-pad) - (var(--slots) - 1) * var(--slot-gap)) / var(--slots));
   --fog-spot-h: calc(var(--slot-h) * 0.78);
 }
 /* The board's size comes from its number of spots (data-spots, from the game): the Open Sea's 5, and Practice's
@@ -31,6 +32,10 @@
 .board { display: flex; flex-direction: column; gap: var(--space-4); }
 .row { position: relative; display: grid; grid-template-columns: var(--board-cols); align-items: center; }
 .row__num, .row__clear { justify-self: center; }
+/* The finished board of a game with hints: a wider end column holds the marks and the two hint slots. The fog line
+   above uses the same columns, so its spots stay over the board's. */
+.screen.game:has(.board--hints) { --trail-extra: 52px; }
+.row__trail { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-4); }
 .row__num { font-size: var(--fs-14); }
 .row__clear { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
 .row__slots { display: flex; justify-content: center; min-width: 0; }

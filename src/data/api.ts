@@ -29,6 +29,7 @@ import type { DailyMode, Mode, Status } from '../model/ids';
 import type { Feedback, GameState } from '../model/game';
 import type { DayResult, PlaneBoard, PlaneChoice, PlayerRecord, RepairStock, Sighting, SightingKind } from '../model/player';
 import type { GameApi } from '../model/gameApi';
+import { keepPracticeFind } from './practiceChest';
 
 export { ARCHIVE_WINS_NEEDED, EXTRA_KINDS, resultScore } from '../rules/progress';
 
@@ -207,10 +208,13 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       // Once ever. Rare on purpose: Keep trying has 10 more rows.
       const barnacle = state.status === 'lost' && tries.length === 1 && daily && count('barnacle') === 0
         ? (sight('barnacle', key, today), true) : undefined;
-      // A practice win far past the board's rows: a sea urchin, the one thing practice counts (rules/sightings.ts).
-      // Saved with no game (practice games aren't days); its slot is the practice game, so it counts once a game.
+      // A practice win: its animal goes in the practice chest, the first time (data/practiceChest.ts). One far past
+      // the board's rows is a sea urchin, which also counts as a sighting (rules/sightings.ts), saved with no game
+      // (practice games aren't days); its slot is the practice game, so it counts once a game.
       if (!daily && state.status === 'won') {
-        const kind = practiceSightingFor(gameScore(state.guesses.length, state.hintsUsed, state.spyglassPoints ?? 0), state);
+        const score = gameScore(state.guesses.length, state.hintsUsed, state.spyglassPoints ?? 0);
+        const kind = practiceSightingFor(score, state);
+        keepPracticeFind(practiceHarbor(state), kind, score, today);
         if (kind === PRACTICE_LADDERS[practiceHarbor(state)].beyond) saveSighting(store, kind as SightingKind, state.dateKey, { game: null, on: today });
       }
       const before = record();
@@ -314,6 +318,10 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
         repairedToday: rec.repairs.some((r) => r.on === today),
         logWins: Object.values(rec.results).filter((r) => trackFor(r.mode) === trackFor(mode) && r.status === 'won' && r.playedOn !== r.dateKey).length,
       };
+    },
+
+    async sightOrca(state, today) {
+      if (!isPractice(state.mode)) sight('orca', gameOf(state), today);
     },
 
     async loadDayStats() {

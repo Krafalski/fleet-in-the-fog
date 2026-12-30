@@ -34,9 +34,10 @@ type Props = {
   frame?: Frame; // the preview page picks one; elsewhere it follows the box's shape
   parrot?: boolean; // the result was copied to share: the parrot perches by the lighthouse
   onReview?: () => void; // the diver's deep dive: opens Training for this game
+  onFleet?: () => void;  // the lighthouse's note: opens Your fleet
 };
 
-export function HarborScene({ cast, frame: forced, parrot = false, onReview }: Props) {
+export function HarborScene({ cast, frame: forced, parrot = false, onReview, onFleet }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useFrame(box, forced);
   const stage = STAGES[frame];
@@ -102,7 +103,7 @@ export function HarborScene({ cast, frame: forced, parrot = false, onReview }: P
         )}
       </div>
       {teach.pill && <TapHint />}
-      {tap.showing && <TapNote key={tap.showing.id} shown={tap.showing} onClose={tap.close} onReview={onReview} />}
+      {tap.shown.map((s) => <TapNote key={s.id} shown={s} onClose={() => tap.close(s.id)} onReview={onReview} onFleet={onFleet} />)}
       {/* The teaching ring is drawn inside the scene (TapRing), just after the thing it circles. */}
       <svg className="drawing" viewBox={`0 0 ${stage.w} ${stage.h}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" onClick={tap.onTap}>
         <SceneFilters />

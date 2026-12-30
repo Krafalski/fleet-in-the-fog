@@ -11,12 +11,12 @@ import type { Helper, ReviewStep } from '../../../rules/review';
 import type { GameState } from '../../../model/game';
 import { gameShownBy, type HelperRows } from './useHelperRows';
 
-// Whose row: yours, the helper's from your clues, or a row of the helper's own game.
-export type Who = 'you' | 'clues' | 'own';
+// Whose row: yours, or a row of the helper's own game.
+export type Who = 'you' | 'own';
 export type ScoreFor = (who: Who, row: number) => RowScore | null; // null while worked out
 
 export function useRowScores(game: GameState | null | undefined, key: string, helper: Helper, shown: ReviewStep | undefined,
-  { pickFor, gameOf }: HelperRows): ScoreFor {
+  { gameOf }: HelperRows): ScoreFor {
   const [fields, setFields] = useState<Record<string, Field>>({});
   const own = gameOf('own');
   const ownRows = useMemo(() => own?.map((r) => r.ships!) ?? null, [own]);
@@ -33,8 +33,6 @@ export function useRowScores(game: GameState | null | undefined, key: string, he
     if (overall && ownRows) ownRows.forEach((_, row) => ask('own', row, ownRows));
   }, [game, key, helper, fieldRows, overall, ownRows]);
 
-  const picks = game?.guesses.map((_, row) => pickFor(row)?.ships ?? null) ?? [];
-  const pickKey = picks.map((p) => p?.join('') ?? '').join('|'); // stands for the picks in the memo below
   const scores = useMemo(() => {
     const out: Record<string, RowScore> = {};
     if (!game) return out;
@@ -43,13 +41,12 @@ export function useRowScores(game: GameState | null | undefined, key: string, he
       const field = fields[`${base}:you:${row}`];
       if (!field) return;
       out[`you:${row}`] = scoreRow(game, row, field);
-      if (picks[row]) out[`clues:${row}`] = scoreRow(game, row, field, picks[row]!);
     });
     ownRows?.forEach((guess, row) => {
       const field = fields[`${base}:own:${row}`];
       if (field) out[`own:${row}`] = scoreRow(game, row, field, guess, ownRows);
     });
     return out;
-  }, [game, key, helper, fields, pickKey, ownRows]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [game, key, helper, fields, ownRows]);
   return (who, row) => scores[`${who}:${row}`] ?? null;
 }

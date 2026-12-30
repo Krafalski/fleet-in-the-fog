@@ -57,7 +57,8 @@
 .board-final { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-10) 0; container-type: inline-size; }
 .board-final > .outline-btn { align-self: flex-start; }
 .board-final__tag { font-size: var(--fs-12); text-align: center; }
-.board-final .board { pointer-events: none; }
+.board-final .board .sea { pointer-events: none; } /* the ships can't be changed; the hint slots can still be tapped */
+.board-final__review { align-self: center; width: auto; min-height: 44px; padding: 0 var(--space-24); }
 .test-tag { align-self: center; padding: var(--space-2) var(--space-10); font-size: var(--fs-12); }
 
 }

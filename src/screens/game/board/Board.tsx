@@ -2,7 +2,7 @@
 // Each row is one strip of water with the ships floating in it.
 // Scrolls when there are more rows than fit, and keeps the current row in view.
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { boardRows, firstTryRows, slotsOf, tryOfRow } from '../../../rules/reducer';
 import { WaveSlot } from './WaveSlot';
 import { BannerPlane } from './BannerPlane';
@@ -10,6 +10,8 @@ import { notePlaneFlight, planeMayFly } from '../../../data/api';
 import { FLAG_TAP } from '../../../dev/flags';
 import { SpotMarks } from './SpotMarks';
 import { Pegs } from '../../../game-pieces/Pegs';
+import { HintSlots } from '../../../game-pieces/HintSlots';
+import type { HintCount } from '../../../rules/hintCount';
 import type { GameState } from '../../../model/game';
 import type { PlaneBoard } from '../../../model/player';
 import { cx } from '../../../ui/cx';
@@ -24,9 +26,10 @@ type Props = {
   practice?: boolean; // for counting the No match plane per board
   lastRow?: 'won' | 'lost' | 'playing'; // set for a moment when the game ends, to light up the final row
   onClearRow?: () => void; // the little ✕ on the row you're building: take its ships off
+  hints?: HintCount[] | null; // the finished board: the hints used on each row, shown at its end
 };
 
-export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow, onClearRow, practice }: Props) {
+export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow, onClearRow, practice, hints }: Props) {
   const slots = slotsOf(state);
   const planeBoard: PlaneBoard = `${practice ? 'practice-' : ''}${state.perSpot ? 'bay' : 'sea'}`;
   const maxGuesses = boardRows(state);
@@ -162,16 +165,25 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
           </div>
         </div>
         {/* With marks under each ship, the end of the row stays empty (older saved rows without marks still show totals). */}
-        {state.perSpot && !(isPast && !state.feedback[r]?.spots)
-          ? <div className="pegs pegs--none" aria-hidden="true" />
-          : <Pegs feedback={isPast ? state.feedback[r] : null} slots={slots} reveal={r === newestRow} />}
+        {/* The finished board puts the row's hint slots after its marks, in the same end column (widened for them). */}
+        <Trail hints={hints && isPast ? hints[r] : null}>
+          {state.perSpot && !(isPast && !state.feedback[r]?.spots)
+            ? <div className="pegs pegs--none" aria-hidden="true" />
+            : <Pegs feedback={isPast ? state.feedback[r] : null} slots={slots} reveal={r === newestRow} />}
+        </Trail>
         {r === 0 && plane && <BannerPlane onDone={() => setPlane(false)} />}
       </div>,
     );
   }
   // The end of the game: on a win the fleet turns and sails home (left, toward the harbor); on a loss it shrinks into the fog.
   const ending = lastRow ? (lastRow === 'won' ? 'is-sailing' : 'is-sinking') : null;
-  return <div className={cx('board', state.perSpot && 'board--per-spot', ending)} style={{ ['--end-hold' as string]: `${END_HOLD_MS}ms` } as CSSProperties}>{rows}</div>;
+  return <div className={cx('board', state.perSpot && 'board--per-spot', hints && 'board--hints', ending)} style={{ ['--end-hold' as string]: `${END_HOLD_MS}ms` } as CSSProperties}>{rows}</div>;
+}
+
+// A row's end column: its marks, and on the finished board its hint slots beside them.
+function Trail({ hints, children }: { hints: HintCount | null; children: ReactNode }) {
+  if (!hints) return <>{children}</>;
+  return <div className="row__trail">{children}<HintSlots count={hints} /></div>;
 }
 
 // One layer of water running the whole width of a row. The back layer sits behind the ships,

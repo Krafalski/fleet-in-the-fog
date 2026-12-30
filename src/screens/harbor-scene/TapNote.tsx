@@ -7,7 +7,7 @@ const EDGE = 12; // the least room between a note and the harbor's edge
 const ROOM_ABOVE = 96; // a tap nearer the top than this opens the note below
 
 // onReview: a note that leads into Training (the diver's) gets a button for it.
-export function TapNote({ shown, onClose, onReview }: { shown: ShownNote; onClose: () => void; onReview?: () => void }) {
+export function TapNote({ shown, onClose, onReview, onFleet }: { shown: ShownNote; onClose: () => void; onReview?: () => void; onFleet?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState<number | null>(null);
   const below = shown.y < ROOM_ABOVE;
@@ -29,6 +29,9 @@ export function TapNote({ shown, onClose, onReview }: { shown: ShownNote; onClos
       <span>{shown.note.line}</span>
       {shown.note.action === 'review' && onReview && (
         <button type="button" className="primary-btn tap-note__action" onClick={(e) => { e.stopPropagation(); onReview(); }}>Take a deep dive</button>
+      )}
+      {shown.note.action === 'fleet' && onFleet && (
+        <button type="button" className="primary-btn tap-note__action" onClick={(e) => { e.stopPropagation(); onFleet(); }}>See your fleet</button>
       )}
     </div>
   );

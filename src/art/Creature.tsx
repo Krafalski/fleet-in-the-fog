@@ -8,6 +8,7 @@ import type { ColorSwap } from './practiceColors';
 import type { BaseMode, CreatureKind } from '../model/ids';
 import { cx } from '../ui/cx';
 import { urchinDrawing } from './Urchins';
+import { OrcaDrawing } from './Orca';
 
 export type CreatureLook = 'color' | 'locked';
 
@@ -348,6 +349,7 @@ const DRAWINGS: Record<CreatureKind, ReactElement> = {
   urchin: urchinDrawing('urchin'),
   coralurchin: urchinDrawing('coralurchin'),
   buttercupurchin: urchinDrawing('buttercupurchin'),
+  orca: <OrcaDrawing />,
 };
 
 // The Open Sea's versions of animals both harbors share (rules/sightings.ts): a blue whale with a shimmering spout,

@@ -1,5 +1,5 @@
 // The helper's rows, from the worker (data/solver.ts), requested as each step needs them: its pick at every row up to
-// the one shown (from your clues), and its whole games (from your opener, or from scratch). Each row's numbers are
+// the one after the one shown (from your clues: the last is its next row), and its whole games (from your opener, or from scratch). Each row's numbers are
 // worked out once, when it arrives. Answers that come back after you've stepped on are still kept, so stepping back
 // shows them at once.
 import { useEffect, useState } from 'react';
@@ -23,7 +23,9 @@ export const gameShownBy = (step: ReviewStep | undefined): HelperGame | null =>
 export function useHelperRows(game: GameState | null | undefined, key: string, helper: Helper, shown: ReviewStep | undefined): HelperRows {
   const [picks, setPicks] = useState<Record<string, ReviewRow>>({});
   const [games, setGames] = useState<Record<string, ReviewRow[]>>({});
-  const lastRow = shown?.kind === 'row' ? shown.row : -1;
+  // Up to the row after the one shown, unless the one shown found the fleet (nothing comes after a win).
+  const lastRow = shown?.kind !== 'row' ? -1
+    : shown.row === (game?.guesses.length ?? 0) - 1 && game?.status === 'won' ? shown.row : shown.row + 1;
   useEffect(() => {
     if (!game) return;
     for (let row = 0; row <= lastRow; row++) {

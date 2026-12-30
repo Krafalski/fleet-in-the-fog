@@ -45,7 +45,7 @@ function decided(out: unknown, pastDays: boolean): unknown {
   delete p.ladder;
   delete p.visitors; // the weekday visitors: v1 had none
   delete p.trophy; delete p.cups; // the Fleet Admiral cup retired for the year's cups: v1 had the one, v2 the others
-  if (p.extras) { delete p.extras.urchin; delete p.extras.coralurchin; delete p.extras.buttercupurchin; } // the urchins: v1 had none
+  if (p.extras) { delete p.extras.urchin; delete p.extras.coralurchin; delete p.extras.buttercupurchin; delete p.extras.orca; } // the urchins and the orca: v1 had none
   delete p.repairsDone; delete p.bestStreak; // v2 only: repairs retire after the streak months; the best streak
   for (const field of ['looksEarned', 'looksEarnedBy']) {
     p[field] = Object.fromEntries(Object.entries(p[field] as Record<string, string>).filter(([key]) => !/:(sea|jewel)$/.test(key)));
