@@ -133,3 +133,19 @@
 .day-game__review { align-self: stretch; min-height: 44px; margin-left: var(--space-8); border-radius: var(--radius-pill); border: 1px solid var(--line-strong); font-size: var(--fs-13); }
 
 }
+
+/* Training's welcome card and the marks key (WelcomeCard.tsx, MarksKey.tsx). */
+.welcome-card { display: flex; flex-direction: column; gap: var(--space-8); }
+.welcome-card p, .welcome-card h2 { margin: 0; }
+.welcome-card h3, .marks-key h3 { margin: var(--space-8) 0 0; font-size: var(--fs-15); }
+:is(.welcome-card__list, .marks-key__list) { display: flex; flex-direction: column; gap: var(--space-10); padding: 0; margin: var(--space-4) 0 0; list-style: none; }
+:is(.welcome-card__list, .marks-key__list) li { display: flex; align-items: center; gap: var(--space-10); font-size: var(--fs-14); }
+:is(.welcome-card__list, .marks-key__list) li > :first-child { flex: none; display: grid; place-items: center; width: 44px; }
+.marks-key__list .review-row__slot { flex: none; max-width: none; }
+.marks-key__num { font-variant-numeric: tabular-nums; }
+.welcome-card__never { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; font-size: var(--fs-14); }
+.welcome-card__never input { width: 20px; height: 20px; }
+/* Under the boards: a quiet link until opened. */
+.marks-key--link summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: var(--fw-semibold); }
+.marks-key--link[open] summary { margin-bottom: var(--space-4); }
+

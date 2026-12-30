@@ -12,8 +12,9 @@ import { QUIET_AFTER_WINS, setDescriptions } from '../../data/tips';
 import { planeIsOn, setPlaneChoice } from '../../data/api';
 import type { Look } from '../../model/settings';
 import { usePrefs } from '../../data/usePrefs';
-import { loadPrefs, savePrefs } from '../../data/prefs';
+import { loadPrefs, savePrefs, welcomeOn, WELCOME_TIMES } from '../../data/prefs';
 import { descriptionsShown } from '../../data/tips';
+import { HelperArt } from '../../art/Helpers';
 
 export function Settings() {
   const prefs = usePrefs();
@@ -52,6 +53,13 @@ export function Settings() {
         line={prefs.animalMoves
           ? 'The albatross flies in and the lobster climbs up the rows. Tap to turn their moves off.'
           : 'They just appear by the score. Tap to turn their moves back on.'} />
+      <InfoCard variant="switch" switchOn={welcomeOn(prefs)} lit={welcomeOn(prefs)}
+        onClick={() => savePrefs({ ...loadPrefs(), trainingWelcome: welcomeOn(prefs) ? WELCOME_TIMES : 0 })}
+        art={<HelperArt helper="knuth" size={36} />}
+        title={`Training's welcome · ${welcomeOn(prefs) ? 'On' : 'Off'}`}
+        line={welcomeOn(prefs)
+          ? 'Opening Training shows the helpers, the treasures and what the marks mean. Tap to turn it off.'
+          : 'Tap to show it again the next three times you open Training.'} />
     </>
   );
 }

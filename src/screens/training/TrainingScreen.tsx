@@ -2,7 +2,7 @@
 // Opened from the results' This game card or a Harbor log row; Back returns there.
 // The screen only shows: the state comes from useTraining, and each step's parts are their own components.
 // Placeholders ([…] and —) stand where the numbers and words will go.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EndCard } from './EndCard';
 import { HelperPick } from './HelperPick';
 import { TreasureChest } from './TreasureShelf';
@@ -18,6 +18,9 @@ import { helperBoard } from '../../rules/nextRow';
 import { anyHints, hintsAt, hintsInAll } from '../../rules/hintCount';
 import { slotsOf } from '../../rules/reducer';
 import { cx } from '../../ui/cx';
+import { WelcomeCard } from './WelcomeCard';
+import { MarksKeyLink } from './MarksKey';
+import { loadPrefs, savePrefs, welcomeOn, WELCOME_TIMES } from '../../data/prefs';
 
 type Props = { board: ReviewBoard; backLabel: string; onBack: () => void };
 
@@ -33,6 +36,20 @@ export function TrainingScreen({ board, backLabel, onBack }: Props) {
     const row = document.querySelector('.review-board--you .review-row.is-step');
     if (row && row.getBoundingClientRect().bottom > window.innerHeight) row.scrollIntoView({ block: 'nearest' });
   }, [at]);
+
+  // The welcome card, the first few times Training opens (each open counts once).
+  const [welcome, setWelcome] = useState(() => welcomeOn(loadPrefs()));
+  const counted = useRef(false); // once per open, even when React runs the effect twice in development
+  useEffect(() => {
+    const prefs = loadPrefs();
+    if (counted.current || !welcomeOn(prefs)) return;
+    counted.current = true;
+    savePrefs({ ...prefs, trainingWelcome: prefs.trainingWelcome + 1 });
+  }, []);
+  const startReview = (never: boolean) => {
+    if (never) savePrefs({ ...loadPrefs(), trainingWelcome: WELCOME_TIMES });
+    setWelcome(false);
+  };
 
   const step = training.status === 'ready' ? training.steps[at] : null;
   const hasBoards = step !== null && step.kind !== 'summary';
@@ -50,7 +67,8 @@ export function TrainingScreen({ board, backLabel, onBack }: Props) {
       </div>
       {training.status === 'loading' && <p className="training__note">Loading your game…</p>}
       {training.status === 'missing' && <p className="training__note">This game isn't saved on this device, so it can't be reviewed.</p>}
-      {training.status === 'ready' && step && (
+      {training.status === 'ready' && welcome && <div className="training__body"><WelcomeCard onStart={startReview} /></div>}
+      {training.status === 'ready' && step && !welcome && (
         <>
           <p className="visually-hidden" aria-live="polite">{stepLabel(step)}, step {at + 1} of {training.steps.length}</p>
           <div className="training__body">{stepBody(step, training, helperName(training.helper))}</div>
@@ -87,6 +105,7 @@ function stepBody(step: ReviewStep, { game, steps: allSteps, goTo, yours, pickFo
         <>
           <TrainingBoards {...boards} helperTitle={`${name}, from your clues`} step={step.row} yourRows={yours} onYourRow={toRow}
             helperRows={helper.rows} helperCopies={helper.copies} helperLine={helper.line} />
+          <MarksKeyLink />
           <RowNotes game={game} row={step.row} rows={yours} scores={scores('you', step.row + 1)} />
         </>
       );

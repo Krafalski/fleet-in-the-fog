@@ -204,6 +204,7 @@ const CHECKS: Record<string, (v: unknown) => Problems> = {
     if (v.shareKeyFor !== undefined && typeof v.shareKeyFor !== 'string') say(o, 'prefs', 'shareKeyFor is not text');
     if (v.descriptions !== undefined && !known(DESCRIPTIONS)(v.descriptions)) say(o, 'prefs', 'descriptions is not auto, on or off');
     if (v.winsSeen !== undefined && !isCount(v.winsSeen)) say(o, 'prefs', 'winsSeen is not a count');
+    if (v.trainingWelcome !== undefined && !isCount(v.trainingWelcome)) say(o, 'prefs', 'trainingWelcome is not a count');
     if (v.harborTips !== undefined && !(isObject(v.harborTips) && typeof v.harborTips.since === 'string' && Array.isArray(v.harborTips.taught)
       && v.harborTips.taught.every((k: unknown) => typeof k === 'string') && typeof v.harborTips.anyTap === 'boolean')) say(o, 'prefs', 'harborTips is not { since, taught, anyTap }');
     return o;
