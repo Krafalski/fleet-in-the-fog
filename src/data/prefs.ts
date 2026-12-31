@@ -7,7 +7,7 @@ import { NO_TIPS_YET } from '../rules/harborTeaching';
 
 const KEY = `${STORE}:prefs`;
 
-const DEFAULTS: Prefs = { carry: true, notesTip: false, look: 'auto', shareKeyFor: '', descriptions: 'auto', winsSeen: 0, harborTips: NO_TIPS_YET, animalMoves: true, trainingWelcome: 0 };
+const DEFAULTS: Prefs = { carry: true, notesTip: false, look: 'auto', shareKeyFor: '', descriptions: 'auto', winsSeen: 0, harborTips: NO_TIPS_YET, animalMoves: true, trainingWelcome: 0, flagFill: true };
 
 // Training's welcome card opens this many times, then stays away (unless Settings brings it back).
 export const WELCOME_TIMES = 3;

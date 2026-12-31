@@ -2,7 +2,8 @@
 // treasures it holds; tap it for the shelf, every treasure with its count, the ones not found yet faded. Each one on
 // the shelf can be picked: the box under the shelf says what it's for and which games found it, or, before any, how
 // to find one. The chest opens on the first treasure found. Its contents come from data/chest.ts.
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useClickAway } from '../../ui/useClickAway';
 import { ChestDrawing, TreasureDrawing } from '../../art/Treasures';
 import { TREASURES, type Treasure } from '../../rules/treasures';
 import { chestCounts, gamesWith, type Chest } from '../../data/chest';
@@ -21,11 +22,13 @@ function foundIn(games: string[]) {
 export function TreasureChest({ chest }: { chest: Chest }) {
   const counts = chestCounts(chest);
   const [open, setOpen] = useState(false);
+  const closeChest = useCallback(() => setOpen(false), []);
+  const box = useClickAway<HTMLDivElement>(open, closeChest);
   const [picked, setPicked] = useState<Treasure>(() => TREASURES.find((t) => counts[t.kind])?.kind ?? TREASURES[0].kind);
   const total = TREASURES.reduce((sum, t) => sum + counts[t.kind], 0);
   const shown = TREASURES.find((t) => t.kind === picked)!;
   return (
-    <div className="chest-pick">
+    <div className="chest-pick" ref={box}>
       <button type="button" className="outline-btn chest-pick__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <ChestDrawing /> <span className="visually-hidden">Treasure chest:</span> {total}
       </button>

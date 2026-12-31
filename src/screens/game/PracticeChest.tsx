@@ -2,7 +2,8 @@
 // animals you've found of all of them; tap it for the shelf, the Bay's practice animals and the Open Sea's, each in its
 // practice colors, the ones not found yet greyed. Pick one: the box at the top says the score that found it and
 // when, or the score that brings it (the sea urchins stay a mystery). Its contents come from data/practiceChest.ts.
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useClickAway } from '../../ui/useClickAway';
 import { ChestDrawing } from '../../art/Treasures';
 import { Creature } from '../../art/Creature';
 import { PRACTICE_COLORS } from '../../art/practiceColors';
@@ -20,6 +21,8 @@ export function PracticeChest() {
   const chest = loadPracticeChest(); // read each time it's drawn, so a new find shows straight away
   const found = HARBORS.reduce((n, h) => n + practiceShelf(h.harbor).filter((k) => chest[findKey(h.harbor, k)]).length, 0);
   const [open, setOpen] = useState(false);
+  const closeChest = useCallback(() => setOpen(false), []);
+  const box = useClickAway<HTMLDivElement>(open, closeChest);
   const firstFound = HARBORS.flatMap((h) => practiceShelf(h.harbor).map((kind) => ({ harbor: h.harbor, kind }))).find((p) => chest[findKey(p.harbor, p.kind)]);
   const [picked, setPicked] = useState<{ harbor: BaseMode; kind: CreatureKind }>(firstFound ?? { harbor: 'easy', kind: practiceShelf('easy')[0] });
   const { harbor: pickedHarbor, kind: pickedKind }: { harbor: BaseMode; kind: CreatureKind } = picked;
@@ -28,7 +31,7 @@ export function PracticeChest() {
   const score = practiceScoreOf(pickedHarbor, pickedKind);
   const where = HARBORS.find((h) => h.harbor === pickedHarbor)!.title;
   return (
-    <div className="chest-pick">
+    <div className="chest-pick" ref={box}>
       <button type="button" className="outline-btn chest-pick__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <ChestDrawing /> <span className="visually-hidden">Practice chest:</span> {found} of {TOTAL}
       </button>

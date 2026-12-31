@@ -794,3 +794,20 @@ describe('a finished day whose board is not on this device', () => {
     expect(game.rounds).toBe(1);
   });
 });
+
+describe('the Lookout', () => {
+  test('skips ships a row with no anchors already ruled out, and runs out when none are left', async () => {
+    const game = newGame('2026-12-30', 'hard');
+    const { code } = puzzleForDate('2026-12-30', 'hard');
+    const ships = MODES.hard.ships;
+    const notIn = [...Array(ships).keys()].filter((s) => !code.includes(s)) as Ship[];
+    const first = await api.askHint(game);
+    expect(first).toBe(notIn[0]);
+    // a row of only that ship found nothing: the Lookout names the next one
+    const row = Array(code.length).fill(notIn[0]) as Ship[];
+    const shown = { ...game, guesses: [row], feedback: [{ exact: 0, near: 0 }] };
+    expect(await api.askHint(shown)).toBe(notIn[1] ?? null);
+    const all = { ...game, guesses: notIn.map((s) => Array(code.length).fill(s) as Ship[]), feedback: notIn.map(() => ({ exact: 0, near: 0 })) };
+    expect(await api.askHint(all)).toBe(null);
+  });
+});

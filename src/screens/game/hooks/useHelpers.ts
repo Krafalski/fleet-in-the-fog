@@ -13,13 +13,13 @@ import type { SpyglassCheck } from '../../../model/views';
 const JUST_OUT_MS = 800; // how long a ruled-out ship's button lights up
 
 export function useHelpers(state: GameState, today: string, practice: boolean, dispatch: Dispatch<Action>, say: (line: string) => void) {
-  // Lookouts run out once every ship that isn't in the fleet is greyed out.
+  // Lookouts run out once every ship that isn't in the fleet is greyed out, by a Lookout or by a row with no anchors.
   const [hintsLeft, setHintsLeft] = useState(true);
   useEffect(() => {
     let live = true;
     api.askHint(state).then((ship) => { if (live) setHintsLeft(ship !== null); });
     return () => { live = false; };
-  }, [state.ruledOut.length, state.dateKey, state.mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state.ruledOut.length, state.guesses.length, state.dateKey, state.mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const [justOut, setJustOut] = useState<Ship | null>(null);
 
   // A helper that's still on its way: a second tap in that moment is ignored, so it's never used twice.

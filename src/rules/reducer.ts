@@ -39,7 +39,7 @@ export type Action =
   | { type: 'BACKSPACE' }                  // keyboard: clear the chosen spot, or else take off the rightmost ship (spyglass ships stay)
   | { type: 'MOVE_CURSOR'; by: -1 | 1 }    // keyboard arrows: choose the spot to the left or right (skips spyglass ships)
   // carry: start the next row with the ships that were in the right spot (Easy and per-spot Practice only).
-  | { type: 'GUESS_SCORED'; guess: Ship[]; feedback: Feedback; status: Status; answer: Ship[] | null; carry?: boolean }
+  | { type: 'GUESS_SCORED'; guess: Ship[]; feedback: Feedback; status: Status; answer: Ship[] | null; carry?: boolean; flagFill?: boolean }
   | { type: 'HINT_GIVEN'; ship: Ship }
   | { type: 'REPLAY' }
   | { type: 'KEEP_TRYING'; carry?: boolean } // after a loss: 10 more rows under the old ones, same puzzle (carry: like GUESS_SCORED)
@@ -47,6 +47,7 @@ export type Action =
   | { type: 'REVEAL' }                     // after a loss: lift the fog and show the fleet
   | { type: 'TOGGLE_OUT'; ship: Ship; greyed?: boolean } // long press on a ship button: grey it out, or (if greyed now, by hand or by flags) back in
   | { type: 'NOTE'; row: number; spot: number } // flag a ship in a finished row: next flag in the cycle
+  | { type: 'FLAG_FILL'; row: number; spot: number } // a ● flag that's still up puts its ship in the same, empty spot of the row being built
   | { type: 'MOVE_SHIP'; from: number; to: number } // drag a ship in the current row: swaps with whatever is there
   | { type: 'SPYGLASS'; spot: number; ship: Ship; cost: number } // lock a right-spot ship in place
   | { type: 'LOAD'; state: GameState };
@@ -212,9 +213,22 @@ export function reducer(state: GameState, action: Action): GameState {
       if (action.row >= state.guesses.length) return state; // finished rows only
       const key = `${action.row}:${action.spot}`;
       const notes = { ...(state.notes ?? {}) };
-      const next = NOTE_CYCLE[(NOTE_CYCLE.indexOf(notes[key]) + 1) % NOTE_CYCLE.length];
+      // A moved flag goes on to ○, the way ● does: cycling it off and back to ● starts it fresh.
+      const at = notes[key] === 'moved' ? NOTE_CYCLE.indexOf('exact') : NOTE_CYCLE.indexOf(notes[key]);
+      const next = NOTE_CYCLE[(at + 1) % NOTE_CYCLE.length];
       if (next) notes[key] = next; else delete notes[key];
       return { ...state, notes };
+    }
+
+    case 'FLAG_FILL': {
+      // Only when the flag is still ● (tapping on to the next flag in the meantime cancels it), the spot is empty,
+      // and the ship can still be played.
+      const ship = state.guesses[action.row]?.[action.spot];
+      if (state.status !== 'playing' || state.notes?.[`${action.row}:${action.spot}`] !== 'exact' || ship == null) return state;
+      if (state.current[action.spot] !== null || isLocked(state, action.spot) || state.ruledOut.includes(ship)) return state;
+      const current = [...state.current];
+      current[action.spot] = ship;
+      return { ...state, current };
     }
 
     case 'MOVE_SHIP': {
@@ -228,18 +242,22 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'CLEAR_ROW':
       return { ...state, current: startRow(state), cursor: null };
 
-    case 'GUESS_SCORED':
+    case 'GUESS_SCORED': {
+      const notes = movedFlags(state.notes ?? {}, state.guesses, action.guess);
+      const carried = action.carry && action.feedback.spots
+        ? action.guess.map((ship, i) => (action.feedback.spots![i] === 'exact' || isLocked(state, i) ? ship : null))
+        : startRow(state);
       return {
         ...state,
         guesses: [...state.guesses, action.guess],
         feedback: [...state.feedback, action.feedback],
-        current: action.carry && action.feedback.spots
-          ? action.guess.map((ship, i) => (action.feedback.spots![i] === 'exact' || isLocked(state, i) ? ship : null))
-          : startRow(state),
+        notes,
+        current: action.flagFill && action.status === 'playing' ? fillFromFlags(carried, notes, state.guesses, state.ruledOut) : carried,
         cursor: null,
         status: action.status,
         answer: action.answer,
       };
+    }
 
     case 'SPYGLASS': {
       if (isLocked(state, action.spot)) return state;
@@ -284,13 +302,37 @@ export function noMatchShips(state: Pick<GameState, 'guesses' | 'feedback'>): Sh
   return [...out];
 }
 
+// A ● flag turns steel blue (moved) for good when a row logged after it doesn't have its ship in that spot.
+export function movedFlags(notes: Record<string, NoteFlag>, guesses: Ship[][], logged: Ship[]): Record<string, NoteFlag> {
+  const out = { ...notes };
+  for (const [key, flag] of Object.entries(notes)) {
+    if (flag !== 'exact') continue;
+    const [row, spot] = key.split(':').map(Number);
+    if (logged[spot] !== guesses[row]?.[spot]) out[key] = 'moved';
+  }
+  return out;
+}
+
+// Each new row starts with the ships of the ● flags still up, in their spots: only empty spots, and only ships that
+// can still be played. A steel-blue (moved) flag doesn't fill; taking a flag down stops it, and leaves placed ships.
+export function fillFromFlags(row: (Ship | null)[], notes: Record<string, NoteFlag>, guesses: Ship[][], ruledOut: Ship[]): (Ship | null)[] {
+  const out = [...row];
+  for (const [key, flag] of Object.entries(notes)) {
+    if (flag !== 'exact') continue;
+    const [r, spot] = key.split(':').map(Number);
+    const ship = guesses[r]?.[spot];
+    if (ship != null && out[spot] === null && !ruledOut.includes(ship)) out[spot] = ship;
+  }
+  return out;
+}
+
 export function flaggedOut(state: Pick<GameState, 'guesses' | 'notes'>): Ship[] {
   const notes = state.notes ?? {};
   const inFleet = new Set<Ship>();
   for (const [key, flag] of Object.entries(notes)) {
     const [row, spot] = key.split(':').map(Number);
     const ship = state.guesses[row]?.[spot];
-    if (ship != null && (flag === 'exact' || flag === 'near')) inFleet.add(ship);
+    if (ship != null && (flag === 'exact' || flag === 'moved' || flag === 'near')) inFleet.add(ship);
   }
   const out = new Set<Ship>();
   state.guesses.forEach((guess, row) => {

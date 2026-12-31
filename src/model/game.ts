@@ -42,7 +42,8 @@ export type GameState = {
 };
 
 // ● sure it's right here · ○ in the fleet but somewhere else · ✕ not in the fleet (same idea as the anchors)
-export type NoteFlag = 'exact' | 'near' | 'no';
+// moved: a ● flag whose ship a later row didn't keep in that spot (steel blue). It stays until the flag is cycled off.
+export type NoteFlag = 'exact' | 'near' | 'no' | 'moved';
 
 // A Lookout ruled a ship out, or a spyglass pinned a ship in its spot (the solver's clue shapes, plus the row).
 export type HintUse =

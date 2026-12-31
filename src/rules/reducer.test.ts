@@ -382,3 +382,39 @@ describe('✕ flags and the tray', () => {
     expect([s.markedOut, s.markedIn]).toEqual([[], []]);
   });
 });
+
+describe('right-spot flags', () => {
+  const base = (): GameState => ({ ...newGame('2026-12-30', 'hard'), guesses: [[3, 1, 4, 1, 5]], feedback: [{ exact: 1, near: 0 }] });
+  test('a ● flag fills its empty spot in the row being built, and only while it is still ●', () => {
+    let g = reducer(base(), { type: 'NOTE', row: 0, spot: 2 });
+    g = reducer(g, { type: 'FLAG_FILL', row: 0, spot: 2 });
+    expect(g.current[2]).toBe(4);
+    const moved = reducer(reducer(base(), { type: 'NOTE', row: 0, spot: 2 }), { type: 'NOTE', row: 0, spot: 2 }); // on to ○
+    expect(reducer(moved, { type: 'FLAG_FILL', row: 0, spot: 2 }).current[2]).toBe(null);
+  });
+  test('a filled spot is left alone', () => {
+    let g = reducer(base(), { type: 'PICK_SHIP', ship: 0 });
+    g = reducer(reducer(g, { type: 'NOTE', row: 0, spot: 0 }), { type: 'FLAG_FILL', row: 0, spot: 0 });
+    expect(g.current[0]).toBe(0);
+  });
+  test('logging a row without the flagged ship there turns the flag steel blue for good, until cycled', () => {
+    const g = reducer(base(), { type: 'NOTE', row: 0, spot: 2 });
+    const logged = reducer(g, { type: 'GUESS_SCORED', guess: [0, 0, 0, 0, 0], feedback: { exact: 0, near: 0 }, status: 'playing', answer: null });
+    expect(logged.notes['0:2']).toBe('moved');
+    const kept = reducer(g, { type: 'GUESS_SCORED', guess: [0, 0, 4, 0, 0], feedback: { exact: 1, near: 0 }, status: 'playing', answer: null });
+    expect(kept.notes['0:2']).toBe('exact');
+    const cycled = [1, 2, 3].reduce((s) => reducer(s, { type: 'NOTE', row: 0, spot: 2 }), logged); // ○, ✕, off
+    expect(cycled.notes['0:2']).toBeUndefined();
+    expect(reducer(cycled, { type: 'NOTE', row: 0, spot: 2 }).notes['0:2']).toBe('exact');
+  });
+  test('a ● flag still up fills each new row; one taken down or moved does not', () => {
+    let g = reducer(base(), { type: 'NOTE', row: 0, spot: 2 });
+    g = reducer(g, { type: 'GUESS_SCORED', guess: [0, 0, 4, 0, 0], feedback: { exact: 1, near: 0 }, status: 'playing', answer: null, flagFill: true });
+    expect(g.current[2]).toBe(4);
+    const off = reducer(g, { type: 'GUESS_SCORED', guess: [0, 0, 4, 0, 0], feedback: { exact: 1, near: 0 }, status: 'playing', answer: null });
+    expect(off.current[2]).toBe(null);
+    const moved = reducer({ ...g, current: [0, 0, 1, 0, 0] }, { type: 'GUESS_SCORED', guess: [0, 0, 1, 0, 0], feedback: { exact: 0, near: 0 }, status: 'playing', answer: null, flagFill: true });
+    expect(moved.notes['0:2']).toBe('moved');
+    expect(moved.current[2]).toBe(null);
+  });
+});

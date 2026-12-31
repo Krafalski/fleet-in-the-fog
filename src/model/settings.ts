@@ -17,5 +17,6 @@ export type HarborTips = { since: string; taught: string[]; anyTap: boolean };
 // animalMoves: the albatross flies in and the lobster climbs in (Settings can turn their moves off: they just appear).
 // trainingWelcome: how many times Training's welcome card has opened; it stops at WELCOME_TIMES (data/prefs.ts), which
 // "Don't show this again" sets at once and Settings sets back to 0 to bring it back.
+// flagFill: a ● note flag puts its ship in the same, empty spot of the row being built (after a short pause).
 export type Prefs = { carry: boolean; notesTip: boolean; look: Look; shareKeyFor: string; descriptions: Descriptions; winsSeen: number;
-  harborTips: HarborTips; animalMoves: boolean; trainingWelcome: number };
+  harborTips: HarborTips; animalMoves: boolean; trainingWelcome: number; flagFill: boolean };

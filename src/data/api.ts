@@ -9,6 +9,7 @@
 // - An old save is moved to the new layout the first time it's opened (data/migrate.ts). The old keys are kept.
 import { addDays } from '../rules/dates';
 import { BADGES, ghostFor, trackFor } from '../rules/badges';
+import { noMatchShips } from '../rules/reducer';
 import { LAUNCH_DATE, MODES, SPYGLASS_COST, atNoon, gameScore, isNoon, isPractice, otherGameOf, isWin, nextHint, playedOnFor, puzzleForDate, score, scoreSpots, spyglassSpot } from '../rules/game';
 import { PRACTICE_LADDERS, practiceHarbor, practiceSightingFor } from '../rules/sightings';
 import { boardRows, newGame, setupOf, slotsOf, totalGuesses } from '../rules/reducer';
@@ -168,7 +169,9 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
 
     async askHint(state) {
       const { code } = puzzleOf(state);
-      return nextHint(code, state.ruledOut, MODES[state.mode].ships);
+      // Ships a row with no anchors already proves are out are skipped: the Lookout names the next one in its
+      // usual order, so it's the same for everyone with the same board, and never spent on what the board shows.
+      return nextHint(code, [...state.ruledOut, ...noMatchShips(state)], MODES[state.mode].ships);
     },
 
     async checkSpyglass(state) {

@@ -27,7 +27,7 @@ const STEP_LOOKS: Record<StepLook, true> = { color: true, sea: true, gold: true,
 const BOAT_LOOKS: Record<BoatLook, true> = { color: true, locked: true, sea: true, gold: true, jewel: true, year2: true, year3: true, night: true };
 const DAILY_MODES: Record<DailyMode, true> = { easy: true, hard: true, 'easy-noon': true, 'hard-noon': true };
 const MODES: Record<Mode, true> = { easy: true, hard: true, 'easy-noon': true, 'hard-noon': true, practice: true };
-const NOTE_FLAGS: Record<NoteFlag, true> = { exact: true, near: true, no: true };
+const NOTE_FLAGS: Record<NoteFlag, true> = { exact: true, near: true, no: true, moved: true };
 const LOOKS: Record<Look, true> = { light: true, dark: true, storm: true, auto: true };
 const DESCRIPTIONS: Record<Descriptions, true> = { auto: true, on: true, off: true };
 const PLANE_BOARDS: Record<PlaneBoard, true> = { bay: true, sea: true, 'practice-bay': true, 'practice-sea': true };
@@ -200,6 +200,7 @@ const CHECKS: Record<string, (v: unknown) => Problems> = {
     // practice (the Practice size last used) was dropped: an old save that still has it is fine, and it's ignored.
     if (v.notesTip !== undefined && typeof v.notesTip !== 'boolean') say(o, 'prefs', 'notesTip is not true or false');
     if (v.animalMoves !== undefined && typeof v.animalMoves !== 'boolean') say(o, 'prefs', 'animalMoves is not true or false');
+    if (v.flagFill !== undefined && typeof v.flagFill !== 'boolean') say(o, 'prefs', 'flagFill is not true or false');
     if (v.look !== undefined && !known(LOOKS)(v.look)) say(o, 'prefs', 'look is not light, dark, storm or auto');
     if (v.shareKeyFor !== undefined && typeof v.shareKeyFor !== 'string') say(o, 'prefs', 'shareKeyFor is not text');
     if (v.descriptions !== undefined && !known(DESCRIPTIONS)(v.descriptions)) say(o, 'prefs', 'descriptions is not auto, on or off');

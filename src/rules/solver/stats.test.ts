@@ -16,6 +16,14 @@ describe("a row's numbers", () => {
     expect(rowScore([0, 0, 0, 0, 0], ALL, field, FLEET).skill).toBe(0);
     expect(rowScore(field.top[0].guess, ALL, field, FLEET).skill > 90).toBe(true);
   });
+  test('with one fleet left, playing it is the best row and any other row the worst', () => {
+    const clues = [[0, 0, 1, 2, 3], [3, 1, 4, 1, 0], [3, 1, 4, 2, 5], [3, 1, 4, 1, 2]].map(clue);
+    const left = fleetsLeft(clues, ALL);
+    expect(left).toHaveLength(1);
+    const field = rowField('knuth', clues, 5, '2026-12-27');
+    expect(rowScore(FLEET, left, field, FLEET).skill).toBe(99);
+    expect(rowScore([3, 1, 4, 1, 2], left, field, FLEET).skill).toBe(0);
+  });
   test("after a row, the helper's top pick is the guess it plays", () => {
     const clues = [clue([0, 0, 1, 2, 3])];
     const field = rowField('knuth', clues, 5, '2026-12-27');

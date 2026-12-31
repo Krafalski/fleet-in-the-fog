@@ -8,6 +8,8 @@ import { allFleets, fleetsLeft, outcome, split, type Clue, type Fleet } from './
 import { openerFor } from './helpers';
 
 export type Pick = { guess: Fleet; worst: number; avg: number; bits: number; fits: boolean };
+// bestAvg and worstAvg count a guess's own fleet as done (0 left), so a guess that could win is worth more than one
+// that can't: with one fleet left, playing it is the best row there is and anything else the worst.
 export type Field = { before: number; bestAvg: number; worstAvg: number; top: Pick[] };
 
 // How a guess splits the fleets left, in the three ways the helpers weigh it.
@@ -47,7 +49,7 @@ export function rowField(helper: Helper, clues: Clue[], slots: number, dateKey: 
   const fitting = new Set(left);
   const picks = (fresh ? shapeGuesses(helper, dateKey) : all).map((guess) => weigh(guess, left, fresh || fitting.has(guess)));
   let bestAvg = Infinity, worstAvg = 0;
-  for (const p of picks) { bestAvg = Math.min(bestAvg, p.avg); worstAvg = Math.max(worstAvg, p.avg); }
+  for (const p of picks) { const a = doneAvg(p.avg, p.fits, left.length); bestAvg = Math.min(bestAvg, a); worstAvg = Math.max(worstAvg, a); }
   const top = [...picks].sort(BETTER[helper]).slice(0, TOP);
   return { before: left.length, bestAvg, worstAvg, top };
 }
@@ -72,7 +74,7 @@ export function rowScore(guess: Fleet, fleets: Fleet[], field: Field, actual: Fl
     if (n > left) more += n; else if (n === left) same += n;
   }
   return {
-    skill: skillOf(avg, field),
+    skill: skillOf(doneAvg(avg, fleets.some((f) => f.every((s, i) => s === guess[i])), total), field),
     luck: Math.round(99 * (more + same / 2) / total),
     expected: avg,
     left,
@@ -80,6 +82,9 @@ export function rowScore(guess: Fleet, fleets: Fleet[], field: Field, actual: Fl
     bits: Math.log2(total / Math.max(1, left)),
   };
 }
+
+// Fleets a guess leaves on average when finding the fleet counts as none left (its own group of 1 becomes 0).
+const doneAvg = (avg: number, fits: boolean, total: number) => avg - (fits ? 1 / total : 0);
 
 // Skill for a guess that leaves `avg` fleets on average: 99 for the best guess there was, 0 for the worst.
 function skillOf(avg: number, field: Field): number {

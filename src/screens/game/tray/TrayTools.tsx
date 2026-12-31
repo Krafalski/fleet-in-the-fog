@@ -22,7 +22,7 @@ export function TrayTools({ holding, playing, hintsLeft, spy, canReveal, onOptio
     <div className={cx('tray__tools', holding && 'is-holding')} inert={holding}>
       <button type="button" className="tray-tool" onClick={onOptions} aria-label="Game options"><DotsIcon /></button>
       {playing && (
-        <button type="button" className="tray-tool" onClick={onLookout} disabled={!hintsLeft} aria-label={hintsLeft ? 'Lookout, adds 1 to your score' : 'No lookouts left'}>
+        <button type="button" className="tray-tool" onClick={onLookout} disabled={!hintsLeft} aria-label={hintsLeft ? 'Lookout, adds 1 to your score' : 'Lookout: nothing left to rule out'}>
           <BinocularsIcon /><small>{hintsLeft ? '+1' : '0 left'}</small>
         </button>
       )}

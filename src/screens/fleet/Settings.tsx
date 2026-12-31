@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Scenery } from '../../art/Scenery';
 import { BottleShape } from '../../art/icons';
 import { PlaneIcon } from '../../art/Plane';
+import { NoteFlag } from '../../art/NoteFlag';
 import { InfoCard } from '../../ui/InfoCard';
 import { PillGroup } from '../../ui/PillGroup';
 import { isDark, setLook } from '../../data/look';
@@ -46,6 +47,13 @@ export function Settings() {
         line={planeOn
           ? 'Flies a banner across row 1 when your first guess finds no ships. Tap to turn it off.'
           : 'Tap to turn it on: it flies a banner across row 1 when your first guess finds no ships.'} />
+      <InfoCard variant="switch" switchOn={prefs.flagFill} lit={prefs.flagFill}
+        onClick={() => savePrefs({ ...loadPrefs(), flagFill: !prefs.flagFill })}
+        art={<NoteFlag kind="exact" size={1.3} />}
+        title={`Right-spot flags fill your row · ${prefs.flagFill ? 'On' : 'Off'}`}
+        line={prefs.flagFill
+          ? 'A ● flag puts its ship in the same empty spot of the row you\'re building, and of each new row. Tap to turn it off.'
+          : 'Flags are just notes. Tap to have a ● flag fill its spot in the row you\'re building.'} />
       <InfoCard variant="switch" switchOn={prefs.animalMoves} lit={prefs.animalMoves}
         onClick={() => savePrefs({ ...loadPrefs(), animalMoves: !prefs.animalMoves })}
         art={<Scenery kind="albatross" size={0.9} />}

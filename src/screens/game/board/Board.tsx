@@ -12,7 +12,7 @@ import { SpotMarks } from './SpotMarks';
 import { Pegs } from '../../../game-pieces/Pegs';
 import { HintSlots } from '../../../game-pieces/HintSlots';
 import type { HintCount } from '../../../rules/hintCount';
-import type { GameState } from '../../../model/game';
+import type { GameState, NoteFlag } from '../../../model/game';
 import type { PlaneBoard } from '../../../model/player';
 import { cx } from '../../../ui/cx';
 
@@ -153,7 +153,7 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
                 label={`Row ${r + 1}, spot ${i + 1}`}
                 next={i === nextSpot}
                 onTap={isCurrent ? () => { if (!skipClick.current) onTapSlot(i); } : isPast && onNote && state.status === 'playing' ? () => noteTap(r, i) : undefined}
-                note={isPast ? state.notes?.[`${r}:${i}`] : undefined}
+                note={isPast ? shownFlag(state, r, i) : undefined}
                 movable={isCurrent}
                 locked={isCurrent && state.locked?.[i] != null}
                 drag={isCurrent && drag?.from === i ? drag : null}
@@ -204,3 +204,10 @@ export function Water({ slots, layer }: { slots: number; layer: 'back' | 'front'
   );
 }
 
+// A ● flag shows steel blue while the row being built has a different ship in its spot, before that row is logged
+// (logging makes it last: rules/reducer.ts movedFlags).
+function shownFlag(state: GameState, row: number, spot: number): NoteFlag | undefined {
+  const flag = state.notes?.[`${row}:${spot}`];
+  const now = state.current[spot];
+  return flag === 'exact' && state.status === 'playing' && now != null && now !== state.guesses[row][spot] ? 'moved' : flag;
+}

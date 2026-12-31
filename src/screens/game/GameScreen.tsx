@@ -39,6 +39,7 @@ import { useSavedGame } from './hooks/useSavedGame';
 import { useEndSequence } from './hooks/useEndSequence';
 import { useFogNotes } from './hooks/useFogNotes';
 import { useHelpers } from './hooks/useHelpers';
+import { useFlagFill } from './hooks/useFlagFill';
 import { useGreyedShips } from './hooks/useGreyedShips';
 import { useGameKeys } from './hooks/useGameKeys';
 import { gameHeading, rowNote } from './gameWords';
@@ -74,6 +75,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   const end = useEndSequence(practice);
   const fog = useFogNotes(state, state.status !== 'playing');
   const helpers = useHelpers(state, today, practice, dispatch, fog.say);
+  const flagTap = useFlagFill(dispatch);
   const noted = useGreyedShips(state);
   // Morning / Noon. From the current board, go to the other kind's current board (before noon, the current noon board
   // is yesterday's: it lasts 24 hours). From a past day, the same day's other board.
@@ -117,14 +119,17 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   async function scoreGuess(guess: Ship[]) {
     const result = await api.submitGuess(state, guess);
     const { albatross, lobster, ...scored } = result;
-    const action: Action = { type: 'GUESS_SCORED', guess, ...scored, carry: carry && state.perSpot };
+    const action: Action = { type: 'GUESS_SCORED', guess, ...scored, carry: carry && state.perSpot, flagFill: loadPrefs().flagFill };
     fog.sawAlbatross(albatross, lobster);
     fog.say('');
+    const finished = reducer(state, action);
+    // A practice win's animal goes in the practice chest before the board changes, so the chest has it when it's drawn.
+    if (practice && result.status === 'won') await api.recordResult(finished, today);
     dispatch(action);
     if (result.status !== 'playing') {
       // Daily games end straight on the results; Practice has no results, so it gets the pop-up.
       end.start(result.status);
-      if (!practice) setOutcome(await api.recordResult(reducer(state, action), today));
+      if (!practice) setOutcome(await api.recordResult(finished, today));
     }
   }
   const dialogOpen = useDialogOpen(); // any pop-up, here or the app's (the welcome card)
@@ -240,7 +245,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
           <div className={cx('play-area', practice && 'play-area--practice')}>
             <div className="play-area__board">
               {replaying && <p className="play-area__replay-note">Playing again, just for fun: only your first game counts.</p>}
-              <Board state={state} boatSize={boatSizeOf(state)} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={(row, spot) => dispatch({ type: 'NOTE', row, spot })} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} practice={practice} />
+              <Board state={state} boatSize={boatSizeOf(state)} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={flagTap} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} practice={practice} />
               {replayAsk}
               <div className={cx('play-area__carry', carryHeld && 'is-holding')} inert={carryHeld}>
                 {carryShown && <CarryToggle checked={carry} onChange={(on) => { setCarry(on); savePrefs({ ...loadPrefs(), carry: on }); }} />}

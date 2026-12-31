@@ -8,6 +8,7 @@
   /* page and panels */
   --page: #EAF4F6;          /* page background */
   --card-paper: #F7FBFC;        /* cards and panels */
+  --note-moved: #A9BED3;        /* a ● note flag whose ship was later moved: steel blue */
   --water: #D3E3EB;        /* harbor / fleet background */
   --water-clear: rgba(176, 208, 222, 0.55);  /* see-through sea over the picked submarine */
   --text: #3D5A80;          /* text on cards and panels (dusk blue); text on the page is --text-on-page */
@@ -316,6 +317,7 @@
 [data-theme="night"] {
   --page: #2B3440;
   --card-paper: #3A4452;
+  --note-moved: #557395;
   --text: #F1E6CC;
   --link: #9CC8F0;
   --card-raised: #46515F;
@@ -502,6 +504,7 @@
   --page-bg: var(--page);
   --card: #241C2B;
   --card-paper: #2B2233;
+  --note-moved: #557395;
   --card-raised: #352B3F;
   --sunken: #1D1723;
   --overlay: rgba(8, 5, 12, 0.6);
