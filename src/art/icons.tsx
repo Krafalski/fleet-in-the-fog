@@ -125,3 +125,12 @@ export function CheckIcon() {
     </svg>
   );
 }
+
+// The Poster look's main button: a ship's bell, rung to log the row.
+export function BellIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 17 V11 A6 6 0 0 1 18 11 V17 Z" /><line x1="4" y1="17" x2="20" y2="17" /><circle cx="12" cy="20" r="1.4" /><line x1="12" y1="3" x2="12" y2="5" />
+    </svg>
+  );
+}

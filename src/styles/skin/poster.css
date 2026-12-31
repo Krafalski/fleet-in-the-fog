@@ -1,0 +1,30 @@
+/* The Poster look's few pieces that aren't colors (colors: theme.css, [data-look="poster"]): the chunky slab title in
+   capitals, the honey "Ring it in" button with its pressed-in edge, and the tray's top edge like the end of a dock.
+   Layer: skin.poster (after the other skin layers, so these win in this look only). */
+@layer skin.poster {
+  [data-look="poster"] .topbar__title h1 { font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1; text-shadow: 0 1px 0 rgba(251, 243, 228, 0.6); }
+  [data-look="poster"] .topbar__title p { margin-top: var(--space-4); color: var(--poster-ink); font-weight: var(--fw-bold); letter-spacing: 0.22em; }
+  [data-look="poster"] .tray { border-top: 5px solid var(--poster-wood-edge); }
+  [data-look="poster"] .tray > .main-btn,
+  [data-look="poster"] .play-area .tray > .main-btn:not(:disabled):not(:where(.primary-btn).is-repeat) {
+    border-radius: var(--radius-l); background: var(--poster-honey); color: var(--poster-ink); font-family: var(--font-display);
+    letter-spacing: 0.04em; box-shadow: inset 0 -4px 0 var(--poster-honey-deep); }
+  [data-look="poster"] .tray > .main-btn:disabled { background: var(--poster-wood-light); color: var(--poster-cream); }
+
+  /* The sunset scene (screens/game/PosterScene.tsx): a full-width band where the sky meets the sea. Its layers move
+     by --scrolled (the page's scroll, set by the scene) for a gentle parallax; the boat drifts toward the lighthouse. */
+  [data-look="poster"] body { overflow-x: clip; }
+  .poster-scene { --scrolled: 0; position: relative; flex: none; height: 84px; width: 100vw; margin-inline: calc(50% - 50vw); overflow: hidden; pointer-events: none; }
+  .poster-scene > * { position: absolute; }
+  .poster-scene__sun { left: 10%; bottom: -24px; width: 60px; height: 60px; border-radius: 50%; background: #FBE6B4;
+    box-shadow: 0 0 0 16px rgba(251, 230, 180, 0.35), 0 0 56px 28px rgba(251, 230, 180, 0.3); translate: 0 calc(var(--scrolled) * 0.06px); }
+  .poster-scene__clouds { left: 0; bottom: 6px; width: 100%; height: 44px; fill: #F6EBDC; opacity: 0.75; translate: 0 calc(var(--scrolled) * 0.03px); }
+  .poster-scene__boat { left: 46%; bottom: 0; translate: calc(var(--scrolled) * 0.12px) 0; }
+  .poster-scene__boat > svg { display: block; animation: poster-bob 3.4s ease-in-out infinite; }
+  .poster-scene__lighthouse { right: 12px; bottom: 2px; overflow: visible; }
+  .poster-scene__beam { transform-origin: 45px 25px; animation: poster-sweep 6s ease-in-out infinite alternate; }
+  .poster-scene__sea { left: 0; right: 0; bottom: 0; width: 100%; height: 12px; fill: #4E8E95; }
+  @keyframes poster-bob { 50% { transform: translateY(-2px) rotate(-1deg); } }
+  @keyframes poster-sweep { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+  @media (prefers-reduced-motion: reduce) { .poster-scene__boat > svg, .poster-scene__beam { animation: none; } }
+}

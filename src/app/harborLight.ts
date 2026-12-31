@@ -10,7 +10,7 @@ import type { Look } from '../model/settings';
 export function applyHarborLight(look: Look = loadPrefs().look) {
   const shown = shownLook(look);
   if (shown === 'light') delete document.documentElement.dataset.look;
-  else document.documentElement.dataset.look = shown; // 'dark' (dusk) or 'storm'
+  else document.documentElement.dataset.look = shown; // 'dark' (dusk), 'storm' or 'poster'
 }
 
 export function useHarborLight() {

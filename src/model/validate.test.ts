@@ -119,7 +119,8 @@ describe('the rest of the saves', () => {
   test('settings: any field may be missing, but the ones there must fit', () => {
     expect(checkSaved('fog:prefs', {})).toEqual([]);
     expect(checkSaved('fog:prefs', { look: 'dark', carry: false })).toEqual([]);
-    expect(checkSaved('fog:prefs', { look: 'night' })).toEqual(['prefs: look is not light, dark, storm or auto']);
+    expect(checkSaved('fog:prefs', { look: 'poster' })).toEqual([]);
+    expect(checkSaved('fog:prefs', { look: 'night' })).toEqual(['prefs: look is not light, dark, storm, auto or poster']);
   });
   test('an unknown key, or text that isn\'t JSON, is reported', () => {
     expect(checkSaved('fog:mystery', 1)).toEqual(['fog:mystery: is not a known kind of save']);

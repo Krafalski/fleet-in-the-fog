@@ -40,6 +40,9 @@ import { useEndSequence } from './hooks/useEndSequence';
 import { useFogNotes } from './hooks/useFogNotes';
 import { useHelpers } from './hooks/useHelpers';
 import { useFlagFill } from './hooks/useFlagFill';
+import { PosterScene } from './PosterScene';
+import { shownLook } from '../../data/look';
+import { usePrefs } from '../../data/usePrefs';
 import { useGreyedShips } from './hooks/useGreyedShips';
 import { useGameKeys } from './hooks/useGameKeys';
 import { gameHeading, rowNote } from './gameWords';
@@ -76,6 +79,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   const fog = useFogNotes(state, state.status !== 'playing');
   const helpers = useHelpers(state, today, practice, dispatch, fog.say);
   const flagTap = useFlagFill(dispatch);
+  const poster = shownLook(usePrefs().look) === 'poster'; // the Poster look's sunset scene under the switches
   const noted = useGreyedShips(state);
   // Morning / Noon. From the current board, go to the other kind's current board (before noon, the current noon board
   // is yesterday's: it lasts 24 hours). From a past day, the same day's other board.
@@ -221,6 +225,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
           </Description>
         )}
 
+        {poster && <PosterScene today={today} />}
         {showPlay && <Legend perSpot={!!state.perSpot} onNotes={() => setNotesOpen(true)} />}
       </div>
 

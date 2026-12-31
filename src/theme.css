@@ -640,4 +640,62 @@
   --answer-glow: rgba(142, 162, 190, 0.55);
   /* ---- end of the first draft ---- */
 }
+
+/* ---------- Poster ----------
+   On when <html data-look="poster">: an old travel poster (docs/mockups: the designer's "Harbor poster" mockup).
+   A peach sunset in bands over a teal sea, cream cards in dark harbor ink, a wooden tray, a honey main button and
+   a chunky slab title. A daytime look: the drawings keep their daytime colors. Only the values that change are listed;
+   the wood, the title and the bell are in styles/skin/poster.css. */
+[data-look="poster"] {
+  --font-display: Rockwell, 'Roboto Slab', 'Alfa Slab One', Georgia, serif;  /* a slab, from what the device has */
+  --poster-ink: #14303A;
+  --poster-cream: #FBF3E4;
+  --poster-honey: #E2A93B;
+  --poster-honey-deep: #B47F1E;
+  --poster-wood: #7A4E33;
+  --poster-wood-light: #946243;
+  --poster-wood-edge: #5C3A26;
+  --page: #64A0A6;                 /* the sea below the sunset */
+  /* the sunset: a glow from gold to coral down to the sea line (--poster-horizon, set by the game's sunset scene;
+     other screens get a short sky) */
+  --poster-horizon: 200px;
+  --head-h: calc(164px + 92px);       /* the game's head makes room for the sunset scene (84px and a gap) */
+  --head-h-wide: calc(136px + 92px);
+  --page-bg: linear-gradient(180deg, #F6D9AE 0, #F1C391 calc(var(--poster-horizon) * 0.3), #E9A77A calc(var(--poster-horizon) * 0.6), #DC8A6C calc(var(--poster-horizon) * 0.88), #D7836A var(--poster-horizon), transparent var(--poster-horizon)) top / 100% var(--poster-horizon) no-repeat,
+    var(--page);
+  --text-on-page: var(--poster-ink);  /* 4.7:1 on the teal sea, more on the sunset */
+  --text-on-page-quiet: #1F4450;
+  --page-link: var(--poster-ink);
+  --card-paper: var(--poster-cream);
+  --card: #F3E6CF;
+  --card-raised: #FFF9EE;
+  --sunken: #E8D7BA;
+  --text: var(--poster-ink);
+  --text-strong: #0E242C;
+  --text-quiet: #3F5560;
+  --fill: var(--poster-ink);
+  --text-on-fill: var(--poster-cream);
+  --link: #1D5F6B;
+  --line: #E3D3B8;
+  --line-dashed: #C9B796;
+  --line-soft: #BFA98A;
+  --line-strong: #7D6A55;
+  --button-edge: rgba(92, 58, 38, 0.4);
+  --disabled: #D8C9AE;
+  --ruled-out: #EADFCB;
+  --row-current: #FFF6DE;
+  --water: #C4DFDD;
+  --highlight: var(--poster-honey);
+  --highlight-deep: var(--poster-honey-deep);
+  --highlight-glow: rgba(226, 169, 59, 0.45);
+  --wave-current-back: #8FC2C4; --wave-current-front: #4E8E95;
+  --wave-past-back: #C4DFDD; --wave-past-front: #9CCACB;
+  --tray-bg: var(--poster-wood) repeating-linear-gradient(90deg, transparent 0 64px, rgba(40, 22, 12, 0.35) 64px 66px);
+  --tray-tool-bg: var(--poster-cream);
+  --tray-tool-text: var(--poster-ink);
+  --picker-bg: var(--tray-bg);
+  --game-bay-bg: #FFF4DC; --game-bay-text: var(--poster-ink); --game-bay-edge: var(--poster-honey-deep);  /* the chosen Bay: cream with a honey rim */
+  --game-sea-bg: #1F5A63; --game-sea-text: var(--poster-cream);                                         /* the Open Sea: deep teal */
+  --segment-track: rgba(251, 243, 228, 0.72);  /* the switches' track: cream over the sunset */
+}
 }

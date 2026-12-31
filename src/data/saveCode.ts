@@ -29,6 +29,7 @@ const SAIL_LOOKS: BoatLook[] = ['color', 'locked', 'sea', 'gold', 'jewel', 'year
 const STEP_LOOKS: StepLook[] = ['color', 'sea', 'gold', 'jewel'];
 const SIGHTINGS: SightingKind[] = SIGHTING_KINDS;
 const MODES: DailyMode[] = ['easy', 'hard'];
+// Two bits: the save code keeps these four. A Poster player's code carries Light (the look is only a setting).
 const LOOKS: Look[] = ['light', 'dark', 'storm', 'auto'];
 const DESCRIPTIONS: Descriptions[] = ['auto', 'on', 'off'];
 const CUP_TRACKS = ['bay', 'sea'];

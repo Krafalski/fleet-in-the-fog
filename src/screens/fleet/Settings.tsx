@@ -1,4 +1,5 @@
-// Settings: how the game looks and behaves. Harbor light (Light, Dark or Auto: data/look.ts does the switching),
+// Settings: how the game looks and behaves. Harbor light (Light, Dusk, Storm or Auto: data/look.ts does the switching;
+// holding its lighthouse picture for 2 seconds shows or hides the unfinished Poster look, on this device only),
 // Descriptions (the how-it-works lines, shown for a player's first few wins), the No match plane, and the albatross's
 // and lobster's moves (on by default; off, they just appear by the score).
 import { useState } from 'react';
@@ -7,6 +8,7 @@ import { BottleShape } from '../../art/icons';
 import { PlaneIcon } from '../../art/Plane';
 import { NoteFlag } from '../../art/NoteFlag';
 import { InfoCard } from '../../ui/InfoCard';
+import { useLongPress } from '../../ui/useLongPress';
 import { PillGroup } from '../../ui/PillGroup';
 import { isDark, setLook } from '../../data/look';
 import { QUIET_AFTER_WINS, setDescriptions } from '../../data/tips';
@@ -22,16 +24,23 @@ export function Settings() {
   const { look } = prefs;
   const descOn = descriptionsShown(prefs);
   const [planeOn, setPlaneOn] = useState(() => planeIsOn());
+  const posterOn = prefs.posterUnlocked;
+  const posterHold = useLongPress(() => {
+    const now = loadPrefs();
+    savePrefs({ ...now, posterUnlocked: !now.posterUnlocked, look: now.posterUnlocked && now.look === 'poster' ? 'light' : now.look });
+  });
+  const lookOptions: { value: Look; label: string }[] = [{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dusk' }, { value: 'storm', label: 'Storm' },
+    ...(posterOn ? [{ value: 'poster' as Look, label: 'Poster' }] : []), { value: 'auto', label: 'Auto' }];
   return (
     <>
       <header id="fleet-settings" className="fleet__section-head">
         <h2>Settings</h2>
       </header>
-      <InfoCard variant="look" art={<Scenery kind={isDark(look) ? 'lighthouse-striped-lit' : 'lighthouse-striped'} size={1.1} />}
+      <InfoCard variant="look" art={<span className="settings__hold" {...posterHold}><Scenery kind={isDark(look) ? 'lighthouse-striped-lit' : 'lighthouse-striped'} size={1.1} /></span>}
         title="Harbor light"
-        line={look === 'auto' ? `Follows your device (now: ${isDark(look) ? 'stormy night' : 'daytime'}).` : look === 'dark' ? 'Dusk: a steel-blue harbor.' : look === 'storm' ? 'Stormy night: a dark harbor with a storm glow.' : 'The daytime harbor.'}>
+        line={look === 'auto' ? `Follows your device (now: ${isDark(look) ? 'stormy night' : 'daytime'}).` : look === 'dark' ? 'Dusk: a steel-blue harbor.' : look === 'storm' ? 'Stormy night: a dark harbor with a storm glow.' : look === 'poster' ? 'An old travel poster: a sunset over a teal sea.' : 'The daytime harbor.'}>
         <PillGroup<Look> label="Harbor light" variant="segmented" value={look} onChange={setLook}
-          options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dusk' }, { value: 'storm', label: 'Storm' }, { value: 'auto', label: 'Auto' }]} />
+          options={lookOptions} />
       </InfoCard>
       <InfoCard variant="switch" switchOn={descOn} lit={descOn}
         onClick={() => setDescriptions(descOn ? 'off' : 'on')}
