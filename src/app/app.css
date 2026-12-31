@@ -11,6 +11,15 @@
   width: 100%; max-width: var(--screen-w-wide); height: var(--topbar-h); margin-inline: auto; padding: 0 var(--gutter); }
 .topbar__side { display: flex; align-items: center; gap: var(--space-8); } /* 44px buttons with room between them */
 .topbar__side--right { justify-content: flex-end; }
+/* the day's visiting boat (Your fleet), beside the lighthouse: a round button like the icons, with a gentle bob */
+.topbar__visitor { position: relative; width: 48px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-l); background: none; display: grid; place-items: center; cursor: pointer; }
+.topbar__visitor > svg { display: block; animation: visitor-bob 3.4s ease-in-out infinite; }
+.topbar__visitor:hover, .topbar__visitor:focus-visible { background: var(--card); }
+.topbar__visitor[aria-current="page"] { background: var(--topbar-icon-here-bg); box-shadow: var(--icon-here-glow); }
+@keyframes visitor-bob { 50% { transform: translateY(-2px) rotate(-1deg); } }
+@media (prefers-reduced-motion: reduce) { .topbar__visitor > svg { animation: none; } }
+@media (max-width: 400px) { .topbar__visitor { width: 40px; } .topbar__side { gap: var(--space-2); } .topbar__nav { gap: var(--space-4); } } /* phones: four buttons and the title fit */
+@media (max-width: 359px) { .topbar__visitor { width: 34px; } :root .topbar__title h1 { font-size: var(--fs-17); } .topbar__side { gap: 0; } } /* the smallest phones */
 .topbar__title { position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: center; text-align: center; white-space: nowrap; }
 .topbar__title h1 { font-family: var(--font-display); font-size: var(--fs-24); font-weight: var(--fw-medium); line-height: var(--lh-snug); }
 .topbar__title p { font-size: var(--fs-12); letter-spacing: var(--tracking-l); text-transform: uppercase; }

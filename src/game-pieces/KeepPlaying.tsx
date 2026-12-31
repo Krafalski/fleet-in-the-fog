@@ -2,7 +2,7 @@
 // The results panel starts with Practice; the tray (after a Practice game) starts with Today's Bay.
 import type { ReactNode } from 'react';
 import { ButtonIcon } from '../ui/IconButton';
-import { BookShape, LighthouseShape } from '../art/icons';
+import { BookShape, SailboatShape } from '../art/icons';
 import { cx } from '../ui/cx';
 
 type Props = {
@@ -18,7 +18,7 @@ export function KeepPlaying({ first, onOpenLog, onOpenFleet, variant }: Props) {
     <div className={cx('keep-playing', `keep-playing--${variant}`)} role="group" aria-label="Keep playing">
       <button type="button" className={cls} onClick={first.onClick}><ButtonIcon>{first.icon}</ButtonIcon>{first.label}</button>
       <button type="button" className={cls} onClick={onOpenLog}><ButtonIcon><BookShape /></ButtonIcon>Harbor log</button>
-      <button type="button" className={cls} onClick={onOpenFleet}><ButtonIcon><LighthouseShape /></ButtonIcon>Your fleet</button>
+      <button type="button" className={cls} onClick={onOpenFleet}><ButtonIcon><SailboatShape /></ButtonIcon>Your fleet</button>
     </div>
   );
 }

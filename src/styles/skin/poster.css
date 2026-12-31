@@ -3,6 +3,8 @@
    Layer: skin.poster (after the other skin layers, so these win in this look only). */
 @layer skin.poster {
   [data-look="poster"] .topbar__title h1 { font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1; text-shadow: 0 1px 0 rgba(251, 243, 228, 0.6); }
+  @media (max-width: 480px) { [data-look="poster"] .topbar__title h1 { font-size: var(--fs-17); letter-spacing: 0; } }
+  @media (max-width: 359px) { [data-look="poster"] .topbar__title h1 { font-size: var(--fs-15); } } /* the slab capitals run wide: phones get a smaller size */
   [data-look="poster"] .topbar__title p { margin-top: var(--space-4); color: var(--poster-ink); font-weight: var(--fw-bold); letter-spacing: 0.22em; }
   [data-look="poster"] .tray { border-top: 5px solid var(--poster-wood-edge); }
   [data-look="poster"] .tray > .main-btn,
@@ -17,9 +19,9 @@
   .poster-scene { --scrolled: 0; position: relative; flex: none; height: 84px; width: 100vw; margin-inline: calc(50% - 50vw); overflow: hidden; pointer-events: none; }
   .poster-scene > * { position: absolute; }
   .poster-scene__sun { left: 10%; bottom: -24px; width: 60px; height: 60px; border-radius: 50%; background: #FBE6B4;
-    box-shadow: 0 0 0 16px rgba(251, 230, 180, 0.35), 0 0 56px 28px rgba(251, 230, 180, 0.3); translate: 0 calc(var(--scrolled) * 0.06px); }
-  .poster-scene__clouds { left: 0; bottom: 6px; width: 100%; height: 44px; fill: #F6EBDC; opacity: 0.75; translate: 0 calc(var(--scrolled) * 0.03px); }
-  .poster-scene__boat { left: 46%; bottom: 0; translate: calc(var(--scrolled) * 0.12px) 0; }
+    box-shadow: 0 0 0 16px rgba(251, 230, 180, 0.35), 0 0 56px 28px rgba(251, 230, 180, 0.3); translate: 0 calc(var(--scrolled) * 0.09px); }  /* sinks as you scroll down, rises as you scroll back */
+  .poster-scene__clouds { left: 0; bottom: 6px; width: 100%; height: 44px; fill: #F6EBDC; opacity: 0.75; translate: 0 calc(var(--scrolled) * 0.045px); }
+  .poster-scene__boat { left: 40%; bottom: 0; translate: calc(var(--scrolled) * 0.22px) 0; }  /* up to ~90px toward the lighthouse */
   .poster-scene__boat > svg { display: block; animation: poster-bob 3.4s ease-in-out infinite; }
   .poster-scene__lighthouse { right: 12px; bottom: 2px; overflow: visible; }
   .poster-scene__beam { transform-origin: 45px 25px; animation: poster-sweep 6s ease-in-out infinite alternate; }
@@ -27,4 +29,6 @@
   @keyframes poster-bob { 50% { transform: translateY(-2px) rotate(-1deg); } }
   @keyframes poster-sweep { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
   @media (prefers-reduced-motion: reduce) { .poster-scene__boat > svg, .poster-scene__beam { animation: none; } }
+  /* Practice's switches are taller than the description line: its head makes that much more room for the scene. */
+  [data-look="poster"] .screen.game:has(.practice-switches) { --head-h: calc(164px + 92px + 56px); --head-h-wide: calc(136px + 92px + 56px); }
 }

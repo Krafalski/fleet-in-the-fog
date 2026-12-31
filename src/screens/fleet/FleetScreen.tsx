@@ -19,7 +19,6 @@ import { StreakFleet } from './StreakFleet';
 import { ShipsStores } from './ShipsStores';
 import { RARE_KINDS, RareSightings, rareItemsFrom } from './RareSightings';
 import { WeeklyVisitors } from './WeeklyVisitors';
-import { Settings } from './Settings';
 import { SaveSection } from './SaveSection';
 import { api } from '../../data/api';
 import type { Sighting } from './fleetTypes';
@@ -121,7 +120,6 @@ export function FleetScreen({ today, focus }: Props) {
         focus={focusIsRare && loaded ? focus : null} />}
       {!showAll && progress.visitors && <WeeklyVisitors seen={progress.visitors} />}
       {!showAll && !anyCup && cupCards}
-      {!showAll && <Settings />}
       {!showAll && api.saveCodes && <SaveSection codes={api.saveCodes} today={today} />}
     </main>
   );

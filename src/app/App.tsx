@@ -10,6 +10,7 @@ import { FleetScreen } from '../screens/fleet/FleetScreen';
 import { GameScreen } from '../screens/game/GameScreen';
 import { HarborLogScreen } from '../screens/harbor-log/HarborLogScreen';
 import { HelpScreen } from '../screens/help/HelpScreen';
+import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { TrainingScreen } from '../screens/training/TrainingScreen';
 import { TopBar } from './TopBar';
 import { formatDate } from '../rules/dates';
@@ -23,7 +24,7 @@ import { ManualDialog } from '../dev/ManualDialog';
 import type { Mode } from '../model/ids';
 import type { ReviewBoard } from '../rules/review';
 
-type View = 'game' | 'log' | 'fleet' | 'help' | 'training';
+type View = 'game' | 'log' | 'fleet' | 'help' | 'training' | 'settings';
 // Review with the pilot: which game, and the screen it was opened from (where Back goes).
 type Review = { board: ReviewBoard; from: 'game' | 'log' };
 
@@ -69,14 +70,15 @@ export function App() {
     onOpenLog: () => setView('log'),
     onOpenFleet: () => { setFleetFocus(undefined); setView('fleet'); },
     onOpenHelp: () => setView('help'),
+    onOpenSettings: () => setView('settings'),
     onReview: (board: ReviewBoard, from: Review['from']) => { setReview({ board, from }); setView('training'); },
   };
   // The line under the title: the day you're playing on the board (with "Today →" on a past day), Practice
   // waters in Practice, and on the other screens a few words on what that screen is for.
   const onBoard = view === 'game';
   const pastDay = onBoard && !isPractice(mode) && !isCurrentBoard(dateKey, mode, today);
-  const SCREEN_LINE = { help: 'How to play', log: 'Harbor log', fleet: 'Your fleet' } as const;
-  const subtitle = view === 'training' ? reviewLine(review) : view !== 'game' ? SCREEN_LINE[view as 'help' | 'log' | 'fleet'] : isPractice(mode) ? 'Practice waters' : formatDate(dateKey, !pastDay);
+  const SCREEN_LINE = { help: 'How to play', log: 'Harbor log', fleet: 'Your fleet', settings: 'Settings' } as const;
+  const subtitle = view === 'training' ? reviewLine(review) : view !== 'game' ? SCREEN_LINE[view as 'help' | 'log' | 'fleet' | 'settings'] : isPractice(mode) ? 'Practice waters' : formatDate(dateKey, !pastDay);
   const onToday = pastDay ? () => { setDateKey(today); setMode(mode === 'hard' || mode === 'hard-noon' ? 'hard' : 'easy'); } : undefined;
 
   return (
@@ -96,7 +98,7 @@ export function App() {
           <TopBar
             here={view === 'game' || view === 'training' ? undefined : view}
             onHome={view === 'game' ? undefined : nav.onHome}
-            onOpenHelp={nav.onOpenHelp} onOpenLog={nav.onOpenLog} onOpenFleet={nav.onOpenFleet}
+            onOpenHelp={nav.onOpenHelp} onOpenLog={nav.onOpenLog} onOpenFleet={nav.onOpenFleet} onOpenSettings={nav.onOpenSettings}
             subtitle={subtitle}
             onToday={onToday}
           />
@@ -128,6 +130,7 @@ export function App() {
   }
   if (view === 'fleet') return <FleetScreen today={today} focus={fleetFocus} />;
   if (view === 'help') return <HelpScreen today={today} onBack={nav.onHome} />;
+  if (view === 'settings') return <SettingsScreen />;
   if (view === 'training' && review) {
     return (
       <TrainingScreen
