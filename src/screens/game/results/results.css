@@ -68,7 +68,8 @@
 /* The Bay galleon's treasure (TreasureSpill.tsx): laid over the boat's picture, in its own 112 × 98 box, so the
    chest starts on the galleon's stern deck. The moves are in animations.css. */
 .earned__sail { position: relative; }
-.treasure-spill { position: absolute; left: 50%; top: 50%; width: 112px; height: 98px; transform: translate(-50%, -50%); pointer-events: none; }
+/* drawn for a galleon facing left, then mirrored: the galleon faces right, so its stern (and the chest) is on the left */
+.treasure-spill { position: absolute; left: 50%; top: 50%; width: 112px; height: 98px; transform: translate(-50%, -50%) scaleX(-1); pointer-events: none; }
 .treasure-spill__chest, .treasure-spill__item { position: absolute; display: block; line-height: 0; }
 .treasure-spill__chest { left: 82px; top: 43px; }
 .treasure-spill__item { left: 98px; top: 78px; }

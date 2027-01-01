@@ -1,6 +1,7 @@
 // Rare sightings: special moments in a game, grouped by where they're found (All waters, Bay, Open Sea, Practice).
 // Each card is grey with how to find it until it's sighted, then lights up with how many and when. The compasses close
 // All waters.
+import { MENTOR_NO_ANIMALS } from '../../rules/practice';
 import { useState, type ReactNode } from 'react';
 import { Compass } from '../../art/Compass';
 import { InfoCard } from '../../ui/InfoCard';
@@ -112,6 +113,7 @@ export function RareSightings({ items, compass, silverCompass, focus = null }: {
       {GROUPS.map(({ where, title }) => (
         <section key={where} className="sightings-harbor rare-group" aria-label={`${title} rare sightings`}>
           <h3 className="sightings-harbor__title">{title}</h3>
+          {where === 'practice' && <p className="rare-group__note">{MENTOR_NO_ANIMALS}</p>}
           {items.filter((r) => r.where === where).map((r) => (
             <InfoCard key={r.kind} id={`fleet-rare-${r.kind}`} variant="sighting" lit={!!r.first} artHidden={!r.first} art={r.art}
               title={r.name} line={r.first ? `${r.gotLine} ${sightedLine(r)}` : r.todo} focused={r.kind === (focus === 'coralurchin' ? 'urchin' : focus)}

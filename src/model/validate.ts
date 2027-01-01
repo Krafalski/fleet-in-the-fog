@@ -42,6 +42,7 @@ export const CREATURE_KINDS: Record<CreatureKind, true> = {
 const SHIPS = 6; // ships are numbers 0-5
 
 // ---------- the small pieces ----------
+const MENTOR_FIELDS = ['on', 'fleetsLeft', 'known', 'sure', 'out'];
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 const isShip = (v: unknown): v is number => isCount(v) && v < SHIPS;
@@ -144,6 +145,7 @@ export function checkGameState(v: unknown): Problems {
     && (h.kind === 'out' || (h.kind === 'pinned' && isCount(h.spot))), 'a hint: { kind, ship, row }');
   if (v.slots !== undefined && !isSpots(v.slots)) say(out, w, 'slots is not 4 to 8 spots');
   if (v.endedOn !== undefined && !isDateKey(v.endedOn)) say(out, w, 'endedOn is not a day');
+  if (v.mentored !== undefined && v.mentored !== true) say(out, w, 'mentored is not true');
   if (v.notes !== undefined) checkMap(out, `${w}.notes`, v.notes, (k) => /^\d+:\d+$/.test(k), 'a row:spot', known(NOTE_FLAGS), 'a note flag');
   if (v.markedOut !== undefined) checkList(out, `${w}.markedOut`, v.markedOut, isShip, 'a ship');
   if (v.markedIn !== undefined) checkList(out, `${w}.markedIn`, v.markedIn, isShip, 'a ship');
@@ -201,6 +203,8 @@ const CHECKS: Record<string, (v: unknown) => Problems> = {
     if (v.notesTip !== undefined && typeof v.notesTip !== 'boolean') say(o, 'prefs', 'notesTip is not true or false');
     if (v.animalMoves !== undefined && typeof v.animalMoves !== 'boolean') say(o, 'prefs', 'animalMoves is not true or false');
     if (v.posterUnlocked !== undefined && typeof v.posterUnlocked !== 'boolean') say(o, 'prefs', 'posterUnlocked is not true or false');
+    if (v.mentor !== undefined && !(isObject(v.mentor) && MENTOR_FIELDS.every((f) => typeof (v.mentor as Record<string, unknown>)[f] === 'boolean')))
+      say(o, 'prefs', 'mentor is not on, fleetsLeft, known, sure and out, each true or false');
     if (v.flagFill !== undefined && typeof v.flagFill !== 'boolean') say(o, 'prefs', 'flagFill is not true or false');
     if (v.look !== undefined && !known(LOOKS)(v.look)) say(o, 'prefs', 'look is not light, dark, storm, auto or poster');
     if (v.shareKeyFor !== undefined && typeof v.shareKeyFor !== 'string') say(o, 'prefs', 'shareKeyFor is not text');

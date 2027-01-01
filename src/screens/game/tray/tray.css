@@ -12,6 +12,17 @@
 .tray > .main-btn { grid-area: main; }
 
 .tray__tools { display: flex; gap: var(--space-6); }
+/* Mentor's button (Practice with totals): on a phone, right after the tools on the top line. */
+.tray:has(> .tray__mentor) { grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "tools mentor main" "middle middle middle"; }
+.tray > .tray__mentor { grid-area: mentor; }
+.tray__mentor-state { display: none; }
+/* The smallest phones: Mentor shows just its face, the tools slim down and Log guess drops its check mark, so its
+   words still fit. */
+@media (max-width: 360px) {
+  .tray__mentor small { display: none; }
+  .tray:has(> .tray__mentor) > .main-btn svg { display: none; }
+  .tray:has(> .tray__mentor) .tray-tool { min-width: 40px; padding: 0 var(--space-2); }
+}
 .tray-tool { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 48px; height: 48px; padding: 0 var(--space-6); border-radius: var(--radius-l); }
 .tray-tool small { font-size: var(--fs-11); line-height: var(--lh-tight); }
 .tray-tool--text { font-size: var(--fs-14); }
@@ -34,6 +45,11 @@
 
 @media (min-width: 700px) {
   .tray { padding: var(--space-10); grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "middle" "main"; }
+  /* In the side tray, Mentor has its own line under Log guess, so the tools row stays the same in every mode. */
+  .tray:has(> .tray__mentor) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "middle" "main" "mentor"; }
+  .tray > .tray__mentor { flex-direction: row; gap: var(--space-8); height: 44px; }
+  .tray__mentor small { font-size: var(--fs-14); }
+  .tray__mentor-state { display: inline; margin-left: auto; color: var(--text-quiet); }
   .picker, .keep-playing--tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
   .picker__btn, .keep-playing__btn { height: 66px; }
   /* Bigger ships on desktop, so they read easily from a normal seat. */

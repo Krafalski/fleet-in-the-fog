@@ -662,6 +662,12 @@ describe('barnacle, starfish, sand dollar, lobsters, walruses', () => {
     expect(loadPracticeChest()).toEqual({ 'hard:sailfish': { score: 6, on: TODAY } });
   });
 
+  test('a practice win with Mentor keeps no animal', async () => {
+    const game: GameState = { ...newGame('practice-1', 'practice', [], { perSpot: false, slots: 5 }), status: 'won', guesses: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], hintsUsed: 4, mentored: true };
+    await api.recordResult(game, TODAY);
+    expect(loadPracticeChest()).toEqual({});
+  });
+
   test('a daily loss: the buttercup urchin comes, once a game, whatever happens after', async () => {
     expect((await api.recordResult(finished('lost'), TODAY)).buttercup).toBe(1);
     await api.recordResult({ ...finished('lost'), tries: [6] } as GameState, TODAY); // the same game's Keep trying: still one

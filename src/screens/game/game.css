@@ -76,7 +76,7 @@
 .fog-card__row--answer > .sea__back, .fog-card__row--answer > .sea__front {
   -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade); }
 .fog-card__row--answer > .fog-spot { z-index: 1; }
-.fog-sighting { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-10); padding: var(--space-6) calc(var(--trail) + var(--space-6)) var(--space-6) calc(var(--lead) + var(--space-6));
+.fog-sighting { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-10); padding: var(--space-6) calc(var(--trail) + var(--trail-extra) + var(--space-6)) var(--space-6) calc(var(--lead) + var(--space-6));
   background: var(--fog-card-bg); cursor: pointer; }
 .fog-sighting > svg { flex: none; }
 .fog-sighting p { font-size: var(--fs-13); line-height: var(--lh-heading); }

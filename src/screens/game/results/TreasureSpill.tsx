@@ -1,5 +1,5 @@
 // The Bay galleon's treasure (docs/mockups/galleon-treasure.html): when the rose gold galleon arrives on its results
-// card, a little chest slides off its stern, tips into the water, opens, and gold and silver coins, a pearl, coral
+// card, a little chest slides off its stern (the left end, where its tall castle is), tips into the water, opens, and gold and silver coins, a pearl, coral
 // and sea glass tumble out and settle on the waves. Once, then everything rests. Drawn over the boat's picture and
 // hidden from screen readers (the card's words say what was earned). With reduced motion it shows the settled scene.
 import type { CSSProperties } from 'react';

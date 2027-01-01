@@ -140,12 +140,12 @@
   .legend__none { color: var(--text-quiet); }
   .mode-line { color: var(--text-quiet); }
   .carry-toggle { color: var(--text-muted-on-page); cursor: pointer; }
-  .carry-toggle input { opacity: 0; }
-  .carry-toggle__switch { border-radius: var(--radius-m); background: var(--disabled); transition: background 150ms; }
-  .carry-toggle__switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: var(--radius-round); background: var(--carry-knob-off); transition: transform 150ms; }
-  .carry-toggle input:checked + .carry-toggle__switch { background: var(--carry-on-bg); }
-  .carry-toggle input:checked + .carry-toggle__switch::after { transform: translateX(12px); }
-  .carry-toggle input:focus-visible + .carry-toggle__switch { outline: 2px solid var(--highlight); outline-offset: 2px; }
+  .toggle input { opacity: 0; }
+  .toggle__switch { border-radius: var(--radius-m); background: var(--disabled); transition: background 150ms; }
+  .toggle__switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: var(--radius-round); background: var(--carry-knob-off); transition: transform 150ms; }
+  .toggle input:checked + .toggle__switch { background: var(--carry-on-bg); }
+  .toggle input:checked + .toggle__switch::after { transform: translateX(12px); }
+  .toggle input:focus-visible + .toggle__switch { outline: 2px solid var(--highlight); outline-offset: 2px; }
   .fog-card .fog-spot { border-radius: var(--radius-m); }
   .lost-choice { border-radius: var(--radius-l); background: var(--card); border: 2px dashed var(--line-dashed); }
   .legend__notes { font-weight: var(--fw-bold); color: var(--text-quiet); text-decoration: underline dotted; text-underline-offset: 3px; }
@@ -170,7 +170,7 @@
   :root .play-area .primary-btn:not(:disabled):not(:where(.primary-btn).is-repeat) { background: var(--main-btn-bg); color: var(--main-btn-text); }
   :root .fog-sighting b { color: var(--text-on-page); }
   :root .fog-sighting p, :root .fog-sighting strong { color: var(--text-on-page); }
-  :root .carry-toggle input:checked + .carry-toggle__switch::after { background: var(--carry-knob); }
+  :root .toggle input:checked + .toggle__switch::after { background: var(--carry-knob); }
   :root .fog-card :where(.fog-spot).is-shown { background: var(--fog-spot-found-bg); box-shadow: var(--fog-spot-found-ring); }
   [data-quiet] .mode-line, [data-quiet] .fog-card__label { opacity: 0; }
   .game .actions, .game .mode-line { transition: opacity 220ms ease; }

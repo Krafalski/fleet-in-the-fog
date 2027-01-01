@@ -13,6 +13,9 @@ import { Pegs } from '../../../game-pieces/Pegs';
 import { HintSlots } from '../../../game-pieces/HintSlots';
 import type { HintCount } from '../../../rules/hintCount';
 import type { GameState, NoteFlag } from '../../../model/game';
+import type { MentorPrefs } from '../../../model/settings';
+import type { MentorRow } from '../../../rules/solver/mentor';
+import type { SlotMark } from '../../../rules/solver/knowledge';
 import type { PlaneBoard } from '../../../model/player';
 import { cx } from '../../../ui/cx';
 
@@ -27,9 +30,12 @@ type Props = {
   lastRow?: 'won' | 'lost' | 'playing'; // set for a moment when the game ends, to light up the final row
   onClearRow?: () => void; // the little ✕ on the row you're building: take its ships off
   hints?: HintCount[] | null; // the finished board: the hints used on each row, shown at its end
+  mentor?: BoardMentor | null; // Practice's Mentor: each logged row's marks and fleets left, and which of them to show
 };
+// What Mentor shows on the board (docs/MENTOR-PLAN.md): the rows (rules/solver/mentor.ts) and the player's Options.
+export type BoardMentor = { rows: MentorRow[]; show: Pick<MentorPrefs, 'fleetsLeft' | 'known' | 'sure' | 'out'> };
 
-export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow, onClearRow, practice, hints }: Props) {
+export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow, onClearRow, practice, hints, mentor }: Props) {
   const slots = slotsOf(state);
   const planeBoard: PlaneBoard = `${practice ? 'practice-' : ''}${state.perSpot ? 'bay' : 'sea'}`;
   const maxGuesses = boardRows(state);
@@ -154,6 +160,8 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
                 next={i === nextSpot}
                 onTap={isCurrent ? () => { if (!skipClick.current) onTapSlot(i); } : isPast && onNote && state.status === 'playing' ? () => noteTap(r, i) : undefined}
                 note={isPast ? shownFlag(state, r, i) : undefined}
+                mark={isPast && !lastRow ? shownMark(mentor, r, i) : null}
+                count={isPast && !lastRow && shownMark(mentor, r, i) ? mentor!.rows[r]?.counts[i] ?? null : null}
                 movable={isCurrent}
                 locked={isCurrent && state.locked?.[i] != null}
                 drag={isCurrent && drag?.from === i ? drag : null}
@@ -166,7 +174,7 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
         </div>
         {/* With marks under each ship, the end of the row stays empty (older saved rows without marks still show totals). */}
         {/* The finished board puts the row's hint slots after its marks, in the same end column (widened for them). */}
-        <Trail hints={hints && isPast ? hints[r] : null}>
+        <Trail hints={hints && isPast ? hints[r] : null} left={isPast && mentor?.show.fleetsLeft ? mentor.rows[r]?.left ?? null : null} found={isPast && state.feedback[r]?.exact === slots} keepRoom={!!mentor?.show.fleetsLeft}>
           {state.perSpot && !(isPast && !state.feedback[r]?.spots)
             ? <div className="pegs pegs--none" aria-hidden="true" />
             : <Pegs feedback={isPast ? state.feedback[r] : null} slots={slots} reveal={r === newestRow} />}
@@ -177,13 +185,30 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
   }
   // The end of the game: on a win the fleet turns and sails home (left, toward the harbor); on a loss it shrinks into the fog.
   const ending = lastRow ? (lastRow === 'won' ? 'is-sailing' : 'is-sinking') : null;
-  return <div className={cx('board', state.perSpot && 'board--per-spot', hints && 'board--hints', ending)} style={{ ['--end-hold' as string]: `${END_HOLD_MS}ms` } as CSSProperties}>{rows}</div>;
+  return <div className={cx('board', state.perSpot && 'board--per-spot', hints && 'board--hints', mentor?.show.fleetsLeft && 'board--mentor', ending)} style={{ ['--end-hold' as string]: `${END_HOLD_MS}ms` } as CSSProperties}>{rows}</div>;
 }
 
-// A row's end column: its marks, and on the finished board its hint slots beside them.
-function Trail({ hints, children }: { hints: HintCount | null; children: ReactNode }) {
-  if (!hints) return <>{children}</>;
-  return <div className="row__trail">{children}<HintSlots count={hints} /></div>;
+// A row's end column: its marks, and beside them the finished board's hint slots or Mentor's fleets left.
+// The winning row says "Found" in place of a count (its one fleet left is the fleet itself).
+// keepRoom: rows not played yet keep the count's space too, so every row's marks line up.
+function Trail({ hints, left = null, found = false, keepRoom = false, children }: { hints: HintCount | null; left?: number | null; found?: boolean; keepRoom?: boolean; children: ReactNode }) {
+  if (!hints && left === null && !keepRoom) return <>{children}</>;
+  return (
+    <div className="row__trail">
+      {children}
+      {hints && <HintSlots count={hints} />}
+      {left === null && keepRoom && <span className="row__left" aria-hidden="true" />}
+      {left !== null && (found
+        ? <span className="row__left"><b>Found</b></span>
+        : <span className="row__left"><b>{left.toLocaleString('en-US')}</b> left</span>)}
+    </div>
+  );
+}
+
+// A logged ship's Mentor mark, if Mentor is on and that kind of mark is switched on in its Options.
+function shownMark(mentor: BoardMentor | null | undefined, row: number, spot: number): SlotMark {
+  const mark = mentor?.rows[row]?.marks[spot] ?? null;
+  return mark && mentor!.show[mark === 'elsewhere' ? 'sure' : mark] ? mark : null; // "In the fleet" covers both dashed marks
 }
 
 // One layer of water running the whole width of a row. The back layer sits behind the ships,

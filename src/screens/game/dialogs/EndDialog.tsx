@@ -2,6 +2,8 @@
 // No "Look at the board" button: the ✕ shows the board (Practice), or the results, where "Show my guesses" is one tap away.
 import { Dialog } from '../../../ui/Dialog';
 import { Creature } from '../../../art/Creature';
+import { HelperArt } from '../../../art/Helpers';
+import { mentorWin } from '../../../rules/practice';
 import { BinocularsIcon, SpyglassLineIcon } from '../../../art/icons';
 import { crossoverIn, practiceHarbor, practiceSightingFor } from '../../../rules/sightings';
 import { PRACTICE_COLORS } from '../../../art/practiceColors';
@@ -69,7 +71,12 @@ function PracticeWin({ state, onNewGame }: { state: GameState; onNewGame: () => 
     <div className="win-card">
       <h2 className="win-card__title">Fleet found!</h2>
       <div className="win-card__sight">
-        <span className="win-card__animal"><Creature kind={kind} harbor={harbor} colors={colors} size={2.1} /></span>
+        {state.mentored ? (
+          // Animals are for games won without Mentor, so Mentor itself says well done here.
+          <span className="win-card__animal win-card__mentor"><HelperArt helper="knuth" size={56} /><span>{mentorWin(guesses)}</span></span>
+        ) : (
+          <span className="win-card__animal"><Creature kind={kind} harbor={harbor} colors={colors} size={2.1} /></span>
+        )}
         <div className="win-card__pill-space">
           <div className="win-card__pill">
             <strong>Solved in {guesses}</strong>

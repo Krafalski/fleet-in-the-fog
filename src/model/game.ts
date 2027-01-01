@@ -33,6 +33,8 @@ export type GameState = {
   // When each hint came (for Training): row = how many rows of this round were logged when it was used (0 = before
   // the first). Games saved before this was kept have none: their hints count as known from the start.
   hintLog?: HintUse[];
+  // Practice: Mentor was on at some point in this game (docs/MENTOR-PLAN.md), so a win keeps no animal or chest find.
+  mentored?: true;
   // The player's own note flags on finished rows, keyed "row:spot". The game never checks them.
   notes: Record<string, NoteFlag>;
   markedOut: Ship[];           // ships the player marked as out with a long press (notes only; still pickable)

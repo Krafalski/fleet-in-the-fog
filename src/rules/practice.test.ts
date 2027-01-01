@@ -1,6 +1,6 @@
 // Practice's sizes (rules/practice.ts, docs/PRACTICE-SPOTS-PLAN.md).
 import { describe, expect, test } from 'vitest';
-import { PRACTICE_PRESETS, practiceGuesses, presetOf, spotsFor, withMarks } from './practice';
+import { PRACTICE_PRESETS, practiceGuesses, presetOf, spotsFor, withMarks, mentorWin } from './practice';
 import { MODES } from './game';
 
 describe('practice sizes', () => {
@@ -26,5 +26,12 @@ describe('practice sizes', () => {
     expect(withMarks({ perSpot: true, slots: 5 }, false)).toEqual({ perSpot: false, slots: 5 });
     expect(withMarks({ perSpot: true, slots: 8 }, false)).toEqual({ perSpot: false, slots: 6 });
     expect(withMarks({ perSpot: false, slots: 6 }, true)).toEqual({ perSpot: true, slots: 6 });
+  });
+});
+
+describe("Mentor's win line", () => {
+  test('changes with the guess count and is never empty', () => {
+    expect(mentorWin(4)).not.toBe(mentorWin(5));
+    for (let n = 1; n <= 20; n++) expect(mentorWin(n).length).toBeGreaterThan(0);
   });
 });

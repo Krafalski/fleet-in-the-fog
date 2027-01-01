@@ -214,7 +214,8 @@ export function makeApi(store: SaveStore, bonusRepairs: RepairStock = { ones: 0,
       // A practice win: its animal goes in the practice chest, the first time (data/practiceChest.ts). One far past
       // the board's rows is a sea urchin, which also counts as a sighting (rules/sightings.ts), saved with no game
       // (practice games aren't days); its slot is the practice game, so it counts once a game.
-      if (!daily && state.status === 'won') {
+      // A practice win keeps its animal, unless Mentor helped (docs/MENTOR-PLAN.md).
+      if (!daily && state.status === 'won' && !state.mentored) {
         const score = gameScore(state.guesses.length, state.hintsUsed, state.spyglassPoints ?? 0);
         const kind = practiceSightingFor(score, state);
         keepPracticeFind(practiceHarbor(state), kind, score, today);

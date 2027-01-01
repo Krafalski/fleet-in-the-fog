@@ -11,11 +11,13 @@
 @import './app/app.css';
 @import './ui/ui.css';
 @import './screens/game/game.css';
+@import './screens/game/mentor/mentor.css';
 @import './screens/game/board/board.css';
 @import './screens/game/tray/tray.css';
 @import './screens/game/results/results.css';
 @import './screens/game/dialogs/dialogs.css';
 @import './game-pieces/pieces.css';
+@import './game-pieces/marks.css';
 @import './app/welcome.css';
 @import './screens/fleet/fleet.css';
 @import './screens/harbor-log/log.css';

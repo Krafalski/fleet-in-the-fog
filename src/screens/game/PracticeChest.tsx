@@ -11,6 +11,7 @@ import { CREATURE_NAMES } from '../../rules/creatures';
 import { crossoverIn, practiceScoreOf, practiceShelf } from '../../rules/sightings';
 import { formatDate } from '../../rules/dates';
 import { findKey, loadPracticeChest } from '../../data/practiceChest';
+import { MENTOR_NO_ANIMALS } from '../../rules/practice';
 import type { BaseMode, CreatureKind } from '../../model/ids';
 import { cx } from '../../ui/cx';
 
@@ -48,6 +49,7 @@ export function PracticeChest() {
               <p><b>{name}: not found yet.</b> {score === null ? 'An unusual visitor, only ever seen in Practice.' : `A practice win that scores ${score} brings it.`}</p>
             )}
           </div>
+          <p className="practice-chest__note">{MENTOR_NO_ANIMALS}</p>
           {HARBORS.map(({ harbor, title }) => (
             <div key={harbor}>
               <h3 className="practice-chest__title">{title}</h3>

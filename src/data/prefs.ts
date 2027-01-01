@@ -1,13 +1,15 @@
 // Player settings that belong to this browser, not to a game: kept in localStorage.
 // (On Devvit these could move to the server later; for now they're just conveniences.)
 import { STORE } from './storeName';
-import type { Prefs } from '../model/settings';
+import type { MentorPrefs, Prefs } from '../model/settings';
 import { checkSaved } from '../model/validate';
 import { NO_TIPS_YET } from '../rules/harborTeaching';
 
 const KEY = `${STORE}:prefs`;
 
-const DEFAULTS: Prefs = { carry: true, notesTip: false, look: 'auto', shareKeyFor: '', descriptions: 'auto', winsSeen: 0, harborTips: NO_TIPS_YET, animalMoves: true, trainingWelcome: 0, flagFill: true, posterUnlocked: false };
+// Mentor starts off, with everything it can show turned on (Reset to defaults puts these back, keeping on/off).
+export const MENTOR_DEFAULTS: MentorPrefs = { on: false, fleetsLeft: true, known: true, sure: true, out: true };
+const DEFAULTS: Prefs = { carry: true, notesTip: false, look: 'auto', shareKeyFor: '', descriptions: 'auto', winsSeen: 0, harborTips: NO_TIPS_YET, animalMoves: true, trainingWelcome: 0, flagFill: true, posterUnlocked: false, mentor: MENTOR_DEFAULTS };
 
 // Training's welcome card opens this many times, then stays away (unless Settings brings it back).
 export const WELCOME_TIMES = 3;

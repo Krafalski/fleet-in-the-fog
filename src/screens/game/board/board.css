@@ -35,6 +35,9 @@
 /* The finished board of a game with hints: a wider end column holds the marks and the two hint slots. The fog line
    above uses the same columns, so its spots stay over the board's. */
 .screen.game:has(.board--hints) { --trail-extra: 52px; }
+.screen.game:has(.board--mentor) { --trail-extra: 46px; } /* Mentor's fleets left beside each row's anchors */
+.row__left { min-width: 40px; text-align: right; font-size: var(--fs-11); line-height: 1.15; color: var(--text-quiet); }
+.row__left b { display: block; font-size: var(--fs-13); color: var(--text); }
 .row__trail { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-4); }
 .row__num { font-size: var(--fs-14); }
 .row__clear { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }

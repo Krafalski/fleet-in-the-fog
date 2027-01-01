@@ -13,9 +13,10 @@ import { PracticeChest } from './PracticeChest';
 import { cx } from '../../ui/cx';
 
 // locked: mid-game (a row played, not over yet). finished: the game is over, so any choice starts the next fleet.
-type Props = { setup: PracticeSetup; locked: boolean; finished: boolean; onSetup: (setup: PracticeSetup) => void; onNewGame: () => void };
+type Props = { setup: PracticeSetup; locked: boolean; finished: boolean; onSetup: (setup: PracticeSetup) => void; onNewGame: () => void;
+  onMentor?: () => void }; // a Mentor game under way, setup opened from its panel: the way back to the panel
 
-export function PracticeSwitches({ setup, locked, finished, onSetup, onNewGame }: Props) {
+export function PracticeSwitches({ setup, locked, finished, onSetup, onNewGame, onMentor }: Props) {
   const [note, setNote] = useState(false);
   const noteRef = useRef<HTMLDivElement>(null);
   const preset = presetOf(setup);
@@ -61,6 +62,7 @@ export function PracticeSwitches({ setup, locked, finished, onSetup, onNewGame }
         <span className="practice-switches__count">{practiceGuesses(setup)} guesses</span>
       </div>
       <PracticeChest />
+      {onMentor && <button type="button" className="link-btn practice-switches__mentor" onClick={onMentor}>Back to Mentor</button>}
       {note && (
         <div ref={noteRef} className="practice-switches__note" role="status">
           Start a new game to change these.

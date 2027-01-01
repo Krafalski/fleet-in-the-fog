@@ -47,6 +47,7 @@
 /* Rare sightings' groups (All waters, Bay, Open Sea, Practice): their cards keep the screen's own spacing. */
 .rare-group { display: flex; flex-direction: column; gap: var(--space-12); }
 .rare-group .sightings-harbor__title { margin: 0; }
+.rare-group__note { margin: calc(-1 * var(--space-6)) 0 0; font-size: var(--fs-13); color: var(--text-muted-on-page); }
 .sightings-harbor__title { margin: 0 0 var(--space-4); font-size: var(--fs-13); }
 .sightings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); padding: var(--space-8); border-radius: var(--radius-xl); }
 .sightings--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -6,6 +6,10 @@ import { NOTE_LABEL, NoteFlag } from '../../../art/NoteFlag';
 import { SHIP_KINDS, SHIP_NAMES } from '../../../rules/ships';
 import type { Ship } from '../../../model/ids';
 import type { NoteFlag as Flag } from '../../../model/game';
+import type { SlotMark } from '../../../rules/solver/knowledge';
+
+// Mentor's marks, read out after the ship's name (the look: game-pieces/marks.css).
+const MARK_WORDS: Record<Exclude<SlotMark, null>, string> = { known: 'known to be here', sure: 'in the fleet, spot not known yet', elsewhere: 'in the fleet, but not in this spot', out: 'ruled out' };
 
 type Props = {
   ship: Ship | null;
@@ -19,12 +23,14 @@ type Props = {
   dropTarget?: boolean; // a dragged ship would land here
   note?: Flag;          // the player's own note flag on a finished row
   movable?: boolean;    // current row: ships can be dragged (stops the page scrolling under a finger)
+  mark?: SlotMark;      // Practice's Mentor, on a logged row: known here, in the fleet, or ruled out
+  count?: string | null; // Mentor: how many of this ship the fleet has ('?' while unsure), on repeated dashed ships
 };
 
-export function WaveSlot({ ship, index, boatSize, label, next = false, onTap, locked = false, drag = null, dropTarget = false, note, movable = false }: Props) {
+export function WaveSlot({ ship, index, boatSize, label, next = false, onTap, locked = false, drag = null, dropTarget = false, note, movable = false, mark = null, count = null }: Props) {
   const shipName = ship === null ? 'empty' : SHIP_NAMES[SHIP_KINDS[ship]];
-  const fullLabel = `${label}, ${shipName}${locked ? ', spotted by the Spyglass, locked' : ''}${note ? `, ${NOTE_LABEL[note]}` : ''}${next ? ', next ship goes here' : ''}`;
-  const className = `slot${next ? ' slot--next' : ''}${locked ? ' slot--locked' : ''}${drag ? ' slot--dragging' : ''}${dropTarget ? ' slot--drop' : ''}${movable && onTap && ship !== null && !locked ? ' slot--movable' : ''}${!movable && onTap ? ' slot--notable' : ''}`;
+  const fullLabel = `${label}, ${shipName}${locked ? ', spotted by the Spyglass, locked' : ''}${note ? `, ${NOTE_LABEL[note]}` : ''}${mark ? `, ${MARK_WORDS[mark]}` : ''}${count ? `, ${countWords(count)}` : ''}${next ? ', next ship goes here' : ''}`;
+  const className = `slot${next ? ' slot--next' : ''}${locked ? ' slot--locked' : ''}${drag ? ' slot--dragging' : ''}${dropTarget ? ' slot--drop' : ''}${movable && onTap && ship !== null && !locked ? ' slot--movable' : ''}${!movable && onTap ? ' slot--notable' : ''}${mark ? ` is-${mark}` : ''}`;
   const style = { '--i': index } as CSSProperties;
 
   // `key` makes React treat a different ship as a new element, so it sails in again.
@@ -49,6 +55,8 @@ export function WaveSlot({ ship, index, boatSize, label, next = false, onTap, lo
       data-slot={index}
       aria-label={fullLabel}
       {...(tappable ? { role: 'button', tabIndex: 0, onClick: onTap, onKeyDown } : { role: 'img' })}
-    >{inside}</div>
+    >{inside}{count && <span className="slot__count" aria-hidden="true">{count}</span>}</div>
   );
 }
+
+const countWords = (count: string) => (count === '?' ? 'how many in the fleet not known yet' : `${count} of this ship in the fleet`);

@@ -92,10 +92,10 @@
 
 /* The carry switch. */
 .carry-toggle { color: var(--text-muted-on-page); }
-.carry-toggle__switch { background: var(--disabled); transition: background 150ms; }
-.carry-toggle__switch::after { background: var(--carry-knob-off); transition: transform 150ms; }
-.carry-toggle input:checked + .carry-toggle__switch { background: var(--carry-on-bg); }
-.carry-toggle input:checked + .carry-toggle__switch::after { background: var(--carry-knob); }
+.toggle__switch { background: var(--disabled); transition: background 150ms; }
+.toggle__switch::after { background: var(--carry-knob-off); transition: transform 150ms; }
+.toggle input:checked + .toggle__switch { background: var(--carry-on-bg); }
+.toggle input:checked + .toggle__switch::after { background: var(--carry-knob); }
 
 /* Cards on the other screens. The Help page is a paper card too, so its words read at dusk. */
 .rules-card--page { background: var(--screen-paper); color: var(--text); box-shadow: 0 1px 2px var(--shadow-color), var(--shadow-card); }

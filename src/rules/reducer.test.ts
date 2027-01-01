@@ -418,3 +418,18 @@ describe('right-spot flags', () => {
     expect(moved.current[2]).toBe(null);
   });
 });
+
+describe('Mentor', () => {
+  test('MENTOR_USED marks a practice game, once and for good; daily games are never marked', () => {
+    const practice = newGame('practice-1', 'practice', [], { perSpot: false, slots: 5 });
+    const marked = reducer(practice, { type: 'MENTOR_USED' });
+    expect(marked.mentored).toBe(true);
+    expect(reducer(marked, { type: 'MENTOR_USED' })).toBe(marked);
+    expect(reducer(newGame('2027-01-01', 'hard'), { type: 'MENTOR_USED' }).mentored).toBeUndefined();
+  });
+  test('FILL_ROW fills the row being built, keeping spyglass-locked spots', () => {
+    const g = { ...newGame('practice-1', 'practice', [], { perSpot: false, slots: 5 }), locked: [null, 4, null, null, null] as (Ship | null)[], current: [null, 4, null, null, null] as (Ship | null)[] };
+    expect(reducer(g, { type: 'FILL_ROW', row: [1, 2, 3, 0, 5] }).current).toEqual([1, 4, 3, 0, 5]);
+    expect(reducer(g, { type: 'FILL_ROW', row: [null, null, null, null, null] }).current).toEqual([null, 4, null, null, null]);
+  });
+});

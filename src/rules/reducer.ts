@@ -47,6 +47,8 @@ export type Action =
   | { type: 'REVEAL' }                     // after a loss: lift the fog and show the fleet
   | { type: 'TOGGLE_OUT'; ship: Ship; greyed?: boolean } // long press on a ship button: grey it out, or (if greyed now, by hand or by flags) back in
   | { type: 'NOTE'; row: number; spot: number } // flag a ship in a finished row: next flag in the cycle
+  | { type: 'FILL_ROW'; row: (Ship | null)[] } // Mentor: a helper's pick, or the row from before it (spyglass spots stay)
+  | { type: 'MENTOR_USED' } // Practice: Mentor was on during this game, so a win keeps no find (docs/MENTOR-PLAN.md)
   | { type: 'FLAG_FILL'; row: number; spot: number } // a ● flag that's still up puts its ship in the same, empty spot of the row being built
   | { type: 'MOVE_SHIP'; from: number; to: number } // drag a ship in the current row: swaps with whatever is there
   | { type: 'SPYGLASS'; spot: number; ship: Ship; cost: number } // lock a right-spot ship in place
@@ -219,6 +221,14 @@ export function reducer(state: GameState, action: Action): GameState {
       if (next) notes[key] = next; else delete notes[key];
       return { ...state, notes };
     }
+
+    case 'FILL_ROW':
+      if (state.status !== 'playing') return state;
+      return { ...state, current: state.current.map((ship, i) => (isLocked(state, i) ? ship : action.row[i] ?? null)), cursor: null };
+
+    case 'MENTOR_USED':
+      // Once set it stays set: turning Mentor off before the last row doesn't bring the find back.
+      return isPractice(state.mode) && state.status === 'playing' && !state.mentored ? { ...state, mentored: true } : state;
 
     case 'FLAG_FILL': {
       // Only when the flag is still ● (tapping on to the next flag in the meantime cancels it), the spot is empty,

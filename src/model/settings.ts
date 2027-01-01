@@ -18,6 +18,8 @@ export type HarborTips = { since: string; taught: string[]; anyTap: boolean };
 // trainingWelcome: how many times Training's welcome card has opened; it stops at WELCOME_TIMES (data/prefs.ts), which
 // "Don't show this again" sets at once and Settings sets back to 0 to bring it back.
 // posterUnlocked: the unfinished Poster look is offered (a hidden switch: hold the Harbor light picture in Settings).
+// mentor: Practice's Mentor (docs/MENTOR-PLAN.md): on or off (the tray's Mentor button), and what it shows (its Options).
 // flagFill: a ● note flag puts its ship in the same, empty spot of the row being built (after a short pause).
 export type Prefs = { carry: boolean; notesTip: boolean; look: Look; shareKeyFor: string; descriptions: Descriptions; winsSeen: number;
-  harborTips: HarborTips; animalMoves: boolean; trainingWelcome: number; flagFill: boolean; posterUnlocked: boolean };
+  harborTips: HarborTips; animalMoves: boolean; trainingWelcome: number; flagFill: boolean; posterUnlocked: boolean; mentor: MentorPrefs };
+export type MentorPrefs = { on: boolean; fleetsLeft: boolean; known: boolean; sure: boolean; out: boolean };

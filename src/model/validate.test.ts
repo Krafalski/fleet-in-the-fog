@@ -93,6 +93,8 @@ describe('games in progress', () => {
   });
   test('note flags must be row:spot and a known flag', () => {
     expect(checkGameState({ ...game, notes: { '0:1': 'exact' } })).toEqual([]);
+    expect(checkGameState({ ...game, mentored: true })).toEqual([]);
+    expect(checkGameState({ ...game, mentored: false })).toEqual(['game: mentored is not true']);
     expect(checkGameState({ ...game, notes: { '0:1': 'maybe' } })).toEqual(['game.notes.0:1: is not a note flag']);
   });
 });
@@ -120,6 +122,8 @@ describe('the rest of the saves', () => {
     expect(checkSaved('fog:prefs', {})).toEqual([]);
     expect(checkSaved('fog:prefs', { look: 'dark', carry: false })).toEqual([]);
     expect(checkSaved('fog:prefs', { look: 'poster' })).toEqual([]);
+    expect(checkSaved('fog:prefs', { mentor: { on: true, fleetsLeft: true, known: false, sure: true, out: true } })).toEqual([]);
+    expect(checkSaved('fog:prefs', { mentor: { on: 'yes' } })).toEqual(['prefs: mentor is not on, fleetsLeft, known, sure and out, each true or false']);
     expect(checkSaved('fog:prefs', { look: 'night' })).toEqual(['prefs: look is not light, dark, storm, auto or poster']);
   });
   test('an unknown key, or text that isn\'t JSON, is reported', () => {

@@ -45,3 +45,18 @@ export function withMarks(setup: PracticeSetup, perSpot: boolean): PracticeSetup
   const spots = spotsFor(perSpot);
   return { perSpot, slots: spots.includes(setup.slots) ? setup.slots : spots[spots.length - 1] };
 }
+
+// A Mentor game brings no practice animals or urchins (docs/MENTOR-PLAN.md); Rare sightings and the practice chest
+// say so with this line.
+export const MENTOR_NO_ANIMALS = "Animals don't appear in games played with Mentor on.";
+
+// What Mentor says on a win in its place: one line per game, picked by the guess count, so it changes from game to game.
+export const MENTOR_WINS = [
+  'Good job!',
+  'Nicely reasoned.',
+  'Every clue counted.',
+  'That was careful work.',
+  'You read the fog well.',
+  'Well found!',
+];
+export const mentorWin = (guesses: number) => MENTOR_WINS[guesses % MENTOR_WINS.length];

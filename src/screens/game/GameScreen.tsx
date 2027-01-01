@@ -40,6 +40,10 @@ import { useEndSequence } from './hooks/useEndSequence';
 import { useFogNotes } from './hooks/useFogNotes';
 import { useHelpers } from './hooks/useHelpers';
 import { useFlagFill } from './hooks/useFlagFill';
+import { MentorPanel } from './mentor/MentorPanel';
+import { MentorButton } from './mentor/MentorButton';
+import { useMentor } from './mentor/useMentor';
+import type { MentorPrefs } from '../../model/settings';
 import { PosterScene } from './PosterScene';
 import { shownLook } from '../../data/look';
 import { usePrefs } from '../../data/usePrefs';
@@ -79,7 +83,8 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   const fog = useFogNotes(state, state.status !== 'playing');
   const helpers = useHelpers(state, today, practice, dispatch, fog.say);
   const flagTap = useFlagFill(dispatch);
-  const poster = shownLook(usePrefs().look) === 'poster'; // the Poster look's sunset scene under the switches
+  const prefs = usePrefs();
+  const poster = shownLook(prefs.look) === 'poster'; // the Poster look's sunset scene under the switches
   const noted = useGreyedShips(state);
   // Morning / Noon. From the current board, go to the other kind's current board (before noon, the current noon board
   // is yesterday's: it lasts 24 hours). From a past day, the same day's other board.
@@ -100,6 +105,34 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
   const [carry, setCarry] = useState(() => loadPrefs().carry);  // keep right-spot ships for the next row
 
   const over = state.status !== 'playing';
+  // Practice's Mentor (docs/MENTOR-PLAN.md): with totals only. While a Mentor game is under way its panel takes the
+  // setup's place (Game setup brings the setup back); the finished board keeps its counts and marks.
+  const mentorAllowed = practice && !state.perSpot;
+  const mentorOn = mentorAllowed && prefs.mentor.on;
+  const [setupShown, setSetupShown] = useState(false);
+  // The panel comes back with a new game and with each logged row.
+  useEffect(() => setSetupShown(false), [state.dateKey, state.guesses.length]);
+  const mentorPanel = mentorOn && state.guesses.length > 0 && !over && !setupShown;
+  const saveMentor = (next: MentorPrefs) => savePrefs({ ...loadPrefs(), mentor: next });
+  // Mentor on with a row logged: this game keeps no find, for good (rules/reducer.ts MENTOR_USED).
+  useEffect(() => {
+    if (mentorOn && state.guesses.length > 0 && !over && !state.mentored) dispatch({ type: 'MENTOR_USED' });
+  }, [mentorOn, state.guesses.length, over, state.mentored]);
+  const mentor = useMentor(state, mentorOn);
+  const mentorBoard = mentor ? { rows: mentor.rows, show: prefs.mentor } : null;
+  // A pick fills the row being built; tapping the same pick again puts back the row from before it.
+  const [beforePick, setBeforePick] = useState<(Ship | null)[] | null>(null);
+  const activePick = (['steady', 'knuth'] as const).find((h) => {
+    const pick = mentor?.picks[h]?.guess;
+    return pick && pick.every((ship, i) => ship === state.current[i]);
+  }) ?? null;
+  const onPick = (helper: 'steady' | 'knuth') => {
+    const pick = mentor?.picks[helper];
+    if (!pick) return;
+    if (activePick === helper) { dispatch({ type: 'FILL_ROW', row: beforePick ?? state.current.map(() => null) }); return; }
+    if (!activePick) setBeforePick(state.current);
+    dispatch({ type: 'FILL_ROW', row: pick.guess });
+  };
   const replaying = state.rounds > 1 && !practice; // the whole board goes grey during a replay, so it's clear it doesn't count
   const trying = (state.tries ?? []).length > 0;  // Keep trying: the board turns a little grey
 
@@ -215,8 +248,12 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
       <div className={cx('game__head', NOON_ON && 'game__head--noon')}>
         <ModeSwitch mode={mode} onMode={(m) => onMode(atNoon(m, isNoon(mode)))} onPractice={() => onMode('practice')} />
         {NOON_ON && !practice && <BoardSwitch noon={isNoon(mode)} onNoon={switchBoard} />}
-        {practice ? (
-          <PracticeSwitches setup={setupOf(state)} locked={state.guesses.length > 0 && !over} finished={over} onSetup={newPractice} onNewGame={() => newPractice()} />
+        {mentorPanel ? (
+          <MentorPanel prefs={prefs.mentor} onChange={saveMentor} onSetup={() => setSetupShown(true)}
+            mentor={mentor!} row={state.guesses.length + 1} active={activePick} onPick={onPick} />
+        ) : practice ? (
+          <PracticeSwitches setup={setupOf(state)} locked={state.guesses.length > 0 && !over} finished={over} onSetup={newPractice} onNewGame={() => newPractice()}
+            onMentor={mentorOn && setupShown && state.guesses.length > 0 && !over ? () => setSetupShown(false) : undefined} />
         ) : (
           <Description className="mode-line">
             {baseOf(mode as DailyMode) === 'easy'
@@ -250,7 +287,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
           <div className={cx('play-area', practice && 'play-area--practice')}>
             <div className="play-area__board">
               {replaying && <p className="play-area__replay-note">Playing again, just for fun: only your first game counts.</p>}
-              <Board state={state} boatSize={boatSizeOf(state)} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={flagTap} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} practice={practice} />
+              <Board state={state} boatSize={boatSizeOf(state)} onTapSlot={(slot) => dispatch({ type: 'TAP_SLOT', slot })} onMoveShip={(from, to) => dispatch({ type: 'MOVE_SHIP', from, to })} onNote={flagTap} lastRow={ending ? state.status : undefined} onClearRow={() => dispatch({ type: 'CLEAR_ROW' })} practice={practice} mentor={mentorBoard} />
               {replayAsk}
               <div className={cx('play-area__carry', carryHeld && 'is-holding')} inert={carryHeld}>
                 {carryShown && <CarryToggle checked={carry} onChange={(on) => { setCarry(on); savePrefs({ ...loadPrefs(), carry: on }); }} />}
@@ -265,6 +302,7 @@ export function GameScreen({ dateKey, today, mode, onMode, onOpenLog, onOpenFlee
                 : <ShipPicker ships={MODES[mode].ships} ruledOut={state.ruledOut} disabled={over} onPick={(ship) => dispatch({ type: 'PICK_SHIP', ship })}
                     noted={noted} onToggleNoted={(ship) => dispatch({ type: 'TOGGLE_OUT', ship, greyed: noted.includes(ship) })} justOut={helpers.justOut} />}
               mainButton={mainButton}
+              extra={mentorAllowed ? <MentorButton on={prefs.mentor.on} onToggle={() => { setSetupShown(false); saveMentor({ ...prefs.mentor, on: !prefs.mentor.on }); }} /> : null}
             />
           </div>
         </>

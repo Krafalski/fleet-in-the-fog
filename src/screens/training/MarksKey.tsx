@@ -14,6 +14,7 @@ const slot = (mark: string, kind: ShipKind) => (
 const MARKS: { art: ReactNode; name: string; line: string }[] = [
   { art: slot('known', 'fisher'), name: 'Glowing', line: 'from the clues so far, this spot is now known. Every fleet that still fits has this ship here.' },
   { art: slot('sure', 'junk'), name: 'Dashed ring', line: 'reading the anchors so far, you could work out that this kind of ship is in the fleet, but not yet where it goes.' },
+  { art: slot('elsewhere', 'junk'), name: 'Dashed ring, greyed', line: "this kind of ship is in the fleet, but it can't be in this spot. It goes somewhere else." },
   { art: slot('out', 'yacht'), name: 'Faded', line: "ruled out. This ship isn't in the fleet." },
   { art: slot('', 'tug'), name: 'No mark', line: 'not known yet.' },
   { art: <b className="marks-key__num" aria-hidden="true">166</b>, name: 'Possible fleets left', line: 'how many fleets still fit every clue so far.' },
