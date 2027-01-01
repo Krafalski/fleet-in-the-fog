@@ -1,6 +1,6 @@
 // The two boards, side by side: yours (your real rows) and the helper's (its rows, or empty while it thinks).
 // Once a row's clues are in, each ship shows what's now certain: it glows where its spot is known, has a softer mark
-// where it's surely in the fleet, and dims where it's ruled out.
+// where it's surely in the fleet, and shows a slash where it's ruled out.
 // Side by side when there's room; stacked on a phone held upright.
 // On a row step the helper's board copies your rows, softer, then adds its own pick for the row after, dashed, with a
 // line saying what kind of row it is (rules/nextRow.ts). Your rows can be tapped to go to their step, and a game with

@@ -145,7 +145,8 @@
   --review-known-bg: var(--highlight-pale);   /* a spot every fleet left agrees on, in Training's review */
   --review-slot: var(--line-soft);            /* a ship's slot on Training's boards */
   --review-sure-ring: var(--highlight-deep);  /* a ship surely in the fleet, its spot still open */
-  --review-elsewhere-bg: rgb(40 50 60 / 0.28); /* in the fleet, but not in this spot: a grey wash under the ring */
+  --review-elsewhere-bg: rgb(40 50 60 / 0.4); /* in the fleet, but not in this spot: a grey wash under the ring */
+  --review-out-slash: rgb(30 40 50 / 0.75);    /* ruled out: one slash through the ship, which keeps its colors */
   --helper-rim: #3D5A80;                      /* Training's helpers: a thin rim so they stand out on the cards */
   --orca-splash: #FFFFFF;                     /* the orca's splashes and her fin's wake */
   --orca-fin-edge: transparent;               /* her zipping fin's edge: none by day, pale on dark water */
@@ -354,7 +355,8 @@
   --highlight-glow: rgba(225, 236, 246, 0.55);
   --highlight-text: #34506E;
   --review-sure-ring: var(--highlight-pale); /* the deep moonlight is too faint on dusk's slots */
-  --review-elsewhere-bg: rgb(0 0 0 / 0.35);
+  --review-elsewhere-bg: rgb(0 0 0 / 0.5);
+  --review-out-slash: rgb(230 236 245 / 0.8); /* a light slash on the dark sea */
   --orca-fin-edge: #E6EEF5;                  /* her zipping fin, edged so it shows on the dark water */
   /* the row being played: a touch of moonlight on dusky water */
   --row-current: color-mix(in srgb, var(--page) 62%, #E6EEF5);

@@ -6,7 +6,7 @@ export function leftWords(average: number, worst: number): string {
 
 // Why a ship on a finished Mentor board has its mark, for a tap on it: "Purple junk: in the fleet, but not in this
 // spot. It goes somewhere else. The fleet has 1."
-// foundElsewhere: this kind glows somewhere on the board, so a faded one is an extra copy, not a ship missing from the fleet.
+// foundElsewhere: this kind glows somewhere on the board, so a slashed one is an extra copy, not a ship missing from the fleet.
 export function markWhy(shipName: string, mark: 'known' | 'sure' | 'elsewhere' | 'out' | null, count: string | null, foundElsewhere = false): string {
   const why = {
     known: 'known to be in this spot.',

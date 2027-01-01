@@ -8,7 +8,7 @@ export type Knowledge = {
   spots: (Ship | null)[]; // a ship known in its spot (it glows), or null while the spot is open
   atLeast: number[];      // per ship: how many the fleet surely has ("at least 1 red")
   atMost: number[];       // per ship: the most any fleet left has (atLeast === atMost: the count is known)
-  ruledOut: Ship[];       // ships in none of the fleets left (dimmed)
+  ruledOut: Ship[];       // ships in none of the fleets left (slashed)
   possible: boolean[][];  // per spot, per ship: does some fleet left have this ship in this spot?
 };
 
@@ -45,7 +45,7 @@ export function knownSince(byRow: Knowledge[], slots: number): (number | null)[]
 // - 'sure': surely in the fleet, and it could still be in this spot (a softer dashed mark);
 // - 'elsewhere': surely in the fleet, but no fleet left has it in this spot, so it goes somewhere else (dashed, greyed);
 // - 'out': in no fleet left, or every one of its kind is already found in other spots, so this one can't be right
-//   (dimmed);
+//   (a slash through it);
 // - null: nothing sure to say.
 export type SlotMark = 'known' | 'sure' | 'elsewhere' | 'out' | null;
 export function slotMarks(known: Knowledge, ships: Ship[]): SlotMark[] {
