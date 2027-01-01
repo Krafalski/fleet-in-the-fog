@@ -98,7 +98,7 @@ export type HarborFacts = {
 
 // What Training adds to an Open Sea harbor: the game can be reviewed (its fleet is shown); Knuth's own steps on the same
 // fleet (null while he plays); and the treasure still waiting to be collected there.
-export type Review = { knuth: number | null; treasure: Treasure[] };
+export type Review = { knuth: number | null; treasure: Treasure[]; you?: number }; // knuth, you: steps (rows plus hints)
 
 export function harborScene(f: HarborFacts): HarborCast {
   // The crab and the nautilus are about both games of a day, so they show in both of that day's harbors.
@@ -144,11 +144,13 @@ export function harborScene(f: HarborFacts): HarborCast {
   };
 }
 
-// The orca: you found the fleet in as few guesses as Knuth's own game, or fewer.
+// The orca: you found the fleet in as few steps as Knuth's own game, or fewer. Steps are rows plus hints; Knuth gets
+// your hints at the same rows, so hints count on both sides.
 function orcaFor(f: HarborFacts): OrcaVisit | null {
   const knuth = f.review?.knuth;
-  if (!f.won || knuth == null || f.guesses > knuth) return null;
-  return { result: f.guesses < knuth ? 'beat' : 'tie', you: f.guesses, knuth };
+  const you = f.review?.you ?? f.guesses;
+  if (!f.won || knuth == null || you > knuth) return null;
+  return { result: you < knuth ? 'beat' : 'tie', you, knuth };
 }
 
 // This harbor's cup, if its game has won one: the year-win moment for the game that won it, all that day (rewatch as

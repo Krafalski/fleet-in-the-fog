@@ -73,8 +73,8 @@ export function harborNotes(cast: HarborCast, parrot = false): HarborNote[] {
     if (cast.orca) {
       const { result, you, knuth } = cast.orca;
       notes.push({ key: 'orca', title: 'Orca', line: result === 'tie'
-        ? `You tied Knuth today: you both found it in ${you}. A killer play brings a killer whale.`
-        : `You beat Knuth today: you found it in ${you}, he needed ${knuth}. A killer play brings a killer whale.` });
+        ? `You tied Knuth today: you both needed ${you} steps (guesses and hints). A killer play brings a killer whale.`
+        : `You beat Knuth today: you needed ${you} steps (guesses and hints), he needed ${knuth}. A killer play brings a killer whale.` });
     }
     if (cast.diver) notes.push(diverNote(cast.treasure));
     if (cast.visitor && cast.visitor !== cast.animal) {

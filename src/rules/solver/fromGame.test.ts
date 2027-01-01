@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { finishedGame } from '../../data/scenarios.testkit';
 import { puzzleForDate } from '../game';
 import { allFleets, fleetsLeft } from './fleets';
-import { cluesBefore, fleetOf, hintRowsGuessed, hintsOf, fleetsAfter } from './fromGame';
+import { cluesBefore, fleetOf, hintRowsGuessed, hintsOf, fleetsAfter, stepsOf } from './fromGame';
 
 const DAY = '2026-12-20';
 const game = () => finishedGame(DAY, 'hard', 'won', { wrong: 3 }); // 3 misses, then the fleet: 4 rows
@@ -41,5 +41,14 @@ describe('the clues before each row', () => {
     expect(left[left.length - 1]).toBe(1);
     left.slice(1).forEach((n, i) => expect(n <= left[i]).toBe(true));
     expect(fleetsAfter(g, 0, fleetOf(g)).length).toBe(1); // any row that is the fleet leaves just it
+  });
+});
+
+describe('steps: rows plus hints, one step each', () => {
+  test('your steps count every hint; a helper counts the hints used before its last row', () => {
+    const g = { ...game(), hintLog: [{ kind: 'out' as const, ship: 0, row: 1 }, { kind: 'pinned' as const, spot: 2, ship: 3, row: 3 }] };
+    expect(stepsOf(g)).toBe(6);    // 4 rows and 2 hints
+    expect(stepsOf(g, 3)).toBe(4); // a helper done in 3 rows used only the hint before row 2
+    expect(stepsOf({ ...g, hintLog: [] })).toBe(4);
   });
 });

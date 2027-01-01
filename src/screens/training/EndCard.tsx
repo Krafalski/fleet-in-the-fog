@@ -4,7 +4,7 @@ import { TrainingBoards } from './TrainingBoards';
 import { RaceCard } from './RaceCard';
 import { complete, type GameScores } from './SummaryCard';
 import { luckLine, shapeOf } from '../../rules/solver/explain';
-import type { ReviewRow } from '../../rules/solver/fromGame';
+import { stepsOf, type ReviewRow } from '../../rules/solver/fromGame';
 import { slotsOf } from '../../rules/reducer';
 import { TreasureDrawing } from '../../art/Treasures';
 import { TREASURES, treasureList, type Treasure } from '../../rules/treasures';
@@ -19,13 +19,13 @@ type Props = {
 };
 
 export function EndCard({ game, helperName, yourRows, helperRows, helperSteps, scores, found, hints }: Props) {
-  const steps = game.guesses.length;
+  const steps = stepsOf(game);
   const you = complete(scores.you), own = complete(scores.own);
   const luck = you && own ? luckLine(you, own, helperName) : null;
   return (
     <>
       <section className="training-card end-card" aria-labelledby="end-title">
-        <h2 id="end-title">{game.status === 'won' ? `You found it in ${steps}.` : 'The fleet slipped away.'} {helperName} needed {helperSteps ?? '—'}.</h2>
+        <h2 id="end-title">{game.status === 'won' ? `You found it in ${steps}.` : 'The fleet slipped away.'} {helperName} needed {helperSteps === null ? '—' : stepsOf(game, helperSteps)}.</h2>
         {/* The treasures: what this review found, bright; the rest faded, so you can see what's left to find. */}
         <ul className="end-card__badges" aria-label="Treasures">
           {TREASURES.map((t) => {

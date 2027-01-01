@@ -183,8 +183,7 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
           </div>
           {why?.row === r && (
             <div ref={whyBox} className="mark-why" role="status">
-              {markWhy(SHIP_NAMES[SHIP_KINDS[ships[why.spot]!]], shownMark(mentor, r, why.spot), shownMark(mentor, r, why.spot) ? mentor!.rows[r]?.counts[why.spot] ?? null : null,
-                state.guesses.some((g, gr) => g.some((s, gi) => s === ships[why.spot] && mentor!.rows[gr]?.marks[gi] === 'known')))}
+              {markWhy(SHIP_NAMES[SHIP_KINDS[ships[why.spot]!]], shownMark(mentor, r, why.spot), shownMark(mentor, r, why.spot) ? mentor!.rows[r]?.counts[why.spot] ?? null : null)}
             </div>
           )}
         </div>

@@ -16,5 +16,5 @@ export const SIGHTING_WHY: Record<Exclude<SightingKind, 'urchin' | 'coralurchin'
   starfish: 'Five Bay wins from the Harbor log.',
   sanddollar: 'Five Open Sea wins from the Harbor log.',
   buttercupurchin: 'He came to keep you company.',
-  orca: 'She swims by when you match Knuth, or beat him.',
+  orca: 'She swims by when you match Knuth, or beat him. Hints count as steps for both of you.',
 };

@@ -16,7 +16,7 @@ const MARKS: { art: ReturnType<typeof slot>; name: string; line: string }[] = [
   { art: slot('known', 'fisher'), name: 'Gold', line: 'this ship is known to be in this spot.' },
   { art: slot('sure', 'junk'), name: 'Dashed ring', line: 'this ship is in the fleet, and it could be in this spot.' },
   { art: slot('elsewhere', 'mailboat'), name: 'Dashed ring, greyed', line: "this ship is in the fleet, but not in this spot. It goes somewhere else." },
-  { art: slot('out', 'yacht'), name: 'Slash', line: 'not in the fleet, or every one of this kind is already found in other spots.' },
+  { art: slot('out', 'yacht'), name: 'Slash', line: 'this ship is not in the fleet.' },
   { art: slot('sure', 'tug', '2'), name: 'Number', line: "how many of this ship the fleet has. A ? means that isn't known yet." },
   { art: slot('', 'schooner'), name: 'No mark', line: 'nothing is known about this ship yet.' },
 ];

@@ -43,9 +43,9 @@ describe("the harbor's tap notes", () => {
   });
   test("Training's visitors: the orca says why she came; the diver is the way in", () => {
     const tie = harborNotes(win({ orca: { result: 'tie', you: 5, knuth: 5 }, diver: true }));
-    expect(tie.find((n) => n.key === 'orca')?.line).toMatch(/^You tied Knuth today: you both found it in 5\./);
+    expect(tie.find((n) => n.key === 'orca')?.line).toMatch(/^You tied Knuth today: you both needed 5 steps \(guesses and hints\)\./);
     expect(harborNotes(win({ orca: { result: 'beat', you: 4, knuth: 5 } })).find((n) => n.key === 'orca')?.line)
-      .toMatch(/^You beat Knuth today: you found it in 4, he needed 5\./);
+      .toMatch(/^You beat Knuth today: you needed 4 steps \(guesses and hints\), he needed 5\./);
     expect(tie.find((n) => n.key === 'diver')?.line).toMatch(/deep dive/);
     expect(harborNotes(win()).some((n) => n.key === 'orca' || n.key === 'diver')).toBe(false);
     const waiting = harborNotes(win({ diver: true, treasure: ['coral', 'conch'] })).find((n) => n.key === 'diver');

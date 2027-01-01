@@ -7,6 +7,7 @@ import { baseOf } from '../../rules/game';
 import { harborScene, type HarborCast, type Review } from '../../rules/harbor';
 import { HELPERS, canReview } from '../../rules/review';
 import { treasuresFor } from '../../rules/treasures';
+import { stepsOf } from '../../rules/solver/fromGame';
 import { playGame, warmReview } from '../../data/solver';
 import { loadChest } from '../../data/chest';
 import { nextBoatCard, type NextBoatCard } from '../../rules/boatCards';
@@ -65,7 +66,8 @@ function useReview(state: GameState): Review | null {
       if (!live) return;
       const steps = Object.fromEntries(HELPERS.map((h, i) => [h.id, games[i].length]));
       const collected = !!loadChest()[`${state.dateKey}:${state.mode}`];
-      setDone({ game: state, review: { knuth: steps.knuth, treasure: collected ? [] : treasuresFor(state, steps) } });
+      const review = { knuth: stepsOf(state, steps.knuth), you: stepsOf(state), treasure: collected ? [] : treasuresFor(state, steps) };
+      setDone({ game: state, review });
       warmReview(state);
     });
     return () => { live = false; };

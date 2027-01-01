@@ -149,7 +149,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
   switch (action.type) {
     case 'PICK_SHIP': {
-      if (state.ruledOut.includes(action.ship)) return state;
+      // A ship the Lookout ruled out can still be played: a ship known to be out is a useful filler that rules others out.
       // The ship drops into the chosen spot, or the first empty one.
       const slot = state.cursor ?? state.current.indexOf(null);
       if (slot === -1) return state; // the row is full

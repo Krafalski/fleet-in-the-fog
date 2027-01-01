@@ -1,6 +1,7 @@
 // The ships to choose from. Tap one and it drops into the row. Names stay under each ship.
 // Greyed two ways:
-//   ruled out by a Lookout: grey, crossed out, can't be picked (it really isn't in the fleet)
+//   ruled out by a Lookout: grey, crossed out, still pickable (it really isn't in the fleet, which makes it a useful
+//   filler that helps rule other ships out)
 //   your own note (a ✕ flag, or a long press on the button): grey, no cross-out, still pickable
 import { useRef } from 'react';
 import { Boat } from '../../../art/Boat';
@@ -43,8 +44,8 @@ export function ShipPicker({ ships, ruledOut, disabled, onPick, noted = [], onTo
             onPointerLeave={cancel}
             onPointerCancel={cancel}
             onContextMenu={(e) => e.preventDefault()}
-            disabled={disabled || out}
-            aria-label={`${SHIP_NAMES[kind]}${out ? ', ruled out' : mine ? ', greyed out, still playable' : ''}`}
+            disabled={disabled}
+            aria-label={`${SHIP_NAMES[kind]}${out ? ', ruled out, still playable' : mine ? ', greyed out, still playable' : ''}`}
           >
             <Boat kind={kind} look={out || mine ? 'locked' : 'color'} />
             {/* Two short lines so the names fit six across: the color, then the ship. */}

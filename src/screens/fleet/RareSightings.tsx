@@ -38,7 +38,7 @@ const EXTRA_CARDS: { kind: ExtraKind; where: Where; once: boolean; got: string; 
   { kind: 'bluelobster', where: 'sea', once: false, got: SIGHTING_WHY.bluelobster, todo: 'Sighted when your very first Open Sea guess is an albatross. As rare as the real thing.' },
   { kind: 'sanddollar', where: 'sea', once: true, got: SIGHTING_WHY.sanddollar, todo: `Sighted after ${ARCHIVE_WINS_NEEDED} Open Sea wins from the Harbor log.` },
   // The orca: an Open Sea win in no more guesses than Knuth's own game (the harbor shows her too).
-  { kind: 'orca', where: 'sea', once: false, got: SIGHTING_WHY.orca, todo: "Sighted when you find the Open Sea fleet in as few guesses as Knuth, or fewer. You'll see her in the harbor too." },
+  { kind: 'orca', where: 'sea', once: false, got: SIGHTING_WHY.orca, todo: "Sighted when you find the Open Sea fleet in as few steps (guesses and hints) as Knuth, or fewer. You'll see her in the harbor too." },
 ];
 
 // The creature kinds that have a card under Rare sightings.

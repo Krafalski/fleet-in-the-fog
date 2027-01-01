@@ -4,7 +4,7 @@ import type { GameState } from '../../model/game';
 import type { Ship } from '../../model/ids';
 import { SHIP_KINDS, SHIP_NAMES } from '../ships';
 import { allFleets, fleetsLeft, worstCase, type Clue, type Fleet } from './fleets';
-import { cluesFor, fleetsAfter, hintsOf } from './fromGame';
+import { cluesFor, fleetsAfter, hintsOf, stepsOf } from './fromGame';
 import { knowledgeOf, type Knowledge } from './knowledge';
 import type { RowScore } from './stats';
 
@@ -105,10 +105,10 @@ export function couldHaveKnown(game: GameState, row: number, knownAfter: Knowled
 }
 
 // The friendly line under the Summary, and the luck that decided the game, if it did (more than LUCK_MARGIN apart on
-// average). stepsHelper: the helper's own game.
+// average). stepsHelper: the helper's own game, in steps (rows plus hints, stepsOf).
 export const LUCK_MARGIN = 5;
 export function summaryLine(game: GameState, helperName: string, stepsHelper: number): string {
-  const steps = game.guesses.length;
+  const steps = stepsOf(game);
   if (game.status !== 'won') return `The fleet slipped away this time. ${helperName} needed ${stepsHelper}: step through to see how the clues added up.`;
   if (steps < stepsHelper) return `You beat ${helperName} today: ${steps} to ${stepsHelper}.`;
   if (steps === stepsHelper) return `You and ${helperName} both needed ${steps}.`;

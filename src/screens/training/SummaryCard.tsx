@@ -1,6 +1,6 @@
 // Summary: you and the helper side by side (skill, luck, steps), then a friendly line, luck when it decided the game,
 // and the hints you used. Hints don't change skill: skill is how well each row used what you knew, hints included.
-import { hintRowsGuessed } from '../../rules/solver/fromGame';
+import { hintRowsGuessed, stepsOf } from '../../rules/solver/fromGame';
 import { hintsInAll, hintsLine } from '../../rules/hintCount';
 import { luckLine, OLD_HINTS_NOTE, summaryLine } from '../../rules/solver/explain';
 import type { RowScore } from '../../rules/solver/stats';
@@ -38,13 +38,13 @@ export function SummaryCard({ game, helperName, helperSteps, scores }: Props) {
             </tr>
           ))}
           <tr>
-            <th scope="row">Steps<small>Guesses to find the fleet</small></th>
-            <td>{game.guesses.length}</td>
-            <td>{helperSteps ?? '—'}</td>
+            <th scope="row">Steps<small>Guesses and hints to find the fleet</small></th>
+            <td>{stepsOf(game)}</td>
+            <td>{helperSteps === null ? '—' : stepsOf(game, helperSteps)}</td>
           </tr>
         </tbody>
       </table>
-      {helperSteps !== null && <p className="training-card__line">{summaryLine(game, helperName, helperSteps)}</p>}
+      {helperSteps !== null && <p className="training-card__line">{summaryLine(game, helperName, stepsOf(game, helperSteps))}</p>}
       {luck && <p className="training-card__line">{luck}</p>}
       <p className="training-card__line">{hintsLine(hintsInAll(game))}</p>
       {hintRowsGuessed(game) && <p className="training-card__known">{OLD_HINTS_NOTE}</p>}

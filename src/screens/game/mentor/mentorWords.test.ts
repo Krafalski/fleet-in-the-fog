@@ -11,7 +11,6 @@ describe("Mentor's words", () => {
     expect(markWhy('Purple junk', 'elsewhere', '1')).toBe('Purple junk: in the fleet, but not in this spot. It goes somewhere else. The fleet has 1.');
     expect(markWhy('Red mailboat', 'sure', '?')).toBe("Red mailboat: in the fleet, and it could be in this spot. How many the fleet has isn't known yet.");
     expect(markWhy('Green schooner', 'out', null)).toBe('Green schooner: not in the fleet.');
-    expect(markWhy('Yellow fisher', 'out', null, true)).toBe('Yellow fisher: every one of this kind in the fleet is already found in other spots.');
     expect(markWhy('Blue tug', null, null)).toBe('Blue tug: nothing was known about this ship yet.');
   });
 });

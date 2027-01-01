@@ -169,10 +169,11 @@ describe("Training's visitors", () => {
     expect(harborScene(sea({ won: false, review: { knuth: 5, treasure: [] } }))).toMatchObject({ kind: 'loss', diver: true });
     expect(harborScene(facts())).toMatchObject({ diver: false });
   });
-  test('the orca: as few guesses as Knuth, or fewer; her note says how many', () => {
-    expect(harborScene(sea({ guesses: 4, review: { knuth: 5, treasure: ['pearl'] } }))).toMatchObject({ orca: { result: 'beat', you: 4, knuth: 5 }, treasure: ['pearl'] });
-    expect(harborScene(sea({ guesses: 5, review: { knuth: 5, treasure: [] } }))).toMatchObject({ orca: { result: 'tie' } });
-    expect(harborScene(sea({ guesses: 6, review: { knuth: 5, treasure: [] } }))).toMatchObject({ orca: null });
+  test("the orca: as few steps (guesses and hints) as Knuth, or fewer; her note says how many", () => {
+    expect(harborScene(sea({ guesses: 4, review: { knuth: 5, you: 4, treasure: ['pearl'] } }))).toMatchObject({ orca: { result: 'beat', you: 4, knuth: 5 }, treasure: ['pearl'] });
+    expect(harborScene(sea({ guesses: 5, review: { knuth: 5, you: 5, treasure: [] } }))).toMatchObject({ orca: { result: 'tie' } });
+    expect(harborScene(sea({ guesses: 4, review: { knuth: 5, you: 6, treasure: [] } }))).toMatchObject({ orca: null }); // 4 rows and 2 hints
+    expect(harborScene(sea({ guesses: 6, review: { knuth: 5, treasure: [] } }))).toMatchObject({ orca: null }); // no steps given: rows
   });
 });
 

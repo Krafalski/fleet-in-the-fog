@@ -43,17 +43,15 @@ export function knownSince(byRow: Knowledge[], slots: number): (number | null)[]
 // How each ship in a row looks once its clues are in:
 // - 'known': every fleet left has it in this spot (it glows);
 // - 'sure': surely in the fleet, and it could still be in this spot (a softer dashed mark);
-// - 'elsewhere': surely in the fleet, but no fleet left has it in this spot, so it goes somewhere else (dashed, greyed);
-// - 'out': in no fleet left, or every one of its kind is already found in other spots, so this one can't be right
-//   (a slash through it);
+// - 'elsewhere': surely in the fleet, but no fleet left has it in this spot (it goes somewhere else, or every one of
+//   its kind is already found in other spots): dashed, greyed;
+// - 'out': in no fleet left (a slash through it);
 // - null: nothing sure to say.
 export type SlotMark = 'known' | 'sure' | 'elsewhere' | 'out' | null;
 export function slotMarks(known: Knowledge, ships: Ship[]): SlotMark[] {
   return ships.map((ship, i) => {
     if (known.spots[i] === ship) return 'known';
     if (known.ruledOut.includes(ship)) return 'out';
-    const found = known.spots.filter((s) => s === ship).length;
-    if (found > 0 && found === known.atMost[ship]) return 'out';
     if (known.atLeast[ship] === 0) return null;
     return known.possible[i]?.[ship] ? 'sure' : 'elsewhere';
   });

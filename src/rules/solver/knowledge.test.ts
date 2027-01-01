@@ -31,16 +31,16 @@ describe("what's certain", () => {
 
   test("each ship in a row: glowing where it's known, softer where it's surely in, dimmed where it's out", () => {
     const k = knowledgeOf([[1, 2, 3, 3, 0], [1, 3, 2, 3, 0], [1, 3, 3, 2, 5]], 5);
-    // the second red: the fleet has just one, found in spot 1, so this one can't be right
-    expect(slotMarks(k, [1, 3, 4, 5, 1])).toEqual(['known', 'sure', 'out', null, 'out']);
+    // the second red: the fleet has just one, found in spot 1, so this one is in the wrong spot
+    expect(slotMarks(k, [1, 3, 4, 5, 1])).toEqual(['known', 'sure', 'out', null, 'elsewhere']);
     // a ship in the fleet, but in a spot known to hold another ship: it goes somewhere else
     expect(slotMarks(k, [3, 3, 4, 5, 1])[0]).toBe('elsewhere');
   });
-  test('a ship in the fleet but never in this spot goes elsewhere; every one found: the extra copies dim', () => {
+  test('a ship in the fleet but never in this spot goes elsewhere; every one found: the extra copies are in the wrong spot', () => {
     // one yellow (0), known in spot 3; one purple (1), known in spot 1
     const k = knowledgeOf([[1, 3, 0, 4, 5], [1, 3, 0, 5, 4], [1, 4, 0, 3, 5]], 5);
-    expect(slotMarks(k, [1, 3, 0, 0, 3])).toEqual(['known', 'sure', 'known', 'out', 'elsewhere']); // no fleet has a red in spot 5
-    expect(slotMarks(k, [2, 1, 2, 2, 2])[1]).toBe('out');
+    expect(slotMarks(k, [1, 3, 0, 0, 3])).toEqual(['known', 'sure', 'known', 'elsewhere', 'elsewhere']); // no fleet has a red in spot 5
+    expect(slotMarks(k, [2, 1, 2, 2, 2])[1]).toBe('elsewhere');
   });
   test("how many of a ship: the number once it's certain, '?' while it isn't", () => {
     const k = knowledgeOf([[1, 3, 3, 0, 5], [1, 3, 0, 3, 3]], 5);

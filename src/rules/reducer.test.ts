@@ -67,13 +67,13 @@ describe('logging a guess', () => {
 });
 
 describe('hints', () => {
-  test('a hinted ship is greyed out, removed from the row, and cannot be picked', () => {
+  test('a hinted ship is greyed out and taken off the row, and can still be picked (to help rule out others)', () => {
     let s = play(start(), { type: 'PICK_SHIP', ship: 2 }, { type: 'HINT_GIVEN', ship: 2 });
     expect(s.ruledOut).toEqual([2]);
     expect(s.hintsUsed).toBe(1);
     expect(s.current[0]).toBe(null);
     s = play(s, { type: 'PICK_SHIP', ship: 2 });
-    expect(s.current[0]).toBe(null);
+    expect(s.current[0]).toBe(2);
   });
 });
 

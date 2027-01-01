@@ -3,7 +3,7 @@
 // A pearl and a coral for each helper, measured against that helper's own game; the conch and the sea glass are yours.
 import type { GameState } from '../model/game';
 import { allFleets, fleetsLeft } from './solver/fleets';
-import { cluesBefore, fleetsAfter } from './solver/fromGame';
+import { cluesBefore, fleetsAfter, stepsOf } from './solver/fromGame';
 import { knowledgeOf } from './solver/knowledge';
 
 import type { Treasure } from '../model/ids';
@@ -35,12 +35,13 @@ const PEARL_OF: Record<Helper, Treasure> = { knuth: 'pearl', steady: 'pearl-stea
 const CORAL_OF: Record<Helper, Treasure> = { knuth: 'coral', steady: 'coral-steady', explorer: 'coral-explorer' };
 
 // What a finished game earns. helperSteps: each helper's own game on the same fleet (with your hints at the same
-// rows), as many guesses as it took; a helper left out earns nothing. Nothing for a game that didn't find the fleet.
+// rows), as many rows as it took; steps (rows plus hints, stepsOf) are compared; a helper left out earns nothing. Nothing for a game that didn't find the fleet.
 export function treasuresFor(game: GameState, helperSteps: Partial<Record<Helper, number>>): Treasure[] {
   if (game.status !== 'won') return [];
-  const steps = game.guesses.length;
+  const steps = stepsOf(game);
   const found: Treasure[] = [];
-  for (const [helper, theirs] of Object.entries(helperSteps) as [Helper, number][]) {
+  for (const [helper, rows] of Object.entries(helperSteps) as [Helper, number][]) {
+    const theirs = stepsOf(game, rows);
     if (steps < theirs) found.push(PEARL_OF[helper]);
     if (steps === theirs) found.push(CORAL_OF[helper]);
   }

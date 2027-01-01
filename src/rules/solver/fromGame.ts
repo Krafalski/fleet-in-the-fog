@@ -29,6 +29,12 @@ export function cluesFor(game: GameState, before: number, rows: Fleet[] = game.g
 }
 export const cluesBefore = (game: GameState, row: number) => cluesFor(game, row);
 
+// Steps to find the fleet: rows played plus hints used, one step each (a Lookout or a spyglass is a shortcut to a
+// row's worth of clues). rows: your rows by default, or how many a helper's own game took; a helper gets your hints
+// at the same rows, so it counts the ones used before its last row.
+export const stepsOf = (game: GameState, rows = game.guesses.length): number =>
+  rows + hintsOf(game).filter((h) => h.row < rows).length;
+
 // A row as a clue: the guess and its marks against the day's fleet.
 const rowClue = (game: GameState, guess: Fleet): Clue => ({ kind: 'row', guess, feedback: score(guess, fleetOf(game)) });
 
