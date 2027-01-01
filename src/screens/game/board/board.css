@@ -41,7 +41,11 @@
 .row__trail { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-4); }
 .row__num { font-size: var(--fs-14); }
 .row__clear { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
-.row__slots { display: flex; justify-content: center; min-width: 0; }
+.row__slots { position: relative; display: flex; justify-content: center; min-width: 0; }
+/* Why a ship has its Mentor mark, under its row on a finished board */
+.mark-why { position: absolute; top: calc(100% - var(--space-4)); left: 50%; z-index: 5; translate: -50% 0;
+  width: min(300px, 100%); padding: var(--space-8) var(--space-12); border-radius: var(--radius-m);
+  background: var(--card-paper); box-shadow: var(--shadow-card); color: var(--text); font-size: var(--fs-13); line-height: 1.35; }
 /* The water: one strip per row; the back wave behind the ships, the front wave over their hulls. Ships stay inside
    their water: when the fleet sails home at the end, it sails out of the strip, not across the page. */
 .sea { position: relative; overflow: hidden; display: flex; gap: var(--slot-gap); padding: 0 var(--sea-pad); }

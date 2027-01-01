@@ -1,6 +1,7 @@
 // Mentor's panel (docs/MENTOR-PLAN.md): while a Mentor game is under way it takes the place of Practice's setup, which
 // isn't needed mid-game. Steady's and Knuth's picks for the next row, what the row being built would do once it's
-// full, the Options, and Game setup (which brings the setup back; it's locked mid-game and offers a New game).
+// full, the marks key, the Options, and Game setup (which brings the setup back; it's locked mid-game and offers a New game).
+import { MentorKey } from './MentorKey';
 import { MentorOptions } from './MentorOptions';
 import { RecommendButton } from './RecommendButton';
 import { leftWords } from './mentorWords';
@@ -20,6 +21,7 @@ export function MentorPanel({ prefs, onChange, onSetup, mentor, row, active, onP
     <section className="mentor-panel" aria-label="Mentor">
       <header className="mentor-panel__head">
         <h3 className="mentor-panel__title">Mentor</h3>
+        <MentorKey />
         <MentorOptions prefs={prefs} onChange={onChange} />
         <button type="button" className="link-btn" onClick={onSetup}>Game setup</button>
       </header>

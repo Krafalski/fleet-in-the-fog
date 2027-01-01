@@ -3,11 +3,11 @@
    ring, and a ruled-out ship dims. Each has its own look, so none relies on color alone.
    Layer: components. */
 @layer components {
-  :is(.review-row__slot, .slot, .mentor-options__sample).is-known { background: var(--review-known-bg); box-shadow: var(--ring-highlight-inset), var(--glow-highlight); }
-  :is(.review-row__slot, .slot, .mentor-options__sample):is(.is-sure, .is-elsewhere) { outline: 1px dashed var(--review-sure-ring); outline-offset: -2px; }
+  :is(.review-row__slot, .slot, .mentor-options__sample, .mentor-key__slot).is-known { background: var(--review-known-bg); box-shadow: var(--ring-highlight-inset), var(--glow-highlight); }
+  :is(.review-row__slot, .slot, .mentor-options__sample, .mentor-key__slot):is(.is-sure, .is-elsewhere) { outline: 1px dashed var(--review-sure-ring); outline-offset: -2px; }
   .slot:is(.is-sure, .is-elsewhere) { outline-width: 2px; border-radius: var(--radius-s); } /* the board's spots are bigger */
   /* In the fleet, but it goes somewhere else: the same ring over a grey wash */
-  :is(.review-row__slot, .slot, .mentor-options__sample).is-elsewhere { background: var(--review-elsewhere-bg); border-radius: var(--radius-s); }
+  :is(.review-row__slot, .slot, .mentor-options__sample, .mentor-key__slot).is-elsewhere { background: var(--review-elsewhere-bg); border-radius: var(--radius-s); }
   /* How many of this ship the fleet has, on repeated dashed ships (Mentor) */
   .slot__count {
     position: absolute; top: 2px; left: 3px; z-index: 2;
@@ -16,5 +16,5 @@
     font-size: var(--fs-11); font-weight: 700; line-height: 1.4; text-align: center;
   }
   .slot.is-known { border-radius: var(--radius-s); }
-  :is(.review-row__slot, .slot, .mentor-options__sample).is-out > * { opacity: 0.35; }
+  :is(.review-row__slot, .slot, .mentor-options__sample, .mentor-key__slot).is-out > * { opacity: 0.35; }
 }

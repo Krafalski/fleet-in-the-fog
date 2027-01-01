@@ -1,7 +1,7 @@
 // The guess rows: logged rows, the current row, and the empty rows still to come.
 // Each row is one strip of water with the ships floating in it.
 // Scrolls when there are more rows than fit, and keeps the current row in view.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { boardRows, firstTryRows, slotsOf, tryOfRow } from '../../../rules/reducer';
 import { WaveSlot } from './WaveSlot';
@@ -18,6 +18,9 @@ import type { MentorRow } from '../../../rules/solver/mentor';
 import type { SlotMark } from '../../../rules/solver/knowledge';
 import type { PlaneBoard } from '../../../model/player';
 import { cx } from '../../../ui/cx';
+import { useClickAway } from '../../../ui/useClickAway';
+import { markWhy } from '../mentor/mentorWords';
+import { SHIP_KINDS, SHIP_NAMES } from '../../../rules/ships';
 
 // When the game ends, the finished board holds still this long so you can see it, then the ships leave.
 export const END_HOLD_MS = 2500;
@@ -74,6 +77,12 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
   // A press that barely moves is still a tap.
   const press = useRef<{ from: number; x: number; y: number; id: number; moved: boolean } | null>(null);
   const skipClick = useRef(false); // a drag ends with a click; this stops it counting as a tap
+  // A finished Mentor board: tap a ship to read why it has its mark (only once the game is over, when taps no longer
+  // raise note flags). One explanation at a time; a tap elsewhere or Escape closes it.
+  const [why, setWhy] = useState<{ row: number; spot: number } | null>(null);
+  const closeWhy = useCallback(() => setWhy(null), []);
+  const whyBox = useClickAway<HTMLDivElement>(why !== null, closeWhy);
+  const explains = !!mentor && state.status !== 'playing' && !lastRow;
   const [drag, setDrag] = useState<{ from: number; x: number; y: number; over: number | null } | null>(null);
   const slotAt = (x: number, y: number) => {
     const el = document.elementFromPoint(x, y)?.closest('.row.is-current [data-slot]');
@@ -158,7 +167,8 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
                 boatSize={boatSize}
                 label={`Row ${r + 1}, spot ${i + 1}`}
                 next={i === nextSpot}
-                onTap={isCurrent ? () => { if (!skipClick.current) onTapSlot(i); } : isPast && onNote && state.status === 'playing' ? () => noteTap(r, i) : undefined}
+                onTap={isCurrent ? () => { if (!skipClick.current) onTapSlot(i); } : isPast && onNote && state.status === 'playing' ? () => noteTap(r, i)
+                  : isPast && explains ? () => setWhy(why?.row === r && why.spot === i ? null : { row: r, spot: i }) : undefined}
                 note={isPast ? shownFlag(state, r, i) : undefined}
                 mark={isPast && !lastRow ? shownMark(mentor, r, i) : null}
                 count={isPast && !lastRow && shownMark(mentor, r, i) ? mentor!.rows[r]?.counts[i] ?? null : null}
@@ -171,6 +181,12 @@ export function Board({ state, boatSize, onTapSlot, onMoveShip, onNote, lastRow,
             <Water slots={slots} layer="front" />
             {perSpotRow(r) && <SpotMarks spots={state.feedback[r].spots!} reveal={r === newestRow} />}
           </div>
+          {why?.row === r && (
+            <div ref={whyBox} className="mark-why" role="status">
+              {markWhy(SHIP_NAMES[SHIP_KINDS[ships[why.spot]!]], shownMark(mentor, r, why.spot), shownMark(mentor, r, why.spot) ? mentor!.rows[r]?.counts[why.spot] ?? null : null,
+                state.guesses.some((g, gr) => g.some((s, gi) => s === ships[why.spot] && mentor!.rows[gr]?.marks[gi] === 'known')))}
+            </div>
+          )}
         </div>
         {/* With marks under each ship, the end of the row stays empty (older saved rows without marks still show totals). */}
         {/* The finished board puts the row's hint slots after its marks, in the same end column (widened for them). */}
